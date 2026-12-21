@@ -30,6 +30,19 @@ public enum Creature {
 		this.sound = sound;
 	}
 
+	/** Height of the face above the feet, for looking through windows. */
+	public float face() {
+		return switch (this) {
+			case PALE_WITNESS -> 3.4F;
+			case HOLLOW_SWARM, THE_MAW -> 1.1F;
+			case THE_REMNANT -> 1.8F;
+			case SKYBOUND -> 7.2F;
+			case DAYSTAR -> 3.0F;
+			case THE_CHOIR -> 2.7F;
+			case THE_TENANT -> 2.2F;
+		};
+	}
+
 	public static Creature byId(String id) {
 		for (Creature c : values()) if (c.id.equals(id)) return c;
 		return null;

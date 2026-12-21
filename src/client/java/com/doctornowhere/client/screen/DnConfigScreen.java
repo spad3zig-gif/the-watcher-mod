@@ -64,6 +64,17 @@ public class DnConfigScreen extends Screen {
 					toggle("Major events", () -> s.majorEvents, v -> s.majorEvents = v)));
 		}
 		pages.add(List.of(
+				toggle("Learn where I live", () -> c.home.enabled, v -> c.home.enabled = v),
+				number("Home events", RATES, "x", () -> c.home.frequency, v -> c.home.frequency = v),
+				toggle("Interrupt my sleep", () -> c.home.interruptSleep, v -> c.home.interruptSleep = v)));
+		pages.add(List.of(
+				toggle("Scares outside the game", () -> c.outsideGame.enabled, v -> c.outsideGame.enabled = v),
+				number("How often", RATES, "x", () -> c.outsideGame.frequency, v -> c.outsideGame.frequency = v),
+				toggle("Figures on my desktop", () -> c.outsideGame.figures, v -> c.outsideGame.figures = v),
+				toggle("Notes on my desktop", () -> c.outsideGame.notes, v -> c.outsideGame.notes = v),
+				toggle("Faces on my desktop", () -> c.outsideGame.faces, v -> c.outsideGame.faces = v),
+				toggle("Mess with the game window", () -> c.outsideGame.moveGameWindow, v -> c.outsideGame.moveGameWindow = v)));
+		pages.add(List.of(
 				toggle("Spoken voices", () -> c.voice.enableVoices, v -> c.voice.enableVoices = v),
 				toggle("Voice subtitles", () -> c.voice.subtitles, v -> c.voice.subtitles = v),
 				toggle("Answer my chat", () -> c.voice.replyToChat, v -> c.voice.replyToChat = v),
@@ -76,6 +87,7 @@ public class DnConfigScreen extends Screen {
 		pages.add(List.of(
 				toggle("Disable visual distortion", () -> c.accessibility.disableVisualDistortion, v -> c.accessibility.disableVisualDistortion = v),
 				toggle("Disable flashing", () -> c.accessibility.disableFlashing, v -> c.accessibility.disableFlashing = v),
+				toggle("Disable jumpscares", () -> c.accessibility.disableJumpscares, v -> c.accessibility.disableJumpscares = v),
 				toggle("Less gore (just me)", () -> c.accessibility.lessGore, v -> c.accessibility.lessGore = v),
 				toggle("Quieter horror sounds", () -> c.accessibility.reduceDisturbingAudio, v -> c.accessibility.reduceDisturbingAudio = v),
 				toggle("Fewer particles", () -> c.accessibility.reduceParticles, v -> c.accessibility.reduceParticles = v)));
@@ -85,7 +97,7 @@ public class DnConfigScreen extends Screen {
 	private String heading() {
 		if (page == 0) return "Pacing and events";
 		Creature[] all = Creature.values();
-		return page <= all.length ? all[page - 1].displayName : page == all.length + 1 ? "Voices" : page == all.length + 2 ? "The dream" : "Accessibility";
+		return page <= all.length ? all[page - 1].displayName : new String[]{"Your home", "Outside the game", "Voices", "The dream", "Accessibility"}[page - all.length - 1];
 	}
 
 	private static Row toggle(String name, BooleanSupplier get, Consumer<Boolean> set) {
@@ -135,8 +147,9 @@ public class DnConfigScreen extends Screen {
 	public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
 		super.render(context, mouseX, mouseY, deltaTicks);
 		context.drawCenteredTextWithShadow(textRenderer, title.getString() + " - " + heading(), width / 2, 10, 0xFFFFFFFF);
+		if (heading().equals("Outside the game")) context.drawCenteredTextWithShadow(textRenderer, "Never touches your files or other programs. Press End in game to stop it all.", width / 2, height - 42, 0xFFBBBBBB);
 		boolean remote = client != null && client.world != null && !client.isInSingleplayer();
-		if (remote) context.drawCenteredTextWithShadow(textRenderer, "On this server only the Accessibility page affects you.", width / 2, 24, 0xFFFFAA55);
+		if (remote) context.drawCenteredTextWithShadow(textRenderer, "On this server only the Outside the game and Accessibility pages affect you.", width / 2, 24, 0xFFFFAA55);
 	}
 
 	@Override

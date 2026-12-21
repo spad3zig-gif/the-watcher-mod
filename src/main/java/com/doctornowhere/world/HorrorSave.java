@@ -40,6 +40,9 @@ public final class HorrorSave {
 		public double chainSeconds;
 		public List<String> history = new ArrayList<>();
 		public List<Room> rooms = new ArrayList<>();
+		/** Places this player seems to live. */
+		public List<Home> homes = new ArrayList<>();
+		public double nextHomeSeconds = -1;
 		public List<Long> regions = new ArrayList<>();
 		public Map<String, Double> cooldowns = new HashMap<>();
 
@@ -53,6 +56,19 @@ public final class HorrorSave {
 	}
 
 	public record Room(String dimension, int x, int y, int z) {}
+
+	public static final class Home {
+		public String dimension;
+		public int x, y, z;
+		public long seconds;
+
+		public Home(String dimension, int x, int y, int z) {
+			this.dimension = dimension;
+			this.x = x;
+			this.y = y;
+			this.z = z;
+		}
+	}
 
 	public record Sighting(String playerId, String playerName, String creature) {}
 

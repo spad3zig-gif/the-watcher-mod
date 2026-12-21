@@ -67,7 +67,7 @@ public class ClientTests implements FabricClientGameTest {
 		context.waitTicks(10);
 		tryRemaining(context, game, ran);
 		commands(game, "fill ~-5 ~-1 ~-5 ~5 ~4 ~5 oak_planks hollow", "setblock ~ ~ ~5 oak_door[half=lower]", "setblock ~ ~1 ~5 oak_door[half=upper]", "setblock ~3 ~ ~5 oak_door[half=lower]", "setblock ~3 ~1 ~5 oak_door[half=upper]",
-				"fill ~-4 ~1 ~5 ~-2 ~2 ~5 glass", "setblock ~4 ~ ~-4 chest", "tp @s ~ ~ ~ 45 0");
+				"fill ~-4 ~1 ~5 ~-2 ~2 ~5 glass", "setblock ~4 ~ ~-4 chest", "setblock ~-4 ~ ~-3 red_bed[part=foot,facing=north]", "setblock ~-4 ~ ~-4 red_bed[part=head,facing=north]", "setblock ~4 ~ ~-3 crafting_table", "setblock ~5 ~1 ~ glass", "setblock ~5 ~2 ~ glass", "setblock ~-5 ~1 ~1 glass_pane", "setblock ~2 ~1 ~-5 glass", "setblock ~ ~2 ~-4 torch", "setblock ~4 ~ ~3 torch", "setblock ~-4 ~ ~3 torch", "tp @s ~ ~ ~ 45 0");
 		game.getServer().runOnServer(s -> {
 			BlockPos p = player(s).getBlockPos();
 			HorrorDirector.get().data(player(s)).rooms.add(new HorrorSave.Room("minecraft:overworld", p.getX(), p.getY(), p.getZ()));
@@ -75,10 +75,102 @@ public class ClientTests implements FabricClientGameTest {
 			HorrorDirector.get().data().sightings.add(new HorrorSave.Sighting("somebody-else", "Friend", "skybound"));
 		});
 		context.waitTicks(20);
+		windows(context, game, ran);
 		tryRemaining(context, game, ran);
 		commands(game, "time set noon");
 		context.waitTicks(10);
 		tryRemaining(context, game, ran);
+	}
+
+	private static boolean event(TestSingleplayerContext game, List<String> ran, String id) {
+		return game.getServer().computeOnServer(s -> {
+			HorrorDirector.get().data(player(s)).chain = null;
+			boolean ok = HorrorDirector.get().run(player(s), HorrorEvents.ALL.get(id));
+			if (ok) ran.add(id);
+			return ok;
+		});
+	}
+
+	/** Teaches the mod where home is, then checks that something can stand at a real window and be found there. */
+	private static void windows(ClientGameTestContext context, TestSingleplayerContext game, List<String> ran) {
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			var found = com.doctornowhere.world.Homes.survey(p.getEntityWorld(), p.getBlockPos());
+			System.out.println("[watcher-test] house: score " + found.score() + ", windows " + found.windows.size() + ", beds " + found.beds.size() + ", doors " + found.doors.size());
+			check(found.livedIn() && found.windows.size() >= 6, "the house was not recognised");
+			check(HorrorDirector.get().learnHome(p, com.doctornowhere.world.Homes.SETTLED), "home was not learned");
+		});
+		for (String id : List.of("window_witness", "window_tenant", "window_remnant", "window_choir")) {
+			check(event(game, ran, id), id + " could not find a window");
+			context.waitTicks(3);
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				WatcherEntity w = HorrorDirector.get().watchers().get(0);
+				check(w.mode() == WatcherEntity.Mode.PEER, id + " is not at the window");
+				w.hold();
+				Vec3d face = new Vec3d(w.getX(), w.getY() + w.creature.face(), w.getZ());
+				check(com.doctornowhere.util.Mc.clearLine(p, face), id + " cannot be seen through the glass");
+				Vec3d d = face.subtract(p.getEyePos());
+				p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+			});
+			context.waitTicks(25);
+			context.takeScreenshot("at_" + id);
+			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+			context.waitTicks(20);
+		}
+		// From the garden, looking in: something is looking out.
+		commands(game, "tp @s ~ ~ ~14 180 0");
+		context.waitTicks(10);
+		check(event(game, ran, "window_inside"), "nothing looks out of the house");
+		game.getServer().runOnServer(s -> HorrorDirector.get().watchers().forEach(WatcherEntity::hold));
+		context.waitTicks(25);
+		context.takeScreenshot("at_window_inside");
+		game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+		commands(game, "tp @s ~ ~ ~-14 45 0");
+		context.waitTicks(25);
+		// Left to itself: it must notice being stared at, let go, and leave a print behind.
+		check(event(game, ran, "window_tenant"), "second visit");
+		context.waitTicks(2);
+		int before = game.getServer().computeOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			WatcherEntity w = HorrorDirector.get().watchers().get(0);
+			Vec3d d = new Vec3d(w.getX(), w.getY() + w.creature.face(), w.getZ()).subtract(p.getEyePos());
+			p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+			return HorrorDirector.get().illusions().count(p.getUuid());
+		});
+		context.waitTicks(110);
+		context.takeScreenshot("window_print");
+		check(game.getServer().computeOnServer(s -> HorrorDirector.get().illusions().count(player(s).getUuid())) > before, "no print on the glass after being stared at");
+		game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+		commands(game, "tp @s ~ ~ ~ 45 0");
+		context.waitTicks(30);
+	}
+
+	/** The desktop windows: nothing while switched off, then real ones, all gone again afterwards. */
+	private static void desktop(ClientGameTestContext context) {
+		context.runOnClient(c -> com.doctornowhere.client.Desktop.start("desk_figure"));
+		context.waitTicks(3);
+		check(context.computeOnClient(c -> com.doctornowhere.client.Desktop.open() == 0 && com.doctornowhere.client.Desktop.opened == 0), "a window opened although the setting is off");
+		context.runOnClient(c -> DnConfig.get().outsideGame.enabled = true);
+		for (String t : new String[]{"desk_figure", "desk_notes", "desk_face", "desk_shiver", "desk_title"}) {
+			context.runOnClient(c -> com.doctornowhere.client.Desktop.start(t));
+			context.waitTicks(t.equals("desk_notes") ? 55 : t.equals("desk_face") ? 7 : 20);
+			try {
+				new ProcessBuilder("import", "-window", "root", "root_" + t + ".png").inheritIO().start().waitFor();
+			} catch (java.io.IOException | InterruptedException e) {
+				System.out.println("[watcher-test] no picture of the desktop: " + e);
+			}
+			context.waitTicks(80);
+			check(context.computeOnClient(c -> com.doctornowhere.client.Desktop.open()) == 0, t + " left a window open");
+			context.waitTicks(420);
+		}
+		int opened = context.computeOnClient(c -> com.doctornowhere.client.Desktop.opened);
+		System.out.println("[watcher-test] desktop windows opened and closed: " + opened);
+		check(opened == 7, "expected 7 desktop windows, got " + opened);
+		context.runOnClient(c -> com.doctornowhere.client.Desktop.start("desk_figure"));
+		context.waitTicks(10);
+		context.runOnClient(c -> com.doctornowhere.client.Desktop.stopForGood());
+		check(context.computeOnClient(c -> com.doctornowhere.client.Desktop.open() == 0 && !DnConfig.get().outsideGame.enabled), "the stop key must close everything and switch it off");
 	}
 
 	private static boolean dreaming(TestSingleplayerContext game) {
@@ -286,6 +378,13 @@ public class ClientTests implements FabricClientGameTest {
 				check(!ScreenEffects.isActive("static"), "accessibility setting ignored");
 				DnConfig.get().accessibility.disableVisualDistortion = false;
 			});
+			for (String f : new String[]{"pale_witness", "the_maw", "the_choir", "the_tenant"}) {
+				context.runOnClient(c -> ScreenEffects.start("scare_" + f, 18));
+				context.waitTicks(6);
+				context.takeScreenshot("scare_" + f);
+				context.waitTicks(16);
+			}
+			desktop(context);
 			context.setScreen(() -> new DnConfigScreen(null));
 			context.waitTicks(3);
 			context.takeScreenshot("config_screen");

@@ -7,6 +7,7 @@ import com.doctornowhere.entity.ModEntities;
 import com.doctornowhere.entity.WatcherEntity;
 import com.doctornowhere.network.Net;
 import com.doctornowhere.util.Mc;
+import com.doctornowhere.world.Homes;
 import com.doctornowhere.world.HorrorSave;
 import com.doctornowhere.world.Illusions;
 import net.minecraft.entity.SpawnReason;
@@ -28,7 +29,7 @@ import java.util.UUID;
 /** Decides what happens, to whom, and when. Server side only. */
 public final class HorrorDirector {
 	/** Multiplies the wait between events: long silences early on, tighter later. */
-	static final double[] STAGE_PACING = {2.6, 1.5, 1.0, 0.8, 0.6};
+	static final double[] STAGE_PACING = {2.2, 1.35, 0.95, 0.75, 0.55};
 	private static final double CORRUPTION_PER_SECOND = 0.15 / 60; // about an hour of ordinary play before stage 1
 	private static HorrorDirector instance = new HorrorDirector();
 
@@ -42,6 +43,7 @@ public final class HorrorDirector {
 	private final List<WatcherEntity> watchers = new ArrayList<>();
 	private final Map<UUID, Map<Creature, Integer>> appearances = new HashMap<>();
 	private final Map<UUID, Integer> indoors = new HashMap<>();
+	private final Map<UUID, Integer> quiet = new HashMap<>();
 
 	private HorrorDirector() {}
 
@@ -78,6 +80,7 @@ public final class HorrorDirector {
 		});
 		appearances.remove(id);
 		indoors.remove(id);
+		quiet.remove(id);
 	}
 
 	public Illusions illusions() {
@@ -143,6 +146,8 @@ public final class HorrorDirector {
 		d.secondsPlayed++;
 		d.addCorruption(corruptionPerSecond(cfg, Mc.world(p).isNight(), p.getY() < 0));
 		explore(p, d, cfg);
+		if (cfg.home.enabled && now % 100 == 0 && Homes.roofed(p.getEntityWorld(), p.getBlockPos())) learnHome(p, 5);
+		dread(p, d, cfg);
 		d.cooldowns.replaceAll((k, v) -> v - speed);
 		d.cooldowns.values().removeIf(v -> v <= 0);
 
@@ -151,12 +156,61 @@ public final class HorrorDirector {
 			return; // a story in progress keeps the stage to itself
 		}
 		if (!cfg.progression.enableRandomEvents) return;
+		// Being at home after dark has a clock of its own, on top of everything else.
+		if (cfg.home.enabled && cfg.home.frequency > 0 && Mc.world(p).isNight() && !p.isSleeping() && HomeEvents.home(new HorrorContext(this, p, d)) != null) {
+			if (d.nextHomeSeconds < 0) d.nextHomeSeconds = (100 + p.getRandom().nextInt(200)) * STAGE_PACING[d.stage()];
+			d.nextHomeSeconds -= speed * cfg.home.frequency;
+			if (d.nextHomeSeconds <= 0) {
+				d.nextHomeSeconds = -1;
+				runRandom(p, d, true);
+				return;
+			}
+		}
 		if (d.nextEventSeconds < 0) d.nextEventSeconds = nextDelay(cfg, d.stage(), p.getRandom().nextDouble());
 		d.nextEventSeconds -= speed;
 		if (d.nextEventSeconds <= 0) {
-			boolean ran = runRandom(p, d);
+			boolean ran = runRandom(p, d, false);
 			d.nextEventSeconds = ran ? nextDelay(cfg, d.stage(), p.getRandom().nextDouble()) : 30;
 		}
+	}
+
+	/** @return true if this is the moment it became clear that the player lives here */
+	public boolean learnHome(ServerPlayerEntity p, int seconds) {
+		HorrorSave.PlayerData d = data(p);
+		if (Homes.notice(d, p, seconds) == null) return false;
+		if (!d.safe) later(p.getUuid(), 20 * 12, () -> run(p, HorrorEvents.ALL.get("home_found")));
+		return true;
+	}
+
+	public void onSleep(ServerPlayerEntity p) {
+		if (com.doctornowhere.dream.DreamWorld.isIn(p)) return;
+		learnHome(p, Homes.SETTLED);
+		HomeEvents.asleep(new HorrorContext(this, p, data(p)));
+	}
+
+	public void wounded(ServerPlayerEntity p) {
+		Gore.bleed(new HorrorContext(this, p, data(p)));
+	}
+
+	/** The part you feel before anything happens: far-off sounds after dark, and a pulse when something is close. */
+	private void dread(ServerPlayerEntity p, HorrorSave.PlayerData d, DnConfig cfg) {
+		if (!cfg.environment.disturbingAudio) return;
+		double nearest = 99;
+		for (WatcherEntity w : watchers) {
+			if (w.getEntityWorld() != p.getEntityWorld() || w.isVanishing() || w.onlyVisibleTo() != null && !w.onlyVisibleTo().equals(p.getUuid())) continue;
+			nearest = Math.min(nearest, w.distanceTo(p));
+		}
+		if (nearest < 20) {
+			int beats = nearest < 7 ? 2 : 1;
+			for (int i = 0; i < beats; i++) later(p.getUuid(), 1 + i * 10, () -> Net.sound(p, "beat", p.getEyePos(), 0.55F, 1F));
+			if (nearest < 10) Net.effect(p, "vignette", 45);
+		}
+		if (d.stage() == 0 && d.secondsPlayed < 600) return;
+		if (!Mc.world(p).isNight() && p.getY() > 40) return;
+		int left = quiet.merge(p.getUuid(), -1, Integer::sum);
+		if (left > 0) return;
+		if (left < -1 || nearest > 90) Net.sound(p, "dread", Mc.around(p, p.getRandom().nextDouble() * 360, 12).add(0, 4, 0), 0.35F + 0.12F * d.stage(), 0.9F + p.getRandom().nextFloat() * 0.15F);
+		quiet.put(p.getUuid(), (int) ((70 + p.getRandom().nextInt(130)) * STAGE_PACING[d.stage()]));
 	}
 
 	public static double corruptionPerSecond(DnConfig cfg, boolean night, boolean deep) {
@@ -205,6 +259,8 @@ public final class HorrorDirector {
 			case CHAIN -> w *= cfg.progression.enableStoryEvents ? cfg.progression.majorEventFrequency : 0;
 		}
 		if (e.id().equals("system_message") && !cfg.chat.enableSystemStyleMessages) return 0;
+		if (HomeEvents.IDS.contains(e.id())) w *= cfg.home.enabled ? cfg.home.frequency : 0;
+		if (e.id().startsWith("outside_")) w *= cfg.outsideGame.enabled ? cfg.outsideGame.frequency : 0;
 		if (HorrorEvents.BLOODY.contains(e.id()) && !cfg.environment.bloodLikeEffects) return 0;
 		if (e.creature() != null) {
 			DnConfig.CreatureSettings c = cfg.creature(e.creature());
@@ -220,10 +276,11 @@ public final class HorrorDirector {
 		return w;
 	}
 
-	private boolean runRandom(ServerPlayerEntity p, HorrorSave.PlayerData d) {
+	private boolean runRandom(ServerPlayerEntity p, HorrorSave.PlayerData d, boolean onlyHome) {
 		DnConfig cfg = DnConfig.get();
 		List<HorrorEvent> pool = new ArrayList<>();
 		for (HorrorEvent e : HorrorEvents.ALL.values()) {
+			if (onlyHome && !HomeEvents.IDS.contains(e.id())) continue;
 			if (weight(e, cfg, d.stage()) > 0 && !d.cooldowns.containsKey(e.id()) && !recent(d, e.id())) pool.add(e);
 		}
 		for (int attempt = 0; attempt < 8 && !pool.isEmpty(); attempt++) {

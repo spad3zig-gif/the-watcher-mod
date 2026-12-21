@@ -39,7 +39,7 @@ public class ServerTests {
 	@GameTest
 	public void enoughEventsAndChainsAreValid(TestContext c) {
 		check(c, HorrorEvents.ALL.size() >= 40, "expected at least 40 events");
-		check(c, HorrorEvents.CHAINS.size() == Creature.values().length, "one story per creature");
+		check(c, HorrorEvents.CHAINS.size() > Creature.values().length, "one story per creature");
 		HorrorEvents.CHAINS.forEach((id, steps) -> steps.forEach(s -> check(c, HorrorEvents.ALL.containsKey(s), id + " has unknown step " + s)));
 		c.complete();
 	}
@@ -89,7 +89,7 @@ public class ServerTests {
 	@GameTest
 	public void everyoneHasAVoice(TestContext c) {
 		for (Creature k : Creature.values()) {
-			for (String line : new String[]{"idle1", "idle2", "idle3", "idle4", "hunt1", "hunt2", "who", "why", "where", "leave", "hello", "other"}) {
+			for (String line : new String[]{"window1", "window2", "idle1", "idle2", "idle3", "idle4", "hunt1", "hunt2", "who", "why", "where", "leave", "hello", "other"}) {
 				String key = k.id + "." + line;
 				check(c, Voices.exists(key) && Voices.ticks(key) > 5, "missing voice " + key);
 				check(c, getClass().getResource("/assets/doctor_nowhere/sounds/voice/" + k.id + "_" + line + ".ogg") != null, "missing recording " + key);
@@ -138,6 +138,47 @@ public class ServerTests {
 
 	private static double w(String json, HorrorEvent e) {
 		return HorrorDirector.weight(e, DnConfig.parse(json), 4);
+	}
+
+	/** Builds a small furnished house and a bare one, and checks which of them looks like a home. */
+	@GameTest
+	public void itKnowsAHouseWhenItSeesOne(TestContext c) {
+		net.minecraft.world.World w = c.getWorld();
+		// High in the air, so that nothing else in the test world has a say in what counts as roofed.
+		BlockPos o = c.getAbsolutePos(new BlockPos(2, 60, 2));
+		var planks = net.minecraft.block.Blocks.OAK_PLANKS.getDefaultState();
+		for (BlockPos p : BlockPos.iterate(o.add(-3, -1, -3), o.add(3, 3, 3))) {
+			boolean shell = Math.abs(p.getX() - o.getX()) == 3 || Math.abs(p.getZ() - o.getZ()) == 3 || p.getY() == o.getY() - 1 || p.getY() == o.getY() + 3;
+			w.setBlockState(p, shell ? planks : net.minecraft.block.Blocks.AIR.getDefaultState(), 3);
+		}
+		BlockPos glass = o.add(3, 1, 0), upstairs = o.add(0, 1, -3);
+		w.setBlockState(glass, net.minecraft.block.Blocks.GLASS_PANE.getDefaultState(), 3);
+		w.setBlockState(upstairs, net.minecraft.block.Blocks.GLASS.getDefaultState(), 3);
+		w.setBlockState(o.add(1, 1, 1), net.minecraft.block.Blocks.GLASS.getDefaultState(), 3); // indoors: not a window
+		var s = com.doctornowhere.world.Homes.survey(w, o);
+		check(c, !s.livedIn(), "an empty box is not a home");
+		check(c, s.windows.size() == 2, "expected 2 windows, found " + s.windows);
+		for (var v : s.windows) check(c, v.out() == (v.pos().equals(glass) ? net.minecraft.util.math.Direction.EAST : net.minecraft.util.math.Direction.NORTH), "wrong way out of " + v);
+		w.setBlockState(o.add(-2, 0, -2), net.minecraft.block.Blocks.CHEST.getDefaultState(), 3);
+		w.setBlockState(o.add(-2, 0, -1), net.minecraft.block.Blocks.CRAFTING_TABLE.getDefaultState(), 3);
+		w.setBlockState(o.add(-2, 0, 1), net.minecraft.block.Blocks.RED_BED.getDefaultState().with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.HEAD), 2 | 16);
+		s = com.doctornowhere.world.Homes.survey(w, o);
+		check(c, s.beds.size() == 1 && s.storage.size() == 1 && s.stations.size() == 1, "furniture");
+		check(c, s.livedIn(), "a furnished house is a home, score " + s.score());
+		for (BlockPos p : BlockPos.iterate(o.add(-3, -1, -3), o.add(3, 3, 3))) w.setBlockState(p, net.minecraft.block.Blocks.AIR.getDefaultState(), 2 | 16);
+		c.complete();
+	}
+
+	@GameTest
+	public void nothingLeavesTheGameUnlessAsked(TestContext c) {
+		check(c, !new DnConfig().outsideGame.enabled, "scares outside the game must start switched off");
+		for (HorrorEvent e : HorrorEvents.ALL.values()) {
+			if (!e.id().startsWith("outside_")) continue;
+			check(c, w("{}", e) == 0, e.id() + " could happen without being switched on");
+			check(c, w("{\"outsideGame\":{\"enabled\":true}}", e) > 0, e.id() + " never happens");
+		}
+		check(c, w("{\"home\":{\"enabled\":false}}", HorrorEvents.ALL.get("window_tenant")) == 0, "home toggle");
+		c.complete();
 	}
 
 	@GameTest

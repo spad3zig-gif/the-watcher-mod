@@ -32,7 +32,7 @@ import java.util.function.Predicate;
 /** The event catalogue. Ids are what /dn event takes. */
 public final class HorrorEvents {
 	public static final Map<String, HorrorEvent> ALL = new LinkedHashMap<>();
-	public static final java.util.Set<String> BLOODY = java.util.Set.of("red_trail", "handprints", "wall_writing", "remains", "room_bleeds");
+	public static final java.util.Set<String> BLOODY = java.util.Set.of("red_trail", "handprints", "wall_writing", "remains", "room_bleeds", "slaughter");
 	public static final Map<String, List<String>> CHAINS = new LinkedHashMap<>();
 
 	private static final Map<Creature, String> SHORT = Map.of(Creature.PALE_WITNESS, "witness", Creature.HOLLOW_SWARM, "swarm", Creature.THE_REMNANT, "remnant", Creature.SKYBOUND, "skybound",
@@ -40,7 +40,7 @@ public final class HorrorEvents {
 
 	private HorrorEvents() {}
 
-	private static void add(String id, Category cat, int stage, double weight, int cooldown, Creature c, HorrorEvent.Action a) {
+	static void add(String id, Category cat, int stage, double weight, int cooldown, Creature c, HorrorEvent.Action a) {
 		if (ALL.put(id, new HorrorEvent(id, cat, stage, weight, cooldown, c, a)) != null) throw new IllegalStateException("Duplicate event " + id);
 	}
 
@@ -55,6 +55,9 @@ public final class HorrorEvents {
 		creatures();
 		chat();
 		major();
+		HomeEvents.register();
+		outside();
+		chain("chain_home", 1, null, "yard_watch", "window_tap", "circling_steps", "window_witness", "home_message", "house_goes_dark", "window_all");
 		chain("chain_witness", 2, Creature.PALE_WITNESS, "radio_static", "sight_witness", "voice_witness", "torches_out", "stalk_witness", "red_trail", "glimpse_behind");
 		chain("chain_swarm", 2, Creature.HOLLOW_SWARM, "insect_hum", "crops_wither", "voice_swarm", "sight_swarm", "cobwebs", "hunt_swarm");
 		chain("chain_remnant", 2, Creature.THE_REMNANT, "chest_behind", "room_changed", "child_humming", "voice_remnant", "remnant_in_room", "sight_remnant");
@@ -147,7 +150,7 @@ public final class HorrorEvents {
 
 	// ---- seen by one player only, never written to the world ------------------------------------------------------
 
-	private static final Predicate<BlockState> LIGHTS = s -> s.isOf(Blocks.TORCH) || s.isOf(Blocks.WALL_TORCH) || s.isOf(Blocks.LANTERN) || s.isOf(Blocks.SOUL_TORCH) || s.isOf(Blocks.SOUL_WALL_TORCH) || s.isOf(Blocks.SOUL_LANTERN);
+	static final Predicate<BlockState> LIGHTS = s -> s.isOf(Blocks.TORCH) || s.isOf(Blocks.WALL_TORCH) || s.isOf(Blocks.LANTERN) || s.isOf(Blocks.SOUL_TORCH) || s.isOf(Blocks.SOUL_WALL_TORCH) || s.isOf(Blocks.SOUL_LANTERN);
 
 	private static void environment() {
 		add("one_torch_out", Category.ENVIRONMENT, 0, 2.5, 600, null, x -> lightsOut(x, 9, 1, 40));
@@ -223,6 +226,22 @@ public final class HorrorEvents {
 			x.effect("blood", 200);
 			return true;
 		});
+		add("slaughter", Category.ENVIRONMENT, 2, 1.6, 2400, Creature.THE_MAW, x -> {
+			// Only where there is something to have been killed.
+			if (!Mc.isOutside(x.player())) return false;
+			List<AnimalEntity> herd = x.world().getEntitiesByClass(AnimalEntity.class, x.player().getBoundingBox().expand(28), AnimalEntity::isAlive);
+			if (herd.size() < 3) return false;
+			int made = 0;
+			for (AnimalEntity a : herd) {
+				if (made >= 3) break;
+				if (a.squaredDistanceTo(x.player()) > 25 && Gore.scene(x, a.getBlockPos(), 90)) made++;
+			}
+			if (made == 0) return false;
+			Gore.hang(x, herd.get(0).getBlockPos(), 8, 6, 90);
+			x.sound("gore", Mc.pos(herd.get(0)), 1);
+			x.later(50, () -> x.sound("maw", x.behind(26), 0.7));
+			return true;
+		});
 		add("cobwebs", Category.ENVIRONMENT, 1, 1.8, 1500, Creature.HOLLOW_SWARM, x -> {
 			if (Mc.isOutside(x.player())) return false;
 			int placed = 0;
@@ -267,8 +286,6 @@ public final class HorrorEvents {
 		add("sight_remnant", Category.ENTITY, 1, 2, 900, Creature.THE_REMNANT, x -> x.spawn(Creature.THE_REMNANT, 12, 26, 0, 70, Mode.WATCH, 60, false) != null);
 		add("sight_skybound", Category.ENTITY, 1, 2, 900, Creature.SKYBOUND, x -> Mc.isOutside(x.player()) && x.spawn(Creature.SKYBOUND, 50, 78, 0, 60, Mode.WATCH, 70, false) != null);
 		add("sight_daystar", Category.ENTITY, 1, 2, 900, Creature.DAYSTAR, x -> x.world().isDay() && Mc.isOutside(x.player()) && x.spawn(Creature.DAYSTAR, 32, 56, 0, 60, Mode.WATCH, 60, false) != null);
-		add("window_witness", Category.ENTITY, 2, 1.8, 1500, Creature.PALE_WITNESS, x -> atWindow(x, Creature.PALE_WITNESS));
-		add("window_daystar", Category.ENTITY, 2, 1.2, 1500, Creature.DAYSTAR, x -> x.world().isDay() && atWindow(x, Creature.DAYSTAR));
 		add("glimpse_behind", Category.ENTITY, 2, 1.4, 1800, Creature.PALE_WITNESS, x -> {
 			WatcherEntity w = x.spawn(Creature.PALE_WITNESS, 6, 9, 180, 25, Mode.GLIMPSE, 8, false);
 			if (w == null) return false;
@@ -298,7 +315,6 @@ public final class HorrorEvents {
 		});
 		add("sight_choir", Category.ENTITY, 2, 1.5, 1200, Creature.THE_CHOIR, x -> x.spawn(Creature.THE_CHOIR, 30, 46, 0, 60, Mode.GLIMPSE, 25, false) != null);
 		add("hunt_choir", Category.ENTITY, 3, 1.5, 2400, Creature.THE_CHOIR, x -> x.spawn(Creature.THE_CHOIR, 22, 32, 0, 100, Mode.WATCH, 75, true) != null);
-		add("window_tenant", Category.ENTITY, 2, 1.8, 1500, Creature.THE_TENANT, x -> atWindow(x, Creature.THE_TENANT));
 		add("hunt_tenant", Category.ENTITY, 2, 1.8, 1800, Creature.THE_TENANT, x -> x.spawn(Creature.THE_TENANT, 14, 24, 180, 70, Mode.WATCH, 80, false) != null);
 		add("surrounded", Category.ENTITY, 4, 1, 3600, Creature.PALE_WITNESS, x -> {
 			int n = 0;
@@ -306,6 +322,9 @@ public final class HorrorEvents {
 			if (n > 0) x.sound("drone", x.player().getEyePos(), 0.9);
 			return n > 0;
 		});
+		// Straight at you, flat out, and gone at the last step. It never touches you.
+		add("it_rushes", Category.ENTITY, 3, 1.4, 2400, Creature.THE_MAW, x -> x.spawn(Creature.THE_MAW, 18, 28, 0, 40, Mode.RUSH, 9, false) != null);
+		add("tenant_rushes", Category.ENTITY, 3, 1.2, 2400, Creature.THE_TENANT, x -> x.spawn(Creature.THE_TENANT, 16, 26, 0, 40, Mode.RUSH, 9, false) != null);
 		add("shared_sighting", Category.ENTITY, 2, 1.2, 1800, Creature.SKYBOUND, x -> Mc.isOutside(x.player()) && x.spawn(Creature.SKYBOUND, 50, 74, 0, 70, Mode.WATCH, 60, true) != null);
 	}
 
@@ -421,6 +440,31 @@ public final class HorrorEvents {
 		});
 	}
 
+	// ---- on the player's own desktop. Each client decides for itself whether to show any of it. ----------------------
+
+	private static void outside() {
+		add("outside_window", Category.MAJOR, 1, 1.6, 900, null, x -> {
+			x.effect(x.random().nextBoolean() ? "desk_title" : "desk_shiver", 120);
+			return true;
+		});
+		add("outside_figure", Category.MAJOR, 2, 1.8, 1200, null, x -> {
+			x.effect("desk_figure", 70);
+			return true;
+		});
+		add("outside_notes", Category.MAJOR, 2, 1.4, 1500, null, x -> {
+			x.effect("desk_notes", 90);
+			return true;
+		});
+		add("outside_face", Category.MAJOR, 3, 1.2, 1800, null, x -> {
+			x.effect("silence", 1);
+			x.later(50, () -> {
+				x.effect("desk_face", 16);
+				x.sound("scare", x.player().getEyePos(), 0.8);
+			});
+			return true;
+		});
+	}
+
 	// ---- helpers ------------------------------------------------------------------------------------------------
 
 	private static boolean lightsOut(HorrorContext x, int radius, int limit, int seconds) {
@@ -481,23 +525,6 @@ public final class HorrorEvents {
 			if (r.dimension().equals(dim) && d >= min && d <= max) fit.add(r);
 		}
 		return fit.isEmpty() ? null : fit.get(x.random().nextInt(fit.size()));
-	}
-
-	/** Puts a creature on the far side of glass the player can see. */
-	private static boolean atWindow(HorrorContext x, Creature c) {
-		if (Mc.isOutside(x.player()) || !x.director().mayAppear(x.player(), c)) return false;
-		List<BlockPos> glass = Mc.find(x.player(), 12, 4, s -> s.isOf(Blocks.GLASS) || s.isOf(Blocks.GLASS_PANE) || s.isIn(BlockTags.IMPERMEABLE));
-		for (BlockPos g : glass) {
-			Vec3d eye = x.player().getEyePos();
-			Vec3d out = Vec3d.ofCenter(g).subtract(eye).multiply(1, 0, 1);
-			if (out.length() < 2) continue;
-			Vec3d spot = Vec3d.ofCenter(g).add(out.normalize().multiply(2.2));
-			var stand = Mc.standNear(x.world(), new Vec3d(spot.x, x.player().getY(), spot.z), c.height);
-			if (stand.isEmpty() || Math.abs(stand.get().y - x.player().getY()) > 3 || !x.world().isSkyVisible(BlockPos.ofFloored(stand.get()))) continue;
-			if (Math.sqrt(x.player().squaredDistanceTo(stand.get())) < com.doctornowhere.config.DnConfig.get().creature(c).minimumDistanceFromPlayer) continue;
-			return x.director().spawn(x.player(), c, stand.get(), Mode.GLIMPSE, 20 * 40, false) != null;
-		}
-		return false;
 	}
 
 	private static <T extends MobEntity> boolean stare(HorrorContext x, Class<T> type, int least, Runnable start) {

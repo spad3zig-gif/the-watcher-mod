@@ -316,7 +316,7 @@ def paint(name,pal,X,M,G,AO,c,big,mid,fine,is_,gore):
     c=np.where(is_('tooth'),c*np.clip(1.05-.5*np.clip(fine+mid,0,1),.4,1)[:,None],c)
     lamb=.72+.28*np.clip(G@np.array([.25,.85,-.46]),-.4,1)
     c*=(AO**1.05*.88+.12)[:,None]*(lamb*1.12)[:,None]; c=np.where(is_('gum','dark'),c*.9,c)
-    gl=np.zeros((len(X),4)); gm=is_('glow')[:,0]; gl[gm]=(*pal['glow'],255); c[gm]=np.array(pal['glow'])
+    gl=np.zeros((len(X),4)); gm=is_('glow')[:,0]; c[gm]=np.array((7,6,8.))+np.clip(G[gm]@np.array([.3,.8,-.52])-.9,0,1)[:,None]*260 # wet black eyes, never lit
     if name=='daystar':
         cr=np.exp(-(fbm(X,5.5,3)/.05)**2)*(M==MI['ember'])*np.clip(.65+big,0,1); gl[:,:3]=np.where((cr>.12)[:,None],np.array((255,140,50)),gl[:,:3]);gl[:,3]=np.maximum(gl[:,3],cr*235*(cr>.12));c=c*(1-cr[:,None])+cr[:,None]*np.array((255,150,60))
         w=(M==MI['bone']);gl[w]=np.c_[c[w].clip(0,255),np.full(w.sum(),110)]

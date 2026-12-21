@@ -27,7 +27,7 @@ jobs:
       - name: Client tests
         if: always() && steps.build.outcome == 'success'
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick
           (for i in 1 2 3 4; do sleep $((i==1?70:12)); for p in $(pgrep java); do jstack $p >> out/threads.txt 2>/dev/null; done; done) &
           set -o pipefail; xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest 2>&1 | tee out/client-tests.log
       - name: Collect
@@ -36,6 +36,7 @@ jobs:
           J=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-*.jar' | head -40 | while read j; do unzip -l $j 2>/dev/null | grep -q dimension_type/the_end.json && echo $j && break; done); for t in the_end overworld_caves; do unzip -p $J data/minecraft/dimension_type/$t.json > out/ref_$t.json || true; done; unzip -p $J data/minecraft/worldgen/biome/the_void.json > out/ref_void.json || true
           cp build/libs/*.jar out/ 2>/dev/null || true
           find build run -name '*.png' -path '*screenshots*' -exec cp {} out/ \; 2>/dev/null || true
+          find build run -name 'root_*.png' -exec cp {} out/ \; 2>/dev/null || true
           find build run -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()

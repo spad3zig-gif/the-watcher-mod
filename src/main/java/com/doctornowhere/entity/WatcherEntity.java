@@ -25,8 +25,8 @@ import java.util.UUID;
 
 /** All five creatures. The {@link Creature} decides how it behaves; the {@link Mode} is what the director asked it to do. */
 public class WatcherEntity extends PathAwareEntity {
-	/** WATCH: signature behaviour. GLIMPSE: gone almost at once. STALK: closes in while unseen. HUNT: attacks. */
-	public enum Mode { WATCH, GLIMPSE, STALK, HUNT }
+	/** WATCH: signature behaviour. GLIMPSE: gone almost at once. STALK: closes in while unseen. HUNT: attacks. PEER: at a window. RUSH: charges, but only to frighten. */
+	public enum Mode { WATCH, GLIMPSE, STALK, HUNT, PEER, RUSH }
 
 	public static final int VANISH_TICKS = 14;
 	private static final TrackedData<Boolean> VANISHING = DataTracker.registerData(WatcherEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -46,6 +46,11 @@ public class WatcherEntity extends PathAwareEntity {
 	private int speakCooldown;
 	private int screamTimer = 60;
 	private boolean held;
+	private net.minecraft.util.math.BlockPos glass;
+	private net.minecraft.util.math.Direction side;
+	private int moreWindows;
+	private int patience;
+	private boolean startled;
 
 	// Client only: 0 = invisible, 1 = solid.
 	private float fade;
@@ -80,6 +85,17 @@ public class WatcherEntity extends PathAwareEntity {
 
 	public boolean isVanishing() {
 		return dataTracker.get(VANISHING);
+	}
+
+	/** Puts its face to a window. It hangs there, so any floor will do, and nothing it touches moves. */
+	public void lookThrough(net.minecraft.util.math.BlockPos glass, net.minecraft.util.math.Direction side, int moreWindows) {
+		this.glass = glass;
+		this.side = side;
+		this.moreWindows = moreWindows;
+		patience = 24 + random.nextInt(40);
+		noClip = true;
+		setNoGravity(true);
+		applyYaw(side.getOpposite().getPositiveHorizontalDegrees());
 	}
 
 	/** Used by the automated tests: stand still and be looked at. */
@@ -174,9 +190,18 @@ public class WatcherEntity extends PathAwareEntity {
 		if (speakTimer > 0 && --speakTimer == 0) dataTracker.set(SPEAKING, false);
 		double distance = distanceTo(target);
 		boolean seen = Mc.isLookingAt(target, this, 0.80);
+		if (mode == Mode.PEER) {
+			noClip = true;
+			setVelocity(Vec3d.ZERO);
+		}
 		if (held) return;
 		stared = seen ? stared + 1 : Math.max(0, stared - 2);
-		if (mode != Mode.GLIMPSE && age > 50 && canSpeak() && random.nextInt(mode == Mode.HUNT ? 110 : 260) == 0) {
+		if (seen && !startled && distance < 26) {
+			startled = true; // the first time you notice it
+			sound(target, "beat", 1F);
+			if (mode != Mode.GLIMPSE && distance < 14) sound(target, "drone", 0.45F);
+		}
+		if (mode != Mode.GLIMPSE && mode != Mode.PEER && mode != Mode.RUSH && age > 50 && canSpeak() && random.nextInt(mode == Mode.HUNT ? 110 : 260) == 0) {
 			Voices.speak(this, target, mode == Mode.HUNT ? "hunt" + (1 + random.nextInt(2)) : "idle" + (1 + random.nextInt(4)));
 		}
 
@@ -187,6 +212,14 @@ public class WatcherEntity extends PathAwareEntity {
 		}
 		if (mode == Mode.HUNT) {
 			hunt(world, target, distance);
+			return;
+		}
+		if (mode == Mode.PEER) {
+			peer(world, target, distance, seen);
+			return;
+		}
+		if (mode == Mode.RUSH) {
+			rush(target, distance);
 			return;
 		}
 		switch (creature) {
@@ -209,6 +242,49 @@ public class WatcherEntity extends PathAwareEntity {
 			return null;
 		}
 		return world.getPlayerByUuid(targetId) instanceof ServerPlayerEntity p && p.isAlive() && !p.isSpectator() ? p : null;
+	}
+
+	/** Watches through the glass, taps until you turn round, lets you look for a second or two, then goes to another window. */
+	private void peer(ServerWorld world, ServerPlayerEntity target, double distance, boolean seen) {
+		if (glass == null || !com.doctornowhere.world.Homes.isGlass(world.getBlockState(glass))) {
+			leave(target, "vanish");
+			return;
+		}
+		lookAt(target);
+		Vec3d pane = Vec3d.ofCenter(glass);
+		if (Math.sqrt(target.squaredDistanceTo(pane)) < 1.9 && random.nextInt(8) == 0) {
+			scare(target); // you went right up to it
+			leave(target, "sting");
+			return;
+		}
+		if (stared == 0 && age % 110 == 70) Net.sound(target, "glass_tap", pane, 0.9F, 1F);
+		if (stared == 0 && age % 330 == 200 && canSpeak()) Voices.speak(this, target, "window" + (1 + random.nextInt(2)));
+		if (stared > patience) {
+			HorrorDirector.get().onEncounterEnd(target, this);
+			com.doctornowhere.event.HomeEvents.leftWindow(target, this, glass, side, moreWindows);
+			sound(target, "crawl", 0.7F);
+			vanish();
+		}
+	}
+
+	/** Harmless. It stops existing one step before it reaches you. */
+	private void rush(ServerPlayerEntity target, double distance) {
+		lookAt(target);
+		dataTracker.set(HUNTING, true);
+		if (age == 2) sound(target, creature.sound, 1.2F);
+		if (age % 3 == 0) getNavigation().startMovingTo(target, 1.9);
+		if (distance < 3) {
+			scare(target);
+			leave(target, "vanish");
+		}
+	}
+
+	private void scare(ServerPlayerEntity target) {
+		String face = switch (creature) {
+			case THE_MAW, THE_CHOIR, THE_TENANT -> creature.id;
+			default -> "pale_witness";
+		};
+		Net.effect(target, "scare_" + face, 18);
 	}
 
 	/** Perfectly still while watched. If stalking, it is closer every time you look back. */
@@ -355,6 +431,7 @@ public class WatcherEntity extends PathAwareEntity {
 			return;
 		}
 		lookAt(target);
+		if (creature == Creature.THE_MAW && age % 9 == 0) com.doctornowhere.event.Gore.track(world, target, getBlockPos());
 		if (age % 6 == 0) getNavigation().startMovingTo(target, creature == Creature.THE_MAW ? 1.45 : 1.25);
 		if (age % 60 == 10) sound(target, creature.sound, 1.0F);
 		if (creature == Creature.THE_MAW && isOnGround() && distance > 3.5 && distance < 8 && attackCooldown == 0 && random.nextInt(12) == 0) {
@@ -374,8 +451,10 @@ public class WatcherEntity extends PathAwareEntity {
 		if (!target.damage(world, getDamageSources().mobAttack(this), (float) (damage * aggression))) return false;
 		sound(target, "sting", 1.0F);
 		sound(target, "gore", 1.0F);
-		com.doctornowhere.event.Gore.burst(world, target, 60);
-		if (DnConfig.get().environment.bloodLikeEffects) Net.effect(target, "blood", 160);
+		com.doctornowhere.event.Gore.burst(world, target, 130);
+		HorrorDirector.get().wounded(target);
+		if (DnConfig.get().environment.bloodLikeEffects) Net.effect(target, "blood", 220);
+		if (!target.isAlive() || random.nextInt(3) == 0) scare(target);
 		Net.effect(target, "static", 25);
 		if (++hits >= enough) vanish();
 		return true;

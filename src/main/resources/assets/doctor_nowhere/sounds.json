@@ -1512,5 +1512,219 @@
     "attenuation_distance": 32
    }
   ]
+ },
+ "voice.pale_witness.window1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_window1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.window2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_window2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.window1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_window1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.window2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_window2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.window1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_window1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.window2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_window2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.skybound.window1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_window1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.skybound.window2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_window2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.window1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_window1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.window2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_window2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.window1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_window1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.window2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_window2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.window1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_window1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.window2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_window2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.window1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_window1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.window2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_window2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "glass_tap": {
+  "subtitle": "subtitles.doctor_nowhere.glass_tap",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:glass_tap1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "doctor_nowhere:glass_tap2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "scratch": {
+  "subtitle": "subtitles.doctor_nowhere.scratch",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:scratch1",
+    "attenuation_distance": 28
+   },
+   {
+    "name": "doctor_nowhere:scratch2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "beat": {
+  "subtitle": "subtitles.doctor_nowhere.beat",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:beat",
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "scare": {
+  "subtitle": "subtitles.doctor_nowhere.scare",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:scare",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "dread": {
+  "subtitle": "subtitles.doctor_nowhere.dread",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:dread1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "doctor_nowhere:dread2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "doctor_nowhere:dread3",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "crawl": {
+  "subtitle": "subtitles.doctor_nowhere.crawl",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:crawl",
+    "attenuation_distance": 28
+   }
+  ]
  }
 }

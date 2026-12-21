@@ -35,6 +35,9 @@ public final class DoctorNowhereMod implements ModInitializer {
 		ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> HorrorDirector.get().save());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> HorrorDirector.get().shutdown());
 		ServerTickEvents.END_SERVER_TICK.register(server -> HorrorDirector.get().tick(server));
+		net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents.START_SLEEPING.register((entity, pos) -> {
+			if (entity instanceof net.minecraft.server.network.ServerPlayerEntity p) HorrorDirector.get().onSleep(p);
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> HorrorDirector.get().onDisconnect(handler.player));
 		ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> HorrorDirector.get().heard(sender, message.getSignedContent()));
 		LOGGER.info("The Watcher is awake. {} events, {} creatures.", com.doctornowhere.event.HorrorEvents.ALL.size(), com.doctornowhere.entity.Creature.values().length);
