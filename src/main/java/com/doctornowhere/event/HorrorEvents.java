@@ -445,19 +445,19 @@ public final class HorrorEvents {
 	private static void outside() {
 		// Not outside the game: outside this world. It closes again if nobody walks in.
 		add("rift_opens", Category.MAJOR, 1, 1.5, 1500, null, x -> x.director().rifts().open(x));
-		add("outside_window", Category.MAJOR, 1, 1.6, 900, null, x -> {
+		add("outside_window", Category.MAJOR, 0, 3.2, 300, null, x -> {
 			x.effect(x.random().nextBoolean() ? "desk_title" : "desk_shiver", 120);
 			return true;
 		});
-		add("outside_figure", Category.MAJOR, 2, 1.8, 1200, null, x -> {
+		add("outside_figure", Category.MAJOR, 1, 3.4, 420, null, x -> {
 			x.effect("desk_figure", 70);
 			return true;
 		});
-		add("outside_notes", Category.MAJOR, 2, 1.4, 1500, null, x -> {
+		add("outside_notes", Category.MAJOR, 1, 2.8, 480, null, x -> {
 			x.effect("desk_notes", 90);
 			return true;
 		});
-		add("outside_face", Category.MAJOR, 3, 1.2, 1800, null, x -> {
+		add("outside_face", Category.MAJOR, 2, 2.2, 600, null, x -> {
 			x.effect("silence", 1);
 			x.later(50, () -> {
 				x.effect("desk_face", 16);

@@ -166,6 +166,17 @@ public final class HorrorDirector {
 			return; // a story in progress keeps the stage to itself
 		}
 		if (!cfg.progression.enableRandomEvents) return;
+		// Things outside the game window run on a clock of their own: every few minutes, on top of everything else.
+		if (cfg.outsideGame.enabled && cfg.outsideGame.frequency > 0) {
+			if (d.nextOutsideSeconds < 0) d.nextOutsideSeconds = (80 + p.getRandom().nextInt(160)) * STAGE_PACING[d.stage()];
+			d.nextOutsideSeconds -= speed * cfg.outsideGame.frequency;
+			if (d.nextOutsideSeconds <= 0) {
+				d.nextOutsideSeconds = -1;
+				List<HorrorEvent> pool = new ArrayList<>();
+				for (HorrorEvent e : HorrorEvents.ALL.values()) if (e.id().startsWith("outside_") && weight(e, cfg, d.stage()) > 0) pool.add(e);
+				if (!pool.isEmpty()) run(p, pool.get(p.getRandom().nextInt(pool.size())));
+			}
+		}
 		// Being at home after dark has a clock of its own, on top of everything else.
 		if (cfg.home.enabled && cfg.home.frequency > 0 && Mc.world(p).isNight() && !p.isSleeping() && HomeEvents.home(new HorrorContext(this, p, d)) != null) {
 			if (d.nextHomeSeconds < 0) d.nextHomeSeconds = (100 + p.getRandom().nextInt(200)) * STAGE_PACING[d.stage()];

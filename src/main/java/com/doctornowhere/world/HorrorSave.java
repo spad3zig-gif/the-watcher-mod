@@ -43,6 +43,7 @@ public final class HorrorSave {
 		/** Places this player seems to live. */
 		public List<Home> homes = new ArrayList<>();
 		public double nextHomeSeconds = -1;
+		public double nextOutsideSeconds = -1;
 		/** Where to put somebody back after a rift. */
 		public String returnDimension;
 		public double returnX, returnY, returnZ;

@@ -31,7 +31,7 @@ public final class Desktop {
 	private static final String[] TITLES = {"Minecraft - it is in the room with you", "Minecraft - do not turn around", "Minecraft - 2 players", "Minecraft - who is sitting next to you?"};
 	private static final String[] FIGURES = {"pale_witness", "the_remnant", "the_tenant"};
 	private static final String[] FACES = {"pale_witness", "the_choir", "the_tenant", "the_maw"};
-	private static final int REST = 20 * 20;
+	private static final int REST = 20 * 8;
 	private static final Random RANDOM = new Random();
 
 	private static final class Pane {

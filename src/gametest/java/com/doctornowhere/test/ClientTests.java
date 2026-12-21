@@ -380,6 +380,7 @@ public class ClientTests implements FabricClientGameTest {
 			context.waitTicks(30);
 
 			// Hitting one hurts it and makes it angry; it takes several hits to be rid of it.
+			net.minecraft.world.GameMode mode = game.getServer().computeOnServer(s -> player(s).interactionManager.getGameMode());
 			game.getServer().runOnServer(s -> {
 				ServerPlayerEntity p = player(s);
 				p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
@@ -399,7 +400,7 @@ public class ClientTests implements FabricClientGameTest {
 			}
 			System.out.println("[watcher-test] the tenant took " + swings + " hits");
 			check(swings > 3 && swings <= 14, "it should take several hits, and then be gone");
-			game.getServer().runOnServer(s -> player(s).changeGameMode(net.minecraft.world.GameMode.CREATIVE));
+			game.getServer().runOnServer(s -> player(s).changeGameMode(mode));
 			context.waitTicks(30);
 			// The world must be byte-for-byte what it was, whatever the player was shown.
 			game.getServer().runOnServer(s -> {
