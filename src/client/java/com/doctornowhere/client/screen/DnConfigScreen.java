@@ -1,0 +1,136 @@
+package com.doctornowhere.client.screen;
+
+import com.doctornowhere.config.DnConfig;
+import com.doctornowhere.entity.Creature;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
+
+/** Edits this computer's doctor_nowhere.json. Click a setting to step through its values; changes apply at once. */
+public class DnConfigScreen extends Screen {
+	private record Row(Supplier<String> label, Runnable click) {}
+
+	private static final double[] SPEEDS = {0.25, 0.5, 1, 1.5, 2, 3, 5};
+	private static final double[] RATES = {0, 0.5, 1, 1.5, 2, 3};
+	private final Screen parent;
+	private int page;
+
+	public DnConfigScreen(Screen parent) {
+		super(Text.translatable("screen.doctor_nowhere.config"));
+		this.parent = parent;
+	}
+
+	private List<List<Row>> pages() {
+		DnConfig c = DnConfig.get();
+		List<List<Row>> pages = new ArrayList<>();
+		pages.add(List.of(
+				number("Slow-burn speed", SPEEDS, "x", () -> c.progression.slowBurnSpeed, v -> c.progression.slowBurnSpeed = v),
+				number("Corruption speed", RATES, "x", () -> c.progression.corruptionSpeed, v -> c.progression.corruptionSpeed = v),
+				number("Shortest event gap", new double[]{30, 60, 150, 300, 600}, "s", () -> c.progression.minimumEventDelaySeconds, v -> {
+					c.progression.minimumEventDelaySeconds = (int) v;
+					c.progression.maximumEventDelaySeconds = Math.max((int) v, c.progression.maximumEventDelaySeconds);
+				}),
+				number("Longest event gap", new double[]{120, 300, 540, 900, 1800}, "s", () -> c.progression.maximumEventDelaySeconds, v -> c.progression.maximumEventDelaySeconds = Math.max((int) v, c.progression.minimumEventDelaySeconds)),
+				number("Major events", RATES, "x", () -> c.progression.majorEventFrequency, v -> c.progression.majorEventFrequency = v),
+				number("Creature sightings", RATES, "x", () -> c.progression.entitySpawnFrequency, v -> c.progression.entitySpawnFrequency = v),
+				number("Environment events", RATES, "x", () -> c.environment.frequency, v -> c.environment.frequency = v),
+				toggle("Random events", () -> c.progression.enableRandomEvents, v -> c.progression.enableRandomEvents = v),
+				toggle("Story events", () -> c.progression.enableStoryEvents, v -> c.progression.enableStoryEvents = v),
+				toggle("Environmental details", () -> c.environment.disturbingDetails, v -> c.environment.disturbingDetails = v),
+				toggle("Blood-like trails", () -> c.environment.bloodLikeEffects, v -> c.environment.bloodLikeEffects = v),
+				toggle("Unexplained sounds", () -> c.environment.disturbingAudio, v -> c.environment.disturbingAudio = v),
+				toggle("Strange messages", () -> c.chat.enableStrangeMessages, v -> c.chat.enableStrangeMessages = v),
+				toggle("System-style messages", () -> c.chat.enableSystemStyleMessages, v -> c.chat.enableSystemStyleMessages = v)));
+		for (Creature k : Creature.values()) {
+			DnConfig.CreatureSettings s = c.creature(k);
+			pages.add(List.of(
+					toggle(k.displayName, () -> s.enabled, v -> s.enabled = v),
+					number("Frequency", RATES, "x", () -> s.spawnFrequency, v -> s.spawnFrequency = v),
+					number("Aggression", new double[]{0, 0.5, 1, 2, 3}, "x", () -> s.aggression, v -> s.aggression = v),
+					number("Closest distance", new double[]{4, 6, 10, 16, 24}, " blocks", () -> s.minimumDistanceFromPlayer, v -> s.minimumDistanceFromPlayer = (int) v),
+					number("Max per session", new double[]{0, 5, 10, 20, 40, 100}, "", () -> s.maxAppearancesPerSession, v -> s.maxAppearancesPerSession = (int) v),
+					toggle("Talks in chat", () -> s.chatCommunication, v -> s.chatCommunication = v),
+					toggle("Environmental events", () -> s.environmentalEvents, v -> s.environmentalEvents = v),
+					toggle("Major events", () -> s.majorEvents, v -> s.majorEvents = v)));
+		}
+		pages.add(List.of(
+				toggle("Disable visual distortion", () -> c.accessibility.disableVisualDistortion, v -> c.accessibility.disableVisualDistortion = v),
+				toggle("Disable flashing", () -> c.accessibility.disableFlashing, v -> c.accessibility.disableFlashing = v),
+				toggle("Quieter horror sounds", () -> c.accessibility.reduceDisturbingAudio, v -> c.accessibility.reduceDisturbingAudio = v),
+				toggle("Fewer particles", () -> c.accessibility.reduceParticles, v -> c.accessibility.reduceParticles = v)));
+		return pages;
+	}
+
+	private String heading() {
+		if (page == 0) return "Pacing and events";
+		Creature[] all = Creature.values();
+		return page <= all.length ? all[page - 1].displayName : "Accessibility";
+	}
+
+	private static Row toggle(String name, BooleanSupplier get, Consumer<Boolean> set) {
+		return new Row(() -> name + ": " + (get.getAsBoolean() ? "On" : "Off"), () -> set.accept(!get.getAsBoolean()));
+	}
+
+	private static Row number(String name, double[] steps, String unit, DoubleSupplier get, DoubleConsumer set) {
+		return new Row(() -> {
+			double v = get.getAsDouble();
+			return name + ": " + (v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.2f", v)) + unit;
+		}, () -> {
+			for (double s : steps) {
+				if (s > get.getAsDouble() + 1e-6) {
+					set.accept(s);
+					return;
+				}
+			}
+			set.accept(steps[0]);
+		});
+	}
+
+	@Override
+	protected void init() {
+		List<List<Row>> pages = pages();
+		List<Row> rows = pages.get(page);
+		int w = Math.min(180, width / 2 - 12);
+		for (int i = 0; i < rows.size(); i++) {
+			Row r = rows.get(i);
+			int x = i % 2 == 0 ? width / 2 - w - 4 : width / 2 + 4;
+			addDrawableChild(ButtonWidget.builder(Text.literal(r.label.get()), b -> {
+				r.click.run();
+				clearAndInit(); // some settings push others along, so relabel everything
+			}).dimensions(x, 42 + (i / 2) * 22, w, 20).build());
+		}
+		int y = height - 26;
+		addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> turn(-1, pages.size())).dimensions(width / 2 - 104, y, 40, 20).build());
+		addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"), b -> close()).dimensions(width / 2 - 60, y, 120, 20).build());
+		addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> turn(1, pages.size())).dimensions(width / 2 + 64, y, 40, 20).build());
+	}
+
+	private void turn(int by, int count) {
+		page = Math.floorMod(page + by, count);
+		clearAndInit();
+	}
+
+	@Override
+	public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+		super.render(context, mouseX, mouseY, deltaTicks);
+		context.drawCenteredTextWithShadow(textRenderer, title.getString() + " - " + heading(), width / 2, 10, 0xFFFFFFFF);
+		boolean remote = client != null && client.world != null && !client.isInSingleplayer();
+		if (remote) context.drawCenteredTextWithShadow(textRenderer, "On this server only the Accessibility page affects you.", width / 2, 24, 0xFFFFAA55);
+	}
+
+	@Override
+	public void close() {
+		DnConfig.save();
+		if (client != null) client.setScreen(parent);
+	}
+}

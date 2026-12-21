@@ -1,0 +1,13 @@
+{
+  "entity_id": "doctor_nowhere:skybound",
+  "display_name": "The Skybound",
+  "concept": "A towering forest silhouette with impossible proportions, usually seen between distant trees.",
+  "model_file": "skybound.bbmodel",
+  "texture_file": "skybound.png",
+  "implementation_status": "asset prototype; requires Fabric entity registration, renderer, AI, and animation implementation",
+  "suggested_tags": [
+    "horror",
+    "slow_burn",
+    "original_entity"
+  ]
+}

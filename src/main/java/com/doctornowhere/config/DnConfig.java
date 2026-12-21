@@ -1,0 +1,148 @@
+package com.doctornowhere.config;
+
+import com.doctornowhere.DoctorNowhereMod;
+import com.doctornowhere.entity.Creature;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** config/doctor_nowhere.json. Read live everywhere, so /dn reload and the in-game screen apply at once. */
+public final class DnConfig {
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static DnConfig instance = new DnConfig().sanitize();
+
+	public Progression progression = new Progression();
+	public Map<String, CreatureSettings> creatures = new LinkedHashMap<>();
+	public Environment environment = new Environment();
+	public Chat chat = new Chat();
+	public Accessibility accessibility = new Accessibility();
+
+	public static final class Progression {
+		/** 0.25 extremely slow, 0.5 slow, 1 default, 1.5 faster, 2 aggressive, 3 very aggressive, 5 extremely fast. */
+		public double slowBurnSpeed = 1.0;
+		public int minimumEventDelaySeconds = 150;
+		public int maximumEventDelaySeconds = 540;
+		public double majorEventFrequency = 1.0;
+		public double entitySpawnFrequency = 1.0;
+		public double corruptionSpeed = 1.0;
+		public boolean enableRandomEvents = true;
+		public boolean enableStoryEvents = true;
+	}
+
+	public static final class CreatureSettings {
+		public boolean enabled = true;
+		public double spawnFrequency = 1.0;
+		/** 0 = never attacks, 1 = default, 2 = double damage. */
+		public double aggression = 1.0;
+		public int maxAppearancesPerSession = 40;
+		public int minimumDistanceFromPlayer = 6;
+		public boolean chatCommunication = true;
+		public boolean environmentalEvents = true;
+		public boolean majorEvents = true;
+	}
+
+	public static final class Environment {
+		public double frequency = 1.0;
+		public boolean disturbingDetails = true;
+		public boolean bloodLikeEffects = true;
+		public boolean disturbingAudio = true;
+	}
+
+	public static final class Chat {
+		public boolean enableStrangeMessages = true;
+		public boolean enableSystemStyleMessages = true;
+	}
+
+	/** Applied on each player's own client. */
+	public static final class Accessibility {
+		public boolean disableVisualDistortion = false;
+		public boolean disableFlashing = false;
+		public boolean reduceDisturbingAudio = false;
+		public boolean reduceParticles = false;
+	}
+
+	public static DnConfig get() {
+		return instance;
+	}
+
+	public CreatureSettings creature(Creature c) {
+		return creatures.computeIfAbsent(c.id, k -> new CreatureSettings());
+	}
+
+	private static Path path() {
+		return FabricLoader.getInstance().getConfigDir().resolve("doctor_nowhere.json");
+	}
+
+	/** @return true if the file was read (or freshly created), false if it was unreadable and the old settings were kept. */
+	public static boolean load() {
+		Path p = path();
+		if (Files.exists(p)) {
+			try {
+				instance = parse(Files.readString(p));
+			} catch (IOException | JsonParseException e) {
+				DoctorNowhereMod.LOGGER.error("Could not read {}; keeping the current settings", p, e);
+				return false;
+			}
+		}
+		save();
+		return true;
+	}
+
+	public static DnConfig parse(String json) {
+		DnConfig read = GSON.fromJson(json, DnConfig.class);
+		return (read == null ? new DnConfig() : read).sanitize();
+	}
+
+	public String toJson() {
+		return GSON.toJson(this);
+	}
+
+	public static void save() {
+		Path p = path();
+		try {
+			Files.createDirectories(p.getParent());
+			Path tmp = p.resolveSibling(p.getFileName() + ".tmp");
+			Files.writeString(tmp, instance.toJson());
+			Files.move(tmp, p, StandardCopyOption.REPLACE_EXISTING);
+		} catch (IOException e) {
+			DoctorNowhereMod.LOGGER.error("Could not write {}", p, e);
+		}
+	}
+
+	private DnConfig sanitize() {
+		if (progression == null) progression = new Progression();
+		if (environment == null) environment = new Environment();
+		if (chat == null) chat = new Chat();
+		if (accessibility == null) accessibility = new Accessibility();
+		if (creatures == null) creatures = new LinkedHashMap<>();
+		creatures.values().removeIf(java.util.Objects::isNull);
+		for (Creature c : Creature.values()) {
+			CreatureSettings s = creature(c);
+			s.spawnFrequency = clamp(s.spawnFrequency, 0, 10);
+			s.aggression = clamp(s.aggression, 0, 5);
+			s.maxAppearancesPerSession = Math.max(0, s.maxAppearancesPerSession);
+			s.minimumDistanceFromPlayer = (int) clamp(s.minimumDistanceFromPlayer, 2, 64);
+		}
+		Progression g = progression;
+		g.slowBurnSpeed = clamp(g.slowBurnSpeed, 0.05, 10);
+		g.minimumEventDelaySeconds = Math.max(5, g.minimumEventDelaySeconds);
+		g.maximumEventDelaySeconds = Math.max(g.minimumEventDelaySeconds, g.maximumEventDelaySeconds);
+		g.majorEventFrequency = clamp(g.majorEventFrequency, 0, 10);
+		g.entitySpawnFrequency = clamp(g.entitySpawnFrequency, 0, 10);
+		g.corruptionSpeed = clamp(g.corruptionSpeed, 0, 20);
+		environment.frequency = clamp(environment.frequency, 0, 10);
+		return this;
+	}
+
+	private static double clamp(double v, double lo, double hi) {
+		return Double.isNaN(v) ? lo : Math.max(lo, Math.min(hi, v));
+	}
+}

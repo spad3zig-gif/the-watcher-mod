@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "doctor_nowhere",
+  "version": "${version}",
+  "name": "The Watcher",
+  "description": "Slow-burn psychological horror. Something is wrong with this world, and it has noticed you. Original creatures and sounds; an unofficial project not affiliated with any creator.",
+  "authors": ["Andres"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/doctor_nowhere/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.doctornowhere.DoctorNowhereMod"],
+    "client": ["com.doctornowhere.client.DoctorNowhereClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

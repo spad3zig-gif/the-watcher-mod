@@ -1,0 +1,13 @@
+{
+  "entity_id": "doctor_nowhere:the_remnant",
+  "display_name": "The Remnant",
+  "concept": "A humanlike shadow that seems to occupy rooms the player has already visited.",
+  "model_file": "the_remnant.bbmodel",
+  "texture_file": "the_remnant.png",
+  "implementation_status": "asset prototype; requires Fabric entity registration, renderer, AI, and animation implementation",
+  "suggested_tags": [
+    "horror",
+    "slow_burn",
+    "original_entity"
+  ]
+}

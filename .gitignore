@@ -1,0 +1,6 @@
+build/
+.gradle/
+run/
+bin/
+.idea/
+__pycache__/

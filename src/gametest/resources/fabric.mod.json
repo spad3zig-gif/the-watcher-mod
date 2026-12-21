@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "doctor_nowhere_test",
+  "version": "1.0.0",
+  "name": "The Watcher tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["com.doctornowhere.test.ServerTests"],
+    "fabric-client-gametest": ["com.doctornowhere.test.ClientTests"]
+  },
+  "depends": { "doctor_nowhere": "*" }
+}

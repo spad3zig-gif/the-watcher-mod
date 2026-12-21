@@ -1,0 +1,13 @@
+{
+  "entity_id": "doctor_nowhere:daystar",
+  "display_name": "The Daystar",
+  "concept": "A thin, unnerving figure associated with harsh daylight, long shadows, and silent open spaces.",
+  "model_file": "daystar.bbmodel",
+  "texture_file": "daystar.png",
+  "implementation_status": "asset prototype; requires Fabric entity registration, renderer, AI, and animation implementation",
+  "suggested_tags": [
+    "horror",
+    "slow_burn",
+    "original_entity"
+  ]
+}

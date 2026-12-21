@@ -1,0 +1,21 @@
+{
+  "format": "original_animation_spec_v1",
+  "entity": "the_remnant",
+  "animations": [
+    {
+      "name": "idle",
+      "loop": true,
+      "description": "Subtle irregular breathing or body sway; keep movement minimal."
+    },
+    {
+      "name": "appear",
+      "loop": false,
+      "description": "Slow reveal from darkness or distant fog."
+    },
+    {
+      "name": "vanish",
+      "loop": false,
+      "description": "Brief visual distortion followed by disappearance."
+    }
+  ]
+}

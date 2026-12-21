@@ -1,0 +1,13 @@
+{
+  "entity_id": "doctor_nowhere:pale_witness",
+  "display_name": "The Pale Witness",
+  "concept": "A distant, unnaturally tall observer with elongated limbs and a blank, unsettling face.",
+  "model_file": "pale_witness.bbmodel",
+  "texture_file": "pale_witness.png",
+  "implementation_status": "asset prototype; requires Fabric entity registration, renderer, AI, and animation implementation",
+  "suggested_tags": [
+    "horror",
+    "slow_burn",
+    "original_entity"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "entity_id": "doctor_nowhere:hollow_swarm",
+  "display_name": "The Hollow Swarm",
+  "concept": "A large, spindly insectoid presence associated with dead crops and abandoned farms.",
+  "model_file": "hollow_swarm.bbmodel",
+  "texture_file": "hollow_swarm.png",
+  "implementation_status": "asset prototype; requires Fabric entity registration, renderer, AI, and animation implementation",
+  "suggested_tags": [
+    "horror",
+    "slow_burn",
+    "original_entity"
+  ]
+}

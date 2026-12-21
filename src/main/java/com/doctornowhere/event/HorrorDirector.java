@@ -1,0 +1,352 @@
+package com.doctornowhere.event;
+
+import com.doctornowhere.DoctorNowhereMod;
+import com.doctornowhere.config.DnConfig;
+import com.doctornowhere.entity.Creature;
+import com.doctornowhere.entity.ModEntities;
+import com.doctornowhere.entity.WatcherEntity;
+import com.doctornowhere.network.Net;
+import com.doctornowhere.util.Mc;
+import com.doctornowhere.world.HorrorSave;
+import com.doctornowhere.world.Illusions;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.WorldSavePath;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Decides what happens, to whom, and when. Server side only. */
+public final class HorrorDirector {
+	/** Multiplies the wait between events: long silences early on, tighter later. */
+	static final double[] STAGE_PACING = {2.6, 1.5, 1.0, 0.8, 0.6};
+	private static final double CORRUPTION_PER_SECOND = 0.15 / 60; // about an hour of ordinary play before stage 1
+	private static HorrorDirector instance = new HorrorDirector();
+
+	private record Task(UUID player, int runAt, Runnable action) {}
+
+	private HorrorSave save = new HorrorSave();
+	private Path file;
+	private MinecraftServer server;
+	private final Illusions illusions = new Illusions();
+	private final List<Task> tasks = new ArrayList<>();
+	private final List<WatcherEntity> watchers = new ArrayList<>();
+	private final Map<UUID, Map<Creature, Integer>> appearances = new HashMap<>();
+	private final Map<UUID, Integer> indoors = new HashMap<>();
+
+	private HorrorDirector() {}
+
+	public static HorrorDirector get() {
+		return instance;
+	}
+
+	public static void start(MinecraftServer server) {
+		HorrorDirector d = new HorrorDirector();
+		d.server = server;
+		d.file = server.getSavePath(WorldSavePath.ROOT).resolve("doctor_nowhere.json");
+		d.save = HorrorSave.load(d.file);
+		instance = d;
+	}
+
+	public void save() {
+		if (file != null) save.write(file);
+	}
+
+	public void shutdown() {
+		watchers.forEach(WatcherEntity::discard);
+		watchers.clear();
+		tasks.clear();
+		save();
+	}
+
+	public void onDisconnect(ServerPlayerEntity p) {
+		UUID id = p.getUuid();
+		tasks.removeIf(t -> t.player.equals(id));
+		illusions.forget(id);
+		watchers.removeIf(w -> {
+			if (id.equals(w.onlyVisibleTo())) w.discard();
+			return w.isRemoved();
+		});
+		appearances.remove(id);
+		indoors.remove(id);
+	}
+
+	public Illusions illusions() {
+		return illusions;
+	}
+
+	public HorrorSave data() {
+		return save;
+	}
+
+	public HorrorSave.PlayerData data(ServerPlayerEntity p) {
+		HorrorSave.PlayerData d = save.player(p.getUuid());
+		d.name = p.getGameProfile().name();
+		return d;
+	}
+
+	public List<WatcherEntity> watchers() {
+		watchers.removeIf(WatcherEntity::isRemoved);
+		return watchers;
+	}
+
+	public int pendingTasks() {
+		return tasks.size();
+	}
+
+	public void later(UUID player, int ticks, Runnable action) {
+		tasks.add(new Task(player, server.getTicks() + ticks, action));
+	}
+
+	// ---- ticking -------------------------------------------------------------------------------------------------
+
+	public void tick(MinecraftServer s) {
+		if (server != s) return;
+		int now = s.getTicks();
+		if (!tasks.isEmpty()) {
+			List<Task> due = new ArrayList<>();
+			tasks.removeIf(t -> t.runAt <= now && due.add(t));
+			for (Task t : due) {
+				try {
+					t.action.run();
+				} catch (RuntimeException e) {
+					DoctorNowhereMod.LOGGER.error("A scheduled horror step failed and was skipped", e);
+				}
+			}
+		}
+		if (now % 20 != 0) return;
+		illusions.tick(s);
+		watchers.removeIf(WatcherEntity::isRemoved);
+		for (ServerPlayerEntity p : List.copyOf(s.getPlayerManager().getPlayerList())) {
+			if (p.isAlive() && !p.isSpectator()) second(p, now);
+		}
+	}
+
+	private void second(ServerPlayerEntity p, int now) {
+		HorrorSave.PlayerData d = data(p);
+		if (d.safe) return;
+		DnConfig cfg = DnConfig.get();
+		double speed = cfg.progression.slowBurnSpeed;
+		d.secondsPlayed++;
+		d.addCorruption(corruptionPerSecond(cfg, Mc.world(p).isNight(), p.getY() < 0));
+		explore(p, d, cfg);
+		d.cooldowns.replaceAll((k, v) -> v - speed);
+		d.cooldowns.values().removeIf(v -> v <= 0);
+
+		if (d.chain != null) {
+			if (cfg.progression.enableStoryEvents) advanceChain(p, d, speed);
+			return; // a story in progress keeps the stage to itself
+		}
+		if (!cfg.progression.enableRandomEvents) return;
+		if (d.nextEventSeconds < 0) d.nextEventSeconds = nextDelay(cfg, d.stage(), p.getRandom().nextDouble());
+		d.nextEventSeconds -= speed;
+		if (d.nextEventSeconds <= 0) {
+			boolean ran = runRandom(p, d);
+			d.nextEventSeconds = ran ? nextDelay(cfg, d.stage(), p.getRandom().nextDouble()) : 30;
+		}
+	}
+
+	public static double corruptionPerSecond(DnConfig cfg, boolean night, boolean deep) {
+		return CORRUPTION_PER_SECOND * cfg.progression.slowBurnSpeed * cfg.progression.corruptionSpeed * (night ? 1.3 : 1) * (deep ? 1.2 : 1);
+	}
+
+	/** Seconds until the next event at 1x speed; the countdown itself runs faster or slower with the speed setting. */
+	public static double nextDelay(DnConfig cfg, int stage, double roll) {
+		int lo = cfg.progression.minimumEventDelaySeconds;
+		int hi = cfg.progression.maximumEventDelaySeconds;
+		return (lo + roll * (hi - lo)) * STAGE_PACING[stage];
+	}
+
+	private void explore(ServerPlayerEntity p, HorrorSave.PlayerData d, DnConfig cfg) {
+		BlockPos at = p.getBlockPos();
+		long region = BlockPos.asLong(at.getX() >> 6, 0, at.getZ() >> 6);
+		if (!d.regions.contains(region)) {
+			d.regions.add(region);
+			if (d.regions.size() > 512) d.regions.remove(0);
+			if (d.secondsPlayed > 60) d.addCorruption(0.05 * cfg.progression.slowBurnSpeed * cfg.progression.corruptionSpeed);
+		}
+		if (Mc.isOutside(p)) {
+			indoors.remove(p.getUuid());
+		} else if (indoors.merge(p.getUuid(), 1, Integer::sum) % 30 == 0) {
+			String dim = p.getEntityWorld().getRegistryKey().getValue().toString();
+			for (HorrorSave.Room r : d.rooms) {
+				if (r.dimension().equals(dim) && at.getSquaredDistance(r.x(), r.y(), r.z()) < 100) return;
+			}
+			d.rooms.add(new HorrorSave.Room(dim, at.getX(), at.getY(), at.getZ()));
+			if (d.rooms.size() > 24) d.rooms.remove(0);
+		}
+	}
+
+	// ---- choosing ------------------------------------------------------------------------------------------------
+
+	/** How likely an event is right now under the current config. Zero means it can't happen. */
+	public static double weight(HorrorEvent e, DnConfig cfg, int stage) {
+		if (stage < e.minStage()) return 0;
+		double w = e.weight();
+		switch (e.category()) {
+			case ENVIRONMENT -> w *= cfg.environment.disturbingDetails ? cfg.environment.frequency : 0;
+			case AUDIO -> w *= cfg.environment.disturbingAudio ? cfg.environment.frequency : 0;
+			case ENTITY -> w *= cfg.progression.entitySpawnFrequency;
+			case CHAT -> w *= cfg.chat.enableStrangeMessages ? 1 : 0;
+			case MAJOR -> w *= cfg.progression.majorEventFrequency;
+			case CHAIN -> w *= cfg.progression.enableStoryEvents ? cfg.progression.majorEventFrequency : 0;
+		}
+		if (e.id().equals("system_message") && !cfg.chat.enableSystemStyleMessages) return 0;
+		if (e.id().equals("red_trail") && !cfg.environment.bloodLikeEffects) return 0;
+		if (e.creature() != null) {
+			DnConfig.CreatureSettings c = cfg.creature(e.creature());
+			if (!c.enabled) return 0;
+			switch (e.category()) {
+				case ENTITY -> w *= c.spawnFrequency;
+				case CHAT -> w *= c.chatCommunication ? 1 : 0;
+				case ENVIRONMENT, AUDIO -> w *= c.environmentalEvents ? 1 : 0;
+				case MAJOR, CHAIN -> w *= c.majorEvents ? 1 : 0;
+			}
+			if (e.id().startsWith("hunt_") && c.aggression <= 0) return 0;
+		}
+		return w;
+	}
+
+	private boolean runRandom(ServerPlayerEntity p, HorrorSave.PlayerData d) {
+		DnConfig cfg = DnConfig.get();
+		List<HorrorEvent> pool = new ArrayList<>();
+		for (HorrorEvent e : HorrorEvents.ALL.values()) {
+			if (weight(e, cfg, d.stage()) > 0 && !d.cooldowns.containsKey(e.id()) && !recent(d, e.id())) pool.add(e);
+		}
+		for (int attempt = 0; attempt < 8 && !pool.isEmpty(); attempt++) {
+			double total = 0;
+			for (HorrorEvent e : pool) total += weight(e, cfg, d.stage());
+			double roll = p.getRandom().nextDouble() * total;
+			HorrorEvent chosen = pool.get(pool.size() - 1);
+			for (HorrorEvent e : pool) {
+				roll -= weight(e, cfg, d.stage());
+				if (roll <= 0) {
+					chosen = e;
+					break;
+				}
+			}
+			pool.remove(chosen);
+			if (run(p, chosen)) return true;
+		}
+		return false;
+	}
+
+	private static boolean recent(HorrorSave.PlayerData d, String id) {
+		int n = d.history.size();
+		return d.history.subList(Math.max(0, n - 4), n).contains(id);
+	}
+
+	/** Runs an event now. @return false if the surroundings do not suit it. */
+	public boolean run(ServerPlayerEntity p, HorrorEvent e) {
+		HorrorSave.PlayerData d = data(p);
+		boolean ok;
+		try {
+			ok = e.action().run(new HorrorContext(this, p, d));
+		} catch (RuntimeException ex) {
+			DoctorNowhereMod.LOGGER.error("Horror event {} failed and was skipped", e.id(), ex);
+			return false;
+		}
+		if (ok) {
+			d.history.add(e.id());
+			if (d.history.size() > 40) d.history.remove(0);
+			d.cooldowns.put(e.id(), (double) e.cooldownSeconds());
+			d.addCorruption(0.25 * DnConfig.get().progression.corruptionSpeed);
+		}
+		return ok;
+	}
+
+	// ---- story chains --------------------------------------------------------------------------------------------
+
+	public boolean beginChain(ServerPlayerEntity p, String chain) {
+		HorrorSave.PlayerData d = data(p);
+		if (d.chain != null) return false;
+		d.chain = chain;
+		d.chainStep = 0;
+		d.chainSeconds = 5;
+		return true;
+	}
+
+	private void advanceChain(ServerPlayerEntity p, HorrorSave.PlayerData d, double speed) {
+		List<String> steps = HorrorEvents.CHAINS.get(d.chain);
+		if (steps == null || d.chainStep >= steps.size()) {
+			d.chain = null;
+			return;
+		}
+		d.chainSeconds -= speed;
+		if (d.chainSeconds > 0) return;
+		HorrorEvent step = HorrorEvents.ALL.get(steps.get(d.chainStep));
+		// A step that does not fit here (no door, wrong time of day...) is skipped, so a story can never get stuck.
+		boolean allowed = weight(step, DnConfig.get(), 4) > 0;
+		boolean ran = allowed && run(p, step);
+		d.chainStep++;
+		d.chainSeconds = ran ? 45 + p.getRandom().nextInt(75) : 8;
+		if (d.chainStep >= steps.size()) d.chain = null;
+	}
+
+	// ---- creatures -----------------------------------------------------------------------------------------------
+
+	public boolean mayAppear(ServerPlayerEntity p, Creature c) {
+		DnConfig.CreatureSettings s = DnConfig.get().creature(c);
+		if (!s.enabled || data(p).safe) return false;
+		int nearby = 0;
+		for (WatcherEntity w : watchers()) if (w.squaredDistanceTo(p) < 160 * 160) nearby++;
+		return nearby < 6 && appearances.getOrDefault(p.getUuid(), Map.of()).getOrDefault(c, 0) < s.maxAppearancesPerSession;
+	}
+
+	public WatcherEntity spawn(ServerPlayerEntity target, Creature c, Vec3d at, WatcherEntity.Mode mode, int lifeTicks, boolean shared) {
+		ServerWorld world = Mc.world(target);
+		WatcherEntity w = ModEntities.type(c).create(world, SpawnReason.EVENT);
+		if (w == null) return null;
+		w.refreshPositionAndAngles(at.x, at.y, at.z, 0, 0);
+		w.assign(target, shared ? null : target.getUuid(), mode, lifeTicks);
+		if (!world.spawnEntity(w)) return null;
+		watchers.add(w);
+		appearances.computeIfAbsent(target.getUuid(), k -> new EnumMap<>(Creature.class)).merge(c, 1, Integer::sum);
+		HorrorSave.PlayerData d = data(target);
+		d.lastCreature = c.id;
+		d.encounters++;
+		save.sightings.add(0, new HorrorSave.Sighting(target.getUuidAsString(), d.name, c.id));
+		if (save.sightings.size() > 20) save.sightings.remove(save.sightings.size() - 1);
+		return w;
+	}
+
+	public void onEncounterEnd(ServerPlayerEntity p, WatcherEntity w) {
+		data(p).addCorruption(0.4 * DnConfig.get().progression.corruptionSpeed);
+	}
+
+	// ---- operator controls --------------------------------------------------------------------------------------
+
+	/** Stops everything currently happening to one player. Creatures shared with others are left to the others. */
+	public void stop(ServerPlayerEntity p) {
+		UUID id = p.getUuid();
+		tasks.removeIf(t -> t.player.equals(id));
+		illusions.clear(p);
+		data(p).chain = null;
+		for (WatcherEntity w : watchers()) if (id.equals(w.onlyVisibleTo())) w.vanish();
+		Net.effect(p, "clear", 0);
+	}
+
+	public void stopAll() {
+		for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) stop(p);
+		watchers().forEach(WatcherEntity::vanish);
+	}
+
+	public void reset() {
+		stopAll();
+		Map<String, Boolean> safe = new HashMap<>();
+		save.players.forEach((k, v) -> safe.put(k, v.safe));
+		save = new HorrorSave();
+		safe.forEach((k, v) -> save.players.computeIfAbsent(k, x -> new HorrorSave.PlayerData()).safe = v);
+		appearances.clear();
+		save();
+	}
+}

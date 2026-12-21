@@ -1,0 +1,100 @@
+package com.doctornowhere.client;
+
+import com.doctornowhere.config.DnConfig;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+
+/** Temporary overlays. Each fades in and out and cleans itself up; none of them strobe. */
+public final class ScreenEffects {
+	private static final class Effect {
+		int age;
+		final int length;
+
+		Effect(int length) {
+			this.length = length;
+		}
+
+		float strength() {
+			return Math.max(0, Math.min(1, Math.min(age / 10F, (length - age) / 15F)));
+		}
+	}
+
+	private static final Map<String, Effect> ACTIVE = new HashMap<>();
+	private static final Random NOISE = new Random();
+	private static long noiseSeed;
+	private static int ticks;
+
+	private ScreenEffects() {}
+
+	public static void start(String id, int length) {
+		switch (id) {
+			case "clear" -> clear();
+			case "silence" -> MinecraftClient.getInstance().getSoundManager().stopAll();
+			case "static", "vignette", "burn" -> {
+				if (!DnConfig.get().accessibility.disableVisualDistortion) {
+					Effect old = ACTIVE.get(id);
+					Effect fresh = new Effect(Math.min(400, Math.max(1, length)));
+					if (old != null) fresh.age = Math.min(10, old.age); // renewing must not make it blink
+					ACTIVE.put(id, fresh);
+				}
+			}
+			default -> { }
+		}
+	}
+
+	public static void clear() {
+		ACTIVE.clear();
+	}
+
+	public static boolean isActive(String id) {
+		return ACTIVE.containsKey(id);
+	}
+
+	public static void tick() {
+		ticks++;
+		// Static refreshes about 5 times a second, or holds one frozen pattern with flashing disabled.
+		if (ticks % 4 == 0 && !DnConfig.get().accessibility.disableFlashing) noiseSeed = NOISE.nextLong();
+		ACTIVE.values().removeIf(e -> ++e.age >= e.length);
+	}
+
+	public static void render(DrawContext g) {
+		if (ACTIVE.isEmpty()) return;
+		int w = g.getScaledWindowWidth();
+		int h = g.getScaledWindowHeight();
+		Effect e = ACTIVE.get("vignette");
+		if (e != null) edges(g, w, h, 0x000000, (int) (190 * e.strength()));
+		e = ACTIVE.get("burn");
+		if (e != null) {
+			edges(g, w, h, 0xFFE2A0, (int) (150 * e.strength()));
+			g.fill(0, 0, w, h, (int) (46 * e.strength()) << 24 | 0xFFF2CC);
+		}
+		e = ACTIVE.get("static");
+		if (e != null) {
+			Random r = new Random(noiseSeed);
+			float s = e.strength();
+			for (int i = 0; i < 150; i++) {
+				int x = r.nextInt(w), y = r.nextInt(h), grey = 60 + r.nextInt(130);
+				g.fill(x, y, x + 2 + r.nextInt(22), y + 1 + r.nextInt(2), (int) (s * (30 + r.nextInt(70))) << 24 | grey << 16 | grey << 8 | grey);
+			}
+			int band = (int) ((ticks * 1.5) % (h + 30)) - 30;
+			g.fill(0, band, w, band + 26, (int) (38 * s) << 24 | 0xC8C8D0);
+		}
+	}
+
+	private static void edges(DrawContext g, int w, int h, int rgb, int alpha) {
+		int solid = alpha << 24 | rgb;
+		g.fillGradient(0, 0, w, h / 3, solid, rgb);
+		g.fillGradient(0, h - h / 3, w, h, rgb, solid);
+		int bands = 16;
+		int reach = w / 5;
+		for (int i = 0; i < bands; i++) {
+			int c = (int) (alpha * 0.8F * (1 - i / (float) bands)) << 24 | rgb;
+			g.fill(i * reach / bands, 0, (i + 1) * reach / bands, h, c);
+			g.fill(w - (i + 1) * reach / bands, 0, w - i * reach / bands, h, c);
+		}
+	}
+}

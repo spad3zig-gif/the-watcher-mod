@@ -1,0 +1,138 @@
+package com.doctornowhere.command;
+
+import com.doctornowhere.config.DnConfig;
+import com.doctornowhere.entity.Creature;
+import com.doctornowhere.entity.WatcherEntity;
+import com.doctornowhere.event.HorrorContext;
+import com.doctornowhere.event.HorrorDirector;
+import com.doctornowhere.event.HorrorEvent;
+import com.doctornowhere.event.HorrorEvents;
+import com.doctornowhere.world.HorrorSave;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.command.CommandSource;
+import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+
+import java.util.Arrays;
+import java.util.Locale;
+
+import static net.minecraft.server.command.CommandManager.argument;
+import static net.minecraft.server.command.CommandManager.literal;
+
+public final class DnCommand {
+	private DnCommand() {}
+
+	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+		var op = CommandManager.<ServerCommandSource>requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK);
+		var admin = CommandManager.<ServerCommandSource>requirePermissionLevel(CommandManager.ADMINS_CHECK);
+		dispatcher.register(literal("dn")
+				.then(literal("status").requires(op).executes(c -> status(c.getSource())))
+				.then(literal("debug").requires(op).executes(c -> debug(c.getSource())))
+				.then(literal("event").requires(op).then(argument("event_id", StringArgumentType.word())
+						.suggests((c, b) -> CommandSource.suggestMatching(HorrorEvents.ALL.keySet(), b))
+						.executes(c -> event(c.getSource(), StringArgumentType.getString(c, "event_id")))))
+				.then(literal("spawn").requires(op).then(argument("entity", StringArgumentType.word())
+						.suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Creature.values()).map(k -> k.id), b))
+						.executes(c -> spawn(c.getSource(), StringArgumentType.getString(c, "entity")))))
+				.then(literal("corruption").requires(op).then(argument("amount", DoubleArgumentType.doubleArg(0, 100))
+						.executes(c -> {
+							HorrorSave.PlayerData d = HorrorDirector.get().data(c.getSource().getPlayerOrThrow());
+							d.corruption = DoubleArgumentType.getDouble(c, "amount");
+							d.nextEventSeconds = -1;
+							return ok(c.getSource(), String.format(Locale.ROOT, "Corruption set to %.1f (stage %d).", d.corruption, d.stage()));
+						})))
+				.then(literal("stop").requires(op).executes(c -> {
+					HorrorDirector.get().stopAll();
+					return ok(c.getSource(), "Stopped every active horror event.");
+				}))
+				.then(literal("reset").requires(op).executes(c -> {
+					HorrorDirector.get().reset();
+					return ok(c.getSource(), "Horror progression reset for this world.");
+				}))
+				.then(literal("reload").requires(op).executes(c -> {
+					if (DnConfig.load()) return ok(c.getSource(), "Reloaded config/doctor_nowhere.json.");
+					c.getSource().sendError(Text.literal("doctor_nowhere.json is not valid JSON. Kept the previous settings; details are in the log."));
+					return 0;
+				}))
+				.then(literal("safe").executes(c -> {
+					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+					HorrorSave.PlayerData d = HorrorDirector.get().data(p);
+					d.safe = !d.safe;
+					if (d.safe) HorrorDirector.get().stop(p);
+					c.getSource().sendFeedback(() -> Text.literal(d.safe ? "Safe mode on. Nothing will happen to you." : "Safe mode off."), false);
+					return 1;
+				}))
+				// A real moderation command. Nothing else in the mod calls it.
+				.then(literal("kick").requires(admin).then(argument("player", EntityArgumentType.player()).executes(c -> {
+					ServerPlayerEntity target = EntityArgumentType.getPlayer(c, "player");
+					String name = target.getGameProfile().name();
+					target.networkHandler.disconnect(Text.literal("Kicked by an operator"));
+					c.getSource().sendFeedback(() -> Text.literal("Kicked " + name + "."), true);
+					return 1;
+				}))));
+	}
+
+	private static int ok(ServerCommandSource s, String text) {
+		s.sendFeedback(() -> Text.literal(text), true);
+		return 1;
+	}
+
+	private static void line(ServerCommandSource s, String text) {
+		s.sendFeedback(() -> Text.literal(text), false);
+	}
+
+	private static int status(ServerCommandSource s) {
+		HorrorDirector dir = HorrorDirector.get();
+		line(s, String.format(Locale.ROOT, "Speed %.2fx, %d creature(s) present", DnConfig.get().progression.slowBurnSpeed, dir.watchers().size()));
+		for (ServerPlayerEntity p : s.getServer().getPlayerManager().getPlayerList()) {
+			HorrorSave.PlayerData d = dir.data(p);
+			line(s, String.format(Locale.ROOT, "%s: corruption %.1f, stage %d%s%s, encounters %d", d.name, d.corruption, d.stage(),
+					d.safe ? ", SAFE" : "", d.chain == null ? "" : ", story " + d.chain + " step " + d.chainStep, d.encounters));
+		}
+		for (WatcherEntity w : dir.watchers()) {
+			line(s, String.format(Locale.ROOT, "  %s [%s] at %d %d %d%s", w.creature.displayName, w.mode(), (int) w.getX(), (int) w.getY(), (int) w.getZ(), w.onlyVisibleTo() == null ? "" : " (private)"));
+		}
+		return 1;
+	}
+
+	private static int debug(ServerCommandSource s) throws CommandSyntaxException {
+		ServerPlayerEntity p = s.getPlayerOrThrow();
+		HorrorDirector dir = HorrorDirector.get();
+		HorrorSave.PlayerData d = dir.data(p);
+		line(s, String.format(Locale.ROOT, "Next event in %.0fs, scheduled steps %d, illusions %d", d.nextEventSeconds / DnConfig.get().progression.slowBurnSpeed, dir.pendingTasks(), dir.illusions().count(p.getUuid())));
+		line(s, "Rooms remembered " + d.rooms.size() + ", regions explored " + d.regions.size() + ", seconds played " + d.secondsPlayed);
+		line(s, "Recent: " + String.join(", ", d.history.subList(Math.max(0, d.history.size() - 8), d.history.size())));
+		return 1;
+	}
+
+	private static int event(ServerCommandSource s, String id) throws CommandSyntaxException {
+		HorrorEvent e = HorrorEvents.ALL.get(id);
+		if (e == null) {
+			s.sendError(Text.literal("Unknown event: " + id));
+			return 0;
+		}
+		if (HorrorDirector.get().run(s.getPlayerOrThrow(), e)) return ok(s, "Triggered " + id + ".");
+		s.sendError(Text.literal(id + " needs different surroundings (for example a door, crops, daylight or open sky), or its creature is disabled."));
+		return 0;
+	}
+
+	private static int spawn(ServerCommandSource s, String id) throws CommandSyntaxException {
+		Creature c = Creature.byId(id);
+		if (c == null) {
+			s.sendError(Text.literal("Unknown creature: " + id));
+			return 0;
+		}
+		ServerPlayerEntity p = s.getPlayerOrThrow();
+		HorrorDirector dir = HorrorDirector.get();
+		double distance = c == Creature.SKYBOUND ? 32 : 12;
+		if (new HorrorContext(dir, p, dir.data(p)).spawn(c, distance, distance + 6, 0, 25, WatcherEntity.Mode.WATCH, 120, true) != null) return ok(s, "Spawned the " + c.displayName + ".");
+		s.sendError(Text.literal("No room in front of you, or that creature is disabled or you are in safe mode."));
+		return 0;
+	}
+}
