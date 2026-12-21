@@ -4,3 +4,4 @@ run/
 bin/
 .idea/
 __pycache__/
+compat-mods/

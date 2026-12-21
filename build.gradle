@@ -77,8 +77,8 @@ tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
 }
 
 tasks.register('runCompatClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-	mods.from(configurations.compat, tasks.remapJar.archiveFile, tasks.remapGametestJar.archiveFile)
-	jvmArgs.addAll('-Dfabric.client.gametest', '-Dfabric.client.gametest.disableNetworkSynchronizer=true', '-Xmx4G', '-Dwatcher.skipDedicated=true')
+	mods.from(configurations.compat, fileTree(dir: 'compat-mods', include: '*.jar'), tasks.remapJar.archiveFile, tasks.remapGametestJar.archiveFile)
+	jvmArgs.addAll('-Dfabric.client.gametest', '-Dfabric.client.gametest.disableNetworkSynchronizer=true', '-Xmx8G', '-Dwatcher.skipDedicated=true')
 	runDir = layout.buildDirectory.dir('run/compat')
 }
 
