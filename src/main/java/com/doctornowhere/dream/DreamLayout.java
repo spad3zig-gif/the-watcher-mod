@@ -151,7 +151,7 @@ public final class DreamLayout {
 				return (cx % 8 == 4 && cz % 8 == 4 ? ModBlocks.LAMP : ModBlocks.SKY).getDefaultState();
 			}
 			case POOLS -> {
-				return (cx % 12 == 6 && cz % 12 >= 5 && cz % 12 <= 7 ? ModBlocks.LAMP : ModBlocks.TILE).getDefaultState();
+				return ((cx % 12 == 6 || cx % 12 == 0) && cz % 12 >= 4 && cz % 12 <= 8 ? ModBlocks.LAMP : ModBlocks.TILE).getDefaultState();
 			}
 			case LAWN -> {
 				return ModBlocks.SKY.getDefaultState();
@@ -254,6 +254,20 @@ public final class DreamLayout {
 		return (gore ? Reachable.GORE : Reachable.CLEAN)[wrap(z) * PERIOD + wrap(x)] && !solid(zone(x, z, gore), x, z) && !nearExit(x, z, 2) && at(x, FLOOR, z, gore).isOpaqueFullCube()
 				&& at(x, FLOOR + 1, z, gore).getCollisionShape(net.minecraft.world.EmptyBlockView.INSTANCE, BlockPos.ORIGIN).isEmpty()
 				&& at(x, FLOOR + 2, z, gore).getCollisionShape(net.minecraft.world.EmptyBlockView.INSTANCE, BlockPos.ORIGIN).isEmpty();
+	}
+
+	/** The compass quarter with the longest clear view: 0 south, 1 west, 2 north, 3 east, matching player yaw / 90. */
+	public static int openView(int x, int z, boolean gore) {
+		int best = 0, bestLength = -1;
+		for (int q = 0; q < 4; q++) {
+			int n = 0;
+			while (n < 30 && open(x + (q == 1 ? -1 : q == 3 ? 1 : 0) * (n + 1), z + (q == 0 ? 1 : q == 2 ? -1 : 0) * (n + 1), gore)) n++;
+			if (n > bestLength) {
+				bestLength = n;
+				best = q;
+			}
+		}
+		return best;
 	}
 
 	/** The closest way out, counting every repeat. */

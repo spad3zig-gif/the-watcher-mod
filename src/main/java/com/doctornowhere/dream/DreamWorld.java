@@ -93,7 +93,7 @@ public final class DreamWorld {
 			z = tz;
 			break;
 		}
-		p.teleportTo(new TeleportTarget(dream, new Vec3d(x + 0.5, DreamLayout.FLOOR + 1, z + 0.5), Vec3d.ZERO, p.getRandom().nextInt(4) * 90F, 0F, TeleportTarget.NO_OP));
+		p.teleportTo(new TeleportTarget(dream, new Vec3d(x + 0.5, DreamLayout.FLOOR + 1, z + 0.5), Vec3d.ZERO, DreamLayout.openView(x, z, gore) * 90F, 0F, TeleportTarget.NO_OP));
 	}
 
 	/** Dying in the dream only moves you. */

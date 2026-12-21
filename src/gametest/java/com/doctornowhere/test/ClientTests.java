@@ -184,6 +184,10 @@ public class ClientTests implements FabricClientGameTest {
 		TestWorldSave save;
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			save = game.getWorldSave();
+			game.getServer().runOnServer(s -> {
+				System.out.println("[watcher-test] world lifecycle: " + s.getSaveProperties().getLifecycle());
+				check(s.getSaveProperties().getLifecycle() == com.mojang.serialization.Lifecycle.stable(), "the world would show an experimental warning");
+			});
 			game.getServer().runCommand("time set noon");
 			game.getServer().runCommand("gamerule advance_time false");
 			game.getServer().runCommand("weather clear");

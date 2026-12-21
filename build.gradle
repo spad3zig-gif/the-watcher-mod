@@ -24,6 +24,11 @@ fabricApi {
 	}
 }
 
+// The test harness cannot follow packets through respawns and dimension changes.
+loom.runs.configureEach {
+	if (name.toLowerCase().contains('clientgametest')) vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
