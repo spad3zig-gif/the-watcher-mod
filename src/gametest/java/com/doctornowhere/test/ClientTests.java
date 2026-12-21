@@ -79,6 +79,9 @@ public class ClientTests implements FabricClientGameTest {
 		tryRemaining(context, game, ran);
 		commands(game, "time set noon");
 		context.waitTicks(10);
+		tryRemaining(context, game, ran);		// and once with the lamps out
+		commands(game, "time set midnight", "fill ~-5 ~-1 ~-5 ~5 ~4 ~5 air replace torch");
+		context.waitTicks(20);
 		tryRemaining(context, game, ran);
 	}
 
