@@ -22,6 +22,8 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 | `/dn spawn <entity>` | op | pale_witness, hollow_swarm, the_remnant, skybound, daystar, the_maw, the_choir, the_tenant |
 | `/dn corruption <0-100>` | op | Stages start at 10, 30, 55 and 80 |
 | `/dn stop`, `/dn reset`, `/dn reload` | op | Stop everything, restart progression, reload config |
+| `/dn home` | op | What it thinks of the place you are standing in, and where it thinks you live |
+| `/dn home learn` | op | Tell it you live here, without waiting |
 | `/dn dream` | op | Enter or leave the dream |
 | `/dn safe` | anyone | Nothing happens to you; run again to turn off |
 | `/dn kick <player>` | admin | A real kick. No horror event ever calls it |
@@ -38,6 +40,14 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 - **Tenant** - upside-down head. A statue while watched, a sprinter when not.
 
 The last three, and late Swarm and Witness hunts, can kill you. Set a creature's aggression to 0 to stop its attacks.
+
+## Your home
+It decides a place is home from what is in it (bed, chests, workstations, doors, windows, lights) and about 90 seconds spent there, or one night's sleep.
+After that creatures stand at the windows, on any floor, tap the glass, and move to another window once you have looked at them. They leave hand prints, not blood.
+
+## Outside the game
+Off by default. When a player turns it on (J, "Outside the game"), the game may briefly show a figure, notes or a face in its own small windows on the desktop, and nudge or rename its own window.
+The windows take no clicks, close themselves within seconds, and never flash repeatedly. Files, settings and other programs are never read or changed. A server cannot turn this on for a player. **End** stops it and switches it off.
 
 ## Dying
 By default every death sends you to the dream: an endless, repeating set of wrong rooms. Walk far enough and you come back to where you were. You cannot die there; you only start again somewhere else. Follow the humming to a doorway full of light to go home. You also wake up by yourself after 10 minutes, and `/dn safe` always gets you out. Your dropped items stay where you died, as usual.
