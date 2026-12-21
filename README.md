@@ -2,7 +2,7 @@
 
 Slow-burn psychological horror for **Minecraft Java 1.21.11 (Fabric)**. Mod id `doctor_nowhere`. Unofficial, original creatures, art and sound.
 
-**Status: version 0.1.0, not yet compiled or tested.** The code was written against the real 1.21.11 mappings, but has never been built or run. `.github/workflows/build.yml` builds it and runs the tests on GitHub.
+**Status: version 0.1.0.** GitHub builds it and tests it in a real client and a dedicated server on every push (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not yet tested: sound playback by ear, several players at once, long play sessions.
 
 ## Building
 Push to `main` and GitHub does it, or with Java 21: `./gradlew build`. The jar appears in `build/libs`.
@@ -38,9 +38,9 @@ Horror block changes are sent to one player's screen only and are never written 
 ## Phases
 | Phase | State |
 |---|---|
-| 1 Foundation, config, commands | Written, unbuilt |
-| 2 Five creatures, models, animation, sounds | Written, unbuilt |
-| 3 Director, 60 events (5 are multi-step stories), saves, per-player events | Written, unbuilt |
+| 1 Foundation, config, commands | Built and tested |
+| 2 Five creatures, models, animation, sounds | Built and tested |
+| 3 Director, 60 events (5 are multi-step stories), saves, per-player events | Built and tested |
 | 4 Abandoned villages, eight structures, lore books | Not started |
 | 5 Fake kick, disconnect, error and loading screens, title screen | Not started |
 | 6 Testing with several players at once | Not started |

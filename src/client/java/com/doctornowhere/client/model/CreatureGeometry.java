@@ -27,7 +27,7 @@ public final class CreatureGeometry {
 	public static TexturedModelData hollow_swarm() {
 		ModelData data = new ModelData();
 		ModelPartData root = data.getRoot();
-		ModelPartData thorax = root.addChild("thorax", ModelPartBuilder.create().uv(24, 0).cuboid(-2F, -2F, -3F, 4F, 5F, 5F).uv(80, 0).cuboid(-3F, -3F, -2F, 6F, 2F, 4F), ModelTransform.of(0F, 12F, 0F, 0.314F, 0F, 0F));
+		ModelPartData thorax = root.addChild("thorax", ModelPartBuilder.create().uv(24, 0).cuboid(-2F, -2F, -3F, 4F, 5F, 5F).uv(80, 0).cuboid(-3F, -3F, -2F, 6F, 2F, 4F), ModelTransform.of(0F, 13.968F, 0F, 0.314F, 0F, 0F));
 		ModelPartData abdomen = thorax.addChild("abdomen", ModelPartBuilder.create().uv(0, 0).cuboid(-3F, -3F, 0F, 6F, 6F, 6F).uv(50, 0).cuboid(-2F, -2F, 6F, 4F, 4F, 4F), ModelTransform.of(0F, 0F, 2F, -0.489F, 0F, 0F));
 		ModelPartData neck = thorax.addChild("neck", ModelPartBuilder.create().uv(100, 0).cuboid(-1F, -1F, -3F, 2F, 2F, 3F), ModelTransform.of(0F, -1F, -3F, -0.349F, 0F, 0F));
 		ModelPartData head = neck.addChild("head", ModelPartBuilder.create().uv(66, 0).cuboid(-2F, -2F, -3F, 4F, 4F, 3F), ModelTransform.of(0F, 0F, -3F, 0F, 0F, 0F));

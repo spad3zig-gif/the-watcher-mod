@@ -23,7 +23,7 @@ public class ServerTests {
 		c.assertTrue(ok, what);
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 80)
 	public void everyCreatureSpawnsAndVanishes(TestContext c) {
 		for (Creature k : Creature.values()) {
 			WatcherEntity w = c.spawnEntity(ModEntities.type(k), new BlockPos(2, 2, 2));

@@ -285,7 +285,8 @@ public final class HorrorEvents {
 			List<String> lines = new ArrayList<>();
 			lines.add("the " + biome + " was empty before you came.");
 			if (!p.getMainHandStack().isEmpty()) lines.add("put the " + p.getMainHandStack().getItem().getName().getString().toLowerCase(java.util.Locale.ROOT) + " down.");
-			if (p.getY() < 20) lines.add("you are " + (int) (63 - p.getY()) + " blocks under the grass. it is not.");
+			int deep = x.world().getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - p.getBlockY();
+			if (deep > 15) lines.add("you are " + deep + " blocks under the grass. it is not.");
 			if (p.getHealth() < p.getMaxHealth() * 0.5F) lines.add("you are bleeding. it can tell.");
 			if (x.world().isNight()) lines.add("you should be asleep. it was counting on it.");
 			if (x.data().rooms.size() > 2) lines.add("you have " + x.data().rooms.size() + " places you feel safe. it has been in all of them.");
