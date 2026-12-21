@@ -7,7 +7,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p out && python3 .github/scripts/match.py 2>&1 | tee out/match.txt
+      - run: mkdir -p out && python3 .github/scripts/match2.py 2>&1 | tee out/match2.txt
       - if: always()
         run: |
           cd out && git init -q && git checkout -q -b compat-results && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Results for ${{ github.sha }} (${{ job.status }})"
