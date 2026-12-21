@@ -4,11 +4,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.impl.client.gametest.context.TestSingleplayerContextImpl;
 import net.fabricmc.fabric.impl.client.gametest.world.TestWorldSaveImpl;
-import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
-import net.minecraft.client.gui.screen.world.WorldCreator;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.resource.DataConfiguration;
+import net.minecraft.resource.featuretoggle.FeatureFlags;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPresets;
+import net.minecraft.world.level.LevelInfo;
+import net.minecraft.world.rule.GameRules;
 
 import java.nio.file.Path;
 
@@ -25,26 +30,13 @@ final class Worlds {
 		context.waitTicks(60);
 		System.out.println("[watcher-test] screen before world creation: " + screen(context));
 		context.takeScreenshot("before_world");
-		boolean open = false;
-		for (int attempt = 0; attempt < 3 && !open; attempt++) {
-			context.runOnClient(c -> CreateWorldScreen.show(c, () -> c.setScreen(null)));
-			for (int i = 0; i < 100 && !open; i++) {
-				open = context.computeOnClient(c -> c.currentScreen instanceof CreateWorldScreen);
-				if (i % 25 == 0) System.out.println("[watcher-test] waiting for create world, tick " + i + ": " + screen(context));
-				if (!open) context.waitTick();
-			}
-			context.takeScreenshot("create_world_" + attempt);
-		}
-		if (!open) throw new AssertionError("the create world screen never opened, showing " + screen(context));
-		context.waitTicks(10);
+		String name = "watcher-test-" + System.currentTimeMillis();
 		Path dir = context.computeOnClient(c -> {
-			WorldCreator w = ((CreateWorldScreen) c.currentScreen).getWorldCreator();
-			w.setWorldType(new WorldCreator.WorldType(w.getGeneratorOptionsHolder().getCombinedRegistryManager().getOrThrow(RegistryKeys.WORLD_PRESET).getOrThrow(WorldPresets.FLAT)));
-			w.setSeed("1");
-			w.setGenerateStructures(false);
-			return c.getLevelStorage().getSavesDirectory().resolve(w.getWorldDirectoryName());
+			LevelInfo info = new LevelInfo(name, GameMode.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(FeatureFlags.DEFAULT_ENABLED_FEATURES), DataConfiguration.SAFE_MODE);
+			c.createIntegratedServerLoader().createAndStart(name, info, new GeneratorOptions(1L, false, false),
+					r -> r.getOrThrow(RegistryKeys.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createDimensionsRegistryHolder(), c.currentScreen);
+			return c.getLevelStorage().getSavesDirectory().resolve(name);
 		});
-		context.clickScreenButton("selectWorld.create");
 		String last = "";
 		for (int i = 0; i < 6000; i++) {
 			String now = screen(context);
