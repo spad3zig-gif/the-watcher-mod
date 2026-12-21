@@ -50,7 +50,7 @@ jobs:
           print(','.join(out))
           PY
           rm -rf build/run/clientGameTest
-          set -o pipefail; xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -PcompatMods=$(cat compat.txt) 2>&1 | tee out/compat-tests.log
+          set -o pipefail; xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -Pfabric.loom.ignoreDependencyLoomVersionValidation=true -PcompatMods=$(cat compat.txt) 2>&1 | tee out/compat-tests.log
       - name: Collect compat screenshots and Fabric API
         if: always()
         run: |
