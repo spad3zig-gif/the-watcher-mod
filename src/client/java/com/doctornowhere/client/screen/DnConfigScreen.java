@@ -83,11 +83,16 @@ public class DnConfigScreen extends Screen {
 				toggle("Dream after death", () -> c.dream.enabled, v -> c.dream.enabled = v),
 				number("Chance per death", new double[]{0.25, 0.5, 0.75, 1}, "", () -> c.dream.chance, v -> c.dream.chance = v),
 				number("Wake up after", new double[]{3, 5, 10, 20, 60}, " min", () -> c.dream.maximumMinutes, v -> c.dream.maximumMinutes = (int) v),
-				toggle("Creatures in the dream", () -> c.dream.creatures, v -> c.dream.creatures = v)));
+				toggle("Creatures in the dream", () -> c.dream.creatures, v -> c.dream.creatures = v),
+				toggle("Second death world", () -> c.dream.elsewhere, v -> c.dream.elsewhere = v),
+				toggle("Rifts in the world", () -> c.dream.rifts, v -> c.dream.rifts = v),
+				number("Rift frequency", RATES, "x", () -> c.dream.riftFrequency, v -> c.dream.riftFrequency = v),
+				number("Darkness", new double[]{0, 0.5, 1, 1.5, 2}, "x", () -> c.environment.darkness, v -> c.environment.darkness = v)));
 		pages.add(List.of(
 				toggle("Disable visual distortion", () -> c.accessibility.disableVisualDistortion, v -> c.accessibility.disableVisualDistortion = v),
 				toggle("Disable flashing", () -> c.accessibility.disableFlashing, v -> c.accessibility.disableFlashing = v),
 				toggle("Disable jumpscares", () -> c.accessibility.disableJumpscares, v -> c.accessibility.disableJumpscares = v),
+				toggle("No extra darkness (just me)", () -> c.accessibility.noExtraDarkness, v -> c.accessibility.noExtraDarkness = v),
 				toggle("Less gore (just me)", () -> c.accessibility.lessGore, v -> c.accessibility.lessGore = v),
 				toggle("Quieter horror sounds", () -> c.accessibility.reduceDisturbingAudio, v -> c.accessibility.reduceDisturbingAudio = v),
 				toggle("Fewer particles", () -> c.accessibility.reduceParticles, v -> c.accessibility.reduceParticles = v)));

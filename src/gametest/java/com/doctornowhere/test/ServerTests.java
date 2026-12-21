@@ -79,6 +79,45 @@ public class ServerTests {
 		c.complete();
 	}
 
+	/** Anywhere you could wake up in the second world, in many far-apart places, must lead to a way out. */
+	@GameTest
+	public void elsewhereAlwaysHasAWayOut(TestContext c) {
+		java.util.Random r = new java.util.Random(11);
+		int checked = 0;
+		java.util.EnumSet<com.doctornowhere.dream.ElsewhereLayout.Theme> seen = java.util.EnumSet.noneOf(com.doctornowhere.dream.ElsewhereLayout.Theme.class);
+		for (int k = 0; k < 14; k++) {
+			int ox = (r.nextInt(6000) - 3000) * 128 + 64, oz = (r.nextInt(6000) - 3000) * 128 + 64;
+			BlockPos e = com.doctornowhere.dream.ElsewhereLayout.nearestExit(ox, oz);
+			check(c, com.doctornowhere.dream.ElsewhereLayout.at(e.getX(), e.getY(), e.getZ()).isOf(com.doctornowhere.block.ModBlocks.WAY_OUT), "no door at the way out");
+			int W = 150, n = 2 * W + 1;
+			boolean[] reached = new boolean[n * n];
+			java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+			q.add(new int[]{W, W});
+			reached[W * n + W] = true;
+			while (!q.isEmpty()) {
+				int[] a = q.poll();
+				for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+					int x = a[0] + d[0], z = a[1] + d[1];
+					if (x < 0 || z < 0 || x >= n || z >= n || reached[z * n + x] || !com.doctornowhere.dream.ElsewhereLayout.open(e.getX() - W + x, e.getZ() - W + z)) continue;
+					reached[z * n + x] = true;
+					q.add(new int[]{x, z});
+				}
+			}
+			int lost = 0;
+			for (int x = W - 90; x <= W + 90; x++) for (int z = W - 90; z <= W + 90; z++) {
+				int wx = e.getX() - W + x, wz = e.getZ() - W + z;
+				if (!com.doctornowhere.dream.ElsewhereLayout.standable(wx, wz)) continue;
+				checked++;
+				seen.add(com.doctornowhere.dream.ElsewhereLayout.theme(wx, wz));
+				if (!reached[z * n + x]) lost++;
+			}
+			check(c, lost == 0, lost + " places near " + e + " cannot reach a way out");
+		}
+		System.out.println("[watcher-test] elsewhere starts checked: " + checked + ", kinds of place: " + seen);
+		check(c, checked > 100000 && seen.size() == 4, "too few places to stand, or a kind of place never appears");
+		c.complete();
+	}
+
 	private static boolean open(int x, int z, boolean gore) {
 		for (int y = 1; y <= 2; y++) {
 			if (!DreamLayout.at(x, DreamLayout.FLOOR + y, z, gore).getCollisionShape(net.minecraft.world.EmptyBlockView.INSTANCE, BlockPos.ORIGIN).isEmpty()) return false;

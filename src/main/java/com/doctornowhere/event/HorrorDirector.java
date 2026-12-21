@@ -39,6 +39,8 @@ public final class HorrorDirector {
 	private Path file;
 	private MinecraftServer server;
 	private final Illusions illusions = new Illusions();
+	private final com.doctornowhere.world.Rifts rifts = new com.doctornowhere.world.Rifts();
+	private final Map<UUID, Integer> gloomSent = new HashMap<>();
 	private final List<Task> tasks = new ArrayList<>();
 	private final List<WatcherEntity> watchers = new ArrayList<>();
 	private final Map<UUID, Map<Creature, Integer>> appearances = new HashMap<>();
@@ -81,6 +83,12 @@ public final class HorrorDirector {
 		appearances.remove(id);
 		indoors.remove(id);
 		quiet.remove(id);
+		rifts.clear(id);
+		gloomSent.remove(id);
+	}
+
+	public com.doctornowhere.world.Rifts rifts() {
+		return rifts;
 	}
 
 	public Illusions illusions() {
@@ -126,6 +134,7 @@ public final class HorrorDirector {
 				}
 			}
 		}
+		rifts.tick(s);
 		if (now % 20 != 0) return;
 		illusions.tick(s);
 		watchers.removeIf(WatcherEntity::isRemoved);
@@ -136,6 +145,7 @@ public final class HorrorDirector {
 
 	private void second(ServerPlayerEntity p, int now) {
 		HorrorSave.PlayerData d = data(p);
+		gloom(p, d, now);
 		if (com.doctornowhere.dream.DreamWorld.isIn(p)) {
 			com.doctornowhere.dream.DreamWorld.second(p, d);
 			return;
@@ -213,6 +223,24 @@ public final class HorrorDirector {
 		quiet.put(p.getUuid(), (int) ((70 + p.getRandom().nextInt(130)) * STAGE_PACING[d.stage()]));
 	}
 
+	/** Tells the player's screen how dark to be. Their own client then darkens it further wherever there is little light. */
+	private void gloom(ServerPlayerEntity p, HorrorSave.PlayerData d, int now) {
+		DnConfig cfg = DnConfig.get();
+		int level = 0;
+		if (!d.safe && cfg.environment.darkness > 0) {
+			boolean dream = com.doctornowhere.dream.DreamWorld.isIn(p);
+			int base = dream ? 72 : new int[]{20, 30, 42, 54, 66}[d.stage()];
+			if (!dream && Mc.world(p).isNight()) base += 12;
+			if (!dream && !Mc.isOutside(p) && p.getY() < 50) base += 10;
+			level = (int) Math.min(95, base * cfg.environment.darkness);
+		}
+		Integer last = gloomSent.get(p.getUuid());
+		if (last == null || last != level || now % 400 == 0) {
+			gloomSent.put(p.getUuid(), level);
+			Net.effect(p, "gloom", level);
+		}
+	}
+
 	public static double corruptionPerSecond(DnConfig cfg, boolean night, boolean deep) {
 		return CORRUPTION_PER_SECOND * cfg.progression.slowBurnSpeed * cfg.progression.corruptionSpeed * (night ? 1.3 : 1) * (deep ? 1.2 : 1);
 	}
@@ -260,6 +288,7 @@ public final class HorrorDirector {
 		}
 		if (e.id().equals("system_message") && !cfg.chat.enableSystemStyleMessages) return 0;
 		if (HomeEvents.IDS.contains(e.id())) w *= cfg.home.enabled ? cfg.home.frequency : 0;
+		if (e.id().equals("rift_opens")) w *= cfg.dream.enabled && cfg.dream.rifts ? cfg.dream.riftFrequency : 0;
 		if (e.id().startsWith("outside_")) w *= cfg.outsideGame.enabled ? cfg.outsideGame.frequency : 0;
 		if (HorrorEvents.BLOODY.contains(e.id()) && !cfg.environment.bloodLikeEffects) return 0;
 		if (e.creature() != null) {
@@ -410,6 +439,7 @@ public final class HorrorDirector {
 		UUID id = p.getUuid();
 		tasks.removeIf(t -> t.player.equals(id));
 		illusions.clear(p);
+		rifts.clear(id);
 		data(p).chain = null;
 		for (WatcherEntity w : watchers()) if (id.equals(w.onlyVisibleTo())) w.vanish();
 		Net.effect(p, "clear", 0);

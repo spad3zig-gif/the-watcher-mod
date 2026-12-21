@@ -39,6 +39,18 @@ public class DreamChunkGenerator extends ChunkGenerator {
 		return CODEC;
 	}
 
+	protected BlockState block(int x, int y, int z, boolean gore) {
+		return DreamLayout.at(x, y, z, gore);
+	}
+
+	protected int lowest() {
+		return DreamLayout.LOWEST;
+	}
+
+	protected int highest() {
+		return DreamLayout.HIGHEST;
+	}
+
 	@Override
 	public CompletableFuture<Chunk> populateNoise(Blender blender, NoiseConfig noise, StructureAccessor structures, Chunk chunk) {
 		boolean gore = DnConfig.get().environment.bloodLikeEffects;
@@ -46,8 +58,8 @@ public class DreamChunkGenerator extends ChunkGenerator {
 		int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ();
 		for (int x = x0; x < x0 + 16; x++) {
 			for (int z = z0; z < z0 + 16; z++) {
-				for (int y = DreamLayout.LOWEST; y <= DreamLayout.HIGHEST; y++) {
-					BlockState s = DreamLayout.at(x, y, z, gore);
+				for (int y = lowest(); y <= highest(); y++) {
+					BlockState s = block(x, y, z, gore);
 					if (!s.isAir()) chunk.setBlockState(at.set(x, y, z), s);
 				}
 			}
@@ -81,13 +93,13 @@ public class DreamChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getHeight(int x, int z, Heightmap.Type type, HeightLimitView world, NoiseConfig noise) {
-		return DreamLayout.HIGHEST + 1;
+		return highest() + 1;
 	}
 
 	@Override
 	public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView world, NoiseConfig noise) {
-		BlockState[] column = new BlockState[DreamLayout.HIGHEST + 1];
-		for (int y = 0; y < column.length; y++) column[y] = DreamLayout.at(x, y, z, true);
+		BlockState[] column = new BlockState[highest() + 1];
+		for (int y = 0; y < column.length; y++) column[y] = block(x, y, z, true);
 		return new VerticalBlockSample(0, column);
 	}
 

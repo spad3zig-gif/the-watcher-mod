@@ -28,10 +28,15 @@ public final class ScreenEffects {
 	private static final Random NOISE = new Random();
 	private static long noiseSeed;
 	private static int ticks;
+	private static float gloom, gloomWant;
 
 	private ScreenEffects() {}
 
 	public static void start(String id, int length) {
+		if (id.equals("gloom")) {
+			gloomWant = Math.max(0, Math.min(100, length)) / 100F;
+			return;
+		}
 		if (id.startsWith("desk_")) {
 			Desktop.start(id);
 			return;
@@ -73,14 +78,30 @@ public final class ScreenEffects {
 		return ACTIVE.containsKey(id);
 	}
 
+	/** Leaving a world: no darkness carried over. */
+	public static void reset() {
+		clear();
+		gloom = gloomWant = 0;
+	}
+
 	public static void tick() {
 		ticks++;
+		gloom += ((DnConfig.get().accessibility.noExtraDarkness ? 0 : gloomWant) - gloom) * 0.03F;
 		// Static refreshes about 5 times a second, or holds one frozen pattern with flashing disabled.
 		if (ticks % 4 == 0 && !DnConfig.get().accessibility.disableFlashing) noiseSeed = NOISE.nextLong();
 		ACTIVE.values().removeIf(e -> ++e.age >= e.length);
 	}
 
 	public static void render(DrawContext g) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (gloom > 0.01F && mc.world != null && mc.player != null) {
+			// darker the less light there is where you stand, but never quite clear
+			float lit = mc.world.getLightLevel(net.minecraft.util.math.BlockPos.ofFloored(mc.player.getEyePos())) / 15F;
+			float k = gloom * (0.3F + 0.7F * (1 - lit));
+			int gw = g.getScaledWindowWidth(), gh = g.getScaledWindowHeight();
+			g.fill(0, 0, gw, gh, (int) (165 * k) << 24);
+			edges(g, gw, gh, 0x000000, (int) (235 * Math.min(1, k * 1.3F)));
+		}
 		if (ACTIVE.isEmpty()) return;
 		int w = g.getScaledWindowWidth();
 		int h = g.getScaledWindowHeight();

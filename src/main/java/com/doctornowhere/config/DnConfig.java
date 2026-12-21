@@ -58,6 +58,8 @@ public final class DnConfig {
 		public boolean disturbingDetails = true;
 		public boolean bloodLikeEffects = true;
 		public boolean disturbingAudio = true;
+		/** How much darker everything gets as it goes on. 0 is off. */
+		public double darkness = 1.0;
 	}
 
 	public static final class Chat {
@@ -73,6 +75,11 @@ public final class DnConfig {
 		/** You wake up on your own after this long, found the way out or not. */
 		public int maximumMinutes = 10;
 		public boolean creatures = true;
+		/** Dying can also send you to a second place, different every visit. */
+		public boolean elsewhere = true;
+		/** Tears that open in the world and take whoever walks in. */
+		public boolean rifts = true;
+		public double riftFrequency = 1.0;
 	}
 
 	/** What happens around the place you live, once it has been worked out. */
@@ -113,6 +120,8 @@ public final class DnConfig {
 		public boolean lessGore = false;
 		/** No sudden full-screen faces, in the game or outside it. */
 		public boolean disableJumpscares = false;
+		/** Never darken the screen beyond what the game itself does. */
+		public boolean noExtraDarkness = false;
 		public boolean reduceDisturbingAudio = false;
 		public boolean reduceParticles = false;
 	}
@@ -172,6 +181,8 @@ public final class DnConfig {
 		if (voice == null) voice = new Voice();
 		if (dream == null) dream = new Dream();
 		dream.chance = clamp(dream.chance, 0, 1);
+		dream.riftFrequency = clamp(dream.riftFrequency, 0, 10);
+		environment.darkness = clamp(environment.darkness, 0, 3);
 		dream.maximumMinutes = (int) clamp(dream.maximumMinutes, 1, 120);
 		if (home == null) home = new Home();
 		home.frequency = clamp(home.frequency, 0, 10);

@@ -43,6 +43,9 @@ public final class HorrorSave {
 		/** Places this player seems to live. */
 		public List<Home> homes = new ArrayList<>();
 		public double nextHomeSeconds = -1;
+		/** Where to put somebody back after a rift. */
+		public String returnDimension;
+		public double returnX, returnY, returnZ;
 		public List<Long> regions = new ArrayList<>();
 		public Map<String, Double> cooldowns = new HashMap<>();
 

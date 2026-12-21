@@ -60,5 +60,6 @@
   "subtitles.doctor_nowhere.scare": "IT",
   "subtitles.doctor_nowhere.dread": "Dread",
   "subtitles.doctor_nowhere.crawl": "Something crawls",
-  "key.doctor_nowhere.stop_outside": "Stop scares outside the game"
+  "key.doctor_nowhere.stop_outside": "Stop scares outside the game",
+  "block.doctor_nowhere.rift": "Rift"
 }

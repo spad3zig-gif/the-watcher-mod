@@ -23,6 +23,12 @@ if 'art' in DO:
         k=gaussian_filter(m,.5);save(f'print_{i}',np.ones((M,M,1))*np.array((196,204,206.))*(1+.12*nz(M,1.5))[...,None],np.where(k>.45,255,0.));f=f"doctor_nowhere:block/print_{i}"
         J(f'models/block/print_{i}',{"textures":{"particle":f,"t":f},"elements":[{"from":[0,0,15.75],"to":[16,16,15.75],"shade":False,"faces":{"north":{"uv":[0,0,16,16],"texture":"#t"},"south":{"uv":[16,0,0,16],"texture":"#t"}}}]})
     J('blockstates/print',{"variants":{f"facing={f},variant={i}":{"model":f"doctor_nowhere:block/print_{i&3}","y":r} for i in range(8) for f,r in(('north',0),('east',90),('south',180),('west',270))}})
+    # a tear: pale light in the middle, a glimpse of somewhere sunnier, a dark ragged lip
+    Y,X=np.mgrid[0:128,0:64];t=np.sin(np.pi*np.clip((Y-3)/122,0,1))**.75;w=t*(13+3*nz(64,3,2).T[:,:64].repeat(1,0)[:128] if False else 13)+2.2*np.sin(Y/5.3)+1.6*np.sin(Y/2.1+1);d=abs(X-31.5-3*np.sin(Y/17))
+    m=d<w;core=np.clip(1-d/np.maximum(w,.1),0,1);c=np.zeros((128,64,3));sky=np.array((150,196,246.))*(1+.12*np.sin(X/3+Y/7))[...,None];cl=(np.sin(X/4.0+np.sin(Y/9)*2)+np.sin(Y/6.0))>1.1;sky[cl]=(246,246,250)
+    c=sky*(1-core[...,None]**3)+np.array((255,250,255.))*core[...,None]**3;rim=m&(d>w-2.2);c[rim]=(40,8,60);c=c*m[...,None]
+    for i in range(2): save(f'rift_{i}',c[(1-i)*64:(2-i)*64],np.where(m,255.,0)[(1-i)*64:(2-i)*64]);f=f"doctor_nowhere:block/rift_{i}";J(f'models/block/rift_{i}',{"textures":{"particle":f,"t":f},"elements":[{"from":[0,0,8],"to":[16,16,8],"shade":False,"light_emission":15,"faces":{"north":{"uv":[0,0,16,16],"texture":"#t"},"south":{"uv":[16,0,0,16],"texture":"#t"}}}]})
+    J('blockstates/rift',{"variants":{f"facing={f},variant={i}":{"model":f"doctor_nowhere:block/rift_{i&1}","y":r} for i in range(8) for f,r in(('north',0),('east',90),('south',180),('west',270))}})
 if 'sound' in DO:
     src=open(HERE+'/gen_voices.py').read();head=src.split("S=json.load(open(R+'sounds.json'))")[0];tail=src.split('# creature noises for the new three\n')[1].split("OLD=OUT;")[0]
     ns={'__file__':HERE+'/gen_voices.py'};exec(head,ns);exec(tail,ns);N=ns;R,SR,f,verb,mix,t,shriek=(N[k] for k in('R','SR','f','verb','mix','t','shriek'));G=N['G']=np.random.default_rng(2604)

@@ -443,6 +443,8 @@ public final class HorrorEvents {
 	// ---- on the player's own desktop. Each client decides for itself whether to show any of it. ----------------------
 
 	private static void outside() {
+		// Not outside the game: outside this world. It closes again if nobody walks in.
+		add("rift_opens", Category.MAJOR, 1, 1.5, 1500, null, x -> x.director().rifts().open(x));
 		add("outside_window", Category.MAJOR, 1, 1.6, 900, null, x -> {
 			x.effect(x.random().nextBoolean() ? "desk_title" : "desk_shiver", 120);
 			return true;

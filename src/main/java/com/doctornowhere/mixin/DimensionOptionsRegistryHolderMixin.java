@@ -22,14 +22,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class DimensionOptionsRegistryHolderMixin {
 	@Unique
 	private static final RegistryKey<DimensionOptions> DREAM = RegistryKey.of(RegistryKeys.DIMENSION, DoctorNowhereMod.id("dream"));
+	@Unique
+	private static final RegistryKey<DimensionOptions> ELSEWHERE = RegistryKey.of(RegistryKeys.DIMENSION, DoctorNowhereMod.id("elsewhere"));
 
 	@Inject(method = "getLifecycle", at = @At("HEAD"), cancellable = true, require = 0)
 	private static void doctorNowhere$dreamIsStable(RegistryKey<DimensionOptions> key, DimensionOptions options, CallbackInfoReturnable<Lifecycle> cir) {
-		if (key.equals(DREAM)) cir.setReturnValue(Lifecycle.stable());
+		if (key.equals(DREAM) || key.equals(ELSEWHERE)) cir.setReturnValue(Lifecycle.stable());
 	}
 
 	@ModifyExpressionValue(method = "toConfig", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I"), require = 0)
 	private int doctorNowhere$dontCountTheDream(int size, Registry<DimensionOptions> existing) {
-		return existing.contains(DREAM) ? size - 1 : size;
+		return size - (existing.contains(DREAM) ? 1 : 0) - (existing.contains(ELSEWHERE) ? 1 : 0);
 	}
 }

@@ -176,6 +176,29 @@ public class ClientTests implements FabricClientGameTest {
 		check(context.computeOnClient(c -> com.doctornowhere.client.Desktop.open() == 0 && !DnConfig.get().outsideGame.enabled), "the stop key must close everything and switch it off");
 	}
 
+	/** A rift opens, you walk in, you are somewhere else, and afterwards you are put back where you were. */
+	private static void rift(ClientGameTestContext context, TestSingleplayerContext game, List<String> ran) {
+		commands(game, "time set midnight", "tp @s ~ ~ ~ 0 0", "fill ~-3 ~ ~3 ~3 ~3 ~16 air");
+		context.waitTicks(20);
+		check(event(game, ran, "rift_opens"), "no rift opened");
+		context.waitTicks(30);
+		context.takeScreenshot("rift");
+		Vec3d before = game.getServer().computeOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			BlockPos r = HorrorDirector.get().rifts().of(p.getUuid());
+			check(r != null, "the rift is not being watched");
+			Vec3d was = com.doctornowhere.util.Mc.pos(p);
+			p.networkHandler.requestTeleport(r.getX() + 0.5, r.getY(), r.getZ() + 0.5, p.getYaw(), 0);
+			return Vec3d.ofBottomCenter(r);
+		});
+		context.waitTicks(30);
+		check(dreaming(game), "walking into the rift did not take the player anywhere");
+		context.takeScreenshot("through_rift");
+		game.getServer().runOnServer(s -> DreamWorld.wake(player(s), null));
+		context.waitTicks(30);
+		check(game.getServer().computeOnServer(s -> player(s).getEntityWorld().getRegistryKey().equals(net.minecraft.world.World.OVERWORLD) && com.doctornowhere.util.Mc.pos(player(s)).distanceTo(before) < 2), "a rift must bring you back to where it was");
+	}
+
 	private static boolean dreaming(TestSingleplayerContext game) {
 		return game.getServer().computeOnServer(s -> DreamWorld.isIn(player(s)));
 	}
@@ -241,6 +264,30 @@ public class ClientTests implements FabricClientGameTest {
 		context.waitTicks(30);
 		check(!dreaming(game), "walking through the way out did not wake the player");
 		check(game.getServer().computeOnServer(s -> player(s).getEntityWorld().getRegistryKey().equals(net.minecraft.world.World.OVERWORLD)), "should be home");
+		// The second world: every kind of place, starting over there, and the way out.
+		for (com.doctornowhere.dream.ElsewhereLayout.Theme t : com.doctornowhere.dream.ElsewhereLayout.Theme.values()) {
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				if (!DreamWorld.isElsewhere(p)) check(DreamWorld.enter(p, DreamWorld.ELSEWHERE, null, null), "could not enter the second world");
+				DreamWorld.placeElsewhere(p, s.getWorld(DreamWorld.ELSEWHERE), t);
+			});
+			context.waitTicks(40);
+			game.getClientWorld().waitForChunksRender();
+			context.takeScreenshot("elsewhere_" + t.name().toLowerCase(java.util.Locale.ROOT));
+		}
+		game.getServer().runOnServer(s -> player(s).damage(s.getWorld(DreamWorld.ELSEWHERE), player(s).getDamageSources().generic(), 500));
+		context.waitTicks(30);
+		check(game.getServer().computeOnServer(s -> DreamWorld.isElsewhere(player(s)) && player(s).isAlive()), "dying in the second world must start you over there");
+		game.getServer().runOnServer(s -> {
+			BlockPos e = com.doctornowhere.dream.ElsewhereLayout.nearestExit(player(s).getBlockX(), player(s).getBlockZ());
+			player(s).teleportTo(new net.minecraft.world.TeleportTarget(s.getWorld(DreamWorld.ELSEWHERE), Vec3d.ofBottomCenter(e).add(0, 0, -5), Vec3d.ZERO, 0F, 0F, net.minecraft.world.TeleportTarget.NO_OP));
+		});
+		context.waitTicks(30);
+		game.getClientWorld().waitForChunksRender();
+		context.takeScreenshot("elsewhere_way_out");
+		context.getInput().holdKeyFor(o -> o.forwardKey, 40);
+		context.waitTicks(30);
+		check(!dreaming(game), "the way out of the second world did not wake the player");
 		// Safe mode always gets you out.
 		game.getServer().runOnServer(s -> DreamWorld.enter(player(s)));
 		context.waitTicks(20);
@@ -369,6 +416,7 @@ public class ClientTests implements FabricClientGameTest {
 			System.out.println("[watcher-test] never ran: " + never);
 			check(never.isEmpty(), "events that never managed to run: " + never);
 			hunted(context, game);
+			rift(context, game, ran);
 			dream(context, game);
 
 			context.runOnClient(c -> ScreenEffects.start("static", 100));

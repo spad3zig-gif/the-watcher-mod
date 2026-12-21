@@ -36,6 +36,9 @@ public final class ModBlocks {
 	/** A pale hand print on the outside of a window. No blood. */
 	public static final Block PRINT = register("print", StainBlock.Wall::new, stain(BlockSoundGroup.GLASS));
 
+	/** A tear in the world, seen by one player. */
+	public static final Block RIFT = register("rift", StainBlock.Wall::new, stain(BlockSoundGroup.AMETHYST_BLOCK).luminance(s -> 11));
+
 	private ModBlocks() {}
 
 	/** Loading the class registers everything; this just makes sure that happens at the right moment. */
@@ -58,6 +61,10 @@ public final class ModBlocks {
 
 	public static BlockState hanging(int variant) {
 		return HANGING.getDefaultState().with(StainBlock.VARIANT, variant & 3);
+	}
+
+	public static BlockState rift(Direction facing, int half) {
+		return RIFT.getDefaultState().with(StainBlock.Wall.FACING, facing).with(StainBlock.Wall.MARK, half & 1);
 	}
 
 	public static BlockState print(Direction away, int variant) {
