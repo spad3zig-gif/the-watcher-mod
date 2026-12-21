@@ -7,6 +7,7 @@ import com.doctornowhere.entity.Creature;
 import com.doctornowhere.entity.WatcherEntity;
 import com.doctornowhere.event.HorrorDirector;
 import com.doctornowhere.event.HorrorEvents;
+import com.doctornowhere.world.HorrorSave;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
@@ -30,6 +31,67 @@ public class ClientTests implements FabricClientGameTest {
 
 	private static ServerPlayerEntity player(net.minecraft.server.MinecraftServer s) {
 		return s.getPlayerManager().getPlayerList().get(0);
+	}
+
+	private static void commands(TestSingleplayerContext game, String... list) {
+		for (String c : list) game.getServer().runCommand("execute as @p at @s run " + c);
+	}
+
+	/** Tries whatever has not run yet, clearing up after each one so the creature limit never gets in the way. */
+	private static void tryRemaining(ClientGameTestContext context, TestSingleplayerContext game, List<String> ran) {
+		for (String id : List.copyOf(HorrorEvents.ALL.keySet())) {
+			if (ran.contains(id)) continue;
+			game.getServer().runOnServer(s -> {
+				HorrorDirector.get().data(player(s)).chain = null;
+				if (HorrorDirector.get().run(player(s), HorrorEvents.ALL.get(id))) ran.add(id);
+			});
+			context.waitTicks(id.equals("window_witness") || id.equals("room_changed") || id.equals("every_door_opens") ? 24 : 3);
+			if (id.equals("window_witness") || id.equals("room_changed") || id.equals("every_door_opens")) context.takeScreenshot("event_" + id);
+			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+			context.waitTicks(20);
+		}
+	}
+
+	/** A farm outdoors by day and by night, then the inside of a house, then deep underground. */
+	private static void stage(ClientGameTestContext context, TestSingleplayerContext game, List<String> ran) {
+		commands(game, "effect give @s resistance infinite 4 true", "weather clear", "time set noon", "fill ~-6 ~-1 ~8 ~6 ~-1 ~12 farmland", "fill ~-6 ~ ~8 ~6 ~ ~12 wheat[age=7]", "fill ~-9 ~4 ~-6 ~-5 ~6 ~-2 oak_leaves[persistent=true]");
+		for (int i = 0; i < 4; i++) commands(game, "summon cow ~" + (i * 2 - 4) + " ~ ~4", "summon villager ~" + (i * 2 - 4) + " ~ ~6");
+		context.waitTicks(20);
+		tryRemaining(context, game, ran);
+		commands(game, "time set midnight");
+		context.waitTicks(10);
+		tryRemaining(context, game, ran);
+		commands(game, "fill ~-5 ~-1 ~-5 ~5 ~4 ~5 oak_planks hollow", "setblock ~ ~ ~5 oak_door[half=lower]", "setblock ~ ~1 ~5 oak_door[half=upper]", "setblock ~3 ~ ~5 oak_door[half=lower]", "setblock ~3 ~1 ~5 oak_door[half=upper]",
+				"fill ~-4 ~1 ~5 ~-2 ~2 ~5 glass", "setblock ~4 ~ ~-4 chest", "tp @s ~ ~ ~ 45 0");
+		game.getServer().runOnServer(s -> {
+			BlockPos p = player(s).getBlockPos();
+			HorrorDirector.get().data(player(s)).rooms.add(new HorrorSave.Room("minecraft:overworld", p.getX(), p.getY(), p.getZ()));
+			HorrorDirector.get().data(player(s)).rooms.add(new HorrorSave.Room("minecraft:overworld", p.getX(), p.getY(), p.getZ() + 14));
+			HorrorDirector.get().data().sightings.add(new HorrorSave.Sighting("somebody-else", "Friend", "skybound"));
+		});
+		context.waitTicks(20);
+		tryRemaining(context, game, ran);
+		commands(game, "time set noon");
+		context.waitTicks(10);
+		tryRemaining(context, game, ran);
+	}
+
+	/** A hunting creature must reach a survival player, hurt them a limited amount, and leave. */
+	private static void hunted(ClientGameTestContext context, TestSingleplayerContext game) {
+		commands(game, "effect clear @s", "tp @s ~40 ~ ~", "gamemode survival");
+		context.waitTicks(40);
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			p.setHealth(20);
+			check(HorrorDirector.get().spawn(p, Creature.HOLLOW_SWARM, new Vec3d(p.getX(), p.getY(), p.getZ() + 9), WatcherEntity.Mode.HUNT, 600, true) != null, "hunter did not spawn");
+		});
+		context.waitTicks(200);
+		game.getServer().runOnServer(s -> {
+			float hp = player(s).getHealth();
+			System.out.println("[watcher-test] health after a hunt: " + hp);
+			check(hp < 20 && hp >= 11, "a hunt should hurt but not kill, health was " + hp);
+			check(HorrorDirector.get().watchers().isEmpty(), "the hunter should have left");
+		});
 	}
 
 	@Override
@@ -91,10 +153,15 @@ public class ClientTests implements FabricClientGameTest {
 				context.waitTicks(2);
 			}
 			System.out.println("[watcher-test] events that ran here: " + ran.size() + "/" + HorrorEvents.ALL.size() + " " + ran);
-			check(ran.size() >= 25, "too few events could run: " + ran);
 			context.waitTicks(60);
-			game.getServer().runCommand("dn stop");
+			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
 			context.waitTicks(30);
+			stage(context, game, ran);
+			List<String> never = new ArrayList<>(HorrorEvents.ALL.keySet());
+			never.removeAll(ran);
+			System.out.println("[watcher-test] never ran: " + never);
+			check(never.isEmpty(), "events that never managed to run: " + never);
+			hunted(context, game);
 
 			context.runOnClient(c -> ScreenEffects.start("static", 100));
 			context.waitTicks(20);
