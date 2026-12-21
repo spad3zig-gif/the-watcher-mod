@@ -154,6 +154,7 @@ public class ClientTests implements FabricClientGameTest {
 		context.runOnClient(c -> com.doctornowhere.client.Desktop.start("desk_figure"));
 		context.waitTicks(3);
 		check(context.computeOnClient(c -> com.doctornowhere.client.Desktop.open() == 0 && com.doctornowhere.client.Desktop.opened == 0), "a window opened although the setting is off");
+		context.runOnClient(c -> DnConfig.get().progression.enableRandomEvents = false); // only the windows asked for here
 		context.runOnClient(c -> DnConfig.get().outsideGame.enabled = true);
 		for (String t : new String[]{"desk_figure", "desk_notes", "desk_face", "desk_shiver", "desk_title"}) {
 			context.runOnClient(c -> com.doctornowhere.client.Desktop.start(t));
@@ -174,6 +175,7 @@ public class ClientTests implements FabricClientGameTest {
 		context.waitTicks(10);
 		context.runOnClient(c -> com.doctornowhere.client.Desktop.stopForGood());
 		check(context.computeOnClient(c -> com.doctornowhere.client.Desktop.open() == 0 && !DnConfig.get().outsideGame.enabled), "the stop key must close everything and switch it off");
+		context.runOnClient(c -> DnConfig.get().progression.enableRandomEvents = true);
 	}
 
 	/** A rift opens, you walk in, you are somewhere else, and afterwards you are put back where you were. */
