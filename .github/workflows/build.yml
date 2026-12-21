@@ -8,7 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -30,12 +30,38 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
           (for i in 1 2 3 4; do sleep $((i==1?70:12)); for p in $(pgrep java); do jstack $p >> out/threads.txt 2>/dev/null; done; done) &
           set -o pipefail; xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest 2>&1 | tee out/client-tests.log
+      - name: Keep first screenshots
+        if: always()
+        run: find build run -name '*.png' -path '*screenshots*' -exec cp {} out/ \; 2>/dev/null || true
+      - name: Client tests next to popular mods
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python3 - > compat.txt <<'PY'
+          import json,urllib.request,urllib.parse,sys
+          out=[]
+          for s in 'sodium iris entityculling immediatelyfast lithium ferrite-core modernfix c2me-fabric vmp-fabric dynamic-fps jade'.split():
+              q=urllib.parse.urlencode({'loaders':'["fabric"]','game_versions':'["1.21.11"]'})
+              try:
+                  v=json.load(urllib.request.urlopen(urllib.request.Request(f'https://api.modrinth.com/v2/project/{s}/version?{q}',headers={'User-Agent':'the-watcher-mod-ci'})))
+                  v=sorted(v,key=lambda x:(x['version_type']=='release',x['date_published']),reverse=True)
+                  out.append(f"maven.modrinth:{s}:{v[0]['id']}"); print(s,v[0]['version_number'],file=sys.stderr)
+              except Exception as e: print('skipped',s,e,file=sys.stderr)
+          print(','.join(out))
+          PY
+          rm -rf build/run/clientGameTest
+          set -o pipefail; xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -PcompatMods=$(cat compat.txt) 2>&1 | tee out/compat-tests.log
+      - name: Collect compat screenshots and Fabric API
+        if: always()
+        run: |
+          mkdir -p out/compat; find build run -name '*.png' -path '*screenshots*' -exec cp {} out/compat/ \; 2>/dev/null || true
+          find build run -path '*crash-reports*' -name '*.txt' -exec cp {} out/compat/ \; 2>/dev/null || true
+          V=$(grep ^fabric_version gradle.properties | cut -d= -f2); curl -fsSL -o out/fabric-api-$V.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$V/fabric-api-$V.jar"
       - name: Collect
         if: always()
         run: |
           J=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-*.jar' | head -40 | while read j; do unzip -l $j 2>/dev/null | grep -q dimension_type/the_end.json && echo $j && break; done); for t in the_end overworld_caves; do unzip -p $J data/minecraft/dimension_type/$t.json > out/ref_$t.json || true; done; unzip -p $J data/minecraft/worldgen/biome/the_void.json > out/ref_void.json || true
           cp build/libs/*.jar out/ 2>/dev/null || true
-          find build run -name '*.png' -path '*screenshots*' -exec cp {} out/ \; 2>/dev/null || true
           find build run -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()

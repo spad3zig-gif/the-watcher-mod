@@ -13,7 +13,7 @@ Fabric Loader for 1.21.11, Fabric API, and the jar in `mods`. **The server and e
 It is a Fabric mod: it does not run on Paper, and Bedrock players cannot join with it.
 
 ## Playing
-At default speed nothing much happens for about an hour. To see things sooner: `/dn corruption 60`, or press **K** and raise the speed.
+At default speed nothing much happens for about an hour. To see things sooner: `/dn corruption 60`, or press **J** and raise the speed.
 
 | Command | Who | What |
 |---|---|---|

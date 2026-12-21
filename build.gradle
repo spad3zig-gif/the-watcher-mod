@@ -29,7 +29,18 @@ loom.runs.configureEach {
 	if (name.toLowerCase().contains('clientgametest')) vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
 }
 
+// ./gradlew runClientGameTest -PcompatMods=maven.modrinth:sodium:VERSION,... runs the tests next to other mods.
+repositories {
+	exclusiveContent {
+		forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
 dependencies {
+	if (project.hasProperty('compatMods')) {
+		project.property('compatMods').split(',').each { modLocalRuntime(it) { transitive = false } }
+	}
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"

@@ -40,7 +40,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ScreenEffects.clear());
 
-		configKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.config", GLFW.GLFW_KEY_K, KeyBinding.Category.MISC));
+		configKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.config", GLFW.GLFW_KEY_J, KeyBinding.Category.MISC));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (!client.isPaused()) ScreenEffects.tick();
 			while (configKey.wasPressed()) if (client.currentScreen == null) client.setScreen(new DnConfigScreen(null));
