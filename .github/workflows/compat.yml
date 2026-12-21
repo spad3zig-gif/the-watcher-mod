@@ -12,10 +12,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick
       - name: Run
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           mkdir -p out build/run/compat && echo 'eula=true' > build/run/compat/eula.txt && chmod +x gradlew; echo 'eula=true' > eula.txt; mkdir -p run && cp eula.txt run/
           python3 .github/scripts/resolve.py 2>&1 | tee out/mods.txt
-          set -o pipefail; timeout 38m ./gradlew runCompatClient --stacktrace 2>&1 | tee out/compat.log
+          V=$(grep ^fabric_version gradle.properties | cut -d= -f2); curl -fsSL -o compat-mods/fabric-api-$V.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$V/fabric-api-$V.jar"
+          set -o pipefail; ./gradlew remapJar 2>&1 | tail -3; B=The-Watcher-all-in-one-0.4.0-mc1.21.11.jar
+          python3 .github/scripts/bundle.py $B build/libs/the-watcher-0.4.0+1.21.11.jar compat-mods/*.jar | tee out/bundle.txt; sha256sum $B | tee -a out/bundle.txt
+          timeout 30m ./gradlew runCompatClient --stacktrace -Pbundle=$B 2>&1 | tee out/compat.log
+          gh release create all-in-one-0.4.0 $B --title "The Watcher 0.4.0 all in one" --notes "Personal use. Minecraft 1.21.11, Fabric." --target ${{ github.sha }} 2>&1 | tee out/release.txt
       - name: Results
         if: always()
         run: |

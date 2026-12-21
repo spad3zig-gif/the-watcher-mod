@@ -280,6 +280,7 @@ public class ClientTests implements FabricClientGameTest {
 		try {
 			everything(context);
 			System.out.println("[watcher-test] ALL CHECKS PASSED");
+			if (Boolean.getBoolean("watcher.skipDedicated")) Runtime.getRuntime().halt(0);
 		} catch (Throwable t) {
 			System.out.println("[watcher-test] FAILED: " + t);
 			t.printStackTrace(System.out);

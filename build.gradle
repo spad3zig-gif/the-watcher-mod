@@ -39,6 +39,7 @@ repositories {
 
 configurations {
 	compat { transitive = false }
+	compatTestApi { transitive = false }
 }
 
 dependencies {
@@ -59,6 +60,7 @@ processResources {
 // The finished jar, in an ordinary Minecraft, beside other people's finished jars.
 dependencies {
 	compat "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	compatTestApi fabricApi.module("fabric-client-gametest-api-v1", project.fabric_version)
 	compat fabricApi.module("fabric-client-gametest-api-v1", project.fabric_version)
 }
 
@@ -77,7 +79,8 @@ tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
 }
 
 tasks.register('runCompatClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-	mods.from(configurations.compat, fileTree(dir: 'compat-mods', include: '*.jar'), tasks.remapJar.archiveFile, tasks.remapGametestJar.archiveFile)
+	if (project.hasProperty('bundle')) mods.from(configurations.compatTestApi, file(project.property('bundle')), tasks.remapGametestJar.archiveFile)
+	else mods.from(configurations.compat, fileTree(dir: 'compat-mods', include: '*.jar'), tasks.remapJar.archiveFile, tasks.remapGametestJar.archiveFile)
 	jvmArgs.addAll('-Dfabric.client.gametest', '-Dfabric.client.gametest.disableNetworkSynchronizer=true', '-Xmx8G', '-Dwatcher.skipDedicated=true')
 	runDir = layout.buildDirectory.dir('run/compat')
 }
