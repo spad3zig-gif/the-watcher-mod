@@ -188,7 +188,8 @@ public final class HorrorDirector {
 			}
 		}
 		if (d.nextEventSeconds < 0) d.nextEventSeconds = nextDelay(cfg, d.stage(), p.getRandom().nextDouble());
-		d.nextEventSeconds -= speed;
+		// Whoever has wandered off on their own gets it worse.
+		d.nextEventSeconds -= speed * (cfg.multiplayer.aloneIsWorse && HorrorEvents.alone(p) ? 1.7 : 1);
 		if (d.nextEventSeconds <= 0) {
 			boolean ran = runRandom(p, d, false);
 			d.nextEventSeconds = ran ? nextDelay(cfg, d.stage(), p.getRandom().nextDouble()) : 30;
@@ -299,6 +300,7 @@ public final class HorrorDirector {
 		}
 		if (e.id().equals("system_message") && !cfg.chat.enableSystemStyleMessages) return 0;
 		if (HomeEvents.IDS.contains(e.id())) w *= cfg.home.enabled ? cfg.home.frequency : 0;
+		if (HorrorEvents.GROUP.contains(e.id()) && server != null && server.getCurrentPlayerCount() < 2) return 0;
 		if (e.id().equals("rift_opens")) w *= cfg.dream.enabled && cfg.dream.rifts ? cfg.dream.riftFrequency : 0;
 		if (e.id().startsWith("outside_")) w *= cfg.outsideGame.enabled ? cfg.outsideGame.frequency : 0;
 		if (HorrorEvents.BLOODY.contains(e.id()) && !cfg.environment.bloodLikeEffects) return 0;

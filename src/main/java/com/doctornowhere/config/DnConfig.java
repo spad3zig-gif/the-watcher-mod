@@ -88,6 +88,10 @@ public final class DnConfig {
 		/** Everybody near the person an event happens to sees and hears the same thing. */
 		public boolean sharedScares = true;
 		public int shareRadius = 48;
+		/** When someone dies, the others near them can follow them in for a minute. */
+		public boolean followIntoDream = true;
+		/** Scares come faster for anybody far from everyone else. */
+		public boolean aloneIsWorse = true;
 	}
 
 	/** What happens around the place you live, once it has been worked out. */

@@ -438,6 +438,7 @@ public class ClientTests implements FabricClientGameTest {
 			stage(context, game, ran);
 			List<String> never = new ArrayList<>(HorrorEvents.ALL.keySet());
 			never.removeAll(ran);
+			never.removeAll(HorrorEvents.GROUP); // need a second player
 			System.out.println("[watcher-test] never ran: " + never);
 			check(never.isEmpty(), "events that never managed to run: " + never);
 			hunted(context, game);

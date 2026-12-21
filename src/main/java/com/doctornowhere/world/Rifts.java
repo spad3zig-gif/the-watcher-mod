@@ -25,6 +25,11 @@ public final class Rifts {
 
 	private record Rift(ServerWorld world, BlockPos pos, int endsAt) {}
 
+	/** Left where somebody died. Anyone else who walks in wakes up next to them. */
+	private record Trail(ServerWorld world, BlockPos pos, Direction facing, int endsAt, UUID dreamer) {}
+
+	private final Map<UUID, Trail> trails = new HashMap<>();
+
 	private final Map<UUID, Rift> open = new HashMap<>();
 
 	public BlockPos of(UUID player) {
@@ -57,10 +62,56 @@ public final class Rifts {
 		return false;
 	}
 
+	/** Opens a way after somebody who has just gone into a death world, for the players who were near them. */
+	public void follow(ServerWorld world, BlockPos near, ServerPlayerEntity dreamer) {
+		var spot = Mc.standNear(world, Vec3d.ofBottomCenter(near), 2.2F);
+		if (spot.isEmpty()) return;
+		BlockPos b = BlockPos.ofFloored(spot.get());
+		if (!world.getBlockState(b).isAir() || !world.getBlockState(b.up()).isAir()) return;
+		trails.put(dreamer.getUuid(), new Trail(world, b, Direction.Type.HORIZONTAL.random(dreamer.getRandom()), world.getServer().getTicks() + SECONDS * 20, dreamer.getUuid()));
+		showTrail(trails.get(dreamer.getUuid()), world.getServer().getTicks());
+	}
+
+	public boolean hasTrail(UUID dreamer) {
+		return trails.containsKey(dreamer);
+	}
+
+	private static void showTrail(Trail t, int now) {
+		int left = Math.max(1, (t.endsAt - now) / 20);
+		for (ServerPlayerEntity o : t.world.getPlayers()) {
+			if (o.getUuid().equals(t.dreamer) || o.squaredDistanceTo(Vec3d.ofCenter(t.pos)) > 64 * 64 || com.doctornowhere.event.HorrorDirector.get().data(o).safe) continue;
+			var ill = com.doctornowhere.event.HorrorDirector.get().illusions();
+			if (ill.show(o, t.pos, ModBlocks.rift(t.facing, 0), left * 20)) {
+				ill.show(o, t.pos.up(), ModBlocks.rift(t.facing, 1), left * 20);
+				Net.sound(o, "whisper", Vec3d.ofCenter(t.pos.up()), 0.8F, 0.8F);
+			}
+		}
+	}
+
+	private void tickTrails(MinecraftServer s, int now) {
+		for (Iterator<Trail> it = trails.values().iterator(); it.hasNext(); ) {
+			Trail t = it.next();
+			ServerPlayerEntity dreamer = s.getPlayerManager().getPlayer(t.dreamer);
+			if (now >= t.endsAt || dreamer == null || !DreamWorld.isIn(dreamer)) {
+				it.remove();
+				continue;
+			}
+			if (now % 100 == 0) showTrail(t, now); // also for anyone who has only just come close
+			Vec3d c = Vec3d.ofBottomCenter(t.pos);
+			Box door = new Box(c.x - 0.6, c.y, c.z - 0.6, c.x + 0.6, c.y + 2, c.z + 0.6);
+			for (ServerPlayerEntity o : t.world.getPlayers()) {
+				if (o == dreamer || !o.isAlive() || o.isSpectator() || com.doctornowhere.event.HorrorDirector.get().data(o).safe) continue;
+				if (now % 8 == 0 && o.squaredDistanceTo(c) < 48 * 48) t.world.spawnParticles(o, ParticleTypes.REVERSE_PORTAL, true, false, c.x, c.y + 1, c.z, 5, 0.2, 0.7, 0.2, 0.02);
+				if (o.getBoundingBox().intersects(door)) DreamWorld.join(o, dreamer, t.world.getRegistryKey().getValue().toString(), c);
+			}
+		}
+	}
+
 	/** Every tick: has anybody stepped in? */
 	public void tick(MinecraftServer s) {
-		if (open.isEmpty()) return;
 		int now = s.getTicks();
+		if (!trails.isEmpty()) tickTrails(s, now);
+		if (open.isEmpty()) return;
 		for (Iterator<Map.Entry<UUID, Rift>> it = open.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<UUID, Rift> e = it.next();
 			Rift r = e.getValue();

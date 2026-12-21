@@ -69,7 +69,7 @@ public final class Voices {
 			play(target, key, w.getEyePos(), 1F);
 			return;
 		}
-		for (ServerPlayerEntity p : Mc.world(target).getPlayers()) if (p.squaredDistanceTo(w) < 48 * 48) play(p, key, w.getEyePos(), 1F);
+		for (ServerPlayerEntity p : Mc.world(target).getPlayers()) if (p.squaredDistanceTo(w) < 48 * 48 && !p.getUuid().equals(w.hiddenFrom())) play(p, key, w.getEyePos(), 1F);
 	}
 
 	/** Picks an answer from a few plain words. No text leaves the server and none of it is kept. */

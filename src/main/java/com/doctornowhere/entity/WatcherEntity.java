@@ -39,6 +39,8 @@ public class WatcherEntity extends PathAwareEntity {
 	private Mode mode = Mode.WATCH;
 	private UUID targetId;
 	private UUID onlyVisibleTo;
+	/** Everybody can see it except this one person. */
+	private UUID hiddenFrom;
 	private int life = 20 * 90;
 	private int vanishTimer = -1;
 	private int stared;
@@ -140,6 +142,14 @@ public class WatcherEntity extends PathAwareEntity {
 		return targetId;
 	}
 
+	public void hideFrom(UUID player) {
+		hiddenFrom = player;
+	}
+
+	public UUID hiddenFrom() {
+		return hiddenFrom;
+	}
+
 	public UUID onlyVisibleTo() {
 		return onlyVisibleTo;
 	}
@@ -150,7 +160,7 @@ public class WatcherEntity extends PathAwareEntity {
 
 	@Override
 	public boolean canBeSpectated(ServerPlayerEntity viewer) {
-		return (onlyVisibleTo == null || onlyVisibleTo.equals(viewer.getUuid())) && super.canBeSpectated(viewer);
+		return (onlyVisibleTo == null || onlyVisibleTo.equals(viewer.getUuid())) && !viewer.getUuid().equals(hiddenFrom) && super.canBeSpectated(viewer);
 	}
 
 	public void vanish() {
@@ -204,6 +214,16 @@ public class WatcherEntity extends PathAwareEntity {
 		if (speakTimer > 0 && --speakTimer == 0) dataTracker.set(SPEAKING, false);
 		double distance = distanceTo(target);
 		boolean seen = Mc.isLookingAt(target, this, 0.80);
+		if (hiddenFrom != null) {
+			// the one it is standing behind turns round: and there is nothing there
+			ServerPlayerEntity behind = world.getPlayerByUuid(hiddenFrom) instanceof ServerPlayerEntity b ? b : null;
+			if (behind == null || Mc.isLookingAt(behind, this, 0.75) || age > 20 * 25) {
+				vanish();
+				return;
+			}
+			face(target, 0);
+			return;
+		}
 		if (mode == Mode.PEER) {
 			noClip = true;
 			setVelocity(Vec3d.ZERO);
@@ -487,7 +507,7 @@ public class WatcherEntity extends PathAwareEntity {
 	private void sound(ServerPlayerEntity target, String id, float volume) {
 		if (onlyVisibleTo == null) {
 			for (ServerPlayerEntity p : ((ServerWorld) getEntityWorld()).getPlayers()) {
-				if (p.squaredDistanceTo(this) < 64 * 64) Net.sound(p, id, getEyePos(), volume, 1.0F);
+				if (p.squaredDistanceTo(this) < 64 * 64 && !p.getUuid().equals(hiddenFrom)) Net.sound(p, id, getEyePos(), volume, 1.0F);
 			}
 		} else {
 			Net.sound(target, id, getEyePos(), volume, 1.0F);

@@ -39,9 +39,15 @@ public final class DreamWorld {
 		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
 			if (alive || isIn(player)) return;
 			UUID id = player.getUuid();
+			Death where = DEATHS.remove(id);
 			HorrorDirector.get().later(id, 2, () -> {
 				ServerPlayerEntity p = Mc.world(player).getServer().getPlayerManager().getPlayer(id);
-				if (p != null && p.isAlive() && !p.isSpectator() && shouldDream(p)) enter(p);
+				if (p == null || !p.isAlive() || p.isSpectator() || !shouldDream(p) || !enter(p)) return;
+				// Friends who were close can go after them, for a little while.
+				if (where != null && DnConfig.get().multiplayer.followIntoDream) {
+					ServerWorld w = p.getEntityWorld().getServer().getWorld(where.world);
+					if (w != null && w.getPlayers().stream().anyMatch(o -> o != p && o.squaredDistanceTo(Vec3d.ofCenter(where.pos)) < 64 * 64)) HorrorDirector.get().rifts().follow(w, where.pos, p);
+				}
 			});
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
@@ -50,8 +56,42 @@ public final class DreamWorld {
 			return false;
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayerEntity p && !isIn(p)) DEATHS.put(p.getUuid(), new Death(p.getEntityWorld().getRegistryKey(), p.getBlockPos()));
 			if (entity instanceof ServerPlayerEntity p) leaveRemains(p);
 		});
+	}
+
+	private record Death(RegistryKey<World> world, BlockPos pos) {}
+
+	private static final java.util.Map<UUID, Death> DEATHS = new java.util.HashMap<>();
+
+	/** Goes after a friend into the place they woke up in, and comes out wherever the way in was. */
+	public static void join(ServerPlayerEntity p, ServerPlayerEntity dreamer, String returnDimension, Vec3d returnTo) {
+		if (isIn(p) || !isIn(dreamer)) return;
+		ServerWorld there = Mc.world(dreamer);
+		HorrorDirector director = HorrorDirector.get();
+		director.stop(p);
+		HorrorSave.PlayerData d = director.data(p);
+		d.dreamSeconds = 0;
+		d.dreamLoops = 0;
+		d.dreams++;
+		d.returnDimension = returnDimension;
+		d.returnX = returnTo.x;
+		d.returnY = returnTo.y;
+		d.returnZ = returnTo.z;
+		Vec3d at = Mc.pos(dreamer);
+		for (int i = 0; i < 30; i++) {
+			var s = Mc.standNear(there, Mc.pos(dreamer).add(p.getRandom().nextInt(13) - 6, 0, p.getRandom().nextInt(13) - 6), 2F);
+			if (s.isPresent() && s.get().distanceTo(Mc.pos(dreamer)) > 2) {
+				at = s.get();
+				break;
+			}
+		}
+		p.teleportTo(new TeleportTarget(there, at, Vec3d.ZERO, p.getYaw(), 0F, TeleportTarget.NO_OP));
+		HorrorContext c = new HorrorContext(director, p, d);
+		c.effect("wake", 60);
+		c.recite(null, 40, List.of("dream.enter2"));
+		dreamer.sendMessage(net.minecraft.text.Text.literal(d.name + " came after you.").formatted(net.minecraft.util.Formatting.GRAY, net.minecraft.util.Formatting.ITALIC));
 	}
 
 	public static boolean isIn(ServerPlayerEntity p) {

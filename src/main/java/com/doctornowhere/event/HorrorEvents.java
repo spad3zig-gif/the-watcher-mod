@@ -34,6 +34,8 @@ public final class HorrorEvents {
 	public static final Map<String, HorrorEvent> ALL = new LinkedHashMap<>();
 	public static final java.util.Set<String> BLOODY = java.util.Set.of("red_trail", "handprints", "wall_writing", "remains", "room_bleeds", "slaughter");
 	public static final Map<String, List<String>> CHAINS = new LinkedHashMap<>();
+	/** Need somebody else nearby; they never happen to a player on their own. */
+	public static final java.util.Set<String> GROUP = java.util.Set.of("behind_friend", "headcount", "left_behind", "everyone_hears");
 
 	private static final Map<Creature, String> SHORT = Map.of(Creature.PALE_WITNESS, "witness", Creature.HOLLOW_SWARM, "swarm", Creature.THE_REMNANT, "remnant", Creature.SKYBOUND, "skybound",
 			Creature.DAYSTAR, "daystar", Creature.THE_MAW, "maw", Creature.THE_CHOIR, "choir", Creature.THE_TENANT, "tenant");
@@ -57,6 +59,7 @@ public final class HorrorEvents {
 		major();
 		HomeEvents.register();
 		outside();
+		group();
 		chain("chain_home", 1, null, "yard_watch", "window_tap", "circling_steps", "window_witness", "home_message", "house_goes_dark", "window_all");
 		chain("chain_witness", 2, Creature.PALE_WITNESS, "radio_static", "sight_witness", "voice_witness", "torches_out", "stalk_witness", "red_trail", "glimpse_behind");
 		chain("chain_swarm", 2, Creature.HOLLOW_SWARM, "insect_hum", "crops_wither", "voice_swarm", "sight_swarm", "cobwebs", "hunt_swarm");
@@ -441,6 +444,69 @@ public final class HorrorEvents {
 	}
 
 	// ---- on the player's own desktop. Each client decides for itself whether to show any of it. ----------------------
+
+	private static ServerPlayerEntity friend(HorrorContext x, double min, double max) {
+		for (ServerPlayerEntity o : x.world().getPlayers()) {
+			double d = o.distanceTo(x.player());
+			if (o != x.player() && o.isAlive() && !o.isSpectator() && d >= min && d <= max && !x.director().data(o).safe) return o;
+		}
+		return null;
+	}
+
+	private static void group() {
+		// Standing right behind a friend. Everyone can see it but them, and it is gone the moment they turn round.
+		add("behind_friend", Category.ENTITY, 2, 2.4, 1500, Creature.PALE_WITNESS, x -> {
+			ServerPlayerEntity f = friend(x, 5, 30);
+			if (f == null || !Mc.isLookingAt(x.player(), f, 0.6)) return false;
+			Creature c = x.random().nextBoolean() ? Creature.PALE_WITNESS : Creature.THE_TENANT;
+			if (!x.director().mayAppear(x.player(), c)) return false;
+			var at = Mc.standNear(x.world(), Mc.around(f, 180, 2.2), c.height);
+			if (at.isEmpty()) return false;
+			WatcherEntity w = x.director().spawn(x.player(), c, at.get(), Mode.WATCH, 20 * 25, true);
+			if (w == null) return false;
+			w.hideFrom(f.getUuid());
+			return true;
+		});
+		add("headcount", Category.CHAT, 1, 2, 1800, null, x -> {
+			int n = x.audience().size();
+			if (n < 2) return false;
+			x.say(x.pick("there are " + n + " of you here. it counted " + (n + 1) + ".", "one of you came back wrong.", "it has been walking with you. it is " + (n + 1) + " now.", "stay together. it only needs one of you alone."));
+			return true;
+		});
+		// Only for whoever has wandered away from everybody else.
+		add("left_behind", Category.CHAT, 1, 2.6, 900, null, x -> {
+			if (!alone(x.player())) return false;
+			x.player().sendMessage(net.minecraft.text.Text.literal(x.pick("you left them behind.", "they cannot hear you from here.", "nobody is coming. they did not see you go.", "it waited until you were alone.")).formatted(net.minecraft.util.Formatting.GRAY, net.minecraft.util.Formatting.ITALIC));
+			x.sound("breath", x.behind(2.5), 0.9);
+			return true;
+		});
+		// Every player online hears it at once, wherever they are, each from right behind them.
+		add("everyone_hears", Category.MAJOR, 2, 1.4, 2400, null, x -> {
+			var all = x.world().getServer().getPlayerManager().getPlayerList();
+			if (all.size() < 2) return false;
+			for (ServerPlayerEntity o : all) {
+				if (x.director().data(o).safe || com.doctornowhere.dream.DreamWorld.isIn(o)) continue;
+				HorrorContext c = new HorrorContext(x.director(), o, x.director().data(o));
+				for (int i = 0; i < 6; i++) {
+					double d = 8 - i * 1.1;
+					c.later(1 + i * 9, () -> com.doctornowhere.network.Net.sound(o, "step", c.behind(d).add(0, -1.3, 0), 0.9F, 1F));
+				}
+				c.later(60, () -> com.doctornowhere.network.Net.sound(o, "breath", o.getEyePos().add(o.getRotationVec(1F).multiply(-1)), 1F, 1F));
+			}
+			return true;
+		});
+	}
+
+	/** Others are playing in this world, but none of them are anywhere near. */
+	public static boolean alone(ServerPlayerEntity p) {
+		boolean others = false;
+		for (ServerPlayerEntity o : Mc.world(p).getPlayers()) {
+			if (o == p || o.isSpectator()) continue;
+			others = true;
+			if (o.squaredDistanceTo(p) < 50 * 50) return false;
+		}
+		return others;
+	}
 
 	private static void outside() {
 		// Not outside the game: outside this world. It closes again if nobody walks in.
