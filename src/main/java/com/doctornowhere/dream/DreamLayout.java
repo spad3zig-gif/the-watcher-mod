@@ -217,9 +217,41 @@ public final class DreamLayout {
 		return null;
 	}
 
-	/** Can a person stand here without getting wet? */
+	private static boolean open(int x, int z, boolean gore) {
+		for (int y = 1; y <= 2; y++) {
+			if (!at(x, FLOOR + y, z, gore).getCollisionShape(net.minecraft.world.EmptyBlockView.INSTANCE, BlockPos.ORIGIN).isEmpty()) return false;
+		}
+		return true;
+	}
+
+	/** Every column you can walk to from a way out. Some rooms are sealed, and nobody should ever wake up in one. */
+	private static final class Reachable {
+		static final boolean[] GORE = flood(true);
+		static final boolean[] CLEAN = flood(false);
+
+		private static boolean[] flood(boolean gore) {
+			boolean[] seen = new boolean[PERIOD * PERIOD];
+			java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>();
+			for (int[] e : EXITS) {
+				seen[e[1] * PERIOD + e[0]] = true;
+				queue.add(e[1] * PERIOD + e[0]);
+			}
+			while (!queue.isEmpty()) {
+				int at = queue.poll(), x = at % PERIOD, z = at / PERIOD;
+				for (int i = 0; i < 4; i++) {
+					int nx = wrap(x + (i == 0 ? 1 : i == 1 ? -1 : 0)), nz = wrap(z + (i == 2 ? 1 : i == 3 ? -1 : 0));
+					if (seen[nz * PERIOD + nx] || !open(nx, nz, gore)) continue;
+					seen[nz * PERIOD + nx] = true;
+					queue.add(nz * PERIOD + nx);
+				}
+			}
+			return seen;
+		}
+	}
+
+	/** Can a person wake up here: dry, clear, and able to walk out? */
 	public static boolean standable(int x, int z, boolean gore) {
-		return !solid(zone(x, z, gore), x, z) && !nearExit(x, z, 2) && at(x, FLOOR, z, gore).isOpaqueFullCube()
+		return (gore ? Reachable.GORE : Reachable.CLEAN)[wrap(z) * PERIOD + wrap(x)] && !solid(zone(x, z, gore), x, z) && !nearExit(x, z, 2) && at(x, FLOOR, z, gore).isOpaqueFullCube()
 				&& at(x, FLOOR + 1, z, gore).getCollisionShape(net.minecraft.world.EmptyBlockView.INSTANCE, BlockPos.ORIGIN).isEmpty()
 				&& at(x, FLOOR + 2, z, gore).getCollisionShape(net.minecraft.world.EmptyBlockView.INSTANCE, BlockPos.ORIGIN).isEmpty();
 	}
