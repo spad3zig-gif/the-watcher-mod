@@ -78,7 +78,9 @@ public class DnConfigScreen extends Screen {
 				toggle("Spoken voices", () -> c.voice.enableVoices, v -> c.voice.enableVoices = v),
 				toggle("Voice subtitles", () -> c.voice.subtitles, v -> c.voice.subtitles = v),
 				toggle("Answer my chat", () -> c.voice.replyToChat, v -> c.voice.replyToChat = v),
-				toggle("Say player names", () -> c.voice.sayPlayerNames, v -> c.voice.sayPlayerNames = v)));
+				toggle("Say player names", () -> c.voice.sayPlayerNames, v -> c.voice.sayPlayerNames = v),
+				toggle("Players see the same scares", () -> c.multiplayer.sharedScares, v -> c.multiplayer.sharedScares = v),
+				number("Shared within", new double[]{16, 32, 48, 96, 256}, " blocks", () -> c.multiplayer.shareRadius, v -> c.multiplayer.shareRadius = (int) v)));
 		pages.add(List.of(
 				toggle("Dream after death", () -> c.dream.enabled, v -> c.dream.enabled = v),
 				number("Chance per death", new double[]{0.25, 0.5, 0.75, 1}, "", () -> c.dream.chance, v -> c.dream.chance = v),
@@ -102,7 +104,7 @@ public class DnConfigScreen extends Screen {
 	private String heading() {
 		if (page == 0) return "Pacing and events";
 		Creature[] all = Creature.values();
-		return page <= all.length ? all[page - 1].displayName : new String[]{"Your home", "Outside the game", "Voices", "The dream", "Accessibility"}[page - all.length - 1];
+		return page <= all.length ? all[page - 1].displayName : new String[]{"Your home", "Outside the game", "Voices and friends", "The dream", "Accessibility"}[page - all.length - 1];
 	}
 
 	private static Row toggle(String name, BooleanSupplier get, Consumer<Boolean> set) {

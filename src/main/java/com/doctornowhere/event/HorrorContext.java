@@ -32,8 +32,24 @@ public record HorrorContext(HorrorDirector director, ServerPlayerEntity player, 
 		return data.stage();
 	}
 
+	/**
+	 * Who sees and hears this event: the player it is happening to, and with shared scares on, everyone close by in the same
+	 * world who is not in safe mode. Their own events are held back a little so nobody gets everything twice.
+	 */
+	public java.util.List<ServerPlayerEntity> audience() {
+		DnConfig.Multiplayer m = DnConfig.get().multiplayer;
+		if (!m.sharedScares) return java.util.List.of(player);
+		java.util.List<ServerPlayerEntity> all = new java.util.ArrayList<>();
+		all.add(player);
+		for (ServerPlayerEntity o : world().getPlayers()) {
+			if (o != player && o.isAlive() && !o.isSpectator() && o.squaredDistanceTo(player) < m.shareRadius * (double) m.shareRadius && !director.data(o).safe) all.add(o);
+		}
+		return all;
+	}
+
 	public void sound(String id, Vec3d at, double volume) {
-		Net.sound(player, id, at, (float) volume, 0.92F + random().nextFloat() * 0.16F);
+		float pitch = 0.92F + random().nextFloat() * 0.16F;
+		for (ServerPlayerEntity p : audience()) Net.sound(p, id, at, (float) volume, pitch);
 	}
 
 	/** Somewhere behind the player's back, at head height. */
@@ -42,11 +58,13 @@ public record HorrorContext(HorrorDirector director, ServerPlayerEntity player, 
 	}
 
 	public void effect(String id, int ticks) {
-		Net.effect(player, id, ticks);
+		for (ServerPlayerEntity p : audience()) Net.effect(p, id, ticks);
 	}
 
 	public boolean illusion(BlockPos pos, BlockState state, int seconds) {
-		return director.illusions().show(player, pos, state, seconds * 20);
+		boolean mine = director.illusions().show(player, pos, state, seconds * 20);
+		if (mine) for (ServerPlayerEntity p : audience()) if (p != player) director.illusions().show(p, pos, state, seconds * 20);
+		return mine;
 	}
 
 	public void later(int ticks, Runnable r) {
@@ -57,18 +75,20 @@ public record HorrorContext(HorrorDirector director, ServerPlayerEntity player, 
 	public int recite(Vec3d at, int start, java.util.List<String> lines) {
 		int t = start;
 		for (String line : lines) {
-			later(Math.max(1, t), () -> com.doctornowhere.entity.Voices.play(player, line, at == null ? player.getEyePos() : at, 1F));
+			later(Math.max(1, t), () -> {
+				for (ServerPlayerEntity p : audience()) com.doctornowhere.entity.Voices.play(p, line, at == null ? player.getEyePos() : at, 1F);
+			});
 			t += com.doctornowhere.entity.Voices.ticks(line) + (line.startsWith("spell.") ? -1 : 8);
 		}
 		return t;
 	}
 
 	public void say(String text) {
-		player.sendMessage(Text.literal(text).formatted(Formatting.GRAY, Formatting.ITALIC));
+		for (ServerPlayerEntity p : audience()) p.sendMessage(Text.literal(text).formatted(Formatting.GRAY, Formatting.ITALIC));
 	}
 
 	public void system(String text) {
-		player.sendMessage(Text.literal(text).formatted(Formatting.YELLOW));
+		for (ServerPlayerEntity p : audience()) p.sendMessage(Text.literal(text).formatted(Formatting.YELLOW));
 	}
 
 	public String pick(String... options) {

@@ -25,6 +25,7 @@ public final class DnConfig {
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
+	public Multiplayer multiplayer = new Multiplayer();
 	public Home home = new Home();
 	public OutsideGame outsideGame = new OutsideGame();
 	public Accessibility accessibility = new Accessibility();
@@ -80,6 +81,13 @@ public final class DnConfig {
 		/** Tears that open in the world and take whoever walks in. */
 		public boolean rifts = true;
 		public double riftFrequency = 1.0;
+	}
+
+	/** With friends. */
+	public static final class Multiplayer {
+		/** Everybody near the person an event happens to sees and hears the same thing. */
+		public boolean sharedScares = true;
+		public int shareRadius = 48;
 	}
 
 	/** What happens around the place you live, once it has been worked out. */
@@ -184,6 +192,8 @@ public final class DnConfig {
 		dream.riftFrequency = clamp(dream.riftFrequency, 0, 10);
 		environment.darkness = clamp(environment.darkness, 0, 3);
 		dream.maximumMinutes = (int) clamp(dream.maximumMinutes, 1, 120);
+		if (multiplayer == null) multiplayer = new Multiplayer();
+		multiplayer.shareRadius = (int) clamp(multiplayer.shareRadius, 4, 256);
 		if (home == null) home = new Home();
 		home.frequency = clamp(home.frequency, 0, 10);
 		if (outsideGame == null) outsideGame = new OutsideGame();

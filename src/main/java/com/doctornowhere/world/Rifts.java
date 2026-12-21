@@ -73,7 +73,11 @@ public final class Rifts {
 			Vec3d c = Vec3d.ofBottomCenter(r.pos);
 			if (now % 8 == 0) r.world.spawnParticles(p, ParticleTypes.REVERSE_PORTAL, true, false, c.x, c.y + 1, c.z, 5, 0.2, 0.7, 0.2, 0.02);
 			if (now % 60 == 0) Net.sound(p, "dream_hum", c.add(0, 1, 0), 0.5F, 0.7F);
-			if (p.getBoundingBox().intersects(new Box(c.x - 0.6, c.y, c.z - 0.6, c.x + 0.6, c.y + 2, c.z + 0.6))) {
+			Box door = new Box(c.x - 0.6, c.y, c.z - 0.6, c.x + 0.6, c.y + 2, c.z + 0.6);
+			for (ServerPlayerEntity o : r.world.getPlayers()) {
+				if (o != p && o.isAlive() && !o.isSpectator() && o.getBoundingBox().intersects(door) && com.doctornowhere.config.DnConfig.get().multiplayer.sharedScares) DreamWorld.enter(o, null, r.world.getRegistryKey().getValue().toString(), c);
+			}
+			if (p.getBoundingBox().intersects(door)) {
 				it.remove();
 				DreamWorld.enter(p, null, r.world.getRegistryKey().getValue().toString(), c);
 			}

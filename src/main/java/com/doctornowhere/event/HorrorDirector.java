@@ -346,6 +346,14 @@ public final class HorrorDirector {
 			return false;
 		}
 		if (ok) {
+			// friends nearby just saw it too, so their own next event waits a while
+			if (DnConfig.get().multiplayer.sharedScares) {
+				for (ServerPlayerEntity o : new HorrorContext(this, p, d).audience()) {
+					if (o == p) continue;
+					HorrorSave.PlayerData od = data(o);
+					od.nextEventSeconds = Math.max(od.nextEventSeconds, 90);
+				}
+			}
 			d.history.add(e.id());
 			if (d.history.size() > 40) d.history.remove(0);
 			d.cooldowns.put(e.id(), (double) e.cooldownSeconds());
@@ -394,6 +402,7 @@ public final class HorrorDirector {
 
 	public WatcherEntity spawn(ServerPlayerEntity target, Creature c, Vec3d at, WatcherEntity.Mode mode, int lifeTicks, boolean shared) {
 		ServerWorld world = Mc.world(target);
+		if (DnConfig.get().multiplayer.sharedScares) shared = true;
 		WatcherEntity w = ModEntities.type(c).create(world, SpawnReason.EVENT);
 		if (w == null) return null;
 		w.refreshPositionAndAngles(at.x, at.y, at.z, 0, 0);
