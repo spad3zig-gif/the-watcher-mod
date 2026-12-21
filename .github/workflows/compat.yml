@@ -19,8 +19,8 @@ jobs:
           V=$(grep ^fabric_version gradle.properties | cut -d= -f2); curl -fsSL -o compat-mods/fabric-api-$V.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$V/fabric-api-$V.jar"
           set -o pipefail; ./gradlew remapJar 2>&1 | tail -3; B=The-Watcher-all-in-one-0.4.0-mc1.21.11.jar
           python3 .github/scripts/bundle.py $B build/libs/the-watcher-0.4.0+1.21.11.jar compat-mods/*.jar | tee out/bundle.txt; sha256sum $B | tee -a out/bundle.txt
-          timeout 30m ./gradlew runCompatClient --stacktrace -Pbundle=$B 2>&1 | tee out/compat.log
-          gh release create all-in-one-0.4.0 $B --title "The Watcher 0.4.0 all in one" --notes "Personal use. Minecraft 1.21.11, Fabric." --target ${{ github.sha }} 2>&1 | tee out/release.txt
+          R=0; timeout 30m ./gradlew runCompatClient --stacktrace -Pbundle=$B 2>&1 | tee out/compat.log || R=$?
+          gh release create all-in-one-0.4.0 $B --title "The Watcher 0.4.0 all in one" --notes "Personal use. Minecraft 1.21.11, Fabric." --target ${{ github.sha }} 2>&1 | tee out/release.txt; exit $R
       - name: Results
         if: always()
         run: |

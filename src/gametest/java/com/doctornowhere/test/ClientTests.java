@@ -44,6 +44,7 @@ public class ClientTests implements FabricClientGameTest {
 
 	/** Tries whatever has not run yet, clearing up after each one so the creature limit never gets in the way. */
 	private static void tryRemaining(ClientGameTestContext context, TestSingleplayerContext game, List<String> ran) {
+		Vec3d start = game.getServer().computeOnServer(s -> com.doctornowhere.util.Mc.pos(player(s)));
 		for (String id : List.copyOf(HorrorEvents.ALL.keySet())) {
 			if (ran.contains(id)) continue;
 			game.getServer().runOnServer(s -> {
@@ -54,6 +55,13 @@ public class ClientTests implements FabricClientGameTest {
 			if (SHOW.contains(id) && ran.contains(id)) context.takeScreenshot("event_" + id);
 			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
 			context.waitTicks(20);
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				double moved = com.doctornowhere.util.Mc.pos(p).distanceTo(start);
+				if (moved < 1.5) return;
+				System.out.println("[watcher-test] after " + id + " the player had moved " + moved + ", velocity " + p.getVelocity() + ", riding " + p.getVehicle() + ", in " + p.getEntityWorld().getRegistryKey().getValue());
+				p.networkHandler.requestTeleport(start.x, start.y, start.z, p.getYaw(), p.getPitch());
+			});
 		}
 	}
 
