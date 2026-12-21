@@ -379,6 +379,20 @@ public class ClientTests implements FabricClientGameTest {
 			game.getServer().runOnServer(s -> HorrorDirector.get().stop(player(s)));
 			context.waitTicks(30);
 
+			// Hitting one hurts it and makes it angry; it takes several hits to be rid of it.
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				net.minecraft.world.GameMode was = p.interactionManager.getGameMode();
+				p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+				WatcherEntity w = HorrorDirector.get().spawn(p, Creature.THE_TENANT, new Vec3d(p.getX(), p.getY(), p.getZ() + 3), WatcherEntity.Mode.WATCH, 2000, false);
+				check(w.damage(p.getEntityWorld() instanceof net.minecraft.server.world.ServerWorld sw ? sw : null, p.getDamageSources().playerAttack(p), 7), "hitting it did nothing");
+				check(w.isAlive() && !w.isVanishing() && w.getHealth() < w.getMaxHealth(), "one hit should hurt it, not end it");
+				check(w.mode() == WatcherEntity.Mode.HUNT, "being hit should make it come for you");
+				for (int i = 0; i < 12 && !w.isVanishing(); i++) w.damage((net.minecraft.server.world.ServerWorld) p.getEntityWorld(), p.getDamageSources().playerAttack(p), 7);
+				check(w.isVanishing(), "enough hits should be the end of it");
+				p.changeGameMode(was);
+			});
+			context.waitTicks(30);
 			// The world must be byte-for-byte what it was, whatever the player was shown.
 			game.getServer().runOnServer(s -> {
 				ServerPlayerEntity p = player(s);

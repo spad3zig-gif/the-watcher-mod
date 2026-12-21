@@ -516,14 +516,34 @@ public class WatcherEntity extends PathAwareEntity {
 		setHeadYaw(yaw);
 	}
 
-	/** Hitting it does not hurt it. It simply stops being there. Commands such as /kill still work. */
+	/**
+	 * It takes a beating and bleeds for it. Anything that was only watching turns on you once hit, unless it is set never to
+	 * attack. It never really dies: at the last blow it is simply gone. Commands such as /kill still work.
+	 */
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
-		if (source.getAttacker() instanceof ServerPlayerEntity p) {
-			leave(p, "sting");
-			return false;
+		if (!(source.getAttacker() instanceof ServerPlayerEntity p)) return source.getAttacker() == null && super.damage(world, source, amount);
+		if (vanishTimer >= 0 || mode == Mode.PEER) return false; // gone, or on the far side of the glass
+		if (getHealth() - amount <= 0) {
+			com.doctornowhere.event.Gore.burst(world, this, 90);
+			sound(p, creature.sound, 1.3F);
+			leave(p, "vanish");
+			return true;
 		}
-		return source.getAttacker() == null && super.damage(world, source, amount);
+		if (!super.damage(world, source, amount)) return false;
+		com.doctornowhere.event.Gore.burst(world, this, 35);
+		sound(p, random.nextBoolean() ? creature.sound : "gore", 1.1F);
+		if (mode == Mode.RUSH) return true;
+		if (mode != Mode.HUNT && aggression(p) > 0) {
+			targetId = p.getUuid();
+			mode = Mode.HUNT;
+			life = Math.max(life, 20 * 40);
+			hits = 0;
+			dataTracker.set(HUNTING, true);
+		} else if (aggression(p) <= 0 && getHealth() < getMaxHealth() * 0.5F) {
+			leave(p, "vanish");
+		}
+		return true;
 	}
 
 	@Override

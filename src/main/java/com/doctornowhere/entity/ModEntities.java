@@ -37,7 +37,7 @@ public final class ModEntities {
 			Registry.register(Registries.ENTITY_TYPE, key, type);
 			TYPES.put(c, type);
 			FabricDefaultAttributeRegistry.register(type, MobEntity.createMobAttributes()
-					.add(EntityAttributes.MAX_HEALTH, 40)
+					.add(EntityAttributes.MAX_HEALTH, c.health())
 					.add(EntityAttributes.MOVEMENT_SPEED, c.speed)
 					.add(EntityAttributes.FOLLOW_RANGE, 64)
 					.add(EntityAttributes.STEP_HEIGHT, 1.1));

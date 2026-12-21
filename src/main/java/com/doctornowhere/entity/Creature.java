@@ -43,6 +43,17 @@ public enum Creature {
 		};
 	}
 
+	/** Hits it can take before it gives up on you. A diamond sword does 7. */
+	public float health() {
+		return switch (this) {
+			case HOLLOW_SWARM, THE_REMNANT -> 34;
+			case PALE_WITNESS, DAYSTAR, THE_TENANT -> 50;
+			case THE_MAW -> 60;
+			case THE_CHOIR -> 90;
+			case SKYBOUND -> 120;
+		};
+	}
+
 	public static Creature byId(String id) {
 		for (Creature c : values()) if (c.id.equals(id)) return c;
 		return null;
