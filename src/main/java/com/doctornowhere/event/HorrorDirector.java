@@ -315,7 +315,10 @@ public final class HorrorDirector {
 		d.lastCreature = c.id;
 		d.encounters++;
 		save.sightings.add(0, new HorrorSave.Sighting(target.getUuidAsString(), d.name, c.id));
-		if (save.sightings.size() > 20) save.sightings.remove(save.sightings.size() - 1);
+		// Keep a few per player, so one busy player can't push everybody else's encounters out.
+		int mine = 0;
+		for (var it = save.sightings.iterator(); it.hasNext(); ) if (it.next().playerId().equals(target.getUuidAsString()) && ++mine > 4) it.remove();
+		if (save.sightings.size() > 80) save.sightings.remove(save.sightings.size() - 1);
 		return w;
 	}
 
