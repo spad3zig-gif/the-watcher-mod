@@ -1,0 +1,566 @@
+{
+ "pale_witness.idle1": {
+  "text": "Remain where you are. You are already being observed.",
+  "ticks": 99
+ },
+ "pale_witness.idle2": {
+  "text": "Do not blink during this message.",
+  "ticks": 57
+ },
+ "pale_witness.idle3": {
+  "text": "This station can see your house.",
+  "ticks": 61
+ },
+ "pale_witness.idle4": {
+  "text": "There is no one behind you. That is what I am here to correct.",
+  "ticks": 119
+ },
+ "pale_witness.hunt1": {
+  "text": "Observation has ended. Collection has begun.",
+  "ticks": 94
+ },
+ "pale_witness.hunt2": {
+  "text": "You looked away. Thank you.",
+  "ticks": 63
+ },
+ "pale_witness.who": {
+  "text": "I am the one you noticed.",
+  "ticks": 46
+ },
+ "pale_witness.why": {
+  "text": "Because you looked first.",
+  "ticks": 45
+ },
+ "pale_witness.where": {
+  "text": "Closer than the last time you checked.",
+  "ticks": 68
+ },
+ "pale_witness.leave": {
+  "text": "You may close your eyes. I will not.",
+  "ticks": 84
+ },
+ "pale_witness.hello": {
+  "text": "Good evening. Please face forward.",
+  "ticks": 74
+ },
+ "pale_witness.other": {
+  "text": "Your question has been seen.",
+  "ticks": 54
+ },
+ "hollow_swarm.idle1": {
+  "text": "Warm husk. Warm husk walking.",
+  "ticks": 50
+ },
+ "hollow_swarm.idle2": {
+  "text": "Chaff day is come. Chaff day is come.",
+  "ticks": 54
+ },
+ "hollow_swarm.idle3": {
+  "text": "Seven of us in the wall. Six now. You kept one.",
+  "ticks": 76
+ },
+ "hollow_swarm.idle4": {
+  "text": "We ate the field, and the field said thank you.",
+  "ticks": 60
+ },
+ "hollow_swarm.hunt1": {
+  "text": "Run, husk. Running makes it soft.",
+  "ticks": 56
+ },
+ "hollow_swarm.hunt2": {
+  "text": "Open. Open. Open. Open.",
+  "ticks": 58
+ },
+ "hollow_swarm.who": {
+  "text": "We are what was in the wheat.",
+  "ticks": 29
+ },
+ "hollow_swarm.why": {
+  "text": "Hungry has no why.",
+  "ticks": 29
+ },
+ "hollow_swarm.where": {
+  "text": "In your ear. In your ear. In your ear.",
+  "ticks": 55
+ },
+ "hollow_swarm.leave": {
+  "text": "No leaving. Only husking.",
+  "ticks": 43
+ },
+ "hollow_swarm.hello": {
+  "text": "Hello warm. Hello hollow soon.",
+  "ticks": 49
+ },
+ "hollow_swarm.other": {
+  "text": "Talking. The meat is talking.",
+  "ticks": 43
+ },
+ "the_remnant.idle1": {
+  "text": "You moved the bed. I liked it where it was.",
+  "ticks": 141
+ },
+ "the_remnant.idle2": {
+  "text": "I only came back for my things.",
+  "ticks": 104
+ },
+ "the_remnant.idle3": {
+  "text": "I kept the room exactly how you had it.",
+  "ticks": 122
+ },
+ "the_remnant.idle4": {
+  "text": "You left without saying goodbye, so I stayed.",
+  "ticks": 132
+ },
+ "the_remnant.hunt1": {
+  "text": "You should not have come home.",
+  "ticks": 87
+ },
+ "the_remnant.hunt2": {
+  "text": "Lie down. It is your turn to be remembered.",
+  "ticks": 132
+ },
+ "the_remnant.who": {
+  "text": "I lived here before you built it.",
+  "ticks": 99
+ },
+ "the_remnant.why": {
+  "text": "Somebody has to stay.",
+  "ticks": 79
+ },
+ "the_remnant.where": {
+  "text": "Every room you have ever slept in.",
+  "ticks": 110
+ },
+ "the_remnant.leave": {
+  "text": "I did leave. It did not work.",
+  "ticks": 107
+ },
+ "the_remnant.hello": {
+  "text": "You remembered me. Nobody does.",
+  "ticks": 110
+ },
+ "the_remnant.other": {
+  "text": "Please keep talking. It has been so quiet.",
+  "ticks": 137
+ },
+ "skybound.idle1": {
+  "text": "Small.",
+  "ticks": 67
+ },
+ "skybound.idle2": {
+  "text": "Tall now. Was not.",
+  "ticks": 121
+ },
+ "skybound.idle3": {
+  "text": "Walk. I will too.",
+  "ticks": 110
+ },
+ "skybound.idle4": {
+  "text": "The trees are only pretending.",
+  "ticks": 128
+ },
+ "skybound.hunt1": {
+  "text": "Stop. Running.",
+  "ticks": 99
+ },
+ "skybound.hunt2": {
+  "text": "Down. To me.",
+  "ticks": 103
+ },
+ "skybound.who": {
+  "text": "Root.",
+  "ticks": 64
+ },
+ "skybound.why": {
+  "text": "It grew.",
+  "ticks": 71
+ },
+ "skybound.where": {
+  "text": "Between.",
+  "ticks": 73
+ },
+ "skybound.leave": {
+  "text": "No.",
+  "ticks": 65
+ },
+ "skybound.hello": {
+  "text": "Little one.",
+  "ticks": 76
+ },
+ "skybound.other": {
+  "text": "Louder.",
+  "ticks": 67
+ },
+ "daystar.idle1": {
+  "text": "There is no shade where you are standing.",
+  "ticks": 83
+ },
+ "daystar.idle2": {
+  "text": "It is noon again. It is still noon.",
+  "ticks": 94
+ },
+ "daystar.idle3": {
+  "text": "Your shadow left some time ago.",
+  "ticks": 76
+ },
+ "daystar.idle4": {
+  "text": "Please do not look away. It is dark when you look away.",
+  "ticks": 119
+ },
+ "daystar.hunt1": {
+  "text": "Hold still. You are nearly bright enough.",
+  "ticks": 89
+ },
+ "daystar.hunt2": {
+  "text": "The burning is normal. The burning is normal.",
+  "ticks": 92
+ },
+ "daystar.who": {
+  "text": "I am what the window was for.",
+  "ticks": 55
+ },
+ "daystar.why": {
+  "text": "Someone must stay lit.",
+  "ticks": 54
+ },
+ "daystar.where": {
+  "text": "Directly above you.",
+  "ticks": 43
+ },
+ "daystar.leave": {
+  "text": "There is no evening scheduled.",
+  "ticks": 58
+ },
+ "daystar.hello": {
+  "text": "Good morning. Good morning. Good morning.",
+  "ticks": 103
+ },
+ "daystar.other": {
+  "text": "Look up when you speak to me.",
+  "ticks": 59
+ },
+ "the_maw.idle1": {
+  "text": "I can hear you being quiet.",
+  "ticks": 43
+ },
+ "the_maw.idle2": {
+  "text": "You smell like stairs.",
+  "ticks": 36
+ },
+ "the_maw.idle3": {
+  "text": "I had a name. I ate it.",
+  "ticks": 45
+ },
+ "the_maw.idle4": {
+  "text": "Come down here. Come down here.",
+  "ticks": 58
+ },
+ "the_maw.hunt1": {
+  "text": "There you are!",
+  "ticks": 20
+ },
+ "the_maw.hunt2": {
+  "text": "Run! Run! Run! I like the running!",
+  "ticks": 79
+ },
+ "the_maw.who": {
+  "text": "Teeth.",
+  "ticks": 12
+ },
+ "the_maw.why": {
+  "text": "Because you are not inside me.",
+  "ticks": 42
+ },
+ "the_maw.where": {
+  "text": "Under. Under. Under.",
+  "ticks": 48
+ },
+ "the_maw.leave": {
+  "text": "Leave! Yes! Run!",
+  "ticks": 51
+ },
+ "the_maw.hello": {
+  "text": "Closer. Say it closer.",
+  "ticks": 48
+ },
+ "the_maw.other": {
+  "text": "Your voice has bones in it.",
+  "ticks": 40
+ },
+ "the_choir.idle1": {
+  "text": "We were eleven people. Now we agree.",
+  "ticks": 115
+ },
+ "the_choir.idle2": {
+  "text": "There is room for one more.",
+  "ticks": 92
+ },
+ "the_choir.idle3": {
+  "text": "Sing the low part. We lost the low part.",
+  "ticks": 136
+ },
+ "the_choir.idle4": {
+  "text": "Do not be afraid. We were afraid, and look at us.",
+  "ticks": 141
+ },
+ "the_choir.hunt1": {
+  "text": "Join us. Join us. Join us.",
+  "ticks": 126
+ },
+ "the_choir.hunt2": {
+  "text": "Open your mouth. We will do the rest.",
+  "ticks": 118
+ },
+ "the_choir.who": {
+  "text": "We are everyone who answered.",
+  "ticks": 91
+ },
+ "the_choir.why": {
+  "text": "It is very lonely, being one.",
+  "ticks": 99
+ },
+ "the_choir.where": {
+  "text": "All around you, soon.",
+  "ticks": 88
+ },
+ "the_choir.leave": {
+  "text": "Nobody has left. Nobody can.",
+  "ticks": 115
+ },
+ "the_choir.hello": {
+  "text": "Hello. Hello. Hello. Hello.",
+  "ticks": 138
+ },
+ "the_choir.other": {
+  "text": "We used to sound like that.",
+  "ticks": 96
+ },
+ "the_tenant.idle1": {
+  "text": "I have been living in your walls. The rent is due.",
+  "ticks": 79
+ },
+ "the_tenant.idle2": {
+  "text": "Is this your front door? It is not anymore.",
+  "ticks": 73
+ },
+ "the_tenant.idle3": {
+  "text": "Do not turn around. It ruins my surprise.",
+  "ticks": 78
+ },
+ "the_tenant.idle4": {
+  "text": "I practiced your face. I put it on wrong.",
+  "ticks": 78
+ },
+ "the_tenant.hunt1": {
+  "text": "Knock knock.",
+  "ticks": 22
+ },
+ "the_tenant.hunt2": {
+  "text": "I am coming in now.",
+  "ticks": 34
+ },
+ "the_tenant.who": {
+  "text": "I am from downstairs. You have no downstairs.",
+  "ticks": 74
+ },
+ "the_tenant.why": {
+  "text": "The house asked me to.",
+  "ticks": 38
+ },
+ "the_tenant.where": {
+  "text": "Right behind the door you did not close.",
+  "ticks": 60
+ },
+ "the_tenant.leave": {
+  "text": "You first. I insist.",
+  "ticks": 44
+ },
+ "the_tenant.hello": {
+  "text": "Oh, you are home early.",
+  "ticks": 41
+ },
+ "the_tenant.other": {
+  "text": "Ha. Ha. Ha. Ha. Ha.",
+  "ticks": 88
+ },
+ "broadcast.line1": {
+  "text": "This is not a test. This is not a test.",
+  "ticks": 81
+ },
+ "broadcast.line2": {
+  "text": "The following message is for one resident only.",
+  "ticks": 86
+ },
+ "broadcast.line3": {
+  "text": "Residents should remain indoors and away from windows.",
+  "ticks": 99
+ },
+ "broadcast.line4": {
+  "text": "If someone you know is standing outside, they are not.",
+  "ticks": 102
+ },
+ "broadcast.line5": {
+  "text": "Do not open the door. It has learned to knock.",
+  "ticks": 88
+ },
+ "broadcast.line6": {
+  "text": "Do not look at the figure in the field. It has asked us to tell you this.",
+  "ticks": 137
+ },
+ "broadcast.line7": {
+  "text": "The following resident has been selected.",
+  "ticks": 72
+ },
+ "broadcast.line8": {
+  "text": "Remain in your home. It is already there.",
+  "ticks": 84
+ },
+ "broadcast.line9": {
+  "text": "This message will not repeat. There will be no one to repeat it.",
+  "ticks": 115
+ },
+ "spell.a": {
+  "text": "a",
+  "ticks": 12
+ },
+ "spell.b": {
+  "text": "b",
+  "ticks": 12
+ },
+ "spell.c": {
+  "text": "c",
+  "ticks": 14
+ },
+ "spell.d": {
+  "text": "d",
+  "ticks": 11
+ },
+ "spell.e": {
+  "text": "e",
+  "ticks": 11
+ },
+ "spell.f": {
+  "text": "f",
+  "ticks": 12
+ },
+ "spell.g": {
+  "text": "g",
+  "ticks": 12
+ },
+ "spell.h": {
+  "text": "h",
+  "ticks": 13
+ },
+ "spell.i": {
+  "text": "i",
+  "ticks": 14
+ },
+ "spell.j": {
+  "text": "j",
+  "ticks": 13
+ },
+ "spell.k": {
+  "text": "k",
+  "ticks": 13
+ },
+ "spell.l": {
+  "text": "l",
+  "ticks": 12
+ },
+ "spell.m": {
+  "text": "m",
+  "ticks": 13
+ },
+ "spell.n": {
+  "text": "n",
+  "ticks": 13
+ },
+ "spell.o": {
+  "text": "o",
+  "ticks": 12
+ },
+ "spell.p": {
+  "text": "p",
+  "ticks": 11
+ },
+ "spell.q": {
+  "text": "q",
+  "ticks": 13
+ },
+ "spell.r": {
+  "text": "r",
+  "ticks": 13
+ },
+ "spell.s": {
+  "text": "s",
+  "ticks": 12
+ },
+ "spell.t": {
+  "text": "t",
+  "ticks": 11
+ },
+ "spell.u": {
+  "text": "u",
+  "ticks": 13
+ },
+ "spell.v": {
+  "text": "v",
+  "ticks": 13
+ },
+ "spell.w": {
+  "text": "w",
+  "ticks": 17
+ },
+ "spell.x": {
+  "text": "x",
+  "ticks": 14
+ },
+ "spell.y": {
+  "text": "y",
+  "ticks": 14
+ },
+ "spell.z": {
+  "text": "z",
+  "ticks": 13
+ },
+ "spell.0": {
+  "text": "0",
+  "ticks": 17
+ },
+ "spell.1": {
+  "text": "1",
+  "ticks": 16
+ },
+ "spell.2": {
+  "text": "2",
+  "ticks": 13
+ },
+ "spell.3": {
+  "text": "3",
+  "ticks": 15
+ },
+ "spell.4": {
+  "text": "4",
+  "ticks": 16
+ },
+ "spell.5": {
+  "text": "5",
+  "ticks": 18
+ },
+ "spell.6": {
+  "text": "6",
+  "ticks": 17
+ },
+ "spell.7": {
+  "text": "7",
+  "ticks": 18
+ },
+ "spell.8": {
+  "text": "8",
+  "ticks": 14
+ },
+ "spell.9": {
+  "text": "9",
+  "ticks": 18
+ }
+}

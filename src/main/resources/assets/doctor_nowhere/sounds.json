@@ -1,170 +1,1395 @@
 {
-  "knock": {
-    "subtitle": "subtitles.doctor_nowhere.knock",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:knock1"
-      },
-      {
-        "name": "doctor_nowhere:knock2"
-      },
-      {
-        "name": "doctor_nowhere:knock3"
-      }
-    ]
-  },
-  "step": {
-    "subtitle": "subtitles.doctor_nowhere.step",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:step1"
-      },
-      {
-        "name": "doctor_nowhere:step2"
-      },
-      {
-        "name": "doctor_nowhere:step3"
-      },
-      {
-        "name": "doctor_nowhere:step4"
-      }
-    ]
-  },
-  "breath": {
-    "subtitle": "subtitles.doctor_nowhere.breath",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:breath1"
-      },
-      {
-        "name": "doctor_nowhere:breath2"
-      }
-    ]
-  },
-  "rumble": {
-    "subtitle": "subtitles.doctor_nowhere.rumble",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:rumble",
-        "attenuation_distance": 32
-      }
-    ]
-  },
-  "radio": {
-    "subtitle": "subtitles.doctor_nowhere.radio",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:radio1",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "doctor_nowhere:radio2",
-        "attenuation_distance": 32
-      }
-    ]
-  },
-  "broadcast": {
-    "subtitle": "subtitles.doctor_nowhere.broadcast",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:broadcast"
-      }
-    ]
-  },
-  "creak": {
-    "subtitle": "subtitles.doctor_nowhere.creak",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:creak1"
-      },
-      {
-        "name": "doctor_nowhere:creak2"
-      }
-    ]
-  },
-  "whisper": {
-    "subtitle": "subtitles.doctor_nowhere.whisper",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:whisper1"
-      },
-      {
-        "name": "doctor_nowhere:whisper2"
-      }
-    ]
-  },
-  "swarm": {
-    "subtitle": "subtitles.doctor_nowhere.swarm",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:swarm1",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "doctor_nowhere:swarm2",
-        "attenuation_distance": 32
-      }
-    ]
-  },
-  "skybound": {
-    "subtitle": "subtitles.doctor_nowhere.skybound",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:skybound1",
-        "attenuation_distance": 48
-      },
-      {
-        "name": "doctor_nowhere:skybound2",
-        "attenuation_distance": 48
-      }
-    ]
-  },
-  "daystar": {
-    "subtitle": "subtitles.doctor_nowhere.daystar",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:daystar"
-      }
-    ]
-  },
-  "drone": {
-    "subtitle": "subtitles.doctor_nowhere.drone",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:drone"
-      }
-    ]
-  },
-  "sting": {
-    "subtitle": "subtitles.doctor_nowhere.sting",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:sting"
-      }
-    ]
-  },
-  "heartbeat": {
-    "subtitle": "subtitles.doctor_nowhere.heartbeat",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:heartbeat"
-      }
-    ]
-  },
-  "vanish": {
-    "subtitle": "subtitles.doctor_nowhere.vanish",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:vanish"
-      }
-    ]
-  },
-  "child_hum": {
-    "subtitle": "subtitles.doctor_nowhere.child_hum",
-    "sounds": [
-      {
-        "name": "doctor_nowhere:child_hum"
-      }
-    ]
-  }
+ "knock": {
+  "subtitle": "subtitles.doctor_nowhere.knock",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:knock1"
+   },
+   {
+    "name": "doctor_nowhere:knock2"
+   },
+   {
+    "name": "doctor_nowhere:knock3"
+   }
+  ]
+ },
+ "step": {
+  "subtitle": "subtitles.doctor_nowhere.step",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:step1"
+   },
+   {
+    "name": "doctor_nowhere:step2"
+   },
+   {
+    "name": "doctor_nowhere:step3"
+   },
+   {
+    "name": "doctor_nowhere:step4"
+   }
+  ]
+ },
+ "breath": {
+  "subtitle": "subtitles.doctor_nowhere.breath",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:breath1"
+   },
+   {
+    "name": "doctor_nowhere:breath2"
+   }
+  ]
+ },
+ "rumble": {
+  "subtitle": "subtitles.doctor_nowhere.rumble",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:rumble",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "radio": {
+  "subtitle": "subtitles.doctor_nowhere.radio",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:radio1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "doctor_nowhere:radio2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "broadcast": {
+  "subtitle": "subtitles.doctor_nowhere.broadcast",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:broadcast"
+   }
+  ]
+ },
+ "creak": {
+  "subtitle": "subtitles.doctor_nowhere.creak",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:creak1"
+   },
+   {
+    "name": "doctor_nowhere:creak2"
+   }
+  ]
+ },
+ "whisper": {
+  "subtitle": "subtitles.doctor_nowhere.whisper",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:whisper1"
+   },
+   {
+    "name": "doctor_nowhere:whisper2"
+   }
+  ]
+ },
+ "swarm": {
+  "subtitle": "subtitles.doctor_nowhere.swarm",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:swarm1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "doctor_nowhere:swarm2",
+    "attenuation_distance": 32
+   }
+  ]
+ },
+ "skybound": {
+  "subtitle": "subtitles.doctor_nowhere.skybound",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:skybound1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "doctor_nowhere:skybound2",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "daystar": {
+  "subtitle": "subtitles.doctor_nowhere.daystar",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:daystar"
+   }
+  ]
+ },
+ "drone": {
+  "subtitle": "subtitles.doctor_nowhere.drone",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:drone"
+   }
+  ]
+ },
+ "sting": {
+  "subtitle": "subtitles.doctor_nowhere.sting",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:sting"
+   }
+  ]
+ },
+ "heartbeat": {
+  "subtitle": "subtitles.doctor_nowhere.heartbeat",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:heartbeat"
+   }
+  ]
+ },
+ "vanish": {
+  "subtitle": "subtitles.doctor_nowhere.vanish",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:vanish"
+   }
+  ]
+ },
+ "child_hum": {
+  "subtitle": "subtitles.doctor_nowhere.child_hum",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:child_hum"
+   }
+  ]
+ },
+ "voice.pale_witness.idle1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_idle1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.idle2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_idle2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.idle3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_idle3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.idle4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_idle4",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.hunt1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_hunt1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.hunt2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_hunt2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.who": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_who",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.why": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_why",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.where": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_where",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.leave": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_leave",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.hello": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_hello",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.pale_witness.other": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/pale_witness_other",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.idle1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_idle1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.idle2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_idle2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.idle3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_idle3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.idle4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_idle4",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.hunt1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_hunt1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.hunt2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_hunt2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.who": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_who",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.why": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_why",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.where": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_where",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.leave": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_leave",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.hello": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_hello",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.hollow_swarm.other": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/hollow_swarm_other",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.idle1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_idle1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.idle2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_idle2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.idle3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_idle3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.idle4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_idle4",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.hunt1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_hunt1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.hunt2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_hunt2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.who": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_who",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.why": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_why",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.where": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_where",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.leave": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_leave",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.hello": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_hello",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_remnant.other": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_remnant_other",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.skybound.idle1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_idle1",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.idle2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_idle2",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.idle3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_idle3",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.idle4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_idle4",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.hunt1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_hunt1",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.hunt2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_hunt2",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.who": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_who",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.why": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_why",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.where": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_where",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.leave": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_leave",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.hello": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_hello",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.skybound.other": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/skybound_other",
+    "stream": false,
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "voice.daystar.idle1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_idle1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.idle2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_idle2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.idle3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_idle3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.idle4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_idle4",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.hunt1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_hunt1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.hunt2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_hunt2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.who": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_who",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.why": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_why",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.where": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_where",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.leave": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_leave",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.hello": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_hello",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.daystar.other": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/daystar_other",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.idle1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_idle1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.idle2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_idle2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.idle3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_idle3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.idle4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_idle4",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.hunt1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_hunt1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.hunt2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_hunt2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.who": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_who",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.why": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_why",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.where": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_where",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.leave": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_leave",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.hello": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_hello",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_maw.other": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_maw_other",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.idle1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_idle1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.idle2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_idle2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.idle3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_idle3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.idle4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_idle4",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.hunt1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_hunt1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.hunt2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_hunt2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.who": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_who",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.why": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_why",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.where": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_where",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.leave": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_leave",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.hello": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_hello",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_choir.other": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_choir_other",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.idle1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_idle1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.idle2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_idle2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.idle3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_idle3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.idle4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_idle4",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.hunt1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_hunt1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.hunt2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_hunt2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.who": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_who",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.why": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_why",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.where": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_where",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.leave": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_leave",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.hello": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_hello",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.the_tenant.other": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/the_tenant_other",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.broadcast.line1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.broadcast.line2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.broadcast.line3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.broadcast.line4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line4",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.broadcast.line5": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line5",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.broadcast.line6": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line6",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.broadcast.line7": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line7",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.broadcast.line8": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line8",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.broadcast.line9": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line9",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.spell.a": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_a"
+   }
+  ]
+ },
+ "voice.spell.b": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_b"
+   }
+  ]
+ },
+ "voice.spell.c": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_c"
+   }
+  ]
+ },
+ "voice.spell.d": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_d"
+   }
+  ]
+ },
+ "voice.spell.e": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_e"
+   }
+  ]
+ },
+ "voice.spell.f": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_f"
+   }
+  ]
+ },
+ "voice.spell.g": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_g"
+   }
+  ]
+ },
+ "voice.spell.h": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_h"
+   }
+  ]
+ },
+ "voice.spell.i": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_i"
+   }
+  ]
+ },
+ "voice.spell.j": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_j"
+   }
+  ]
+ },
+ "voice.spell.k": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_k"
+   }
+  ]
+ },
+ "voice.spell.l": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_l"
+   }
+  ]
+ },
+ "voice.spell.m": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_m"
+   }
+  ]
+ },
+ "voice.spell.n": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_n"
+   }
+  ]
+ },
+ "voice.spell.o": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_o"
+   }
+  ]
+ },
+ "voice.spell.p": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_p"
+   }
+  ]
+ },
+ "voice.spell.q": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_q"
+   }
+  ]
+ },
+ "voice.spell.r": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_r"
+   }
+  ]
+ },
+ "voice.spell.s": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_s"
+   }
+  ]
+ },
+ "voice.spell.t": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_t"
+   }
+  ]
+ },
+ "voice.spell.u": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_u"
+   }
+  ]
+ },
+ "voice.spell.v": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_v"
+   }
+  ]
+ },
+ "voice.spell.w": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_w"
+   }
+  ]
+ },
+ "voice.spell.x": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_x"
+   }
+  ]
+ },
+ "voice.spell.y": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_y"
+   }
+  ]
+ },
+ "voice.spell.z": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_z"
+   }
+  ]
+ },
+ "voice.spell.0": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_0"
+   }
+  ]
+ },
+ "voice.spell.1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_1"
+   }
+  ]
+ },
+ "voice.spell.2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_2"
+   }
+  ]
+ },
+ "voice.spell.3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_3"
+   }
+  ]
+ },
+ "voice.spell.4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_4"
+   }
+  ]
+ },
+ "voice.spell.5": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_5"
+   }
+  ]
+ },
+ "voice.spell.6": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_6"
+   }
+  ]
+ },
+ "voice.spell.7": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_7"
+   }
+  ]
+ },
+ "voice.spell.8": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_8"
+   }
+  ]
+ },
+ "voice.spell.9": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/spell_9"
+   }
+  ]
+ },
+ "maw": {
+  "subtitle": "subtitles.doctor_nowhere.maw",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:maw1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "doctor_nowhere:maw2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "choir": {
+  "subtitle": "subtitles.doctor_nowhere.choir",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:choir1",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "tenant": {
+  "subtitle": "subtitles.doctor_nowhere.tenant",
+  "sounds": [
+   "doctor_nowhere:tenant1"
+  ]
+ }
 }

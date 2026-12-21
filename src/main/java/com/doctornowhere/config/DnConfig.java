@@ -23,6 +23,7 @@ public final class DnConfig {
 	public Map<String, CreatureSettings> creatures = new LinkedHashMap<>();
 	public Environment environment = new Environment();
 	public Chat chat = new Chat();
+	public Voice voice = new Voice();
 	public Accessibility accessibility = new Accessibility();
 
 	public static final class Progression {
@@ -59,6 +60,16 @@ public final class DnConfig {
 	public static final class Chat {
 		public boolean enableStrangeMessages = true;
 		public boolean enableSystemStyleMessages = true;
+	}
+
+	public static final class Voice {
+		public boolean enableVoices = true;
+		/** Also writes what was said in chat. */
+		public boolean subtitles = true;
+		/** Creatures answer when you type near them. Messages are only checked for a few words, never stored or sent anywhere. */
+		public boolean replyToChat = true;
+		/** Lets broadcasts spell out the name of the player hearing them. */
+		public boolean sayPlayerNames = true;
 	}
 
 	/** Applied on each player's own client. */
@@ -121,6 +132,7 @@ public final class DnConfig {
 		if (progression == null) progression = new Progression();
 		if (environment == null) environment = new Environment();
 		if (chat == null) chat = new Chat();
+		if (voice == null) voice = new Voice();
 		if (accessibility == null) accessibility = new Accessibility();
 		if (creatures == null) creatures = new LinkedHashMap<>();
 		creatures.values().removeIf(java.util.Objects::isNull);

@@ -1,7 +1,6 @@
 package com.doctornowhere.client;
 
 import com.doctornowhere.DoctorNowhereMod;
-import com.doctornowhere.client.model.CreatureGeometry;
 import com.doctornowhere.client.render.CreatureRenderer;
 import com.doctornowhere.client.screen.DnConfigScreen;
 import com.doctornowhere.config.DnConfig;
@@ -13,13 +12,10 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -27,21 +23,13 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.function.Supplier;
 
 public final class DoctorNowhereClient implements ClientModInitializer {
-	public static final Map<Creature, EntityModelLayer> LAYERS = new EnumMap<>(Creature.class);
 	private static KeyBinding configKey;
 
 	@Override
 	public void onInitializeClient() {
-		creature(Creature.PALE_WITNESS, CreatureGeometry::pale_witness);
-		creature(Creature.HOLLOW_SWARM, CreatureGeometry::hollow_swarm);
-		creature(Creature.THE_REMNANT, CreatureGeometry::the_remnant);
-		creature(Creature.SKYBOUND, CreatureGeometry::skybound);
-		creature(Creature.DAYSTAR, CreatureGeometry::daystar);
+		for (Creature c : Creature.values()) EntityRendererRegistry.register(ModEntities.type(c), ctx -> new CreatureRenderer(ctx, c));
 
 		HudElementRegistry.addLast(DoctorNowhereMod.id("overlay"), (context, counter) -> ScreenEffects.render(context));
 		ClientPlayNetworking.registerGlobalReceiver(Net.EffectPayload.ID, (payload, context) -> context.client().execute(() -> ScreenEffects.start(payload.effect(), payload.ticks())));
@@ -53,13 +41,6 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 			if (!client.isPaused()) ScreenEffects.tick();
 			while (configKey.wasPressed()) if (client.currentScreen == null) client.setScreen(new DnConfigScreen(null));
 		});
-	}
-
-	private static void creature(Creature c, Supplier<TexturedModelData> geometry) {
-		EntityModelLayer layer = new EntityModelLayer(DoctorNowhereMod.id(c.id), "main");
-		LAYERS.put(c, layer);
-		EntityModelLayerRegistry.registerModelLayer(layer, geometry::get);
-		EntityRendererRegistry.register(ModEntities.type(c), ctx -> new CreatureRenderer(ctx, c));
 	}
 
 	private static void play(Net.SoundPayload s) {

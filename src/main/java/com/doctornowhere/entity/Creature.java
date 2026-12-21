@@ -4,8 +4,14 @@ public enum Creature {
 	PALE_WITNESS("pale_witness", "Pale Witness", 0.8F, 3.8F, 0.30, "sting"),
 	HOLLOW_SWARM("hollow_swarm", "Hollow Swarm", 1.8F, 1.6F, 0.42, "swarm"),
 	THE_REMNANT("the_remnant", "Remnant", 0.7F, 2.0F, 0.20, "whisper"),
-	SKYBOUND("skybound", "Skybound", 1.2F, 7.4F, 0.28, "skybound"),
-	DAYSTAR("daystar", "Daystar", 0.6F, 3.2F, 0.22, "daystar");
+	SKYBOUND("skybound", "Skybound", 1.2F, 8.0F, 0.28, "skybound"),
+	DAYSTAR("daystar", "Daystar", 0.6F, 3.3F, 0.22, "daystar"),
+	/** Runs you down on all fours. */
+	THE_MAW("the_maw", "Maw", 1.3F, 1.5F, 0.40, "maw"),
+	/** Slow, loud, and does not stop. */
+	THE_CHOIR("the_choir", "Choir", 1.5F, 2.9F, 0.21, "choir"),
+	/** Moves only while you are not looking, and then very fast. */
+	THE_TENANT("the_tenant", "Tenant", 0.8F, 2.6F, 0.46, "tenant");
 
 	public final String id;
 	public final String displayName;

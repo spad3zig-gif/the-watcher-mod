@@ -9,6 +9,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
@@ -33,6 +34,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> HorrorDirector.get().shutdown());
 		ServerTickEvents.END_SERVER_TICK.register(server -> HorrorDirector.get().tick(server));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> HorrorDirector.get().onDisconnect(handler.player));
+		ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> HorrorDirector.get().heard(sender, message.getSignedContent()));
 		LOGGER.info("The Watcher is awake. {} events, {} creatures.", com.doctornowhere.event.HorrorEvents.ALL.size(), com.doctornowhere.entity.Creature.values().length);
 	}
 }

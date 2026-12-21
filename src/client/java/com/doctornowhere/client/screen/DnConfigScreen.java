@@ -64,6 +64,11 @@ public class DnConfigScreen extends Screen {
 					toggle("Major events", () -> s.majorEvents, v -> s.majorEvents = v)));
 		}
 		pages.add(List.of(
+				toggle("Spoken voices", () -> c.voice.enableVoices, v -> c.voice.enableVoices = v),
+				toggle("Voice subtitles", () -> c.voice.subtitles, v -> c.voice.subtitles = v),
+				toggle("Answer my chat", () -> c.voice.replyToChat, v -> c.voice.replyToChat = v),
+				toggle("Say player names", () -> c.voice.sayPlayerNames, v -> c.voice.sayPlayerNames = v)));
+		pages.add(List.of(
 				toggle("Disable visual distortion", () -> c.accessibility.disableVisualDistortion, v -> c.accessibility.disableVisualDistortion = v),
 				toggle("Disable flashing", () -> c.accessibility.disableFlashing, v -> c.accessibility.disableFlashing = v),
 				toggle("Quieter horror sounds", () -> c.accessibility.reduceDisturbingAudio, v -> c.accessibility.reduceDisturbingAudio = v),
@@ -74,7 +79,7 @@ public class DnConfigScreen extends Screen {
 	private String heading() {
 		if (page == 0) return "Pacing and events";
 		Creature[] all = Creature.values();
-		return page <= all.length ? all[page - 1].displayName : "Accessibility";
+		return page <= all.length ? all[page - 1].displayName : page == all.length + 1 ? "Voices" : "Accessibility";
 	}
 
 	private static Row toggle(String name, BooleanSupplier get, Consumer<Boolean> set) {

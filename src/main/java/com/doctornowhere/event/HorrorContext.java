@@ -53,6 +53,16 @@ public record HorrorContext(HorrorDirector director, ServerPlayerEntity player, 
 		director.later(player.getUuid(), ticks, r);
 	}
 
+	/** Plays spoken lines one after another. @return ticks until the last one ends */
+	public int recite(Vec3d at, int start, java.util.List<String> lines) {
+		int t = start;
+		for (String line : lines) {
+			later(Math.max(1, t), () -> com.doctornowhere.entity.Voices.play(player, line, at == null ? player.getEyePos() : at, 1F));
+			t += com.doctornowhere.entity.Voices.ticks(line) + (line.startsWith("spell.") ? -1 : 8);
+		}
+		return t;
+	}
+
 	public void say(String text) {
 		player.sendMessage(Text.literal(text).formatted(Formatting.GRAY, Formatting.ITALIC));
 	}

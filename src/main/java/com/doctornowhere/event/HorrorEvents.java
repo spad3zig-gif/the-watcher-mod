@@ -34,6 +34,9 @@ public final class HorrorEvents {
 	public static final Map<String, HorrorEvent> ALL = new LinkedHashMap<>();
 	public static final Map<String, List<String>> CHAINS = new LinkedHashMap<>();
 
+	private static final Map<Creature, String> SHORT = Map.of(Creature.PALE_WITNESS, "witness", Creature.HOLLOW_SWARM, "swarm", Creature.THE_REMNANT, "remnant", Creature.SKYBOUND, "skybound",
+			Creature.DAYSTAR, "daystar", Creature.THE_MAW, "maw", Creature.THE_CHOIR, "choir", Creature.THE_TENANT, "tenant");
+
 	private HorrorEvents() {}
 
 	private static void add(String id, Category cat, int stage, double weight, int cooldown, Creature c, HorrorEvent.Action a) {
@@ -56,6 +59,9 @@ public final class HorrorEvents {
 		chain("chain_remnant", 2, Creature.THE_REMNANT, "chest_behind", "room_changed", "child_humming", "voice_remnant", "remnant_in_room", "sight_remnant");
 		chain("chain_skybound", 2, Creature.SKYBOUND, "distant_groan", "leaves_gone", "sight_skybound", "animals_stare", "follow_skybound", "voice_skybound");
 		chain("chain_daystar", 2, Creature.DAYSTAR, "ringing", "sight_daystar", "voice_daystar", "distant_lights", "sun_too_close");
+		chain("chain_maw", 2, Creature.THE_MAW, "footsteps_behind", "voice_maw", "sight_maw", "torches_out", "hunt_maw");
+		chain("chain_choir", 3, Creature.THE_CHOIR, "child_humming", "voice_choir", "sight_choir", "villagers_stare", "hunt_choir");
+		chain("chain_tenant", 2, Creature.THE_TENANT, "knocking", "voice_tenant", "door_opens", "window_tenant", "hunt_tenant");
 	}
 
 	// ---- only heard ---------------------------------------------------------------------------------------------
@@ -258,6 +264,17 @@ public final class HorrorEvents {
 			x.sound("drone", x.player().getEyePos(), 0.8);
 			return true;
 		});
+		add("sight_maw", Category.ENTITY, 1, 1.8, 900, Creature.THE_MAW, x -> x.spawn(Creature.THE_MAW, 20, 34, 0, 60, Mode.GLIMPSE, 25, false) != null);
+		add("hunt_maw", Category.ENTITY, 2, 1.8, 1800, Creature.THE_MAW, x -> x.spawn(Creature.THE_MAW, 16, 24, 180, 80, Mode.WATCH, 45, true) != null);
+		add("maw_ambush", Category.ENTITY, 4, 1.1, 3000, Creature.THE_MAW, x -> {
+			int n = 0;
+			for (int i = 0; i < 2; i++) if (x.spawn(Creature.THE_MAW, 18, 26, 90 + i * 180, 30, Mode.HUNT, 30, true) != null) n++;
+			return n > 0;
+		});
+		add("sight_choir", Category.ENTITY, 2, 1.5, 1200, Creature.THE_CHOIR, x -> x.spawn(Creature.THE_CHOIR, 30, 46, 0, 60, Mode.GLIMPSE, 25, false) != null);
+		add("hunt_choir", Category.ENTITY, 3, 1.5, 2400, Creature.THE_CHOIR, x -> x.spawn(Creature.THE_CHOIR, 22, 32, 0, 100, Mode.WATCH, 75, true) != null);
+		add("window_tenant", Category.ENTITY, 2, 1.8, 1500, Creature.THE_TENANT, x -> atWindow(x, Creature.THE_TENANT));
+		add("hunt_tenant", Category.ENTITY, 2, 1.8, 1800, Creature.THE_TENANT, x -> x.spawn(Creature.THE_TENANT, 14, 24, 180, 70, Mode.WATCH, 80, false) != null);
 		add("surrounded", Category.ENTITY, 4, 1, 3600, Creature.PALE_WITNESS, x -> {
 			int n = 0;
 			for (int i = 0; i < 5; i++) if (x.spawn(Creature.PALE_WITNESS, 17, 24, i * 72, 10, Mode.WATCH, 14, false) != null) n++;
@@ -302,11 +319,13 @@ public final class HorrorEvents {
 					"Respawn point set"));
 			return true;
 		});
-		voice("voice_witness", Creature.PALE_WITNESS, "do not adjust it.", "you looked first.", "hold still. it is nearly over the horizon.", "we have been broadcasting since before the grass.");
-		voice("voice_swarm", Creature.HOLLOW_SWARM, "tk tk. warm husk. warm husk walking.", "seven of us in the wall. six now. you kept one?", "chaff-day is come. chaff-day is come.", "we ate the field and the field said thank you.");
-		voice("voice_remnant", Creature.THE_REMNANT, "you moved the bed. i liked it before.", "i only came back for my things.", "you left without saying goodbye. so i stayed.", "i kept the room how you had it.");
-		voice("voice_skybound", Creature.SKYBOUND, "small.", "tall now. was not.", "walk. i will too.");
-		voice("voice_daystar", Creature.DAYSTAR, "there is no shade where you are standing.", "noon again. noon still.", "your shadow left some time ago.", "please do not look away. it is dark when you look away.");
+		for (Creature c : Creature.values()) {
+			// A voice with nobody attached to it.
+			add("voice_" + SHORT.get(c), Category.CHAT, 2, 1, 1500, c, x -> {
+				x.recite(x.behind(9), 1, List.of(c.id + ".idle" + (1 + x.random().nextInt(4))));
+				return true;
+			});
+		}
 		add("someone_else_saw", Category.CHAT, 2, 2, 1200, null, x -> {
 			String me = x.player().getUuidAsString();
 			for (HorrorSave.Sighting s : x.director().data().sightings) {
@@ -316,6 +335,9 @@ public final class HorrorEvents {
 					case "hollow_swarm" -> s.playerName() + " heard it in the walls. ask them.";
 					case "the_remnant" -> s.playerName() + " was not alone in that room.";
 					case "skybound" -> s.playerName() + " counted one tree too many.";
+					case "the_maw" -> s.playerName() + " outran it. so it came here.";
+					case "the_choir" -> s.playerName() + " was asked to join. they said your name instead.";
+					case "the_tenant" -> s.playerName() + " has something living in their walls. it is not theirs.";
 					default -> s.playerName() + " looked straight at it. do not stand near them at noon.";
 				});
 				return true;
@@ -329,30 +351,30 @@ public final class HorrorEvents {
 		});
 	}
 
-	private static void voice(String id, Creature c, String... lines) {
-		add(id, Category.CHAT, 2, 1, 1500, c, x -> {
-			x.sound(c.sound, x.behind(8), 0.5);
-			x.later(25, () -> x.say(x.pick(lines)));
-			return true;
-		});
-	}
-
 	// ---- big ones -----------------------------------------------------------------------------------------------
 
 	private static void major() {
 		add("broadcast", Category.MAJOR, 3, 1.4, 3600, null, x -> {
-			String[] lines = {"THIS IS NOT A TEST.", "RESIDENTS SHOULD REMAIN INDOORS AND AWAY FROM WINDOWS.", "IF SOMEONE YOU KNOW IS STANDING OUTSIDE, THEY ARE NOT.", "THIS MESSAGE WILL NOT REPEAT."};
 			for (ServerPlayerEntity p : x.world().getServer().getPlayerManager().getPlayerList()) {
 				HorrorSave.PlayerData d = x.director().data(p);
 				if (d.safe) continue;
 				HorrorContext c = new HorrorContext(x.director(), p, d);
-				c.sound("broadcast", p.getEyePos(), 0.9);
-				c.effect("static", 130);
-				for (int i = 0; i < lines.length; i++) {
-					String line = lines[i];
-					c.later(20 + i * 34, () -> c.system(line));
-				}
+				c.sound("broadcast", p.getEyePos(), 0.8);
+				int end = c.recite(null, 70, List.of("broadcast.line1", "broadcast.line3", "broadcast.line" + (4 + c.random().nextInt(3)), "broadcast.line9"));
+				c.effect("static", Math.min(400, end));
 			}
+			return true;
+		});
+		add("selected", Category.MAJOR, 2, 1.5, 4200, null, x -> {
+			List<String> lines = new ArrayList<>(List.of("broadcast.line2", "broadcast.line7"));
+			if (com.doctornowhere.config.DnConfig.get().voice.sayPlayerNames) {
+				x.data().name.toLowerCase(java.util.Locale.ROOT).chars().filter(ch -> ch >= 'a' && ch <= 'z' || ch >= '0' && ch <= '9').limit(16).forEach(ch -> lines.add("spell." + (char) ch));
+			}
+			lines.add("broadcast.line8");
+			x.effect("silence", 1);
+			x.sound("radio", x.player().getEyePos(), 0.5);
+			int end = x.recite(null, 60, lines);
+			x.effect("static", Math.min(400, end));
 			return true;
 		});
 		add("wrong_storm", Category.MAJOR, 3, 1.2, 4800, null, x -> {

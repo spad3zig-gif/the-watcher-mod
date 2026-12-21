@@ -10,6 +10,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -28,6 +30,8 @@ public class WatcherEntity extends PathAwareEntity {
 
 	public static final int VANISH_TICKS = 14;
 	private static final TrackedData<Boolean> VANISHING = DataTracker.registerData(WatcherEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+	private static final TrackedData<Boolean> SPEAKING = DataTracker.registerData(WatcherEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+	private static final TrackedData<Boolean> HUNTING = DataTracker.registerData(WatcherEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
 	public final Creature creature;
 	private Mode mode = Mode.WATCH;
@@ -38,6 +42,10 @@ public class WatcherEntity extends PathAwareEntity {
 	private int stared;
 	private int attackCooldown;
 	private int hits;
+	private int speakTimer;
+	private int speakCooldown;
+	private int screamTimer = 60;
+	private boolean held;
 
 	// Client only: 0 = invisible, 1 = solid.
 	private float fade;
@@ -54,6 +62,7 @@ public class WatcherEntity extends PathAwareEntity {
 		this.onlyVisibleTo = onlyVisibleTo;
 		this.mode = mode;
 		this.life = lifeTicks;
+		dataTracker.set(HUNTING, mode == Mode.HUNT);
 		if (creature == Creature.THE_REMNANT && mode == Mode.WATCH) {
 			face(target, 180); // back turned until you have looked at it for a while
 		} else {
@@ -65,10 +74,36 @@ public class WatcherEntity extends PathAwareEntity {
 	protected void initDataTracker(DataTracker.Builder builder) {
 		super.initDataTracker(builder);
 		builder.add(VANISHING, false);
+		builder.add(SPEAKING, false);
+		builder.add(HUNTING, false);
 	}
 
 	public boolean isVanishing() {
 		return dataTracker.get(VANISHING);
+	}
+
+	/** Used by the automated tests: stand still and be looked at. */
+	public void hold() {
+		held = true;
+	}
+
+	public boolean isSpeaking() {
+		return dataTracker.get(SPEAKING);
+	}
+
+	public boolean isHunting() {
+		return dataTracker.get(HUNTING);
+	}
+
+	public boolean canSpeak() {
+		return speakTimer == 0 && speakCooldown == 0 && vanishTimer < 0;
+	}
+
+	/** Moves the mouth. {@link Voices} plays the sound. */
+	public void beginSpeaking(int ticks) {
+		speakTimer = ticks;
+		speakCooldown = ticks + 60;
+		dataTracker.set(SPEAKING, true);
 	}
 
 	public Mode mode() {
@@ -135,9 +170,15 @@ public class WatcherEntity extends PathAwareEntity {
 			return;
 		}
 		if (attackCooldown > 0) attackCooldown--;
+		if (speakCooldown > 0) speakCooldown--;
+		if (speakTimer > 0 && --speakTimer == 0) dataTracker.set(SPEAKING, false);
 		double distance = distanceTo(target);
 		boolean seen = Mc.isLookingAt(target, this, 0.80);
+		if (held) return;
 		stared = seen ? stared + 1 : Math.max(0, stared - 2);
+		if (mode != Mode.GLIMPSE && age > 50 && canSpeak() && random.nextInt(mode == Mode.HUNT ? 110 : 260) == 0) {
+			Voices.speak(this, target, mode == Mode.HUNT ? "hunt" + (1 + random.nextInt(2)) : "idle" + (1 + random.nextInt(4)));
+		}
 
 		if (mode == Mode.GLIMPSE) {
 			lookAt(target);
@@ -154,6 +195,9 @@ public class WatcherEntity extends PathAwareEntity {
 			case THE_REMNANT -> remnant(target, distance);
 			case SKYBOUND -> skybound(target, distance, seen);
 			case DAYSTAR -> daystar(world, target, distance);
+			case THE_MAW -> maw(target, distance);
+			case THE_CHOIR -> choir(world, target, distance);
+			case THE_TENANT -> tenant(world, target, distance, seen);
 		}
 	}
 
@@ -243,23 +287,95 @@ public class WatcherEntity extends PathAwareEntity {
 		if (stared > 20 * 8) leave(target, "vanish");
 	}
 
-	private void hunt(ServerWorld world, ServerPlayerEntity target, double distance) {
-		double aggression = DnConfig.get().creature(creature).aggression;
-		if (aggression <= 0 || target.isCreative()) {
-			leave(target, "vanish");
+	private double aggression(ServerPlayerEntity target) {
+		return target.isCreative() ? 0 : DnConfig.get().creature(creature).aggression;
+	}
+
+	/** Circles you low to the ground, then commits. */
+	private void maw(ServerPlayerEntity target, double distance) {
+		lookAt(target);
+		if (age % 12 == 0) {
+			double angle = Math.atan2(getZ() - target.getZ(), getX() - target.getX()) + 0.7;
+			double ring = Math.max(minDistance() + 2, 13 - age / 40.0);
+			getNavigation().startMovingTo(target.getX() + Math.cos(angle) * ring, target.getY(), target.getZ() + Math.sin(angle) * ring, 0.9);
+		}
+		if (age > 20 * 9 && aggression(target) > 0) {
+			mode = Mode.HUNT;
+			dataTracker.set(HUNTING, true);
+			sound(target, "maw", 1.2F);
+		} else if (distance < minDistance() && aggression(target) <= 0) {
+			leave(target, "maw");
+		}
+	}
+
+	/** Never runs and never stops. The scream slows everyone who hears it. */
+	private void choir(ServerWorld world, ServerPlayerEntity target, double distance) {
+		lookAt(target);
+		double keep = aggression(target) > 0 ? 0 : minDistance() + 1;
+		if (distance <= keep) getNavigation().stop();
+		else if (age % 10 == 0) getNavigation().startMovingTo(target, 1.0);
+		if (distance < 22 && --screamTimer <= 0) {
+			screamTimer = 170 + random.nextInt(80);
+			sound(target, "choir", 1.3F);
+			beginSpeaking(45);
+			for (ServerPlayerEntity p : world.getPlayers()) {
+				if (p.squaredDistanceTo(this) > 18 * 18 || !canBeSpectated(p) || HorrorDirector.get().data(p).safe) continue;
+				Net.effect(p, "static", 45);
+				Net.effect(p, "vignette", 90);
+				if (aggression(p) > 0) p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 70, 1, false, false));
+			}
+		}
+		strike(world, target, distance, 5, 3);
+	}
+
+	/** Watch it and it is a statue. Look away and it is already running. */
+	private void tenant(ServerWorld world, ServerPlayerEntity target, double distance, boolean seen) {
+		double keep = aggression(target) > 0 ? 0 : minDistance() + 1;
+		dataTracker.set(HUNTING, !seen);
+		if (seen) {
+			getNavigation().stop();
+			setVelocity(0, getVelocity().y, 0);
+			if (stared > 20 * 14) leave(target, "tenant");
 			return;
 		}
 		lookAt(target);
-		if (age % 8 == 0) getNavigation().startMovingTo(target, 1.25);
-		if (age % 60 == 10) sound(target, creature.sound, 1.0F);
-		if (distance < 2.4 + getWidth() / 2 && attackCooldown == 0) {
-			attackCooldown = 25;
-			if (target.damage(world, getDamageSources().mobAttack(this), (float) (4 * aggression))) {
-				sound(target, "sting", 1.0F);
-				Net.effect(target, "static", 25);
-				if (++hits >= 2) vanish();
-			}
+		if (distance <= keep) getNavigation().stop();
+		else if (age % 4 == 0) getNavigation().startMovingTo(target, 1.35);
+		if (age % 26 == 0) sound(target, "tenant", 0.7F);
+		if (strike(world, target, distance, 6, 1)) target.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 50, 0, false, false));
+	}
+
+	private void hunt(ServerWorld world, ServerPlayerEntity target, double distance) {
+		if (aggression(target) <= 0) {
+			leave(target, "vanish");
+			return;
 		}
+		if (creature == Creature.THE_CHOIR) {
+			choir(world, target, distance);
+			return;
+		}
+		lookAt(target);
+		if (age % 6 == 0) getNavigation().startMovingTo(target, creature == Creature.THE_MAW ? 1.45 : 1.25);
+		if (age % 60 == 10) sound(target, creature.sound, 1.0F);
+		if (creature == Creature.THE_MAW && isOnGround() && distance > 3.5 && distance < 8 && attackCooldown == 0 && random.nextInt(12) == 0) {
+			Vec3d jump = Mc.pos(target).subtract(Mc.pos(this)).multiply(1, 0, 1).normalize().multiply(0.95);
+			setVelocity(jump.x, 0.42, jump.z);
+			velocityDirty = true;
+			sound(target, "maw", 1.0F);
+		}
+		strike(world, target, distance, 4, creature == Creature.THE_MAW ? 4 : 2);
+	}
+
+	/** @return true on the tick it lands a hit. It leaves once it has had enough. */
+	private boolean strike(ServerWorld world, ServerPlayerEntity target, double distance, float damage, int enough) {
+		double aggression = aggression(target);
+		if (aggression <= 0 || attackCooldown > 0 || distance > 2.2 + getWidth() / 2) return false;
+		attackCooldown = 24;
+		if (!target.damage(world, getDamageSources().mobAttack(this), (float) (damage * aggression))) return false;
+		sound(target, "sting", 1.0F);
+		Net.effect(target, "static", 25);
+		if (++hits >= enough) vanish();
+		return true;
 	}
 
 	private int minDistance() {

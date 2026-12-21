@@ -1,0 +1,128 @@
+package com.doctornowhere.client.model;
+
+import com.doctornowhere.client.render.CreatureRenderState;
+import com.doctornowhere.entity.Creature;
+import net.minecraft.util.math.MathHelper;
+
+/** Procedural movement for every creature. */
+public final class CreaturePoser {
+	private CreaturePoser() {}
+
+	private static float sin(float v) {
+		return MathHelper.sin(v);
+	}
+
+	public static void pose(CreatureMesh m, Creature c, CreatureRenderState s) {
+		m.rest();
+		float t = s.age + s.offset, walk = s.limbSwingAnimationProgress, amount = Math.min(1, s.limbSwingAmplitude);
+		float yaw = -s.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE, pitch = -s.pitch * MathHelper.RADIANS_PER_DEGREE, appear = 1 - s.fade;
+		float talk = s.speaking ? 0.5F + 0.5F * sin(t * 1.9F) * sin(t * 0.83F + 1) : 0;
+		float hunt = s.hunting ? 1 : 0;
+		m.turn("neck", pitch * 0.4F, yaw * 0.4F, 0);
+		m.turn("head", pitch * 0.6F - talk * 0.10F, yaw * 0.6F, talk * 0.07F * sin(t * 2.7F));
+		switch (c) {
+			case PALE_WITNESS -> {
+				// The head tips a little further every few seconds, then snaps upright.
+				float tip = (t % 170) / 170F;
+				m.turn("head", 0, 0, tip < 0.95F ? tip * 0.55F : (1 - tip) * 11F);
+				m.turn("chest", sin(t * 0.03F) * 0.02F, 0, 0);
+				arms(m, hunt * 1.35F + appear, 0.06F + hunt * 0.15F, -hunt * 0.5F, t, 0.02F);
+				fingers(m, t, 0.12F);
+				stride(m, walk * 0.6F, amount * 0.35F, 0);
+			}
+			case HOLLOW_SWARM -> {
+				m.move("body", 0, sin(t * 0.35F) * 0.02F - appear * 0.5F, 0);
+				m.turn("jaw", 0.15F * sin(t * 0.7F) - talk * 0.5F, 0, 0);
+				m.turn("abdomen", 0.10F * sin(t * 0.19F), 0.07F * sin(t * 0.13F), 0);
+				for (int i = 0; i < 3; i++) {
+					for (int side = -1; side <= 1; side += 2) {
+						String n = side > 0 ? "_l" : "_r";
+						float phase = walk * 1.7F + i * 2.1F + (side > 0 ? 0 : MathHelper.PI), lift = Math.max(0, MathHelper.cos(phase)) * amount;
+						float twitch = (int) (t / 7 + i * 5 + side * 3) % 23 == 0 ? 0.13F * sin(t * 2.6F) : 0;
+						m.turn("leg" + i + n, 0, side * sin(phase) * 0.45F * amount, side * (lift * 0.45F + twitch));
+						m.turn("leg" + i + "b" + n, 0, 0, -side * lift * 0.4F);
+					}
+				}
+			}
+			case THE_REMNANT -> {
+				m.move("body", 0, 0.03F * sin(t * 0.04F), 0);
+				m.turn("body", -appear * 0.6F, 0, 0.03F * sin(t * 0.031F));
+				m.turn("head", -0.22F, 0, 0.05F * sin(t * 0.05F));
+				arms(m, 0.05F, 0.02F, 0.12F, t, 0.03F);
+				stride(m, walk * 0.8F, amount * 0.6F, 0.1F);
+			}
+			case SKYBOUND -> {
+				m.turn("body", 0.025F * sin(t * 0.021F), 0, 0.035F * sin(t * 0.028F));
+				m.turn("neck", 0.05F * sin(t * 0.033F), 0, 0.09F * sin(t * 0.024F));
+				arms(m, 0.05F + hunt * 0.6F, 0.05F, 0.10F, t, 0.05F);
+				fingers(m, t, 0.2F);
+				stride(m, walk * 0.34F, amount * 0.75F, 0.25F);
+			}
+			case DAYSTAR -> {
+				float shiver = (int) (t / 9) % 11 == 0 ? sin(t * 2.4F) * 0.09F : 0;
+				m.turn("head", 0, shiver, shiver);
+				arms(m, appear * 1.2F, 0.10F + 0.08F * sin(t * 0.04F) + appear * 0.8F, 0, t, 0.02F);
+				fingers(m, t, 0.1F);
+				stride(m, walk * 0.7F, amount * 0.5F, 0.1F);
+			}
+			case THE_MAW -> {
+				float open = 0.06F + 0.05F * sin(t * 0.2F) + talk * 0.75F + hunt * (0.42F + 0.2F * sin(t * 0.55F));
+				m.turn("jaw_l", 0, -open, 0);
+				m.turn("jaw_r", 0, open, 0);
+				m.turn("body", 0, 0.08F * sin(walk * 1.1F) * amount, 0);
+				m.move("body", 0, -0.06F * hunt + 0.07F * amount * Math.abs(sin(walk * 1.1F)), 0);
+				m.turn("neck", 0.1F * sin(t * 0.11F), 0.1F * sin(t * 0.07F), 0);
+				if ((int) (t / 6) % 17 == 0) m.turn("head", 0, 0, 0.35F * sin(t * 1.6F));
+				for (int side = -1; side <= 1; side += 2) {
+					String n = side > 0 ? "_l" : "_r";
+					float a = walk * 1.15F + (side > 0 ? 0 : MathHelper.PI);
+					m.turn("arm" + n, sin(a) * 0.75F * amount, 0, 0);
+					m.turn("fore" + n, Math.max(0, MathHelper.cos(a)) * 0.55F * amount, 0, 0);
+					m.turn("leg" + n, -sin(a) * 0.65F * amount, 0, 0);
+					m.turn("shin" + n, -Math.max(0, -MathHelper.cos(a)) * 0.6F * amount, 0, 0);
+				}
+			}
+			case THE_CHOIR -> {
+				float breath = sin(t * 0.09F), scream = s.speaking ? sin(t * 1.7F) * 0.05F : 0;
+				m.turn("chest", 0.03F * breath + scream, scream * 0.6F, 0.05F * sin(t * 0.05F) + scream);
+				m.move("chest", 0, 0.02F * breath, 0);
+				arms(m, 0.25F + 0.2F * sin(t * 0.06F) + talk * 0.5F, 0.08F + talk * 0.25F, 0.3F, t, 0.09F);
+				for (int i = 0; i < 7; i++) {
+					float a = walk * 1.5F + i * 2.4F, angle = MathHelper.TAU * (i + 0.5F) / 7;
+					float lift = Math.max(0, sin(a)) * amount, sway = MathHelper.cos(a) * 0.3F * amount;
+					m.turn("limb" + i, -MathHelper.cos(angle) * lift * 0.4F + sway, 0, sin(angle) * lift * 0.4F);
+				}
+			}
+			case THE_TENANT -> {
+				float twitch = (int) (t / 5) % 19 == 0 ? 0.3F * sin(t * 2.2F) : 0;
+				m.turn("head", 0, twitch * 0.5F, 0.12F * sin(t * 0.06F) + twitch);
+				m.turn("body", -0.18F * hunt, 0, 0);
+				arms(m, hunt * 1.5F + 0.04F * sin(t * 0.05F), 0.05F + hunt * 0.25F, -0.25F * hunt, t, 0.02F);
+				fingers(m, t, 0.12F + hunt * 0.35F);
+				stride(m, walk * 0.95F, amount * 0.95F, 0.35F);
+			}
+		}
+	}
+
+	private static void arms(CreatureMesh m, float forward, float out, float elbow, float t, float sway) {
+		m.turn("arm_l", forward + sway * sin(t * 0.05F), 0, out);
+		m.turn("arm_r", forward + sway * sin(t * 0.043F + 2), 0, -out);
+		m.turn("fore_l", elbow, 0, 0);
+		m.turn("fore_r", elbow, 0, 0);
+	}
+
+	private static void fingers(CreatureMesh m, float t, float amount) {
+		m.turn("hand_l", amount * sin(t * 0.13F), 0, amount * 0.6F * sin(t * 0.09F));
+		m.turn("hand_r", amount * sin(t * 0.11F + 1), 0, -amount * 0.6F * sin(t * 0.1F));
+	}
+
+	private static void stride(CreatureMesh m, float phase, float amount, float armSwing) {
+		for (int side = 0; side < 2; side++) {
+			String n = side == 0 ? "_l" : "_r";
+			float p = phase + side * MathHelper.PI;
+			m.turn("leg" + n, MathHelper.cos(p) * amount, 0, 0);
+			m.turn("shin" + n, -Math.max(0, -sin(p)) * amount * 1.1F, 0, 0);
+			m.turn("arm" + n, -MathHelper.cos(p) * amount * armSwing, 0, 0);
+		}
+	}
+}

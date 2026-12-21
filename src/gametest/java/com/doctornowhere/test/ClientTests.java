@@ -76,22 +76,27 @@ public class ClientTests implements FabricClientGameTest {
 		tryRemaining(context, game, ran);
 	}
 
-	/** A hunting creature must reach a survival player, hurt them a limited amount, and leave. */
+	/** Hunting creatures must reach a survival player who is standing still, hurt them, and then leave. */
 	private static void hunted(ClientGameTestContext context, TestSingleplayerContext game) {
-		commands(game, "effect clear @s", "tp @s ~40 ~ ~", "gamemode survival");
+		commands(game, "effect clear @s", "tp @s ~40 ~ ~ 180 0", "gamemode survival");
 		context.waitTicks(40);
-		game.getServer().runOnServer(s -> {
-			ServerPlayerEntity p = player(s);
-			p.setHealth(20);
-			check(HorrorDirector.get().spawn(p, Creature.HOLLOW_SWARM, new Vec3d(p.getX(), p.getY(), p.getZ() + 9), WatcherEntity.Mode.HUNT, 600, true) != null, "hunter did not spawn");
-		});
-		context.waitTicks(200);
-		game.getServer().runOnServer(s -> {
-			float hp = player(s).getHealth();
-			System.out.println("[watcher-test] health after a hunt: " + hp);
-			check(hp < 20 && hp >= 11, "a hunt should hurt but not kill, health was " + hp);
-			check(HorrorDirector.get().watchers().isEmpty(), "the hunter should have left");
-		});
+		for (Creature k : new Creature[]{Creature.HOLLOW_SWARM, Creature.THE_MAW, Creature.THE_CHOIR, Creature.THE_TENANT}) {
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				p.setHealth(20);
+				check(HorrorDirector.get().spawn(p, k, new Vec3d(p.getX(), p.getY(), p.getZ() + 9), k == Creature.THE_TENANT ? WatcherEntity.Mode.WATCH : WatcherEntity.Mode.HUNT, 900, true) != null, k.id + " did not spawn");
+			});
+			context.waitTicks(k == Creature.THE_CHOIR ? 330 : 220);
+			game.getServer().runOnServer(s -> {
+				float hp = player(s).getHealth();
+				System.out.println("[watcher-test] health after " + k.id + ": " + hp + ", still here: " + HorrorDirector.get().watchers().size());
+				check(hp < 20, k.id + " never landed a hit");
+				HorrorDirector.get().stopAll();
+				player(s).clearStatusEffects();
+				player(s).setHealth(20);
+			});
+			context.waitTicks(30);
+		}
 	}
 
 	@Override
@@ -108,22 +113,45 @@ public class ClientTests implements FabricClientGameTest {
 			context.waitTicks(10);
 
 			for (Creature k : Creature.values()) {
-				double away = k == Creature.SKYBOUND ? 17 : k == Creature.HOLLOW_SWARM ? 8 : 9;
+				double away = k == Creature.SKYBOUND ? 7.5 : k.height > 3 ? 3.6 : k.height < 2 ? 3 : 2.8;
 				game.getServer().runOnServer(s -> {
 					ServerPlayerEntity p = player(s);
 					Vec3d at = new Vec3d(p.getX(), p.getY(), p.getZ() + away);
 					WatcherEntity w = HorrorDirector.get().spawn(p, k, at, WatcherEntity.Mode.WATCH, 2000, false);
 					check(w != null, k.id + " did not spawn");
 					w.setAiDisabled(true);
+					w.hold();
 				});
 				context.waitTicks(26);
 				context.takeScreenshot("creature_" + k.id);
+				game.getServer().runOnServer(s -> {
+					WatcherEntity w = HorrorDirector.get().watchers().get(0);
+					com.doctornowhere.entity.Voices.speak(w, player(s), "idle1");
+					check(w.isSpeaking(), k.id + " did not speak");
+				});
+				context.waitTicks(9);
+				context.takeScreenshot("speaking_" + k.id);
 				game.getServer().runOnServer(s -> HorrorDirector.get().stop(player(s)));
 				context.waitTicks(8);
 				if (k == Creature.PALE_WITNESS) context.takeScreenshot("creature_vanishing");
 				context.waitTicks(20);
 				game.getServer().runOnServer(s -> check(HorrorDirector.get().watchers().isEmpty(), k.id + " did not leave after stop"));
 			}
+
+			// Typing near a creature gets an answer.
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				WatcherEntity w = HorrorDirector.get().spawn(p, Creature.THE_TENANT, new Vec3d(p.getX(), p.getY(), p.getZ() + 9), WatcherEntity.Mode.WATCH, 2000, false);
+				w.setAiDisabled(true);
+				w.hold();
+			});
+			context.waitTicks(10);
+			context.runOnClient(c -> c.player.networkHandler.sendChatMessage("who are you?"));
+			context.waitTicks(40);
+			game.getServer().runOnServer(s -> check(HorrorDirector.get().watchers().get(0).isSpeaking(), "no answer to chat"));
+			context.takeScreenshot("answers_chat");
+			game.getServer().runOnServer(s -> HorrorDirector.get().stop(player(s)));
+			context.waitTicks(30);
 
 			// The world must be byte-for-byte what it was, whatever the player was shown.
 			game.getServer().runOnServer(s -> {

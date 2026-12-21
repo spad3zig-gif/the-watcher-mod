@@ -211,7 +211,7 @@ public final class HorrorDirector {
 				case ENVIRONMENT, AUDIO -> w *= c.environmentalEvents ? 1 : 0;
 				case MAJOR, CHAIN -> w *= c.majorEvents ? 1 : 0;
 			}
-			if (e.id().startsWith("hunt_") && c.aggression <= 0) return 0;
+			if ((e.id().startsWith("hunt_") || e.id().equals("maw_ambush")) && c.aggression <= 0) return 0;
 		}
 		return w;
 	}
@@ -324,6 +324,22 @@ public final class HorrorDirector {
 
 	public void onEncounterEnd(ServerPlayerEntity p, WatcherEntity w) {
 		data(p).addCorruption(0.4 * DnConfig.get().progression.corruptionSpeed);
+	}
+
+	/** Something a player typed. The nearest creature they can see may answer it out loud. */
+	public void heard(ServerPlayerEntity p, String message) {
+		if (server == null || !DnConfig.get().voice.replyToChat || data(p).safe) return;
+		WatcherEntity nearest = null;
+		for (WatcherEntity w : watchers()) {
+			if (w.getEntityWorld() != p.getEntityWorld() || !w.canSpeak() || (w.onlyVisibleTo() != null && !w.onlyVisibleTo().equals(p.getUuid()))) continue;
+			if (w.squaredDistanceTo(p) < 64 * 64 && (nearest == null || w.squaredDistanceTo(p) < nearest.squaredDistanceTo(p))) nearest = w;
+		}
+		if (nearest == null) return;
+		WatcherEntity speaker = nearest;
+		String line = com.doctornowhere.entity.Voices.replyTo(message);
+		later(p.getUuid(), 25, () -> {
+			if (!speaker.isRemoved() && speaker.canSpeak()) com.doctornowhere.entity.Voices.speak(speaker, p, line);
+		});
 	}
 
 	// ---- operator controls --------------------------------------------------------------------------------------

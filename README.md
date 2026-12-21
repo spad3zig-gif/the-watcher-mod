@@ -2,7 +2,7 @@
 
 Slow-burn psychological horror for **Minecraft Java 1.21.11 (Fabric)**. Mod id `doctor_nowhere`. Unofficial, original creatures, art and sound.
 
-**Status: version 0.1.0.** GitHub builds it and tests it in a real client and a dedicated server on every push (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not yet tested: sound playback by ear, several players at once, long play sessions.
+**Status: version 0.2.0.** GitHub builds it and tests it in a real client and a dedicated server on every push (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not yet tested: sound playback by ear, several players at once, long play sessions.
 
 ## Building
 Push to `main` and GitHub does it, or with Java 21: `./gradlew build`. The jar appears in `build/libs`.
@@ -19,18 +19,27 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 |---|---|---|
 | `/dn status`, `/dn debug` | op | Progress, active creatures, next event |
 | `/dn event <id>` | op | Run an event now |
-| `/dn spawn <entity>` | op | pale_witness, hollow_swarm, the_remnant, skybound, daystar |
+| `/dn spawn <entity>` | op | pale_witness, hollow_swarm, the_remnant, skybound, daystar, the_maw, the_choir, the_tenant |
 | `/dn corruption <0-100>` | op | Stages start at 10, 30, 55 and 80 |
 | `/dn stop`, `/dn reset`, `/dn reload` | op | Stop everything, restart progression, reload config |
 | `/dn safe` | anyone | Nothing happens to you; run again to turn off |
 | `/dn kick <player>` | admin | A real kick. No horror event ever calls it |
 
-## The five
+## The eight
 - **Pale Witness** - does not move while you watch it.
 - **Hollow Swarm** - skitters, freezes, bolts. Withers crops. Hunts late in the game.
 - **Remnant** - stands in rooms you have used, facing the wall, until it notices you.
 - **Skybound** - follows at a distance, only when you are not looking.
 - **Daystar** - daylight only. Looking at it washes out your sight.
+
+- **Maw** - circles on all fours, then pounces. Its skull opens sideways.
+- **Choir** - many people who agreed. Slow, never stops, and its scream slows you.
+- **Tenant** - upside-down head. A statue while watched, a sprinter when not.
+
+The last three, and late Swarm and Witness hunts, can kill you. Set a creature's aggression to 0 to stop its attacks.
+
+## Voices
+Every creature speaks, in a synthesised emergency-broadcast voice. Type in chat near one and it may answer. Broadcasts can spell out the player's name. The server only checks messages for a few words such as "who" or "leave"; nothing is stored or sent anywhere. The audio contains no real emergency alert tones.
 
 ## World safety
 Horror block changes are sent to one player's screen only and are never written to the world. The exceptions that affect everyone: `wrong_storm` starts a real thunderstorm, stares briefly turn nearby animals and villagers, and hunting creatures deal damage. Creatures are never saved to disk.
@@ -39,8 +48,8 @@ Horror block changes are sent to one player's screen only and are never written 
 | Phase | State |
 |---|---|
 | 1 Foundation, config, commands | Built and tested |
-| 2 Five creatures, models, animation, sounds | Built and tested |
-| 3 Director, 60 events (5 are multi-step stories), saves, per-player events | Built and tested |
+| 2 Eight creatures, models, animation, sounds | Built and tested |
+| 3 Director, many events (8 are multi-step stories), saves, per-player events | Built and tested |
 | 4 Abandoned villages, eight structures, lore books | Not started |
 | 5 Fake kick, disconnect, error and loading screens, title screen | Not started |
 | 6 Testing with several players at once | Not started |
@@ -48,4 +57,4 @@ Horror block changes are sent to one player's screen only and are never written 
 | 8 Balance and performance pass | Not started |
 
 ## Editing the art
-`blockbench/*.bbmodel` open in Blockbench with textures embedded. The game geometry comes from `tools/gen_models.py`, so carry changes over there and run it. Sounds: `tools/gen_sounds.py`. Your original prototypes are in `prototypes/`.
+`tools/sculpt.py` sculpts, textures and rigs the creatures (`pip install numba scikit-image fast-simplification xatlas trimesh scipy pillow`). `models/*.obj` open in Blender or Blockbench. `tools/gen_sounds.py` and `tools/gen_voices.py` make the audio. Original prototypes are in `prototypes/`.

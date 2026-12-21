@@ -1,26 +1,38 @@
 package com.doctornowhere.client.render;
 
 import com.doctornowhere.DoctorNowhereMod;
-import com.doctornowhere.client.DoctorNowhereClient;
-import com.doctornowhere.client.model.CreatureModel;
+import com.doctornowhere.client.model.CreatureMesh;
+import com.doctornowhere.client.model.CreaturePoser;
 import com.doctornowhere.entity.Creature;
 import com.doctornowhere.entity.WatcherEntity;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RotationAxis;
 
-public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, CreatureRenderState, CreatureModel> {
+import java.util.List;
+import java.util.Map;
+
+/** Uses the vanilla living-entity bookkeeping (turning, walking) but draws a skinned mesh instead of a cube model. */
+public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, CreatureRenderState, EntityModel<CreatureRenderState>> {
+	private static final int FULL_BRIGHT = 15728880;
 	private final Creature creature;
+	private final CreatureMesh mesh;
 	private final Identifier texture;
+	private final Identifier glow;
 
 	public CreatureRenderer(EntityRendererFactory.Context ctx, Creature creature) {
-		super(ctx, new CreatureModel(ctx.getPart(DoctorNowhereClient.LAYERS.get(creature)), creature), creature == Creature.DAYSTAR ? 0F : creature.width * 0.5F);
+		super(ctx, new EntityModel<CreatureRenderState>(new ModelPart(List.of(), Map.of())) { }, creature == Creature.DAYSTAR ? 0F : creature.width * 0.5F);
 		this.creature = creature;
+		this.mesh = CreatureMesh.load(creature);
 		this.texture = DoctorNowhereMod.id("textures/entity/" + creature.id + ".png");
+		this.glow = DoctorNowhereMod.id("textures/entity/" + creature.id + "_glow.png");
 	}
 
 	@Override
@@ -33,7 +45,26 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		super.updateRenderState(entity, state, tickProgress);
 		state.fade = entity.fade(tickProgress);
 		state.leaving = entity.isVanishing();
+		state.speaking = entity.isSpeaking();
+		state.hunting = entity.isHunting();
 		state.offset = entity.getId() * 37 % 200;
+	}
+
+	@Override
+	public void render(CreatureRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
+		if (state.fade < 0.02F) return;
+		CreaturePoser.pose(mesh, creature, state);
+		float[] bent = mesh.bend();
+		int color = (int) (255 * state.fade) << 24 | 0xFFFFFF;
+		int light = state.light;
+		// Leaving: pulled thin and tall, like a picture losing its hold.
+		float pull = state.leaving ? 1 - state.fade : 0;
+		matrices.push();
+		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - state.bodyYaw));
+		matrices.scale(1 - pull * 0.7F, 1 + pull * 0.45F, 1 - pull * 0.7F);
+		queue.submitCustom(matrices, state.fade > 0.99F ? RenderLayers.entityCutoutNoCull(texture) : RenderLayers.entityTranslucent(texture), (entry, to) -> mesh.draw(bent, false, entry, to, color, light));
+		queue.submitCustom(matrices, RenderLayers.eyes(glow), (entry, to) -> mesh.draw(bent, true, entry, to, color, FULL_BRIGHT));
+		matrices.pop();
 	}
 
 	@Override
@@ -42,37 +73,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 	}
 
 	@Override
-	protected RenderLayer getRenderLayer(CreatureRenderState state, boolean showBody, boolean translucent, boolean showOutline) {
-		return state.fade < 0.02F ? null : RenderLayers.entityTranslucent(texture);
-	}
-
-	@Override
-	protected int getMixColor(CreatureRenderState state) {
-		return (int) (255 * state.fade) << 24 | 0xFFFFFF;
-	}
-
-	@Override
-	protected void scale(CreatureRenderState state, MatrixStack matrices) {
-		float[] s = switch (creature) {
-			case PALE_WITNESS -> new float[]{1.45F, 1.55F};
-			case HOLLOW_SWARM -> new float[]{1.5F, 1.5F};
-			case THE_REMNANT -> new float[]{1.12F, 1.16F};
-			case SKYBOUND -> new float[]{2.3F, 2.55F};
-			case DAYSTAR -> new float[]{1.35F, 1.5F};
-		};
-		// Leaving: pulled thin and tall, like a picture losing its hold.
-		float pull = state.leaving ? 1 - state.fade : 0;
-		matrices.scale(s[0] * (1 - pull * 0.7F), s[1] * (1 + pull * 0.45F), s[0] * (1 - pull * 0.7F));
-	}
-
-	@Override
 	protected boolean hasLabel(WatcherEntity entity, double squaredDistanceToCamera) {
 		return false;
-	}
-
-	/** The Daystar is lit from inside, so it stands out against anything. */
-	@Override
-	protected int getBlockLight(WatcherEntity entity, BlockPos pos) {
-		return creature == Creature.DAYSTAR ? 15 : super.getBlockLight(entity, pos);
 	}
 }

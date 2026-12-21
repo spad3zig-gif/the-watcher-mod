@@ -3,6 +3,7 @@ package com.doctornowhere.test;
 import com.doctornowhere.config.DnConfig;
 import com.doctornowhere.entity.Creature;
 import com.doctornowhere.entity.ModEntities;
+import com.doctornowhere.entity.Voices;
 import com.doctornowhere.entity.WatcherEntity;
 import com.doctornowhere.event.HorrorDirector;
 import com.doctornowhere.event.HorrorEvent;
@@ -39,6 +40,20 @@ public class ServerTests {
 		check(c, HorrorEvents.ALL.size() >= 40, "expected at least 40 events");
 		check(c, HorrorEvents.CHAINS.size() == Creature.values().length, "one story per creature");
 		HorrorEvents.CHAINS.forEach((id, steps) -> steps.forEach(s -> check(c, HorrorEvents.ALL.containsKey(s), id + " has unknown step " + s)));
+		c.complete();
+	}
+
+	@GameTest
+	public void everyoneHasAVoice(TestContext c) {
+		for (Creature k : Creature.values()) {
+			for (String line : new String[]{"idle1", "idle2", "idle3", "idle4", "hunt1", "hunt2", "who", "why", "where", "leave", "hello", "other"}) {
+				String key = k.id + "." + line;
+				check(c, Voices.exists(key) && Voices.ticks(key) > 5, "missing voice " + key);
+				check(c, getClass().getResource("/assets/doctor_nowhere/sounds/voice/" + k.id + "_" + line + ".ogg") != null, "missing recording " + key);
+			}
+		}
+		for (char ch : "abcdefghijklmnopqrstuvwxyz0123456789".toCharArray()) check(c, Voices.exists("spell." + ch), "cannot spell " + ch);
+		check(c, Voices.replyTo("Who are you?").equals("who") && Voices.replyTo("LEAVE me alone").equals("leave") && Voices.replyTo("nice house").equals("other"), "chat answers");
 		c.complete();
 	}
 

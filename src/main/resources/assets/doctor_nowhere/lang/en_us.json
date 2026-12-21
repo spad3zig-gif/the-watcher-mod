@@ -26,5 +26,14 @@
   "subtitles.doctor_nowhere.sting": "It noticed you",
   "subtitles.doctor_nowhere.heartbeat": "Heartbeat",
   "subtitles.doctor_nowhere.vanish": "Something leaves",
-  "subtitles.doctor_nowhere.child_hum": "Humming"
+  "subtitles.doctor_nowhere.child_hum": "Humming",
+  "entity.doctor_nowhere.the_maw": "Maw",
+  "item.doctor_nowhere.the_maw_spawn_egg": "Maw Spawn Egg",
+  "entity.doctor_nowhere.the_choir": "Choir",
+  "item.doctor_nowhere.the_choir_spawn_egg": "Choir Spawn Egg",
+  "entity.doctor_nowhere.the_tenant": "Tenant",
+  "item.doctor_nowhere.the_tenant_spawn_egg": "Tenant Spawn Egg",
+  "subtitles.doctor_nowhere.maw": "Something shrieks",
+  "subtitles.doctor_nowhere.choir": "Many voices scream",
+  "subtitles.doctor_nowhere.tenant": "Bones click"
 }
