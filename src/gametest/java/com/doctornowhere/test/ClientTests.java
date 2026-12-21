@@ -179,10 +179,24 @@ public class ClientTests implements FabricClientGameTest {
 		}
 	}
 
+	/** Other mods can keep the game alive after a failure, so in that case end it here. */
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		try {
+			everything(context);
+			System.out.println("[watcher-test] ALL CHECKS PASSED");
+		} catch (Throwable t) {
+			System.out.println("[watcher-test] FAILED: " + t);
+			t.printStackTrace(System.out);
+			try { context.takeScreenshot("failed"); } catch (Throwable ignored) { }
+			if (Boolean.getBoolean("watcher.skipDedicated")) Runtime.getRuntime().halt(1);
+			throw t;
+		}
+	}
+
+	private void everything(ClientGameTestContext context) {
 		TestWorldSave save;
-		try (TestSingleplayerContext game = context.worldBuilder().create()) {
+		try (TestSingleplayerContext game = Worlds.create(context)) {
 			save = game.getWorldSave();
 			game.getServer().runOnServer(s -> {
 				System.out.println("[watcher-test] world lifecycle: " + s.getSaveProperties().getLifecycle());
