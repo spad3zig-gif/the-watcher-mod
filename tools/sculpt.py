@@ -116,12 +116,12 @@ def humanoid(s,hip,chest,neck,head,sh,el,wr,hipx,knee,ank):
     s.bone('body',None,0,hip,0).bone('chest','body',0,chest,0).bone('neck','chest',0,neck,0).bone('head','neck',0,head,0)
     s.pair('arm','chest',*sh);s.pair('fore',None,*el,pl='arm');s.pair('hand',None,*wr,pl='fore');s.pair('leg',None,hipx,hip,0);s.pair('shin',None,*knee,pl='leg')
 def pale_witness():
-    s=Body((.01,5,.022,9,.22)); humanoid(s,1.75,2.3,2.72,3.0,(.27,2.62,0),(.37,1.95,.03),(.36,1.3,-.04),.13,(.14,.95,-.02),(.14,.1,0))
+    s=Body((.01,5,.022,9,.22)); humanoid(s,1.75,2.3,2.72,3.0,(.27,2.62,0),(.42,1.97,.02),(.52,1.33,-.06),.13,(.14,.95,-.02),(.14,.1,0))
     s.add('chest',(0,1.75,0),(0,2.6,.02),.17,.2,mat='cloth',k=.15,sx=1.15,sz=.8).both('arm',(.05,2.66,0),(.29,2.6,0),.1,.085,mat='cloth',k=.12)
     for i in range(11): # robe folds
         a=2*math.pi*i/11; s.add('body',(.13*math.sin(a),2.0,.1*math.cos(a)),((.3+.05*(i%2))*math.sin(a),.32+.12*((i*5)%3),(.27+.05*(i%2))*math.cos(a)),.07,.055,mat='cloth',k=.16)
     s.add('body',(0,1.8,0),(0,.5,0),.17,.25,mat='cloth',k=.15)
-    s.both('arm',(.29,2.6,0),(.37,1.95,.03),.075,.05,mat='cloth',k=.06);s.both('fore',(.37,1.95,.03),(.36,1.3,-.04),.05,.032,mat='blood',k=.04);s.hand('hand',.36,1.3,-.04,.42,r=.021,mat='blood')
+    s.both('arm',(.29,2.6,0),(.42,1.97,.02),.075,.05,mat='cloth',k=.06);s.both('fore',(.42,1.97,.02),(.52,1.33,-.06),.05,.032,mat='blood',k=.04);s.hand('hand',.52,1.33,-.06,.42,r=.021,mat='blood')
     s.both('leg',(.13,1.6,0),(.14,.95,-.02),.07,.05);s.both('shin',(.14,.95,-.02),(.14,.08,0),.05,.035,k=.05);s.both('shin',(.14,.06,.03),(.15,.03,-.2),.04,.022,k=.05)
     s.path('neck',[(0,2.6,0),(0,2.8,.02),(0,3.02,-.01)],[.085,.055,.06],k=.08)
     for k in(1,-1): s.path('neck',[(k*.07,2.66,-.03),(k*.035,3.0,-.05)],[.014,.012],k=.03)
