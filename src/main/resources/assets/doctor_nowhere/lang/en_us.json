@@ -35,5 +35,22 @@
   "item.doctor_nowhere.the_tenant_spawn_egg": "Tenant Spawn Egg",
   "subtitles.doctor_nowhere.maw": "Something shrieks",
   "subtitles.doctor_nowhere.choir": "Many voices scream",
-  "subtitles.doctor_nowhere.tenant": "Bones click"
+  "subtitles.doctor_nowhere.tenant": "Bones click",
+  "subtitles.doctor_nowhere.gore": "Something wet",
+  "subtitles.doctor_nowhere.dream_hum": "Lights hum",
+  "subtitles.doctor_nowhere.way_out": "A way out, humming",
+  "block.doctor_nowhere.dream_wallpaper": "Dream Wallpaper",
+  "block.doctor_nowhere.dream_carpet": "Dream Carpet",
+  "block.doctor_nowhere.dream_ceiling": "Dream Ceiling",
+  "block.doctor_nowhere.dream_lamp": "Dream Lamp",
+  "block.doctor_nowhere.dream_lamp_off": "Dream Lamp Off",
+  "block.doctor_nowhere.dream_tile": "Dream Tile",
+  "block.doctor_nowhere.dream_sky": "Dream Sky",
+  "block.doctor_nowhere.dream_turf": "Dream Turf",
+  "block.doctor_nowhere.flesh": "Flesh",
+  "block.doctor_nowhere.flesh_eye": "Flesh Eye",
+  "block.doctor_nowhere.way_out": "Way Out",
+  "block.doctor_nowhere.blood": "Blood",
+  "block.doctor_nowhere.blood_wall": "Blood Wall",
+  "block.doctor_nowhere.remains": "Remains"
 }

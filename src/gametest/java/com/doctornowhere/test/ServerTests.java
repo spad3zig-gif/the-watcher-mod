@@ -1,6 +1,7 @@
 package com.doctornowhere.test;
 
 import com.doctornowhere.config.DnConfig;
+import com.doctornowhere.dream.DreamLayout;
 import com.doctornowhere.entity.Creature;
 import com.doctornowhere.entity.ModEntities;
 import com.doctornowhere.entity.Voices;
@@ -41,6 +42,48 @@ public class ServerTests {
 		check(c, HorrorEvents.CHAINS.size() == Creature.values().length, "one story per creature");
 		HorrorEvents.CHAINS.forEach((id, steps) -> steps.forEach(s -> check(c, HorrorEvents.ALL.containsKey(s), id + " has unknown step " + s)));
 		c.complete();
+	}
+
+	/** Floods the whole repeating map from the exits: every place you can start must be able to reach one. */
+	@GameTest
+	public void theDreamAlwaysHasAWayOut(TestContext c) {
+		int n = DreamLayout.PERIOD;
+		for (boolean gore : new boolean[]{true, false}) {
+			boolean[] reached = new boolean[n * n];
+			java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+			for (int[] e : DreamLayout.EXITS) {
+				check(c, DreamLayout.at(e[0], DreamLayout.FLOOR + 1, e[1], gore).isOf(com.doctornowhere.block.ModBlocks.WAY_OUT), "exit is missing");
+				queue.add(e);
+				reached[e[1] * n + e[0]] = true;
+			}
+			while (!queue.isEmpty()) {
+				int[] q = queue.poll();
+				for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+					int x = Math.floorMod(q[0] + d[0], n), z = Math.floorMod(q[1] + d[1], n);
+					if (reached[z * n + x] || !open(x, z, gore)) continue;
+					reached[z * n + x] = true;
+					queue.add(new int[]{x, z});
+				}
+			}
+			int starts = 0, lost = 0;
+			for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) {
+				if (!DreamLayout.standable(x, z, gore)) continue;
+				starts++;
+				if (!reached[z * n + x]) lost++;
+			}
+			System.out.println("[watcher-test] dream starts: " + starts + ", cut off from every exit: " + lost);
+			check(c, starts > 5000, "nowhere to stand");
+			check(c, lost == 0, lost + " starting places cannot reach a way out");
+		}
+		for (int x = -300; x < 300; x += 7) check(c, DreamLayout.at(x, 66, 41, true).equals(DreamLayout.at(x + n, 66, 41 - n, true)), "the dream does not loop at " + x);
+		c.complete();
+	}
+
+	private static boolean open(int x, int z, boolean gore) {
+		for (int y = 1; y <= 2; y++) {
+			if (!DreamLayout.at(x, DreamLayout.FLOOR + y, z, gore).getCollisionShape(net.minecraft.world.EmptyBlockView.INSTANCE, BlockPos.ORIGIN).isEmpty()) return false;
+		}
+		return true;
 	}
 
 	@GameTest

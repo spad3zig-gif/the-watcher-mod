@@ -32,6 +32,7 @@ import java.util.function.Predicate;
 /** The event catalogue. Ids are what /dn event takes. */
 public final class HorrorEvents {
 	public static final Map<String, HorrorEvent> ALL = new LinkedHashMap<>();
+	public static final java.util.Set<String> BLOODY = java.util.Set.of("red_trail", "handprints", "wall_writing", "remains", "room_bleeds");
 	public static final Map<String, List<String>> CHAINS = new LinkedHashMap<>();
 
 	private static final Map<Creature, String> SHORT = Map.of(Creature.PALE_WITNESS, "witness", Creature.HOLLOW_SWARM, "swarm", Creature.THE_REMNANT, "remnant", Creature.SKYBOUND, "skybound",
@@ -59,9 +60,9 @@ public final class HorrorEvents {
 		chain("chain_remnant", 2, Creature.THE_REMNANT, "chest_behind", "room_changed", "child_humming", "voice_remnant", "remnant_in_room", "sight_remnant");
 		chain("chain_skybound", 2, Creature.SKYBOUND, "distant_groan", "leaves_gone", "sight_skybound", "animals_stare", "follow_skybound", "voice_skybound");
 		chain("chain_daystar", 2, Creature.DAYSTAR, "ringing", "sight_daystar", "voice_daystar", "distant_lights", "sun_too_close");
-		chain("chain_maw", 2, Creature.THE_MAW, "footsteps_behind", "voice_maw", "sight_maw", "torches_out", "hunt_maw");
-		chain("chain_choir", 3, Creature.THE_CHOIR, "child_humming", "voice_choir", "sight_choir", "villagers_stare", "hunt_choir");
-		chain("chain_tenant", 2, Creature.THE_TENANT, "knocking", "voice_tenant", "door_opens", "window_tenant", "hunt_tenant");
+		chain("chain_maw", 2, Creature.THE_MAW, "footsteps_behind", "voice_maw", "sight_maw", "remains", "hunt_maw");
+		chain("chain_choir", 3, Creature.THE_CHOIR, "child_humming", "voice_choir", "sight_choir", "room_bleeds", "hunt_choir");
+		chain("chain_tenant", 2, Creature.THE_TENANT, "knocking", "voice_tenant", "wall_writing", "window_tenant", "hunt_tenant");
 	}
 
 	// ---- only heard ---------------------------------------------------------------------------------------------
@@ -194,9 +195,33 @@ public final class HorrorEvents {
 				if (x.random().nextInt(6) == 0) continue;
 				Vec3d at = Mc.around(x.player(), angle + Math.sin(i * 0.8) * 5, i);
 				BlockPos p = Mc.standNear(x.world(), at, 1).map(BlockPos::ofFloored).orElse(null);
-				if (p != null && Math.abs(p.getY() - x.player().getY()) < 5 && x.world().getBlockState(p).isAir() && x.illusion(p, Blocks.REDSTONE_WIRE.getDefaultState(), 50)) placed++;
+				if (p != null && Math.abs(p.getY() - x.player().getY()) < 5 && x.world().getBlockState(p).isAir() && x.illusion(p, com.doctornowhere.block.ModBlocks.blood(i > 14 ? 1 : 2 + x.random().nextInt(2)), 60)) placed++;
 			}
 			return placed > 4;
+		});
+		add("handprints", Category.ENVIRONMENT, 1, 1.8, 1500, null, x -> Gore.walls(x, x.player().getBlockPos(), 7, 6, 0, 70) > 1);
+		add("wall_writing", Category.ENVIRONMENT, 2, 1.6, 1800, null, x -> {
+			if (Gore.walls(x, x.player().getBlockPos(), 7, 2, 4, 70) == 0) return false;
+			x.sound("gore", x.behind(4), 0.6);
+			return true;
+		});
+		add("remains", Category.ENVIRONMENT, 2, 1.8, 1800, null, x -> {
+			if (!Gore.scene(x, BlockPos.ofFloored(Mc.around(x.player(), (x.random().nextDouble() - 0.5) * 90, 9 + x.random().nextInt(5))), 90)) return false;
+			x.sound("gore", x.behind(8), 0.7);
+			return true;
+		});
+		add("room_bleeds", Category.ENVIRONMENT, 3, 1.5, 2400, null, x -> {
+			if (Mc.isOutside(x.player())) return false;
+			BlockPos c = x.player().getBlockPos();
+			for (int wave = 0; wave < 6; wave++) {
+				x.later(1 + wave * 16, () -> {
+					Gore.walls(x, c, 6, 7, 0, 45);
+					x.sound("gore", x.behind(5), 0.5);
+				});
+			}
+			x.later(110, () -> Gore.scene(x, c, 40));
+			x.effect("blood", 200);
+			return true;
 		});
 		add("cobwebs", Category.ENVIRONMENT, 1, 1.8, 1500, Creature.HOLLOW_SWARM, x -> {
 			if (Mc.isOutside(x.player())) return false;

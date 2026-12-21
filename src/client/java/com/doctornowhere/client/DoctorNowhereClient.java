@@ -12,6 +12,9 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import com.doctornowhere.block.ModBlocks;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.minecraft.client.render.BlockRenderLayer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.MinecraftClient;
@@ -31,6 +34,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		for (Creature c : Creature.values()) EntityRendererRegistry.register(ModEntities.type(c), ctx -> new CreatureRenderer(ctx, c));
 
+		BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.BLOOD, ModBlocks.BLOOD_WALL, ModBlocks.REMAINS);
 		HudElementRegistry.addLast(DoctorNowhereMod.id("overlay"), (context, counter) -> ScreenEffects.render(context));
 		ClientPlayNetworking.registerGlobalReceiver(Net.EffectPayload.ID, (payload, context) -> context.client().execute(() -> ScreenEffects.start(payload.effect(), payload.ticks())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));

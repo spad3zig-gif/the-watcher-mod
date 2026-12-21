@@ -27,7 +27,9 @@ public final class DoctorNowhereMod implements ModInitializer {
 	public void onInitialize() {
 		DnConfig.load();
 		Net.registerPayloads();
+		com.doctornowhere.block.ModBlocks.register();
 		ModEntities.register();
+		com.doctornowhere.dream.DreamWorld.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> DnCommand.register(dispatcher));
 		ServerLifecycleEvents.SERVER_STARTED.register(HorrorDirector::start);
 		ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> HorrorDirector.get().save());

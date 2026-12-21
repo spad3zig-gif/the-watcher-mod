@@ -3,7 +3,10 @@ package com.doctornowhere.test;
 import com.doctornowhere.client.ScreenEffects;
 import com.doctornowhere.client.screen.DnConfigScreen;
 import com.doctornowhere.config.DnConfig;
+import com.doctornowhere.dream.DreamLayout;
+import com.doctornowhere.dream.DreamWorld;
 import com.doctornowhere.entity.Creature;
+import com.doctornowhere.event.Gore;
 import com.doctornowhere.entity.WatcherEntity;
 import com.doctornowhere.event.HorrorDirector;
 import com.doctornowhere.event.HorrorEvents;
@@ -33,6 +36,8 @@ public class ClientTests implements FabricClientGameTest {
 		return s.getPlayerManager().getPlayerList().get(0);
 	}
 
+	private static final List<String> SHOW = List.of("wall_writing", "handprints", "room_bleeds");
+
 	private static void commands(TestSingleplayerContext game, String... list) {
 		for (String c : list) game.getServer().runCommand("execute as @p at @s run " + c);
 	}
@@ -45,8 +50,8 @@ public class ClientTests implements FabricClientGameTest {
 				HorrorDirector.get().data(player(s)).chain = null;
 				if (HorrorDirector.get().run(player(s), HorrorEvents.ALL.get(id))) ran.add(id);
 			});
-			context.waitTicks(id.equals("window_witness") || id.equals("room_changed") || id.equals("every_door_opens") ? 24 : 3);
-			if (id.equals("window_witness") || id.equals("room_changed") || id.equals("every_door_opens")) context.takeScreenshot("event_" + id);
+			context.waitTicks(SHOW.contains(id) ? 24 : 3);
+			if (SHOW.contains(id) && ran.contains(id)) context.takeScreenshot("event_" + id);
 			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
 			context.waitTicks(20);
 		}
@@ -74,6 +79,81 @@ public class ClientTests implements FabricClientGameTest {
 		commands(game, "time set noon");
 		context.waitTicks(10);
 		tryRemaining(context, game, ran);
+	}
+
+	private static boolean dreaming(TestSingleplayerContext game) {
+		return game.getServer().computeOnServer(s -> DreamWorld.isIn(player(s)));
+	}
+
+	/** Die, wake up in the dream, look around, die again, find the door, and end up home. */
+	private static void dream(ClientGameTestContext context, TestSingleplayerContext game) {
+		commands(game, "time set noon", "tp @s ~ ~ ~ 0 0");
+		context.runOnClient(c -> ScreenEffects.start("blood", 200));
+		context.waitTicks(4);
+		context.takeScreenshot("effect_blood");
+		context.runOnClient(c -> ScreenEffects.clear());
+		for (Creature k : new Creature[]{Creature.THE_MAW, Creature.THE_TENANT}) {
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				WatcherEntity w = HorrorDirector.get().spawn(p, k, new Vec3d(p.getX(), p.getY(), p.getZ() + 2.8), WatcherEntity.Mode.WATCH, 2000, false);
+				w.setAiDisabled(true);
+				w.hold();
+			});
+			context.waitTicks(26);
+			context.takeScreenshot("gore_" + k.id);
+			context.runOnClient(c -> DnConfig.get().accessibility.lessGore = true);
+			context.waitTicks(2);
+			context.takeScreenshot("lessgore_" + k.id);
+			context.runOnClient(c -> DnConfig.get().accessibility.lessGore = false);
+			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+			context.waitTicks(20);
+		}
+		game.getServer().runOnServer(s -> Gore.scene(new com.doctornowhere.event.HorrorContext(HorrorDirector.get(), player(s), HorrorDirector.get().data(player(s))), player(s).getBlockPos().add(0, 0, 3), 60));
+		commands(game, "tp @s ~ ~ ~ 0 35");
+		context.waitTicks(5);
+		context.takeScreenshot("gore_scene");
+
+		game.getServer().runOnServer(s -> player(s).kill(player(s).getEntityWorld() instanceof net.minecraft.server.world.ServerWorld w ? w : null));
+		context.waitTicks(30);
+		check(!dreaming(game), "should still be on the death screen");
+		context.runOnClient(c -> {
+			c.player.requestRespawn();
+			c.setScreen(null);
+		});
+		context.waitTicks(40);
+		check(dreaming(game), "dying did not lead to the dream");
+		for (DreamLayout.Zone z : DreamLayout.Zone.values()) {
+			for (int i = 0; i < 2; i++) {
+				game.getServer().runOnServer(s -> DreamWorld.place(player(s), s.getWorld(DreamWorld.KEY), z));
+				context.waitTicks(30);
+				game.getClientWorld().waitForChunksRender();
+				context.takeScreenshot("dream_" + z.name().toLowerCase(java.util.Locale.ROOT) + "_" + i);
+			}
+		}
+		int loops = game.getServer().computeOnServer(s -> HorrorDirector.get().data(player(s)).dreamLoops);
+		game.getServer().runOnServer(s -> player(s).damage(s.getWorld(DreamWorld.KEY), player(s).getDamageSources().generic(), 500));
+		context.waitTicks(30);
+		check(dreaming(game), "dying in the dream must keep you in the dream");
+		check(game.getServer().computeOnServer(s -> player(s).isAlive() && player(s).getHealth() > 15 && HorrorDirector.get().data(player(s)).dreamLoops == loops + 1), "dying in the dream should start you over");
+		game.getServer().runOnServer(s -> {
+			BlockPos e = DreamLayout.nearestExit(player(s).getBlockX(), player(s).getBlockZ());
+			player(s).teleportTo(new net.minecraft.world.TeleportTarget(s.getWorld(DreamWorld.KEY), Vec3d.ofBottomCenter(e).add(0, 0, -5), Vec3d.ZERO, 0F, 0F, net.minecraft.world.TeleportTarget.NO_OP));
+		});
+		context.waitTicks(30);
+		game.getClientWorld().waitForChunksRender();
+		context.takeScreenshot("dream_way_out");
+		context.getInput().holdKeyFor(o -> o.forwardKey, 40);
+		context.waitTicks(30);
+		check(!dreaming(game), "walking through the way out did not wake the player");
+		check(game.getServer().computeOnServer(s -> player(s).getEntityWorld().getRegistryKey().equals(net.minecraft.world.World.OVERWORLD)), "should be home");
+		// Safe mode always gets you out.
+		game.getServer().runOnServer(s -> DreamWorld.enter(player(s)));
+		context.waitTicks(20);
+		check(dreaming(game), "/dn dream");
+		commands(game, "dn safe");
+		context.waitTicks(45);
+		check(!dreaming(game), "safe mode should end the dream");
+		commands(game, "dn safe");
 	}
 
 	/** Hunting creatures must reach a survival player who is standing still, hurt them, and then leave. */
@@ -190,6 +270,7 @@ public class ClientTests implements FabricClientGameTest {
 			System.out.println("[watcher-test] never ran: " + never);
 			check(never.isEmpty(), "events that never managed to run: " + never);
 			hunted(context, game);
+			dream(context, game);
 
 			context.runOnClient(c -> ScreenEffects.start("static", 100));
 			context.waitTicks(20);

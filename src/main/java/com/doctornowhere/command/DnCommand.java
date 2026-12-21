@@ -60,6 +60,14 @@ public final class DnCommand {
 					c.getSource().sendError(Text.literal("doctor_nowhere.json is not valid JSON. Kept the previous settings; details are in the log."));
 					return 0;
 				}))
+				.then(literal("dream").requires(op).executes(c -> {
+					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+					if (com.doctornowhere.dream.DreamWorld.isIn(p)) {
+						com.doctornowhere.dream.DreamWorld.wake(p, "dream.wake1");
+						return ok(c.getSource(), "Woke up.");
+					}
+					return com.doctornowhere.dream.DreamWorld.enter(p) ? ok(c.getSource(), "Went to sleep. Run it again to wake up.") : 0;
+				}))
 				.then(literal("safe").executes(c -> {
 					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
 					HorrorSave.PlayerData d = HorrorDirector.get().data(p);

@@ -25,6 +25,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 	private final Creature creature;
 	private final CreatureMesh mesh;
 	private final Identifier texture;
+	private final Identifier clean;
 	private final Identifier glow;
 
 	public CreatureRenderer(EntityRendererFactory.Context ctx, Creature creature) {
@@ -32,6 +33,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		this.creature = creature;
 		this.mesh = CreatureMesh.load(creature);
 		this.texture = DoctorNowhereMod.id("textures/entity/" + creature.id + ".png");
+		this.clean = DoctorNowhereMod.id("textures/entity/" + creature.id + "_clean.png");
 		this.glow = DoctorNowhereMod.id("textures/entity/" + creature.id + "_glow.png");
 	}
 
@@ -57,6 +59,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		float[] bent = mesh.bend();
 		int color = (int) (255 * state.fade) << 24 | 0xFFFFFF;
 		int light = state.light;
+		Identifier texture = getTexture(state);
 		// Leaving: pulled thin and tall, like a picture losing its hold.
 		float pull = state.leaving ? 1 - state.fade : 0;
 		matrices.push();
@@ -69,7 +72,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 
 	@Override
 	public Identifier getTexture(CreatureRenderState state) {
-		return texture;
+		return com.doctornowhere.config.DnConfig.get().accessibility.lessGore ? clean : texture;
 	}
 
 	@Override

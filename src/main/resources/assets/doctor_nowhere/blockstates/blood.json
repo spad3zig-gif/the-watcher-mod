@@ -1,0 +1,76 @@
+{
+ "variants": {
+  "variant=0": [
+   {
+    "model": "doctor_nowhere:block/blood_0",
+    "y": 0
+   },
+   {
+    "model": "doctor_nowhere:block/blood_0",
+    "y": 90
+   },
+   {
+    "model": "doctor_nowhere:block/blood_0",
+    "y": 180
+   },
+   {
+    "model": "doctor_nowhere:block/blood_0",
+    "y": 270
+   }
+  ],
+  "variant=1": [
+   {
+    "model": "doctor_nowhere:block/blood_1",
+    "y": 0
+   },
+   {
+    "model": "doctor_nowhere:block/blood_1",
+    "y": 90
+   },
+   {
+    "model": "doctor_nowhere:block/blood_1",
+    "y": 180
+   },
+   {
+    "model": "doctor_nowhere:block/blood_1",
+    "y": 270
+   }
+  ],
+  "variant=2": [
+   {
+    "model": "doctor_nowhere:block/blood_2",
+    "y": 0
+   },
+   {
+    "model": "doctor_nowhere:block/blood_2",
+    "y": 90
+   },
+   {
+    "model": "doctor_nowhere:block/blood_2",
+    "y": 180
+   },
+   {
+    "model": "doctor_nowhere:block/blood_2",
+    "y": 270
+   }
+  ],
+  "variant=3": [
+   {
+    "model": "doctor_nowhere:block/blood_3",
+    "y": 0
+   },
+   {
+    "model": "doctor_nowhere:block/blood_3",
+    "y": 90
+   },
+   {
+    "model": "doctor_nowhere:block/blood_3",
+    "y": 180
+   },
+   {
+    "model": "doctor_nowhere:block/blood_3",
+    "y": 270
+   }
+  ]
+ }
+}

@@ -270,6 +270,7 @@ SPEC=dict(pale_witness=(pale_witness,1.05,dict(skin=(205,196,182),cloth=(142,134
  the_tenant=(the_tenant,1.08,dict(skin=(168,160,142),bone=(150,142,124),blood=(78,20,20),gum=(82,10,14),glow=(255,255,255))))
 BASE=dict(skin=(180,170,160),cloth=(90,88,84),blood=(110,16,18),dark=(7,5,6),tooth=(206,190,150),claw=(34,26,22),glow=(255,255,255),bone=(190,176,150),bark=(60,56,44),gum=(96,16,20),shell=(60,54,34),ember=(26,20,18))
 def bake(name):
+    """Paints twice: soaked, and a clean version for the 'less gore' setting."""
     fn,scale,pal=SPEC[name];s=fn();P=np.array(s.p,float);D=s.D;pal={**BASE,**pal}
     a=np.minimum(P[:,0:3],P[:,3:6]).min(0)-.3;b=np.maximum(P[:,0:3],P[:,3:6]).max(0)+.3
     h=max(.0085,((b-a).prod()/16e6)**(1/3)); solid=P[:,10]!=1; P[solid,6:8]=np.maximum(P[solid,6:8],h*.95)
@@ -287,13 +288,29 @@ def bake(name):
     col=np.array([pal[k] for k in MATS],float)[M]; big,mid,fine=fbm(X,2.2,4),fbm(X,9,4),fbm(X,42,3)
     is_=lambda *k:np.isin(M,[MI[q] for q in k])[:,None]
     f=1+.16*big+.13*mid+.13*fine
-    c=col*f[:,None]
+    looks={}
+    for gore in(1,0):
+      looks[gore]=paint(name,pal,X,M,G,AO,col*f[:,None],big,mid,fine,is_,gore)
+    c,gl=looks[1];clean=looks[0][0]
+    tex=np.zeros((TEX,TEX,4));tex[own]=np.c_[c.clip(0,255),np.full(len(c),255)];tame=np.zeros((TEX,TEX,4));tame[own]=np.c_[clean.clip(0,255),np.full(len(c),255)];glow=np.zeros((TEX,TEX,4));glow[own]=gl
+    tex=bleed(tex,own,pal);tame=bleed(tame,own,pal)
+    B={q[0]:i for i,q in enumerate(s.bones)};W=weights(V,P,np.array([B[q] for q in s.b]),len(B),s)
+    return dict(V=V*scale,N=N,UV=UV,F=F,W=W,bones=[(n,-1 if p is None else B[p],tuple(np.array(v)*scale)) for n,p,v in s.bones],tex=tex.clip(0,255).astype(np.uint8),clean=tame.clip(0,255).astype(np.uint8),glow=glow.clip(0,255).astype(np.uint8))
+def paint(name,pal,X,M,G,AO,c,big,mid,fine,is_,gore):
     flesh=is_('skin','bone','gum')
-    vein=np.exp(-(fbm(X+.13*np.stack([mid,big,mid],1)*.3,7,2)/.045)**2)[:,None]; sore=np.clip(fbm(X+5,3.4,4)*2.2-.35,0,1)[:,None]
+    vein=np.exp(-(fbm(X+.13*np.stack([mid,big,mid],1)*.3,7,2)/.045)**2)[:,None]; sore=np.clip(fbm(X+5,3.4,4)*2.2-.35,0,1)[:,None]*(1 if gore else .25)
     if name!='daystar': c=np.where(is_('skin'),c*(1-.42*vein*np.array([.55,.9,.6]))*(1-sore*np.array([.12,.52,.5])),c)
-    stain=np.clip(fbm(X+11,2.7,5)*2-.55,0,1)[:,None]
+    stain=np.clip(fbm(X+11,2.7,5)*2-(.4 if gore else .75),0,1)[:,None]*(1 if gore else .3)
     c=np.where(is_('cloth'),c*(1-stain*np.array([.35,.8,.82])),c)
     if name in('pale_witness','the_tenant','the_maw','the_choir'): c=np.where(is_('bone','skin'),c*(1-.6*stain*np.array([.4,1,1])),c)
+    if gore and name not in('daystar','skybound'):
+        soft=is_('skin','cloth','bone','shell')
+        # open wounds: raw edge, wet dark middle, and what runs out of them
+        q=fbm(X*np.array([1,.62,1])+21,4.3,3);wound=np.clip((q-.36)*7,0,1)[:,None];edge=np.exp(-((q-.36)/.045)**2)[:,None];fib=(.75+.35*np.sin(X[:,1]*260+fine*5))[:,None]
+        c=np.where(soft,c*(1-wound)+wound*np.array((104,14,16))*fib,c);c=np.where(soft,c*(1-.75*edge)+.75*edge*np.array((176,62,52)),c)
+        run=(fbm(X*np.array([1,.07,1])+4,15,2)>.33)&(fbm(X+31,1.9,2)>-.12);c=np.where(soft&run[:,None],c*.35+np.array((86,5,8))*.75,c)
+        low=np.clip(1.1-X[:,1:2]/.45,0,1)*(fbm(X+9,6,3)>-.15)[:,None];c=np.where(soft|is_('claw'),c*(1-.8*low)+low*.8*np.array((82,6,9)),c)
+    c=np.where(is_('claw','tooth'),c*(1-(.5*np.clip(fbm(X+2,9,2)*2+.4,0,1)[:,None]*np.array((.45,1,1)) if gore else 0)),c)
     gr=np.clip(1-X[:,1:2]/(X[:,1].max()*.3),0,1); c*=1-.45*gr
     if name in('skybound',): c=np.where(is_('bark'),c*(1+.45*np.sign(fbm(X*np.array([1,.13,1]),24,2))[:,None]*.5)+np.clip(fbm(X+3,3,3)*2-.3,0,1)[:,None]*np.array([6,26,4]),c)
     c=np.where(is_('tooth'),c*np.clip(1.05-.5*np.clip(fine+mid,0,1),.4,1)[:,None],c)
@@ -303,10 +320,7 @@ def bake(name):
     if name=='daystar':
         cr=np.exp(-(fbm(X,5.5,3)/.05)**2)*(M==MI['ember'])*np.clip(.65+big,0,1); gl[:,:3]=np.where((cr>.12)[:,None],np.array((255,140,50)),gl[:,:3]);gl[:,3]=np.maximum(gl[:,3],cr*235*(cr>.12));c=c*(1-cr[:,None])+cr[:,None]*np.array((255,150,60))
         w=(M==MI['bone']);gl[w]=np.c_[c[w].clip(0,255),np.full(w.sum(),110)]
-    tex=np.zeros((TEX,TEX,4));tex[own]=np.c_[c.clip(0,255),np.full(len(c),255)];glow=np.zeros((TEX,TEX,4));glow[own]=gl
-    tex=bleed(tex,own,pal);
-    B={q[0]:i for i,q in enumerate(s.bones)};W=weights(V,P,np.array([B[q] for q in s.b]),len(B),s)
-    return dict(V=V*scale,N=N,UV=UV,F=F,W=W,bones=[(n,-1 if p is None else B[p],tuple(np.array(v)*scale)) for n,p,v in s.bones],tex=tex.clip(0,255).astype(np.uint8),glow=glow.clip(0,255).astype(np.uint8))
+    return c,gl
 @njit(cache=True)
 def raster_uv(U,F,V,N,pos,nor,own):
     H=own.shape[0]
@@ -351,8 +365,8 @@ def write(name,m):
         for v in m['V']: f.write('v %.4f %.4f %.4f\n'%tuple(v))
         for v in m['UV']: f.write('vt %.5f %.5f\n'%(v[0],1-v[1]))
         for t in m['F']+1: f.write('f %d/%d %d/%d %d/%d\n'%(t[0],t[0],t[1],t[1],t[2],t[2]))
-    Image.fromarray(m['tex']).convert('RGB').save(A+f'textures/entity/{name}.png');Image.fromarray(m['glow']).save(A+f'textures/entity/{name}_glow.png')
-    for q in('','_glow'): json.dump({"texture":{"blur":True}},open(A+f'textures/entity/{name}{q}.png.mcmeta','w'))
+    Image.fromarray(m['tex']).convert('RGB').save(A+f'textures/entity/{name}.png');Image.fromarray(m['clean']).convert('RGB').save(A+f'textures/entity/{name}_clean.png');Image.fromarray(m['glow']).save(A+f'textures/entity/{name}_glow.png')
+    for q in('','_clean','_glow'): json.dump({"texture":{"blur":True}},open(A+f'textures/entity/{name}{q}.png.mcmeta','w'))
 @njit(cache=True)
 def draw(S,Z,F,UV,T,G,L,img,zb):
     H,W=zb.shape

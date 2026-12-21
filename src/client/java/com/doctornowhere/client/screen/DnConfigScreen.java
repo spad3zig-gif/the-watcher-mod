@@ -47,7 +47,7 @@ public class DnConfigScreen extends Screen {
 				toggle("Random events", () -> c.progression.enableRandomEvents, v -> c.progression.enableRandomEvents = v),
 				toggle("Story events", () -> c.progression.enableStoryEvents, v -> c.progression.enableStoryEvents = v),
 				toggle("Environmental details", () -> c.environment.disturbingDetails, v -> c.environment.disturbingDetails = v),
-				toggle("Blood-like trails", () -> c.environment.bloodLikeEffects, v -> c.environment.bloodLikeEffects = v),
+				toggle("Blood in the world", () -> c.environment.bloodLikeEffects, v -> c.environment.bloodLikeEffects = v),
 				toggle("Unexplained sounds", () -> c.environment.disturbingAudio, v -> c.environment.disturbingAudio = v),
 				toggle("Strange messages", () -> c.chat.enableStrangeMessages, v -> c.chat.enableStrangeMessages = v),
 				toggle("System-style messages", () -> c.chat.enableSystemStyleMessages, v -> c.chat.enableSystemStyleMessages = v)));
@@ -69,8 +69,14 @@ public class DnConfigScreen extends Screen {
 				toggle("Answer my chat", () -> c.voice.replyToChat, v -> c.voice.replyToChat = v),
 				toggle("Say player names", () -> c.voice.sayPlayerNames, v -> c.voice.sayPlayerNames = v)));
 		pages.add(List.of(
+				toggle("Dream after death", () -> c.dream.enabled, v -> c.dream.enabled = v),
+				number("Chance per death", new double[]{0.25, 0.5, 0.75, 1}, "", () -> c.dream.chance, v -> c.dream.chance = v),
+				number("Wake up after", new double[]{3, 5, 10, 20, 60}, " min", () -> c.dream.maximumMinutes, v -> c.dream.maximumMinutes = (int) v),
+				toggle("Creatures in the dream", () -> c.dream.creatures, v -> c.dream.creatures = v)));
+		pages.add(List.of(
 				toggle("Disable visual distortion", () -> c.accessibility.disableVisualDistortion, v -> c.accessibility.disableVisualDistortion = v),
 				toggle("Disable flashing", () -> c.accessibility.disableFlashing, v -> c.accessibility.disableFlashing = v),
+				toggle("Less gore (just me)", () -> c.accessibility.lessGore, v -> c.accessibility.lessGore = v),
 				toggle("Quieter horror sounds", () -> c.accessibility.reduceDisturbingAudio, v -> c.accessibility.reduceDisturbingAudio = v),
 				toggle("Fewer particles", () -> c.accessibility.reduceParticles, v -> c.accessibility.reduceParticles = v)));
 		return pages;
@@ -79,7 +85,7 @@ public class DnConfigScreen extends Screen {
 	private String heading() {
 		if (page == 0) return "Pacing and events";
 		Creature[] all = Creature.values();
-		return page <= all.length ? all[page - 1].displayName : page == all.length + 1 ? "Voices" : "Accessibility";
+		return page <= all.length ? all[page - 1].displayName : page == all.length + 1 ? "Voices" : page == all.length + 2 ? "The dream" : "Accessibility";
 	}
 
 	private static Row toggle(String name, BooleanSupplier get, Consumer<Boolean> set) {

@@ -373,6 +373,9 @@ public class WatcherEntity extends PathAwareEntity {
 		attackCooldown = 24;
 		if (!target.damage(world, getDamageSources().mobAttack(this), (float) (damage * aggression))) return false;
 		sound(target, "sting", 1.0F);
+		sound(target, "gore", 1.0F);
+		com.doctornowhere.event.Gore.burst(world, target, 60);
+		if (DnConfig.get().environment.bloodLikeEffects) Net.effect(target, "blood", 160);
 		Net.effect(target, "static", 25);
 		if (++hits >= enough) vanish();
 		return true;

@@ -133,6 +133,10 @@ public final class HorrorDirector {
 
 	private void second(ServerPlayerEntity p, int now) {
 		HorrorSave.PlayerData d = data(p);
+		if (com.doctornowhere.dream.DreamWorld.isIn(p)) {
+			com.doctornowhere.dream.DreamWorld.second(p, d);
+			return;
+		}
 		if (d.safe) return;
 		DnConfig cfg = DnConfig.get();
 		double speed = cfg.progression.slowBurnSpeed;
@@ -201,7 +205,7 @@ public final class HorrorDirector {
 			case CHAIN -> w *= cfg.progression.enableStoryEvents ? cfg.progression.majorEventFrequency : 0;
 		}
 		if (e.id().equals("system_message") && !cfg.chat.enableSystemStyleMessages) return 0;
-		if (e.id().equals("red_trail") && !cfg.environment.bloodLikeEffects) return 0;
+		if (HorrorEvents.BLOODY.contains(e.id()) && !cfg.environment.bloodLikeEffects) return 0;
 		if (e.creature() != null) {
 			DnConfig.CreatureSettings c = cfg.creature(e.creature());
 			if (!c.enabled) return 0;

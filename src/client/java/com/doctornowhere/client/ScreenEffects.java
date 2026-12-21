@@ -24,6 +24,7 @@ public final class ScreenEffects {
 	}
 
 	private static final Map<String, Effect> ACTIVE = new HashMap<>();
+	private static final net.minecraft.util.Identifier BLOOD = com.doctornowhere.DoctorNowhereMod.id("textures/gui/blood.png");
 	private static final Random NOISE = new Random();
 	private static long noiseSeed;
 	private static int ticks;
@@ -34,6 +35,10 @@ public final class ScreenEffects {
 		switch (id) {
 			case "clear" -> clear();
 			case "silence" -> MinecraftClient.getInstance().getSoundManager().stopAll();
+			case "blood" -> {
+				if (!DnConfig.get().accessibility.lessGore) ACTIVE.put(id, new Effect(Math.min(400, Math.max(1, length))));
+			}
+			case "wake" -> ACTIVE.put(id, new Effect(Math.min(200, Math.max(1, length))));
 			case "static", "vignette", "burn" -> {
 				if (!DnConfig.get().accessibility.disableVisualDistortion) {
 					Effect old = ACTIVE.get(id);
@@ -72,6 +77,14 @@ public final class ScreenEffects {
 			edges(g, w, h, 0xFFE2A0, (int) (150 * e.strength()));
 			g.fill(0, 0, w, h, (int) (46 * e.strength()) << 24 | 0xFFF2CC);
 		}
+		e = ACTIVE.get("blood");
+		if (e != null) {
+			// arrives at once, then slowly runs down and off
+			float left = Math.min(1, (e.length - e.age) / 70F);
+			g.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, BLOOD, 0, (int) ((1 - left) * 22), 0F, 0F, w, h, w, h, (int) (235 * Math.max(0, left)) << 24 | 0xFFFFFF);
+		}
+		e = ACTIVE.get("wake"); // eyes opening: starts black, never flashes
+		if (e != null) g.fill(0, 0, w, h, (int) (255 * Math.max(0, Math.min(1, (e.length - e.age) / (e.length * 0.6F)))) << 24);
 		e = ACTIVE.get("static");
 		if (e != null) {
 			Random r = new Random(noiseSeed);

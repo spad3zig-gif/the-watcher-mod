@@ -2,7 +2,7 @@
 
 Slow-burn psychological horror for **Minecraft Java 1.21.11 (Fabric)**. Mod id `doctor_nowhere`. Unofficial, original creatures, art and sound.
 
-**Status: version 0.2.0.** GitHub builds it and tests it in a real client and a dedicated server on every push (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not yet tested: sound playback by ear, several players at once, long play sessions.
+**Status: version 0.3.0.** GitHub builds it and tests it in a real client and a dedicated server on every push (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not yet tested: sound playback by ear, several players at once, long play sessions.
 
 ## Building
 Push to `main` and GitHub does it, or with Java 21: `./gradlew build`. The jar appears in `build/libs`.
@@ -22,6 +22,7 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 | `/dn spawn <entity>` | op | pale_witness, hollow_swarm, the_remnant, skybound, daystar, the_maw, the_choir, the_tenant |
 | `/dn corruption <0-100>` | op | Stages start at 10, 30, 55 and 80 |
 | `/dn stop`, `/dn reset`, `/dn reload` | op | Stop everything, restart progression, reload config |
+| `/dn dream` | op | Enter or leave the dream |
 | `/dn safe` | anyone | Nothing happens to you; run again to turn off |
 | `/dn kick <player>` | admin | A real kick. No horror event ever calls it |
 
@@ -37,6 +38,12 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 - **Tenant** - upside-down head. A statue while watched, a sprinter when not.
 
 The last three, and late Swarm and Witness hunts, can kill you. Set a creature's aggression to 0 to stop its attacks.
+
+## Dying
+By default every death sends you to the dream: an endless, repeating set of wrong rooms. Walk far enough and you come back to where you were. You cannot die there; you only start again somewhere else. Follow the humming to a doorway full of light to go home. You also wake up by yourself after 10 minutes, and `/dn safe` always gets you out. Your dropped items stay where you died, as usual.
+
+## Gore
+Two switches: "Blood in the world" (the host's setting: stains, remains, writing, particles and the flesh rooms) and "Less gore (just me)" (cleaner creatures, no blood on your screen).
 
 ## Voices
 Every creature speaks, in a synthesised emergency-broadcast voice. Type in chat near one and it may answer. Broadcasts can spell out the player's name. The server only checks messages for a few words such as "who" or "leave"; nothing is stored or sent anywhere. The audio contains no real emergency alert tones.

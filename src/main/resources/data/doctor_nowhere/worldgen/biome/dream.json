@@ -1,0 +1,11 @@
+{
+  "attributes": {},
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": { "water_color": "#6fd6d0" },
+  "features": [],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {},
+  "temperature": 0.8
+}

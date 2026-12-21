@@ -31,6 +31,10 @@ public final class HorrorSave {
 		public boolean safe;
 		public String lastCreature;
 		public int encounters;
+		/** Seconds in the current dream. */
+		public int dreamSeconds;
+		public int dreamLoops;
+		public int dreams;
 		public String chain;
 		public int chainStep;
 		public double chainSeconds;

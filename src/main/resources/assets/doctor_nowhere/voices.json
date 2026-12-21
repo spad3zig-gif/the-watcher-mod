@@ -289,11 +289,11 @@
  },
  "the_choir.idle1": {
   "text": "We were eleven people. Now we agree.",
-  "ticks": 115
+  "ticks": 116
  },
  "the_choir.idle2": {
   "text": "There is room for one more.",
-  "ticks": 92
+  "ticks": 93
  },
  "the_choir.idle3": {
   "text": "Sing the low part. We lost the low part.",
@@ -305,15 +305,15 @@
  },
  "the_choir.hunt1": {
   "text": "Join us. Join us. Join us.",
-  "ticks": 126
+  "ticks": 127
  },
  "the_choir.hunt2": {
   "text": "Open your mouth. We will do the rest.",
-  "ticks": 118
+  "ticks": 117
  },
  "the_choir.who": {
   "text": "We are everyone who answered.",
-  "ticks": 91
+  "ticks": 92
  },
  "the_choir.why": {
   "text": "It is very lonely, being one.",
@@ -329,7 +329,7 @@
  },
  "the_choir.hello": {
   "text": "Hello. Hello. Hello. Hello.",
-  "ticks": 138
+  "ticks": 137
  },
  "the_choir.other": {
   "text": "We used to sound like that.",
@@ -382,6 +382,46 @@
  "the_tenant.other": {
   "text": "Ha. Ha. Ha. Ha. Ha.",
   "ticks": 88
+ },
+ "dream.enter1": {
+  "text": "You did not survive. Please do not be alarmed. You are being kept.",
+  "ticks": 180
+ },
+ "dream.enter2": {
+  "text": "Welcome back. Your room is ready. Your room is always ready.",
+  "ticks": 178
+ },
+ "dream.loop1": {
+  "text": "You cannot die here. Others have tried.",
+  "ticks": 130
+ },
+ "dream.loop2": {
+  "text": "Again. From the beginning. Again.",
+  "ticks": 122
+ },
+ "dream.loop3": {
+  "text": "You have been in this room before. You will be in this room before.",
+  "ticks": 164
+ },
+ "dream.idle1": {
+  "text": "Somebody is walking toward the light. It is not you.",
+  "ticks": 151
+ },
+ "dream.idle2": {
+  "text": "Please return to the party. The party is still going.",
+  "ticks": 150
+ },
+ "dream.idle3": {
+  "text": "If you hear humming, follow it. If you hear walking, do not.",
+  "ticks": 174
+ },
+ "dream.wake1": {
+  "text": "You are awake. You are awake. You are nearly awake.",
+  "ticks": 147
+ },
+ "dream.wake2": {
+  "text": "Visiting hours are over. You may go home for now.",
+  "ticks": 156
  },
  "broadcast.line1": {
   "text": "This is not a test. This is not a test.",
@@ -497,7 +537,7 @@
  },
  "spell.t": {
   "text": "t",
-  "ticks": 11
+  "ticks": 12
  },
  "spell.u": {
   "text": "u",

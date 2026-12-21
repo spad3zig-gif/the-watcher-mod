@@ -167,6 +167,34 @@
    }
   ]
  },
+ "maw": {
+  "subtitle": "subtitles.doctor_nowhere.maw",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:maw1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "doctor_nowhere:maw2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "choir": {
+  "subtitle": "subtitles.doctor_nowhere.choir",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:choir1",
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "tenant": {
+  "subtitle": "subtitles.doctor_nowhere.tenant",
+  "sounds": [
+   "doctor_nowhere:tenant1"
+  ]
+ },
  "voice.pale_witness.idle1": {
   "sounds": [
    {
@@ -1031,6 +1059,96 @@
    }
   ]
  },
+ "voice.dream.enter1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_enter1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.dream.enter2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_enter2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.dream.loop1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_loop1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.dream.loop2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_loop2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.dream.loop3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_loop3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.dream.idle1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_idle1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.dream.idle2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_idle2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.dream.idle3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_idle3",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.dream.wake1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_wake1",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "voice.dream.wake2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/dream_wake2",
+    "stream": false,
+    "attenuation_distance": 40
+   }
+  ]
+ },
  "voice.broadcast.line1": {
   "sounds": [
    {
@@ -1364,32 +1482,35 @@
    }
   ]
  },
- "maw": {
-  "subtitle": "subtitles.doctor_nowhere.maw",
+ "gore": {
+  "subtitle": "subtitles.doctor_nowhere.gore",
   "sounds": [
    {
-    "name": "doctor_nowhere:maw1",
-    "attenuation_distance": 40
+    "name": "doctor_nowhere:gore1",
+    "attenuation_distance": 16
    },
    {
-    "name": "doctor_nowhere:maw2",
-    "attenuation_distance": 40
+    "name": "doctor_nowhere:gore2",
+    "attenuation_distance": 16
    }
   ]
  },
- "choir": {
-  "subtitle": "subtitles.doctor_nowhere.choir",
+ "dream_hum": {
+  "subtitle": "subtitles.doctor_nowhere.dream_hum",
   "sounds": [
    {
-    "name": "doctor_nowhere:choir1",
-    "attenuation_distance": 48
+    "name": "doctor_nowhere:dream_hum",
+    "attenuation_distance": 16
    }
   ]
  },
- "tenant": {
-  "subtitle": "subtitles.doctor_nowhere.tenant",
+ "way_out": {
+  "subtitle": "subtitles.doctor_nowhere.way_out",
   "sounds": [
-   "doctor_nowhere:tenant1"
+   {
+    "name": "doctor_nowhere:way_out",
+    "attenuation_distance": 32
+   }
   ]
  }
 }

@@ -24,6 +24,7 @@ public final class DnConfig {
 	public Environment environment = new Environment();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
+	public Dream dream = new Dream();
 	public Accessibility accessibility = new Accessibility();
 
 	public static final class Progression {
@@ -62,6 +63,16 @@ public final class DnConfig {
 		public boolean enableSystemStyleMessages = true;
 	}
 
+	/** What happens after you die. */
+	public static final class Dream {
+		public boolean enabled = true;
+		/** Chance per death, 0 to 1. */
+		public double chance = 1.0;
+		/** You wake up on your own after this long, found the way out or not. */
+		public int maximumMinutes = 10;
+		public boolean creatures = true;
+	}
+
 	public static final class Voice {
 		public boolean enableVoices = true;
 		/** Also writes what was said in chat. */
@@ -76,6 +87,8 @@ public final class DnConfig {
 	public static final class Accessibility {
 		public boolean disableVisualDistortion = false;
 		public boolean disableFlashing = false;
+		/** Cleaner creature textures and no blood on the screen. Blood in the world is environment.bloodLikeEffects. */
+		public boolean lessGore = false;
 		public boolean reduceDisturbingAudio = false;
 		public boolean reduceParticles = false;
 	}
@@ -133,6 +146,9 @@ public final class DnConfig {
 		if (environment == null) environment = new Environment();
 		if (chat == null) chat = new Chat();
 		if (voice == null) voice = new Voice();
+		if (dream == null) dream = new Dream();
+		dream.chance = clamp(dream.chance, 0, 1);
+		dream.maximumMinutes = (int) clamp(dream.maximumMinutes, 1, 120);
 		if (accessibility == null) accessibility = new Accessibility();
 		if (creatures == null) creatures = new LinkedHashMap<>();
 		creatures.values().removeIf(java.util.Objects::isNull);
