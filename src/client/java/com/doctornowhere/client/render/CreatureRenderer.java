@@ -45,6 +45,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 	@Override
 	public void updateRenderState(WatcherEntity entity, CreatureRenderState state, float tickProgress) {
 		super.updateRenderState(entity, state, tickProgress);
+		if (entity.isPeering()) state.light = net.minecraft.client.render.LightmapTextureManager.pack(Math.max(11, net.minecraft.client.render.LightmapTextureManager.getBlockLightCoordinates(state.light)), net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(state.light));
 		state.fade = entity.fade(tickProgress);
 		state.leaving = entity.isVanishing();
 		state.speaking = entity.isSpeaking();

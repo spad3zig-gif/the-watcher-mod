@@ -203,7 +203,7 @@ public final class HorrorDirector {
 		if (nearest < 20) {
 			int beats = nearest < 7 ? 2 : 1;
 			for (int i = 0; i < beats; i++) later(p.getUuid(), 1 + i * 10, () -> Net.sound(p, "beat", p.getEyePos(), 0.55F, 1F));
-			if (nearest < 10) Net.effect(p, "vignette", 45);
+			if (nearest < 10) Net.effect(p, "near", 45);
 		}
 		if (d.stage() == 0 && d.secondsPlayed < 600) return;
 		if (!Mc.world(p).isNight() && p.getY() > 40) return;

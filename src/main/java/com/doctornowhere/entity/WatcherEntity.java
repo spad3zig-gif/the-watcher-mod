@@ -33,6 +33,8 @@ public class WatcherEntity extends PathAwareEntity {
 	private static final TrackedData<Boolean> SPEAKING = DataTracker.registerData(WatcherEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 	private static final TrackedData<Boolean> HUNTING = DataTracker.registerData(WatcherEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
+	private static final TrackedData<Boolean> PEERING = DataTracker.registerData(WatcherEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
 	public final Creature creature;
 	private Mode mode = Mode.WATCH;
 	private UUID targetId;
@@ -81,6 +83,7 @@ public class WatcherEntity extends PathAwareEntity {
 		builder.add(VANISHING, false);
 		builder.add(SPEAKING, false);
 		builder.add(HUNTING, false);
+		builder.add(PEERING, false);
 	}
 
 	public boolean isVanishing() {
@@ -94,6 +97,7 @@ public class WatcherEntity extends PathAwareEntity {
 		this.moreWindows = moreWindows;
 		patience = 24 + random.nextInt(40);
 		noClip = true;
+		dataTracker.set(PEERING, true);
 		setNoGravity(true);
 		applyYaw(side.getOpposite().getPositiveHorizontalDegrees());
 	}
@@ -109,6 +113,11 @@ public class WatcherEntity extends PathAwareEntity {
 
 	public boolean isHunting() {
 		return dataTracker.get(HUNTING);
+	}
+
+	/** At a window, where light from the room reaches its face. */
+	public boolean isPeering() {
+		return dataTracker.get(PEERING);
 	}
 
 	public boolean canSpeak() {

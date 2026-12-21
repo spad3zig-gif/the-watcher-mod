@@ -53,7 +53,7 @@ public final class ScreenEffects {
 				if (!DnConfig.get().accessibility.lessGore) ACTIVE.put(id, new Effect(Math.min(400, Math.max(1, length))));
 			}
 			case "wake", "dark" -> ACTIVE.put(id, new Effect(Math.min(200, Math.max(1, length))));
-			case "static", "vignette", "burn" -> {
+			case "static", "vignette", "near", "burn" -> {
 				if (!DnConfig.get().accessibility.disableVisualDistortion) {
 					Effect old = ACTIVE.get(id);
 					Effect fresh = new Effect(Math.min(400, Math.max(1, length)));
@@ -86,6 +86,8 @@ public final class ScreenEffects {
 		int h = g.getScaledWindowHeight();
 		Effect e = ACTIVE.get("vignette");
 		if (e != null) edges(g, w, h, 0x000000, (int) (190 * e.strength()));
+		e = ACTIVE.get("near");
+		if (e != null) edges(g, w, h, 0x000000, (int) (75 * e.strength()));
 		e = ACTIVE.get("burn");
 		if (e != null) {
 			edges(g, w, h, 0xFFE2A0, (int) (150 * e.strength()));
