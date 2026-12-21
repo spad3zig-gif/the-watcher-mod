@@ -300,6 +300,7 @@ public class ClientTests implements FabricClientGameTest {
 				check(c >= 37 && c < 39, "corruption was not saved: " + c);
 			});
 		}
+		if (Boolean.getBoolean("watcher.skipDedicated")) return; // covered by the ordinary run
 		try (TestDedicatedServerContext server = context.worldBuilder().createServer(); TestServerConnection connection = server.connect()) {
 			connection.getClientWorld().waitForChunksRender();
 			server.runOnServer(s -> {
