@@ -450,7 +450,7 @@ public final class HorrorDirector {
 		illusions.clear(p);
 		rifts.clear(id);
 		data(p).chain = null;
-		for (WatcherEntity w : watchers()) if (id.equals(w.onlyVisibleTo())) w.vanish();
+		for (WatcherEntity w : watchers()) if (id.equals(w.onlyVisibleTo()) || id.equals(w.targetId())) w.vanish();
 		Net.effect(p, "clear", 0);
 	}
 

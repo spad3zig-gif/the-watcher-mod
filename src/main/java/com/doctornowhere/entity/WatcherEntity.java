@@ -135,6 +135,11 @@ public class WatcherEntity extends PathAwareEntity {
 		return mode;
 	}
 
+	/** The player it came for. */
+	public UUID targetId() {
+		return targetId;
+	}
+
 	public UUID onlyVisibleTo() {
 		return onlyVisibleTo;
 	}
