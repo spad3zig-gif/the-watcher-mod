@@ -27,6 +27,8 @@ d=C(20,18,24);z=np.clip(1-abs(X-15.5)/15.5,0,1)[...,None];d=np.array((255,250,22
 for n in('dream_wallpaper','dream_carpet','dream_ceiling','dream_lamp','dream_lamp_off','dream_tile','dream_sky','dream_turf','flesh','flesh_eye','way_out'): cube(n)
 # ---- blood: thick dark middle, brighter rim, wet highlights
 M=64
+# lights that look lit, whatever the room is doing
+for n in('dream_lamp','way_out'): J('models/block/'+n,{"parent":"minecraft:block/block","textures":{"particle":f"doctor_nowhere:block/{n}","all":f"doctor_nowhere:block/{n}"},"elements":[{"from":[0,0,0],"to":[16,16,16],"shade":False,"light_emission":15,"faces":{f:{"texture":"#all","cullface":f} for f in('up','down','north','south','east','west')}}]})
 def blood(mask,seed=0):
     h=gaussian_filter(mask.astype(float),2.2);c=np.array((74,4,8.))*np.ones((M,M,1));c=c+np.array((78,8,8.))*np.clip(1-h*1.25,0,1)[...,None];s=nz(M,1.2);c=c*(1+.18*s[...,None]);c[(h>.75)&(nz(M,1.6)>.5)]=(168,44,44);return c,mask*255.
 y,x=np.mgrid[0:M,0:M]

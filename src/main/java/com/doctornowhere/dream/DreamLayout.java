@@ -76,7 +76,7 @@ public final class DreamLayout {
 			int along = cx == 0 ? cz : cx;
 			return !((along % 12 == 5 || along % 12 == 6 || along % 12 == 7) && (along / 12 == 1 || roll(wrap(x) / CELL * 31 + along / 12, wrap(z) / CELL * 17 + (cx == 0 ? 5 : 9), 1) < 0.55));
 		}
-		if (nearExit(x, z, 3)) return false;
+		if (nearExit(x, z, 6)) return false;
 		switch (k) {
 			case HALLS, FLESH -> {
 				int gx = Math.floorDiv(cx, 6), gz = Math.floorDiv(cz, 6), lx = cx % 6, lz = cz % 6;
@@ -108,7 +108,7 @@ public final class DreamLayout {
 	/** Water, or the tiled basin holding it. */
 	private static boolean pool(int x, int z) {
 		int cx = wrap(x) % CELL % 12, cz = wrap(z) % CELL % 12;
-		return cx >= 3 && cx <= 10 && cz >= 3 && cz <= 10 && roll(wrap(x) / 12, wrap(z) / 12, 6) < 0.72 && !nearExit(x, z, 3);
+		return cx >= 3 && cx <= 10 && cz >= 3 && cz <= 10 && roll(wrap(x) / 12, wrap(z) / 12, 6) < 0.72 && !nearExit(x, z, 6);
 	}
 
 	public static BlockState at(int x, int y, int z, boolean gore) {
