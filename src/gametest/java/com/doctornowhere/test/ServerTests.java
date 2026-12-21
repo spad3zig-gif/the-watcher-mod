@@ -85,7 +85,7 @@ public class ServerTests {
 		java.util.Random r = new java.util.Random(11);
 		int checked = 0;
 		java.util.EnumSet<com.doctornowhere.dream.ElsewhereLayout.Theme> seen = java.util.EnumSet.noneOf(com.doctornowhere.dream.ElsewhereLayout.Theme.class);
-		for (int k = 0; k < 14; k++) {
+		for (int k = 0; k < 24; k++) {
 			int ox = (r.nextInt(6000) - 3000) * 128 + 64, oz = (r.nextInt(6000) - 3000) * 128 + 64;
 			BlockPos e = com.doctornowhere.dream.ElsewhereLayout.nearestExit(ox, oz);
 			check(c, com.doctornowhere.dream.ElsewhereLayout.at(e.getX(), e.getY(), e.getZ()).isOf(com.doctornowhere.block.ModBlocks.WAY_OUT), "no door at the way out");
@@ -114,7 +114,7 @@ public class ServerTests {
 			check(c, lost == 0, lost + " places near " + e + " cannot reach a way out");
 		}
 		System.out.println("[watcher-test] elsewhere starts checked: " + checked + ", kinds of place: " + seen);
-		check(c, checked > 100000 && seen.size() == 4, "too few places to stand, or a kind of place never appears");
+		check(c, checked > 100000 && seen.size() == com.doctornowhere.dream.ElsewhereLayout.Theme.values().length, "too few places to stand, or a kind of place never appears");
 		c.complete();
 	}
 

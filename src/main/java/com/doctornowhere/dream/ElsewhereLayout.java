@@ -13,8 +13,12 @@ import net.minecraft.world.EmptyBlockView;
  * somewhere new in it, so no two are the same. It is open everywhere, with nothing sealed, so a way out can always be walked to.
  */
 public final class ElsewhereLayout {
-	/** A dark field of lamp posts, a street of houses with their lights on, flooded tiles, an empty shopping hall. */
-	public enum Theme { FIELD, HOUSES, POOLS, MALL }
+	/**
+	 * A dark field of lamp posts, a street of houses with their lights on, flooded tiles, an empty shopping hall, a playground
+	 * at night, a ward of made beds, a floor of bright sky with clouds on it, a forest of bare white trunks, and rows of pews
+	 * in front of nobody.
+	 */
+	public enum Theme { FIELD, HOUSES, POOLS, MALL, PLAYGROUND, WARD, CLOUDS, TRUNKS, CHAPEL }
 
 	public static final int REGION = 64;
 	public static final int FLOOR = 64;
@@ -32,7 +36,7 @@ public final class ElsewhereLayout {
 	}
 
 	public static Theme theme(int x, int z) {
-		return Theme.values()[(int) (roll(Math.floorDiv(x, REGION), Math.floorDiv(z, REGION), 1) * 4)];
+		return Theme.values()[(int) (roll(Math.floorDiv(x, REGION), Math.floorDiv(z, REGION), 1) * Theme.values().length)];
 	}
 
 	/** One way out in every square of two by two regions, somewhere inside it. */
@@ -108,6 +112,59 @@ public final class ElsewhereLayout {
 				if (px <= 1 && pz <= 1) return y <= FLOOR + 7 ? ModBlocks.TILE.getDefaultState() : y == FLOOR + 8 ? ModBlocks.LAMP.getDefaultState() : AIR;
 				return AIR;
 			}
+			case PLAYGROUND -> {
+				boolean sandbox = lx >= 10 && lx <= 14 && lz >= 10 && lz <= 14;
+				if (y == FLOOR && sandbox) return Blocks.SAND.getDefaultState();
+				if (y <= FLOOR) return floor(t);
+				// a swing set: two posts, a bar across, a seat
+				if (lz == 4 && (lx == 2 || lx == 7) && y <= FLOOR + 4) return Blocks.DARK_OAK_FENCE.getDefaultState();
+				if (lz == 4 && lx > 2 && lx < 7 && y == FLOOR + 4) return Blocks.OAK_PLANKS.getDefaultState();
+				if (lz == 4 && lx == 4 && y == FLOOR + 1 && roll(cx, cz, 12) < 0.8) return Blocks.OAK_SLAB.getDefaultState();
+				// a little tower in faded colours
+				if (lx == 11 && lz == 4 && y <= FLOOR + 3) return (y == FLOOR + 3 ? Blocks.RED_CONCRETE : (y & 1) == 0 ? Blocks.YELLOW_CONCRETE : Blocks.PINK_CONCRETE).getDefaultState();
+				if (lx == 8 && lz == 12 && roll(cx, cz, 13) < 0.5) return post(y);
+				if (y == FLOOR + 1 && sandbox && roll(x, z, 14) < 0.03) return Blocks.LIME_CONCRETE.getDefaultState();
+				return AIR;
+			}
+			case WARD -> {
+				if (y <= FLOOR) return floor(t);
+				if (y == FLOOR + 5) return (Math.floorMod(x, 6) == 3 && Math.floorMod(z, 6) == 0 ? roll(x, z, 15) < 0.35 ? ModBlocks.LAMP_OFF : ModBlocks.LAMP : ModBlocks.CEILING).getDefaultState();
+				if (y > FLOOR + 5) return AIR;
+				int bz = Math.floorMod(z, 6);
+				if (y == FLOOR + 1 && Math.floorMod(x, 4) == 1 && (bz == 2 || bz == 3) && roll(Math.floorDiv(x, 4), Math.floorDiv(z, 6), 16) < 0.85) {
+					return Blocks.WHITE_BED.getDefaultState().with(net.minecraft.block.BedBlock.FACING, net.minecraft.util.math.Direction.SOUTH)
+							.with(net.minecraft.block.BedBlock.PART, bz == 2 ? net.minecraft.block.enums.BedPart.FOOT : net.minecraft.block.enums.BedPart.HEAD);
+				}
+				return AIR;
+			}
+			case CLOUDS -> {
+				if (y <= FLOOR) return y == FLOOR ? ModBlocks.SKY.getDefaultState() : floor(t);
+				int gx = Math.floorDiv(x, 5), gz = Math.floorDiv(z, 5);
+				// puffs sit on a checkerboard so two of them never close a gap
+				if (((gx + gz) & 1) == 0 && roll(gx, gz, 17) < 0.3 && y <= FLOOR + 2) {
+					double d = Math.hypot(Math.floorMod(x, 5) - 2, Math.floorMod(z, 5) - 2);
+					if (d < (y == FLOOR + 1 ? 1.9 : 1.1)) return Blocks.WHITE_WOOL.getDefaultState();
+				}
+				if (lx == 3 && lz == 11 && y <= FLOOR + 2 && roll(cx, cz, 18) < 0.2) return door(y);
+				return AIR;
+			}
+			case TRUNKS -> {
+				if (y <= FLOOR) return floor(t);
+				// only on even squares, so two trunks never stand side by side and box anybody in
+				if ((x & 1) == 0 && (z & 1) == 0 && roll(x, z, 19) < 0.12 && y <= FLOOR + 10) return Blocks.BIRCH_LOG.getDefaultState();
+				if (y == FLOOR + 1 && roll(x, z, 20) < 0.06) return Blocks.SHORT_GRASS.getDefaultState();
+				return AIR;
+			}
+			case CHAPEL -> {
+				if (y <= FLOOR) return floor(t);
+				if (y == FLOOR + 7) return (Math.floorMod(x, 12) == 6 && Math.floorMod(z, 10) == 5 ? ModBlocks.LAMP_OFF : ModBlocks.CEILING).getDefaultState();
+				if (y > FLOOR + 7) return AIR;
+				int px = Math.floorMod(x, 12), pz = Math.floorMod(z, 5);
+				if (px == 0 && Math.floorMod(z, 10) == 0) return ModBlocks.WALLPAPER.getDefaultState();
+				if (y == FLOOR + 1 && pz == 2 && px >= 2 && px <= 9) return Blocks.SPRUCE_STAIRS.getDefaultState();
+				if (y == FLOOR + 1 && pz == 2 && px == 10 && roll(x, z, 21) < 0.7) return Blocks.CANDLE.getDefaultState().with(net.minecraft.block.CandleBlock.CANDLES, 3).with(net.minecraft.block.CandleBlock.LIT, true);
+				return AIR;
+			}
 			default -> {
 				if (y <= FLOOR) return floor(t);
 				if (y == FLOOR + 6) {
@@ -122,9 +179,9 @@ public final class ElsewhereLayout {
 
 	private static BlockState floor(Theme t) {
 		return switch (t) {
-			case FIELD, HOUSES -> ModBlocks.TURF.getDefaultState();
-			case POOLS -> ModBlocks.TILE.getDefaultState();
-			case MALL -> ModBlocks.CARPET.getDefaultState();
+			case FIELD, HOUSES, PLAYGROUND, TRUNKS -> ModBlocks.TURF.getDefaultState();
+			case POOLS, WARD, CLOUDS -> ModBlocks.TILE.getDefaultState();
+			case MALL, CHAPEL -> ModBlocks.CARPET.getDefaultState();
 		};
 	}
 

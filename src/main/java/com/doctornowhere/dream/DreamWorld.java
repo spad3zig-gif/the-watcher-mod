@@ -244,6 +244,11 @@ public final class DreamWorld {
 			case HOUSES -> c.random().nextBoolean() ? Creature.THE_TENANT : Creature.THE_REMNANT;
 			case POOLS -> c.random().nextBoolean() ? Creature.THE_REMNANT : Creature.PALE_WITNESS;
 			case MALL -> c.random().nextBoolean() ? Creature.THE_TENANT : Creature.THE_CHOIR;
+			case PLAYGROUND -> c.random().nextBoolean() ? Creature.THE_REMNANT : Creature.THE_TENANT;
+			case WARD -> c.random().nextBoolean() ? Creature.PALE_WITNESS : Creature.THE_MAW;
+			case CLOUDS -> c.random().nextBoolean() ? Creature.DAYSTAR : Creature.PALE_WITNESS;
+			case TRUNKS -> c.random().nextBoolean() ? Creature.SKYBOUND : Creature.PALE_WITNESS;
+			case CHAPEL -> Creature.THE_CHOIR;
 		} : switch (DreamLayout.zone(p.getBlockX(), p.getBlockZ(), true)) {
 			case HALLS -> c.random().nextInt(3) == 0 ? Creature.THE_REMNANT : c.random().nextBoolean() ? Creature.THE_TENANT : Creature.PALE_WITNESS;
 			case POOLS -> c.random().nextBoolean() ? Creature.PALE_WITNESS : Creature.THE_REMNANT;
