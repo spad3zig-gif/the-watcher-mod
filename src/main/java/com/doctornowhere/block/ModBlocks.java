@@ -31,6 +31,11 @@ public final class ModBlocks {
 	public static final Block REMAINS = register("remains", StainBlock::new, stain(BlockSoundGroup.SLIME));
 	public static final Block BLOOD_WALL = register("blood_wall", StainBlock.Wall::new, stain(BlockSoundGroup.HONEY));
 
+	/** Strands hanging from a ceiling or a branch. */
+	public static final Block HANGING = register("hanging", StainBlock::new, stain(BlockSoundGroup.SLIME));
+	/** A pale hand print on the outside of a window. No blood. */
+	public static final Block PRINT = register("print", StainBlock.Wall::new, stain(BlockSoundGroup.GLASS));
+
 	private ModBlocks() {}
 
 	/** Loading the class registers everything; this just makes sure that happens at the right moment. */
@@ -49,6 +54,14 @@ public final class ModBlocks {
 	/** @param away the direction the mark faces: out of the wall it is on. 0-3 are prints and splashes, 4-7 are words. */
 	public static BlockState bloodWall(Direction away, int variant) {
 		return BLOOD_WALL.getDefaultState().with(StainBlock.Wall.FACING, away).with(StainBlock.Wall.MARK, variant & 7);
+	}
+
+	public static BlockState hanging(int variant) {
+		return HANGING.getDefaultState().with(StainBlock.VARIANT, variant & 3);
+	}
+
+	public static BlockState print(Direction away, int variant) {
+		return PRINT.getDefaultState().with(StainBlock.Wall.FACING, away).with(StainBlock.Wall.MARK, variant & 7);
 	}
 
 	private static AbstractBlock.Settings stain(BlockSoundGroup sound) {

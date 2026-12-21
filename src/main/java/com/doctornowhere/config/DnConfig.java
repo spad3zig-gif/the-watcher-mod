@@ -25,6 +25,8 @@ public final class DnConfig {
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
+	public Home home = new Home();
+	public OutsideGame outsideGame = new OutsideGame();
 	public Accessibility accessibility = new Accessibility();
 
 	public static final class Progression {
@@ -73,6 +75,26 @@ public final class DnConfig {
 		public boolean creatures = true;
 	}
 
+	/** What happens around the place you live, once it has been worked out. */
+	public static final class Home {
+		public boolean enabled = true;
+		public double frequency = 1.0;
+		public boolean interruptSleep = true;
+	}
+
+	/**
+	 * Small windows and tricks on your own desktop, drawn by the game itself. Off until you turn it on, and decided on each
+	 * player's own computer: a server can never switch it on for you. Never reads or changes files, settings or other programs.
+	 */
+	public static final class OutsideGame {
+		public boolean enabled = false;
+		public boolean figures = true;
+		public boolean notes = true;
+		public boolean faces = true;
+		public boolean moveGameWindow = true;
+		public double frequency = 1.0;
+	}
+
 	public static final class Voice {
 		public boolean enableVoices = true;
 		/** Also writes what was said in chat. */
@@ -89,6 +111,8 @@ public final class DnConfig {
 		public boolean disableFlashing = false;
 		/** Cleaner creature textures and no blood on the screen. Blood in the world is environment.bloodLikeEffects. */
 		public boolean lessGore = false;
+		/** No sudden full-screen faces, in the game or outside it. */
+		public boolean disableJumpscares = false;
 		public boolean reduceDisturbingAudio = false;
 		public boolean reduceParticles = false;
 	}
@@ -149,6 +173,10 @@ public final class DnConfig {
 		if (dream == null) dream = new Dream();
 		dream.chance = clamp(dream.chance, 0, 1);
 		dream.maximumMinutes = (int) clamp(dream.maximumMinutes, 1, 120);
+		if (home == null) home = new Home();
+		home.frequency = clamp(home.frequency, 0, 10);
+		if (outsideGame == null) outsideGame = new OutsideGame();
+		outsideGame.frequency = clamp(outsideGame.frequency, 0, 10);
 		if (accessibility == null) accessibility = new Accessibility();
 		if (creatures == null) creatures = new LinkedHashMap<>();
 		creatures.values().removeIf(java.util.Objects::isNull);

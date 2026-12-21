@@ -1,0 +1,41 @@
+{
+ "textures": {
+  "particle": "doctor_nowhere:block/print_2",
+  "t": "doctor_nowhere:block/print_2"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    15.75
+   ],
+   "to": [
+    16,
+    16,
+    15.75
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

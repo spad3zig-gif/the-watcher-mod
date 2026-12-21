@@ -40,7 +40,7 @@ public final class Mc {
 
 	public static boolean isLookingAt(ServerPlayerEntity p, Entity e, double minDot) {
 		Vec3d eye = p.getEyePos();
-		Vec3d to = new Vec3d(e.getX(), e.getY() + e.getHeight() * 0.75, e.getZ());
+		Vec3d to = new Vec3d(e.getX(), e.getY() + (e instanceof com.doctornowhere.entity.WatcherEntity w ? w.creature.face() : e.getHeight() * 0.75), e.getZ());
 		if (p.getRotationVec(1F).dotProduct(to.subtract(eye).normalize()) < minDot) return false;
 		return clearLine(p, to);
 	}

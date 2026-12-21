@@ -47,6 +47,41 @@ public final class Gore {
 		return placed > 2;
 	}
 
+	/** Strands under whatever is overhead: leaves, a ceiling, a branch. */
+	public static int hang(HorrorContext x, BlockPos middle, int radius, int limit, int seconds) {
+		int placed = 0;
+		for (BlockPos p : BlockPos.iterateOutwards(middle, radius, 6, radius)) {
+			if (placed >= limit) break;
+			if (x.random().nextInt(5) != 0 || !x.world().getBlockState(p).isAir() || x.world().getBlockState(p.up()).getCollisionShape(x.world(), p.up()).isEmpty()) continue;
+			if (x.illusion(p.toImmutable(), ModBlocks.hanging(x.random().nextInt(4)), seconds)) placed++;
+		}
+		return placed;
+	}
+
+	/** Somebody who has just been hurt leaves a trail for a while, seen by them alone. It does no damage. */
+	public static void bleed(HorrorContext x) {
+		if (!DnConfig.get().environment.bloodLikeEffects) return;
+		drop(x, 0);
+		for (int i = 1; i <= 10; i++) {
+			int n = i;
+			x.later(i * 14, () -> drop(x, n < 4 ? 2 : 3));
+		}
+	}
+
+	/** One mark on the ground where the player is standing now. */
+	public static void drop(HorrorContext x, int variant) {
+		BlockPos at = x.player().getBlockPos();
+		if (floor(x, at)) x.illusion(at, ModBlocks.blood(variant), 60);
+	}
+
+	/** Under a creature that is hunting. */
+	public static void track(ServerWorld world, net.minecraft.server.network.ServerPlayerEntity p, BlockPos at) {
+		if (!DnConfig.get().environment.bloodLikeEffects) return;
+		HorrorDirector d = HorrorDirector.get();
+		HorrorContext x = new HorrorContext(d, p, d.data(p));
+		if (x.world() == world && floor(x, at)) x.illusion(at, ModBlocks.blood(2 + x.random().nextInt(2)), 40);
+	}
+
 	/** @param words 0 for prints and splashes, 4 for writing */
 	public static int walls(HorrorContext x, BlockPos middle, int radius, int limit, int words, int seconds) {
 		List<BlockPos> spots = new ArrayList<>();

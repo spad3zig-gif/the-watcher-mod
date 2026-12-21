@@ -602,5 +602,69 @@
  "spell.9": {
   "text": "9",
   "ticks": 18
+ },
+ "pale_witness.window1": {
+  "text": "You left the curtains open. I counted you.",
+  "ticks": 89
+ },
+ "pale_witness.window2": {
+  "text": "This window faces you. All of them do.",
+  "ticks": 86
+ },
+ "hollow_swarm.window1": {
+  "text": "Warm light. Warm light. We see the warm light.",
+  "ticks": 70
+ },
+ "hollow_swarm.window2": {
+  "text": "Glass is thin. Glass is very thin.",
+  "ticks": 51
+ },
+ "the_remnant.window1": {
+  "text": "You look so comfortable in my house.",
+  "ticks": 103
+ },
+ "the_remnant.window2": {
+  "text": "I used to stand where you are standing.",
+  "ticks": 115
+ },
+ "skybound.window1": {
+  "text": "Little box.",
+  "ticks": 82
+ },
+ "skybound.window2": {
+  "text": "I see in.",
+  "ticks": 83
+ },
+ "daystar.window1": {
+  "text": "Your lamps are very small.",
+  "ticks": 61
+ },
+ "daystar.window2": {
+  "text": "I can see every room from here.",
+  "ticks": 74
+ },
+ "the_maw.window1": {
+  "text": "Glass tastes like nothing.",
+  "ticks": 40
+ },
+ "the_maw.window2": {
+  "text": "You are fogging up the window. No. That is me.",
+  "ticks": 81
+ },
+ "the_choir.window1": {
+  "text": "We can all see you. All of us can see you.",
+  "ticks": 132
+ },
+ "the_choir.window2": {
+  "text": "Open the window. Only one of us needs to fit.",
+  "ticks": 143
+ },
+ "the_tenant.window1": {
+  "text": "You forgot to lock this one.",
+  "ticks": 45
+ },
+ "the_tenant.window2": {
+  "text": "Go back to sleep. I will watch the house.",
+  "ticks": 71
  }
 }

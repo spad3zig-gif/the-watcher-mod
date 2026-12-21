@@ -52,5 +52,13 @@
   "block.doctor_nowhere.way_out": "Way Out",
   "block.doctor_nowhere.blood": "Blood",
   "block.doctor_nowhere.blood_wall": "Blood Wall",
-  "block.doctor_nowhere.remains": "Remains"
+  "block.doctor_nowhere.remains": "Remains",
+  "subtitles.doctor_nowhere.glass_tap": "Tapping on glass",
+  "block.doctor_nowhere.hanging": "Hanging Flesh",
+  "subtitles.doctor_nowhere.scratch": "Scratching",
+  "subtitles.doctor_nowhere.beat": "Heartbeat",
+  "subtitles.doctor_nowhere.scare": "IT",
+  "subtitles.doctor_nowhere.dread": "Dread",
+  "subtitles.doctor_nowhere.crawl": "Something crawls",
+  "key.doctor_nowhere.stop_outside": "Stop scares outside the game"
 }

@@ -45,6 +45,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 	@Override
 	public void updateRenderState(WatcherEntity entity, CreatureRenderState state, float tickProgress) {
 		super.updateRenderState(entity, state, tickProgress);
+		if (entity.isPeering()) state.light = net.minecraft.client.render.LightmapTextureManager.pack(Math.max(11, net.minecraft.client.render.LightmapTextureManager.getBlockLightCoordinates(state.light)), net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(state.light));
 		state.fade = entity.fade(tickProgress);
 		state.leaving = entity.isVanishing();
 		state.speaking = entity.isSpeaking();
@@ -66,7 +67,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - state.bodyYaw));
 		matrices.scale(1 - pull * 0.7F, 1 + pull * 0.45F, 1 - pull * 0.7F);
 		queue.submitCustom(matrices, state.fade > 0.99F ? RenderLayers.entityCutoutNoCull(texture) : RenderLayers.entityTranslucent(texture), (entry, to) -> mesh.draw(bent, false, entry, to, color, light));
-		queue.submitCustom(matrices, RenderLayers.eyes(glow), (entry, to) -> mesh.draw(bent, true, entry, to, color, FULL_BRIGHT));
+		if (mesh.glows()) queue.submitCustom(matrices, RenderLayers.eyes(glow), (entry, to) -> mesh.draw(bent, true, entry, to, color, FULL_BRIGHT));
 		matrices.pop();
 	}
 

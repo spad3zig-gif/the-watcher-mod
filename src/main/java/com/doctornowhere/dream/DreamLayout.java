@@ -132,6 +132,7 @@ public final class DreamLayout {
 			BlockState thing = furniture(k, x, y, z);
 			if (thing != null) return thing;
 		}
+		if (gore && k == Zone.FLESH && y == top - 1 && roll(x * 3 + 11, z * 3 + 5, 61) < 0.14) return ModBlocks.hanging(Math.floorMod(x * 7 + z * 3, 4));
 		if (gore) {
 			BlockState mess = mess(k, x, y, z);
 			if (mess != null) return mess;

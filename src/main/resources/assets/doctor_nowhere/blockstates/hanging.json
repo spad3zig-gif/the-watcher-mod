@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "variant=0": {
+   "model": "doctor_nowhere:block/hanging_0"
+  },
+  "variant=1": {
+   "model": "doctor_nowhere:block/hanging_1"
+  },
+  "variant=2": {
+   "model": "doctor_nowhere:block/hanging_2"
+  },
+  "variant=3": {
+   "model": "doctor_nowhere:block/hanging_3"
+  }
+ }
+}

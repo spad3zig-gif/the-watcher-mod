@@ -32,14 +32,28 @@ public final class ScreenEffects {
 	private ScreenEffects() {}
 
 	public static void start(String id, int length) {
+		if (id.startsWith("desk_")) {
+			Desktop.start(id);
+			return;
+		}
+		if (id.startsWith("scare_")) {
+			if (DnConfig.get().accessibility.disableJumpscares) return;
+			ACTIVE.keySet().removeIf(k -> k.startsWith("scare_"));
+			ACTIVE.put(id, new Effect(Math.min(40, Math.max(4, length))));
+			MinecraftClient.getInstance().getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.ui(net.minecraft.sound.SoundEvent.of(com.doctornowhere.DoctorNowhereMod.id("scare")), 1F, DnConfig.get().accessibility.reduceDisturbingAudio ? 0.3F : 0.9F));
+			return;
+		}
 		switch (id) {
-			case "clear" -> clear();
+			case "clear" -> {
+				clear();
+				Desktop.clear();
+			}
 			case "silence" -> MinecraftClient.getInstance().getSoundManager().stopAll();
 			case "blood" -> {
 				if (!DnConfig.get().accessibility.lessGore) ACTIVE.put(id, new Effect(Math.min(400, Math.max(1, length))));
 			}
-			case "wake" -> ACTIVE.put(id, new Effect(Math.min(200, Math.max(1, length))));
-			case "static", "vignette", "burn" -> {
+			case "wake", "dark" -> ACTIVE.put(id, new Effect(Math.min(200, Math.max(1, length))));
+			case "static", "vignette", "near", "burn" -> {
 				if (!DnConfig.get().accessibility.disableVisualDistortion) {
 					Effect old = ACTIVE.get(id);
 					Effect fresh = new Effect(Math.min(400, Math.max(1, length)));
@@ -72,6 +86,8 @@ public final class ScreenEffects {
 		int h = g.getScaledWindowHeight();
 		Effect e = ACTIVE.get("vignette");
 		if (e != null) edges(g, w, h, 0x000000, (int) (190 * e.strength()));
+		e = ACTIVE.get("near");
+		if (e != null) edges(g, w, h, 0x000000, (int) (75 * e.strength()));
 		e = ACTIVE.get("burn");
 		if (e != null) {
 			edges(g, w, h, 0xFFE2A0, (int) (150 * e.strength()));
@@ -82,6 +98,21 @@ public final class ScreenEffects {
 			// arrives at once, then slowly runs down and off
 			float left = Math.min(1, (e.length - e.age) / 70F);
 			g.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, BLOOD, 0, (int) ((1 - left) * 22), 0F, 0F, w, h, w, h, (int) (235 * Math.max(0, left)) << 24 | 0xFFFFFF);
+		}
+		e = ACTIVE.get("dark"); // the lights are out, but your eyes adjust
+		if (e != null) {
+			g.fill(0, 0, w, h, (int) (150 * e.strength()) << 24);
+			edges(g, w, h, 0x000000, (int) (235 * e.strength()));
+		}
+		for (Map.Entry<String, Effect> s : ACTIVE.entrySet()) {
+			if (!s.getKey().startsWith("scare_")) continue;
+			// One face, once. With flashing disabled it only fades in dimly.
+			e = s.getValue();
+			boolean soft = DnConfig.get().accessibility.disableFlashing;
+			float a = Math.min(1, Math.min((e.age + 1) / (soft ? 8F : 2F), (e.length - e.age) / 5F)) * (soft ? 0.5F : 1F);
+			float grow = 1.05F + e.age * 0.018F;
+			int fw = (int) (w * grow), fh = (int) (h * grow), jx = soft ? 0 : NOISE.nextInt(7) - 3, jy = soft ? 0 : NOISE.nextInt(7) - 3;
+			g.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, com.doctornowhere.DoctorNowhereMod.id("textures/gui/" + s.getKey() + ".png"), (w - fw) / 2 + jx, (h - fh) / 2 + jy, 0F, 0F, fw, fh, fw, fh, (int) (255 * Math.max(0, a)) << 24 | 0xFFFFFF);
 		}
 		e = ACTIVE.get("wake"); // eyes opening: starts black, never flashes
 		if (e != null) g.fill(0, 0, w, h, (int) (255 * Math.max(0, Math.min(1, (e.length - e.age) / (e.length * 0.6F)))) << 24);

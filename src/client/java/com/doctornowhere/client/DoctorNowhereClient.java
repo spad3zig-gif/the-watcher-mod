@@ -29,20 +29,31 @@ import org.lwjgl.glfw.GLFW;
 
 public final class DoctorNowhereClient implements ClientModInitializer {
 	private static KeyBinding configKey;
+	private static KeyBinding stopKey;
 
 	@Override
 	public void onInitializeClient() {
 		for (Creature c : Creature.values()) EntityRendererRegistry.register(ModEntities.type(c), ctx -> new CreatureRenderer(ctx, c));
 
-		BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.BLOOD, ModBlocks.BLOOD_WALL, ModBlocks.REMAINS);
+		BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.BLOOD, ModBlocks.BLOOD_WALL, ModBlocks.REMAINS, ModBlocks.HANGING, ModBlocks.PRINT);
 		HudElementRegistry.addLast(DoctorNowhereMod.id("overlay"), (context, counter) -> ScreenEffects.render(context));
 		ClientPlayNetworking.registerGlobalReceiver(Net.EffectPayload.ID, (payload, context) -> context.client().execute(() -> ScreenEffects.start(payload.effect(), payload.ticks())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ScreenEffects.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
+			ScreenEffects.clear();
+			Desktop.clear();
+		}));
 
 		configKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.config", GLFW.GLFW_KEY_J, KeyBinding.Category.MISC));
+		stopKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.stop_outside", GLFW.GLFW_KEY_END, KeyBinding.Category.MISC));
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Desktop.clear());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (!client.isPaused()) ScreenEffects.tick();
+			Desktop.tick(client);
+			while (stopKey.wasPressed()) {
+				Desktop.stopForGood();
+				if (client.player != null) client.player.sendMessage(net.minecraft.text.Text.literal("The Watcher will stay inside the game. You can turn this back on in its settings."), true);
+			}
 			while (configKey.wasPressed()) if (client.currentScreen == null) client.setScreen(new DnConfigScreen(null));
 		});
 	}

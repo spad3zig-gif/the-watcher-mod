@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cross",
+ "textures": {
+  "cross": "doctor_nowhere:block/hanging_1"
+ }
+}

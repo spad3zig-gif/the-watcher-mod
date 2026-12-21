@@ -65,6 +65,11 @@ public final class CreatureMesh {
 		}
 	}
 
+	/** Only the Daystar's cracked skin does. Eyes are black on all of them. */
+	public boolean glows() {
+		return glowing.length > 0;
+	}
+
 	public void rest() {
 		java.util.Arrays.fill(rotation, 0);
 		java.util.Arrays.fill(offset, 0);

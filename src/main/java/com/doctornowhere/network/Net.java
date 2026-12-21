@@ -47,7 +47,7 @@ public final class Net {
 		if (ServerPlayNetworking.canSend(p, SoundPayload.ID)) ServerPlayNetworking.send(p, new SoundPayload(sound, at.x, at.y, at.z, volume, pitch));
 	}
 
-	/** effect: static, vignette, burn, silence, clear */
+	/** effect: static, vignette, burn, blood, dark, silence, clear, scare_&lt;face&gt;, desk_&lt;trick&gt; */
 	public static void effect(ServerPlayerEntity p, String effect, int ticks) {
 		if (ServerPlayNetworking.canSend(p, EffectPayload.ID)) ServerPlayNetworking.send(p, new EffectPayload(effect, ticks));
 	}

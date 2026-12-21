@@ -68,6 +68,20 @@ public final class DnCommand {
 					}
 					return com.doctornowhere.dream.DreamWorld.enter(p) ? ok(c.getSource(), "Went to sleep. Run it again to wake up.") : 0;
 				}))
+				.then(literal("home").requires(op).executes(c -> {
+					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+					HorrorSave.PlayerData d = HorrorDirector.get().data(p);
+					com.doctornowhere.world.Homes.Survey s = com.doctornowhere.world.Homes.survey(p.getEntityWorld(), p.getBlockPos());
+					line(c.getSource(), "Here: " + s.beds.size() + " bed(s), " + s.storage.size() + " chest(s), " + s.stations.size() + " workstation(s), " + s.doors.size() + " door(s), " + s.windows.size() + " window pane(s). " + (s.livedIn() ? "Looks lived in." : "Does not look like a home yet."));
+					if (d.homes.isEmpty()) line(c.getSource(), "It does not know where you live.");
+					for (HorrorSave.Home h : d.homes) line(c.getSource(), (h.seconds >= com.doctornowhere.world.Homes.SETTLED ? "Home" : "Maybe a home") + " at " + h.x + " " + h.y + " " + h.z + ", " + h.seconds / 60 + " minutes spent there");
+					return 1;
+				}).then(literal("learn").executes(c -> {
+					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+					HorrorDirector.get().learnHome(p, com.doctornowhere.world.Homes.SETTLED);
+					boolean known = com.doctornowhere.world.Homes.at(HorrorDirector.get().data(p), p.getEntityWorld(), p.getBlockPos(), 18) != null;
+					return known ? ok(c.getSource(), "It knows you live here.") : ok(c.getSource(), "This does not look like a home. Add a bed or chest, a door, windows and some light.");
+				})))
 				.then(literal("safe").executes(c -> {
 					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
 					HorrorSave.PlayerData d = HorrorDirector.get().data(p);

@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick
       - name: Run
         run: |
           mkdir -p out build/run/compat && echo 'eula=true' > build/run/compat/eula.txt && chmod +x gradlew; echo 'eula=true' > eula.txt; mkdir -p run && cp eula.txt run/
@@ -20,6 +20,7 @@ jobs:
         if: always()
         run: |
           find . -path ./out -prune -o -name '0*.png' -print | tee out/where.txt | xargs -I{} cp {} out/ || true
+          find . -name 'root_*.png' -not -path './out/*' -exec cp {} out/ \; || true
           find build/run/compat -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; 2>/dev/null || true
           V=$(grep ^fabric_version gradle.properties | cut -d= -f2); curl -fsSL -o out/fabric-api-$V.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$V/fabric-api-$V.jar"
           cp build/libs/*.jar out/ || true
