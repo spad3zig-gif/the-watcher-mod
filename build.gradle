@@ -29,7 +29,22 @@ loom.runs.configureEach {
 	if (name.toLowerCase().contains('clientgametest')) vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
 }
 
+// ./gradlew runCompatClient -PcompatMods=maven.modrinth:sodium:VERSION,... runs the tests next to other mods.
+repositories {
+	exclusiveContent {
+		forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
+configurations {
+	compat { transitive = false }
+}
+
 dependencies {
+	if (project.hasProperty('compatMods')) {
+		project.property('compatMods').split(',').each { compat it }
+	}
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -39,6 +54,32 @@ dependencies {
 processResources {
 	inputs.property "version", project.version
 	filesMatching("fabric.mod.json") { expand "version": project.version }
+}
+
+// The finished jar, in an ordinary Minecraft, beside other people's finished jars.
+dependencies {
+	compat "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	compat fabricApi.module("fabric-client-gametest-api-v1", project.fabric_version)
+}
+
+tasks.register('gametestJar', Jar) {
+	from sourceSets.gametest.output
+	archiveClassifier = 'gametest-dev'
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+	inputFile = tasks.gametestJar.archiveFile
+	archiveClassifier = 'gametest'
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+	addNestedDependencies = false
+	classpath.from(sourceSets.gametest.compileClasspath)
+}
+
+tasks.register('runCompatClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	mods.from(configurations.compat, tasks.remapJar.archiveFile, tasks.remapGametestJar.archiveFile)
+	jvmArgs.addAll('-Dfabric.client.gametest', '-Dfabric.client.gametest.disableNetworkSynchronizer=true', '-Xmx4G')
+	runDir = layout.buildDirectory.dir('run/compat')
 }
 
 java {
