@@ -59,6 +59,7 @@ public final class Survival {
 
 	public static void register() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> {
+			if (e.getVehicle() instanceof com.doctornowhere.entity.VehicleEntity v && v.convoy && (source.isOf(net.minecraft.entity.damage.DamageTypes.IN_WALL) || source.isOf(net.minecraft.entity.damage.DamageTypes.FALL) || source.isOf(net.minecraft.entity.damage.DamageTypes.FLY_INTO_WALL))) return false; // branches and bumps
 			if (!(e instanceof ServerPlayerEntity p)) return true;
 			if (ending || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
 			return !untouchable(p) && !isDown(p);
