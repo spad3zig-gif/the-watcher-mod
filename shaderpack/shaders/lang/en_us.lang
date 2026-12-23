@@ -1,0 +1,17 @@
+profile.LOW=Low
+profile.MEDIUM=Medium
+profile.HIGH=High
+screen.SHADOWS=Shadows
+screen.AIR=Air and light
+screen.WATER=Water, wind and wet ground
+option.shadowMapResolution=Shadow detail
+option.shadowDistance=Shadow distance
+option.SHADOW_SAMPLES=Shadow softness
+option.sunPathRotation=Slant of the sun
+option.AIR_STEPS=Fog quality
+option.AIR_THICKNESS=Fog thickness
+option.NIGHT_LIGHT=Moonlight
+option.NIGHT_LIGHT.comment=Changes the mood a little. It never makes the dark safe.
+option.GLOW_STRENGTH=Glow
+option.REFLECTIONS=Reflections
+option.WAVING=Plants move in the wind
