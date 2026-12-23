@@ -22,7 +22,15 @@ public abstract class CameraMixin {
 	@Inject(method = "update", at = @At("TAIL"), require = 0)
 	private void doctorNowhere$scene(World area, Entity focused, boolean thirdPerson, boolean inverse, float tick, CallbackInfo ci) {
 		double[] k = SceneScreen.camera(tick);
-		if (k == null) return;
+		if (k == null) {
+			int low = thirdPerson ? 0 : com.doctornowhere.client.ScreenEffects.lying();
+			if (low == 0) return;
+			Camera c = (Camera) (Object) this;
+			var at = c.getCameraPos();
+			if (low == 2) setRotation(c.getYaw(), Math.max(-80, Math.min(10, c.getPitch() * 0.7F - 24)));
+			setPos(at.x, at.y - (low == 2 ? 1.22 : 0.95), at.z);
+			return;
+		}
 		setRotation((float) k[3], (float) k[4]);
 		setPos(k[0], k[1], k[2]);
 	}

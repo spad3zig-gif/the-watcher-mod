@@ -185,6 +185,7 @@ public final class Cult {
 			}
 			case TABLE -> {
 				BlockPos t = CultLayout.TABLE;
+				if (h.ticks % 20 == 2) Net.effect(p, "lying", 45);
 				if (h.choice == 0 && !h.asked && h.ticks == 14) gather(w, CultLayout.TABLE, new double[][]{{-1.5, -1.6}, {0, -2.2}, {1.6, -1.5}, {-2.4, -0.2}, {2.4, 0.4}, {0.4, 2.3}});
 				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 0.6) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5, p.getYaw(), p.getPitch());
 				if (h.ticks < 90) return;
@@ -207,6 +208,7 @@ public final class Cult {
 			}
 			case RITUAL -> {
 				BlockPos t = CultLayout.RITUAL;
+				if (h.ticks == 1) Net.effect(p, "lying", 0);
 				if (h.ticks == 10) gather(w, CultLayout.RITUAL, new double[][]{{-3, -8.4}, {3, -8.4}, {-6, -7}, {6, -7}, {-7.4, -4.5}, {7.4, -4.5}, {-1.4, -8.6}, {1.4, -8.6}, {-5, 0.6}, {5, 0.6}});
 				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 1.2) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, p.getYaw(), p.getPitch());
 				if (h.ticks == 30) for (int i = 0; i < 3; i++) Roads.later(i * 44, () -> line(p, "fight"));

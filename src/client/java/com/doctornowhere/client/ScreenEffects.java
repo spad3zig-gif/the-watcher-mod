@@ -90,6 +90,10 @@ public final class ScreenEffects {
 			}
 			case "down" -> ACTIVE.put(id, new Effect(Math.max(20, length)));
 			case "up" -> ACTIVE.remove("down");
+			case "lying" -> {
+				if (length > 0) ACTIVE.put(id, new Effect(length));
+				else ACTIVE.remove(id);
+			}
 			case "taken", "blackout", "figure" -> ACTIVE.put(id, new Effect(Math.min(400, Math.max(4, length))));
 			case "hush" -> hush = Math.max(hush, Math.min(60, length));
 			case "surgery" -> {
@@ -205,6 +209,11 @@ public final class ScreenEffects {
 			int band = (int) ((ticks * 1.5) % (h + 30)) - 30;
 			g.fill(0, band, w, band + 26, (int) (38 * s) << 24 | 0xC8C8D0);
 		}
+	}
+
+	/** On your back on a table, or down in the mud: 2, 1, or 0 for standing up. */
+	public static int lying() {
+		return ACTIVE.containsKey("lying") ? 2 : ACTIVE.containsKey("down") ? 1 : 0;
 	}
 
 	/** What a shell, a sack over the head and lying in the mud look like. */

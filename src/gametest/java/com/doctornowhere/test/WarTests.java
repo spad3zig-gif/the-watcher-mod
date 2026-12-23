@@ -148,7 +148,8 @@ public class WarTests implements FabricClientGameTest {
 		});
 		TestWorldSave save;
 		int[] owner = new int[2];
-		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
+		boolean pack = Boolean.getBoolean("watcher.skipDedicated"); // beside other people's mods, some of which replace the screens the test would click through
+		try (TestSingleplayerContext g = pack ? Worlds.create(context) : context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
 			w.setSeed("4242");
 			w.setCheatsEnabled(true);
 		}).create()) {
@@ -178,7 +179,11 @@ public class WarTests implements FabricClientGameTest {
 			part("city battle", this::siege);
 			part("the cult", this::cult);
 			part("screens", this::screens);
-			g.getServer().runCommand("dn war do status");
+			if (pack) {
+				System.out.println("[war-test] with the whole pack: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
+				context.waitTicks(40);
+				Runtime.getRuntime().halt(failed.isEmpty() ? 0 : 1);
+			}
 		}
 		try (TestSingleplayerContext g = save.open()) {
 			game = g;
