@@ -50,7 +50,7 @@ public class SurgeryScreen extends Look {
 	}
 
 	@Override
-	public void render(DrawContext g, int mx, int my, float delta) {
+	protected void draw(DrawContext g, int mx, int my, float delta) {
 		float beat = Math.max(0, MathHelper.sin((age + delta) * 0.42F));
 		boolean soft = DnConfig.get().accessibility.lessGore;
 		int flesh = soft ? 0x3A3230 : 0x4A0E0C;

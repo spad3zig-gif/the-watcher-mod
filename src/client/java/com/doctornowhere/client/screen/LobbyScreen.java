@@ -49,8 +49,8 @@ public class LobbyScreen extends Look {
 	}
 
 	@Override
-	public void render(DrawContext g, int mx, int my, float delta) {
-		super.render(g, mx, my, delta);
+	protected void draw(DrawContext g, int mx, int my, float delta) {
+		super.draw(g, mx, my, delta);
 		SceneScreen.title(g, textRenderer, "The Watcher", chosen || !host ? "Waiting for everybody" : "Is anybody else coming?", width / 2, 28, 255);
 		int w = 220, x = (width - w) / 2, y = 74;
 		for (var e : players) {

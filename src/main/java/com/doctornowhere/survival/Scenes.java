@@ -64,6 +64,15 @@ public final class Scenes {
 
 	private Scenes() {}
 
+	/** A place for the camera near somebody, pulled in when there is a wall in the way. */
+	private static net.minecraft.util.math.Vec3d by(ServerPlayerEntity p, double dx, double dy, double dz) {
+		net.minecraft.util.math.Vec3d eye = p.getEyePos(), want = new net.minecraft.util.math.Vec3d(p.getX() + dx, p.getY() + dy, p.getZ() + dz);
+		var hit = p.getEntityWorld().raycast(new net.minecraft.world.RaycastContext(eye, want, net.minecraft.world.RaycastContext.ShapeType.VISUAL, net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
+		if (hit.getType() == net.minecraft.util.hit.HitResult.Type.MISS) return want;
+		net.minecraft.util.math.Vec3d d = hit.getPos().subtract(eye);
+		return eye.add(d.multiply(Math.max(0.1, 1 - 0.45 / Math.max(0.5, d.length()))));
+	}
+
 	/** Only words, over whatever is happening. */
 	public static void text(ServerPlayerEntity p, String big, String small, int ticks) {
 		JsonObject o = new JsonObject();
@@ -103,7 +112,19 @@ public final class Scenes {
 			case GLASS_EYE -> new String[]{"They show you your file.", "The last page is already typed."};
 		};
 		double x = p.getX(), y = p.getY(), z = p.getZ();
-		new Film().at(0, x + 3.4, y + 2.4, z + 3.4, x, y + 1.4, z).at(110, x + 1.6, y + 2.1, z + 3.9, x, y + 1.5, z).at(240, x - 2.6, y + 3.6, z + 3.2, x, y + 1.3, z)
+		// whichever side of the room has space for it
+		double far = 0, turn = 0;
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4, d = by(p, Math.cos(a) * 4, 2.4, Math.sin(a) * 4).distanceTo(p.getEyePos());
+			if (d > far) {
+				far = d;
+				turn = a;
+			}
+		}
+		var one = by(p, Math.cos(turn - 0.35) * 3.8, 2.2, Math.sin(turn - 0.35) * 3.8);
+		var two = by(p, Math.cos(turn) * 3.4, 2.1, Math.sin(turn) * 3.4);
+		var three = by(p, Math.cos(turn + 0.35) * 4, 2.8, Math.sin(turn + 0.35) * 4);
+		new Film().at(0, one.x, one.y, one.z, x, y + 1.4, z).at(110, two.x, two.y, two.z, x, y + 1.5, z).at(240, three.x, three.y, three.z, x, y + 1.3, z)
 				.say(14, 110, words[0], "").say(120, 232, words[1], War.title(f)).sound(2, "oath").play(p);
 	}
 

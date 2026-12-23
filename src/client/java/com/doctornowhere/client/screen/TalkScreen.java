@@ -45,7 +45,7 @@ public class TalkScreen extends Look {
 	}
 
 	@Override
-	public void render(DrawContext g, int mx, int my, float delta) {
+	protected void draw(DrawContext g, int mx, int my, float delta) {
 		int w = Math.min(400, width - 24), x = (width - w) / 2;
 		sheet(g, PLATE, x, top, w, panel);
 		g.fill(x, top, x + 3, top + panel, color);

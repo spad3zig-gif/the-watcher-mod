@@ -26,8 +26,8 @@ public class WalkieScreen extends Look {
 	public void renderBackground(DrawContext g, int mouseX, int mouseY, float delta) { }
 
 	@Override
-	public void render(DrawContext g, int mx, int my, float delta) {
-		super.render(g, mx, my, delta);
+	protected void draw(DrawContext g, int mx, int my, float delta) {
+		super.draw(g, mx, my, delta);
 		g.drawCenteredTextWithShadow(textRenderer, "Channel 6. Enter to send.", width / 2, height - 74, 0xFFB8C8A0);
 	}
 

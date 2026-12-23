@@ -47,7 +47,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 
 		BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.TUNNEL_HATCH, ModBlocks.TOWN_BOARD, ModBlocks.GUN_NEST, ModBlocks.CULT_DOOR, ModBlocks.PAYPHONE, ModBlocks.BARBED_WIRE, ModBlocks.LANDMINE, ModBlocks.BEAR_TRAP, ModBlocks.GENERATOR, ModBlocks.FLOODLIGHT, ModBlocks.ALARM_BELL, ModBlocks.BOARDS, ModBlocks.SANDBAGS, ModBlocks.NEST_FLESH, ModBlocks.NEST_HEART);
 		BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.BLOOD, ModBlocks.BLOOD_WALL, ModBlocks.REMAINS, ModBlocks.HANGING, ModBlocks.PRINT, ModBlocks.RIFT);
-		HudElementRegistry.addLast(DoctorNowhereMod.id("overlay"), (context, counter) -> ScreenEffects.render(context));
+		HudElementRegistry.addLast(DoctorNowhereMod.id("overlay"), (context, counter) -> com.doctornowhere.util.Guard.run("the overlay", () -> ScreenEffects.render(context)));
 		ClientPlayNetworking.registerGlobalReceiver(Net.EffectPayload.ID, (payload, context) -> context.client().execute(() -> ScreenEffects.start(payload.effect(), payload.ticks())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(Net.DataPayload.ID, (payload, context) -> context.client().execute(() -> com.doctornowhere.util.Guard.run("a message from the war", () -> com.doctornowhere.client.world.ClientWar.data(payload.kind(), payload.json()))));

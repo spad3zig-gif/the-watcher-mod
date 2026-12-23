@@ -231,6 +231,16 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 	private static void wreck(Paint p, WarMap map, int x0, int z0) {
 		BlockPos c = convoy(map);
 		if (Math.abs(c.getX() - x0 - 8) > 40 || Math.abs(c.getZ() - z0 - 8) > 40) return;
+		// they stopped where the trees are thin
+		for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
+			double d = Math.hypot(x - c.getX(), z - c.getZ());
+			if (!p.in(x, z) || d > 19 + 3 * Math.sin(x * 0.7) + 3 * Math.cos(z * 0.9)) continue;
+			int g = p.ground(x, z);
+			for (int h = Math.max(-60, g - 1); h < g + 34; h++) {
+				BlockState q = p.get(x, h, z);
+				if (q.isIn(net.minecraft.registry.tag.BlockTags.LOGS) || q.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) || h > g + 1 && q.isOf(Blocks.SNOW)) p.set(x, h, z, Blocks.AIR);
+			}
+		}
 		Random r = new Random(map.seed + 99);
 		for (int i = 0; i < 3; i++) {
 			int x = c.getX() + (i - 1) * 9 + r.nextInt(3), z = c.getZ() + (i == 1 ? 3 : -4 + r.nextInt(3));

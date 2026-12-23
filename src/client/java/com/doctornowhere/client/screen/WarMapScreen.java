@@ -121,7 +121,7 @@ public class WarMapScreen extends Look {
 	}
 
 	@Override
-	public void render(DrawContext g, int mx, int my, float delta) {
+	protected void draw(DrawContext g, int mx, int my, float delta) {
 		int s = size(), l = left(), t = 12;
 		float shown = dawn ? MathHelper.clamp((age + delta - 50) / 40F, 0, 1) : 1;
 		if (dawn && age < DAWN) { // start close to where you are, and draw back
@@ -135,10 +135,7 @@ public class WarMapScreen extends Look {
 		if (shown > 0) g.drawTexture(RenderPipelines.GUI_TEXTURED, NOW, x0, z0, 0F, 0F, w, w, w, w, (int) (255 * shown) << 24 | 0xFFFFFF);
 		for (var r : roads) {
 			JsonArray p = r.getAsJsonArray();
-			for (int i = 0; i + 1 < p.size(); i++) {
-				JsonArray a = p.get(i).getAsJsonArray(), b = p.get(i + 1).getAsJsonArray();
-				stroke(g, sx(a.get(0).getAsDouble()), sz(a.get(1).getAsDouble()), sx(b.get(0).getAsDouble()), sz(b.get(1).getAsDouble()), 0x90503C28);
-			}
+			for (int i = 0; i + 3 < p.size(); i += 2) stroke(g, sx(p.get(i).getAsDouble()), sz(p.get(i + 1).getAsDouble()), sx(p.get(i + 2).getAsDouble()), sz(p.get(i + 3).getAsDouble()), 0x90503C28);
 		}
 		for (var n : nests) {
 			JsonArray a = n.getAsJsonArray();

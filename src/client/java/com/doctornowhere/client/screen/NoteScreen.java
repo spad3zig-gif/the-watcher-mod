@@ -18,7 +18,7 @@ public class NoteScreen extends Look {
 	}
 
 	@Override
-	public void render(DrawContext g, int mx, int my, float delta) {
+	protected void draw(DrawContext g, int mx, int my, float delta) {
 		int w = Math.min(230, width - 30), h = Math.min(Math.max(150, 70 + textRenderer.wrapLines(Text.literal(text), w - 44).size() * 11), height - 20), x = (width - w) / 2, y = (height - h) / 2;
 		sheet(g, PAPER, x, y, w, h);
 		g.drawText(textRenderer, heading, x + 22, y + 20, RED, false);

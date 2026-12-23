@@ -32,6 +32,21 @@ abstract class Look extends Screen {
 		g.drawTexture(RenderPipelines.GUI_TEXTURED, what, x, y, 0F, 0F, w, h, w, h, 0xFFFFFFFF);
 	}
 
+	/** Whatever goes wrong while drawing one of these closes it, and never the game. */
+	@Override
+	public final void render(DrawContext g, int mouseX, int mouseY, float delta) {
+		try {
+			draw(g, mouseX, mouseY, delta);
+		} catch (RuntimeException e) {
+			DoctorNowhereMod.LOGGER.error("{} could not be drawn and was closed", getClass().getSimpleName(), e);
+			if (client != null) client.send(() -> client.setScreen(null));
+		}
+	}
+
+	protected void draw(DrawContext g, int mouseX, int mouseY, float delta) {
+		super.render(g, mouseX, mouseY, delta);
+	}
+
 	protected void clearLines() {
 		lines.clear();
 	}

@@ -37,7 +37,7 @@ public class ChoiceScreen extends Look {
 	}
 
 	@Override
-	public void render(DrawContext g, int mx, int my, float delta) {
+	protected void draw(DrawContext g, int mx, int my, float delta) {
 		float a = Math.min(1, age / 14F);
 		SceneScreen.title(g, textRenderer, text, "", width / 2, height / 2 - 20, Math.max(8, (int) (255 * a)));
 		drawLines(g, mx, my);

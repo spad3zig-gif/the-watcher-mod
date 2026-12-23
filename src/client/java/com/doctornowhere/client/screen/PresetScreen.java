@@ -31,7 +31,7 @@ public class PresetScreen extends Look {
 	}
 
 	@Override
-	public void render(DrawContext g, int mx, int my, float delta) {
+	protected void draw(DrawContext g, int mx, int my, float delta) {
 		SceneScreen.title(g, textRenderer, "How should it look?", "Only for you. The dark, the fog and what is in them stay the same", width / 2, height / 2 - 80, 255);
 		drawLines(g, mx, my);
 		g.drawCenteredTextWithShadow(textRenderer, "You can change this later: press J", width / 2, height / 2 + 58, 0xFF8C8478);
