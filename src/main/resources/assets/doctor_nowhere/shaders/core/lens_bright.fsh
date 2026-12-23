@@ -15,7 +15,7 @@ void main() {
         vec2 q = texCoord + vec2((i & 1) * 2 - 1, (i >> 1) * 2 - 1) * px;
         vec4 seen = texture(Picture, q);
         vec3 c = seen.rgb;
-        float l = max(c.r, max(c.g, c.b)), floor0 = mix(0.46, 0.90, Misc.z * (1.0 - Place.x * 0.6));
+        float l = max(c.r, max(c.g, c.b)), floor0 = mix(mix(0.46, 0.80, Place.x), 0.90, Misc.z * (1.0 - Place.x * 0.1));
         float warm = clamp((c.r - c.b) * 2.2, 0.0, 1.0);
         float k = smoothstep(floor0 - warm * 0.10, floor0 + 0.34, l);
         k *= mix(mix(0.8, 0.12, Misc.z), 1.0, seen.a); // the mist step marks the sky in the last channel

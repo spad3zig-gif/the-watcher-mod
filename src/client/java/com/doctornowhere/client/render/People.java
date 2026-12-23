@@ -10,14 +10,13 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.Map;
 
-/** Everybody's bodies and heads. Which two make a person follows from their side, their job and the face they were born with. */
+/** Everybody's bodies and heads, made of blocks; only the monsters are sculpted. Which two make a person follows from their side, their job and the face they were born with. */
 public final class People {
 	private static final Map<String, Part> PARTS = new HashMap<>();
 	private static final Identifier STUMP = DoctorNowhereMod.id("textures/entity/people/stump.png");
@@ -37,7 +36,7 @@ public final class People {
 	private People() {}
 
 	public static Part part(String name, boolean far) {
-		return PARTS.computeIfAbsent(far ? name + "_far" : name, Part::new);
+		return PARTS.computeIfAbsent(name, Part::new); // made of blocks: the same body does for near and far
 	}
 
 	public static String body(Faction f, SoldierEntity.Role r, int look) {
@@ -94,26 +93,25 @@ public final class People {
 			boolean soft = DnConfig.get().accessibility.lessGore;
 			int red = soft ? 0xFF3A2A28 : 0xFFFFFFFF;
 			queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(STUMP), (entry, to) -> {
-				if ((limbs & SoldierEntity.HEAD) != 0) blob(entry, to, neck, 0, 1.51F, 0, 0.062F, light, red);
-				if ((limbs & SoldierEntity.RIGHT_ARM) != 0) blob(entry, to, chest, 0.17F, 1.40F, 0, 0.072F, light, red);
-				if ((limbs & SoldierEntity.LEFT_ARM) != 0) blob(entry, to, chest, -0.17F, 1.40F, 0, 0.072F, light, red);
-				if ((limbs & SoldierEntity.RIGHT_LEG) != 0) blob(entry, to, hip, 0.085F, 0.86F, 0, 0.082F, light, red);
-				if ((limbs & SoldierEntity.LEFT_LEG) != 0) blob(entry, to, hip, -0.085F, 0.86F, 0, 0.082F, light, red);
+				if ((limbs & SoldierEntity.HEAD) != 0) block(entry, to, neck, 0, 1.36F, 0, 0.10F, 0.045F, 0.09F, light, red);
+				if ((limbs & SoldierEntity.RIGHT_ARM) != 0) block(entry, to, chest, 0.25F, 1.25F, 0, 0.045F, 0.085F, 0.085F, light, red);
+				if ((limbs & SoldierEntity.LEFT_ARM) != 0) block(entry, to, chest, -0.25F, 1.25F, 0, 0.045F, 0.085F, 0.085F, light, red);
+				if ((limbs & SoldierEntity.RIGHT_LEG) != 0) block(entry, to, hip, 0.1125F, 0.65F, 0, 0.09F, 0.05F, 0.09F, light, red);
+				if ((limbs & SoldierEntity.LEFT_LEG) != 0) block(entry, to, hip, -0.1125F, 0.65F, 0, 0.09F, 0.05F, 0.09F, light, red);
 			});
 		}
 		return body.mesh.at("hand" + RIGHT);
 	}
 
-	/** A small ragged lump where something used to go on. */
-	static void blob(MatrixStack.Entry entry, VertexConsumer to, Matrix4f at, float x, float y, float z, float r, int light, int color) {
-		int n = 6;
+	private static final int[][] SIDES = {{0, 0, -1}, {0, 0, 1}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
+
+	/** A red block where something used to go on. */
+	static void block(MatrixStack.Entry entry, VertexConsumer to, Matrix4f at, float x, float y, float z, float w, float h, float d, int light, int color) {
 		Vector3f p = new Vector3f();
-		for (int i = 0; i < n; i++) for (int j = 0; j < 3; j++) for (int k = 0; k < 4; k++) {
-			int a = i + (k == 1 || k == 2 ? 1 : 0), b = j + (k >= 2 ? 1 : 0);
-			float u = a / (float) n, v = b / 3F, s = MathHelper.sin(v * MathHelper.PI), ang = u * MathHelper.TAU, ragged = r * (1 + 0.16F * MathHelper.sin(a % n * 2.4F + b * 1.7F));
-			float nx = s * MathHelper.cos(ang), ny = MathHelper.cos(v * MathHelper.PI), nz = s * MathHelper.sin(ang);
-			at.transformPosition(p.set(x + nx * ragged, y + ny * ragged, z + nz * ragged));
-			to.vertex(entry, p.x, p.y, p.z).color(color).texture(u, v).overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV).light(light).normal(entry, nx, ny, nz);
+		for (int[] n : SIDES) for (int k = 0; k < 4; k++) {
+			float a = k == 0 || k == 3 ? -1 : 1, b = k < 2 ? 1 : -1, px = n[0] != 0 ? n[0] : a, py = n[1] != 0 ? n[1] : b, pz = n[2] != 0 ? n[2] : n[0] != 0 ? a : b;
+			at.transformPosition(p.set(x + px * w, y + py * h, z + pz * d));
+			to.vertex(entry, p.x, p.y, p.z).color(color).texture((a + 1) / 2, (1 - b) / 2).overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV).light(light).normal(entry, n[0], n[1], n[2]);
 		}
 	}
 

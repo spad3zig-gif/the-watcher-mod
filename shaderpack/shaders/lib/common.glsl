@@ -70,7 +70,7 @@ Heaven heaven() {
     h.gray = max(rainStrength, airShut() * 0.95);
     h.toLight = normalize(mat3(gbufferModelViewInverse) * shadowLightPosition);
     float low = 1.0 - smoothstep(0.02, 0.42, abs(sun.y));
-    vec3 sunLight = mix(vec3(2.55, 2.32, 1.92), vec3(2.6, 0.98, 0.30), low) * smoothstep(-0.03, 0.14, sun.y);
+    vec3 sunLight = mix(vec3(2.05, 1.87, 1.56), vec3(2.25, 0.98, 0.38), low) * smoothstep(-0.03, 0.14, sun.y);
     float moonSize = 0.30 + 0.70 * abs(float(moonPhase) - 4.0) * 0.25;
     vec3 moonLight = vec3(0.060, 0.082, 0.125) * moonSize * NIGHT_LIGHT * smoothstep(-0.02, 0.16, -sun.y);
     h.light = (sun.y > 0.0 ? sunLight : moonLight) * (1.0 - h.gray * 0.93);
@@ -95,6 +95,7 @@ float inHand(float distance) { return max(0.0, float(max(heldBlockLightValue, he
 
 vec3 floorLight() {
     vec3 c = vec3(0.0027, 0.0031, 0.0040) + vec3(0.0060, 0.0080, 0.0100) * nightVision;
+    if (!hasSkylight) c += vec3(0.0075, 0.0070, 0.0062); // rooms with no outside
     return c + toLinear(max(fogColor, vec3(0.05))) * ambientLight * 1.1;
 }
 

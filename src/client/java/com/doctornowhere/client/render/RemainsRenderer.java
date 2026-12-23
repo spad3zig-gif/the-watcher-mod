@@ -105,16 +105,16 @@ public final class RemainsRenderer {
 			String n = s.limbs == SoldierEntity.RIGHT_ARM || s.limbs == SoldierEntity.RIGHT_LEG ? People.RIGHT : People.LEFT;
 			if (arm) m.turn("fore" + n, 0.7F, 0, 0);
 			else if (!skull) m.turn("shin" + n, -0.6F, 0, 0);
-			long keep = skull ? -1 : arm ? m.mask("arm" + n, "fore" + n, "hand" + n) : m.mask("leg" + n, "shin" + n);
+			long keep = skull ? m.mask("head", "neck") : arm ? m.mask("arm" + n, "fore" + n, "hand" + n) : m.mask("leg" + n, "shin" + n);
 			float[] bent = m.bend(), p = m.pivot(skull ? "head" : arm ? "fore" + n : "shin" + n), top = m.pivot(skull ? "neck" : arm ? "arm" + n : "leg" + n);
 			matrices.push();
-			matrices.translate(0, skull ? 0.1F : 0.07F, 0);
+			matrices.translate(0, skull ? 0.225F : 0.11F, 0);
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(s.yaw));
 			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90 + s.spin));
-			matrices.translate(-p[0], -p[1] - (skull ? 0.1F : 0), -p[2]);
+			matrices.translate(-p[0], -p[1] - (skull ? 0.225F : 0), -p[2]);
 			queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(part.texture), (entry, to) -> m.draw(bent, 0, ~keep, entry, to, 0xFFD8D0CC, s.light, OverlayTexture.DEFAULT_UV));
 			org.joml.Matrix4f same = new org.joml.Matrix4f();
-			queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(com.doctornowhere.DoctorNowhereMod.id("textures/entity/people/stump.png")), (entry, to) -> People.blob(entry, to, same, top[0], top[1] + (skull ? 0.02F : arm ? -0.02F : -0.05F), top[2], skull ? 0.05F : arm ? 0.062F : 0.078F, s.light, 0xFFFFFFFF));
+			queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(com.doctornowhere.DoctorNowhereMod.id("textures/entity/people/stump.png")), (entry, to) -> People.block(entry, to, same, top[0], skull ? 1.345F : arm ? 1.345F : 0.675F, top[2], skull ? 0.10F : 0.085F, 0.03F, skull ? 0.10F : 0.085F, s.light, 0xFFFFFFFF));
 			matrices.pop();
 			super.render(s, matrices, queue, camera);
 		}

@@ -46,7 +46,7 @@ void main() {
         c.b = mix(c.b, look(uv - o).b, 0.9);
     }
     if (Use.y > 0.0) {
-        vec3 g = texture(Glow, uv).rgb * Use.y * (1.0 + 0.9 * Place.x + 0.25 * Place.y);
+        vec3 g = texture(Glow, uv).rgb * Use.y * (1.0 + 0.15 * Place.x + 0.25 * Place.y);
         c = 1.0 - (1.0 - c) * (1.0 - min(g, vec3(1.0)));
     }
 

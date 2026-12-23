@@ -18,9 +18,9 @@ vec3 lit(vec3 albedo, vec3 n, vec2 lm, vec3 world, float open, int kind, Heaven 
     float face = dot(n, h.toLight);
     float nl = kind == KIND_AIRBORNE ? 0.45 : kind == KIND_PLANT ? 0.55 : kind == KIND_LEAVES ? max(face, 0.0) * 0.65 + 0.30 * max(0.0, -face) + 0.12 : max(face, 0.0);
     vec3 straight = vec3(0.0);
-    if (nl > 0.0 && lm.y > 0.015 && luma(h.light) > 0.0005) {
+    if (nl > 0.0 && lm.y > 0.03 && luma(h.light) > 0.0005) {
         vec3 aside = kind == KIND_AIRBORNE || kind == KIND_PLANT || kind == KIND_LEAVES ? h.toLight : n;
-        straight = h.light * nl * shadowAt(world, aside, turn) * min(1.0, lm.y * 8.0);
+        straight = h.light * nl * shadowAt(world, aside, turn) * smoothstep(0.03, 0.20, lm.y);
     }
     vec3 bounced = h.light * 0.045 * up * (0.7 - 0.3 * n.y);
     float lamp = max(lm.x, inHand(length(world)) * 0.94);
