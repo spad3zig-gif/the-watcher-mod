@@ -1,0 +1,30 @@
+name: compat
+on: { push: { branches: [shade] } }
+concurrency: { group: shade, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  compat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick
+      - name: Run
+        env: { WATCHER_ONLY: look, ALSOFT_DRIVERS: "null", WATCHER_LEVELS: "high", WATCHER_PACK_DIR: "${{ github.workspace }}/shaderpack" }
+        run: |
+          mkdir -p out compat-mods build/run/compat run && echo 'eula=true' | tee eula.txt run/eula.txt build/run/compat/eula.txt; chmod +x gradlew
+          mkdir -p build/run/compat/shaderpacks build/run/compat/config; cp -r shaderpack build/run/compat/shaderpacks/TheWatcher; printf 'enableShaders=true\nshaderPack=TheWatcher\nenableDebugOptions=false\ndisableUpdateMessage=true\n' > build/run/compat/config/iris.properties; find build/run/compat -maxdepth 3 | head -20
+          while read -r n u; do curl -fsSL --retry 3 -o "compat-mods/$n" "$u" || echo "could not get $n" | tee -a out/mods.txt; done < .github/scripts/pack.txt; ls compat-mods | tee -a out/mods.txt | wc -l
+          (set +e; while sleep 90; do cp build/run/compat/logs/latest.log out/latest.log; mkdir -p /tmp/cl; cd /tmp/cl; git init -q; cp $GITHUB_WORKSPACE/out/* . ; find $GITHUB_WORKSPACE/build/run -name '*.png' -path '*screenshots*' -exec cp {} . \; ; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -q --amend -m "live ${{ github.sha }}" || git -c user.name=ci -c user.email=ci@localhost commit -qm "live ${{ github.sha }}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:shade-live; cd $GITHUB_WORKSPACE; done) >/dev/null 2>&1 &
+          set -o pipefail; timeout 64m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runCompatClient --stacktrace 2>&1 | tee out/compat.log
+      - name: Results
+        if: always()
+        run: |
+          find build/run/compat -name '*.png' -path '*screenshots*' -exec cp {} out/ \; || true
+          find build/run/compat -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; 2>/dev/null || true
+          cp build/run/compat/logs/latest.log out/latest.log || true
+          cd out && git init -q && git checkout -q -b shade-results && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Results for ${{ github.sha }} (${{ job.status }})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shade-results
