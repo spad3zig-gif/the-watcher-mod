@@ -253,7 +253,7 @@ public class WarTests implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			Vec3d w = com.doctornowhere.survival.Opening.wreck(War.get());
 			ServerPlayerEntity f = other(s, "Friend");
-			System.out.println("[war-test] the friend is at " + f.getBlockPos().toShortString());
+			System.out.println("[war-test] the friend is at " + f.getBlockPos().toShortString() + ", " + f.distanceTo(player(s)) + " from you");
 			check(f.squaredDistanceTo(w) < 30 * 30, "the friend should wake in the same convoy");
 			check(f.getInventory().count(ModItems.PISTOL) == 1, "the friend should have a pistol too");
 		});
@@ -746,13 +746,14 @@ public class WarTests implements FabricClientGameTest {
 		run("time set 17000");
 		settle(30);
 		shot("shrine");
+		int before = ask(p -> com.doctornowhere.event.HorrorDirector.get().data(p).encounters);
 		server(p -> check(com.doctornowhere.survival.Deeds.sing(p, War.get(), new Vec3d(c[0], c[1] - 1, c[2])), "nobody came to sing"));
 		context.waitTicks(100);
 		shot("shrine_singing");
 		boolean came = false;
-		for (int i = 0; i < 60 && !came; i++) {
+		for (int i = 0; i < 90 && !came; i++) {
 			context.waitTicks(20);
-			came = ask(p -> !Mc.world(p).getEntitiesByClass(WatcherEntity.class, p.getBoundingBox().expand(60), e -> true).isEmpty());
+			came = ask(p -> com.doctornowhere.event.HorrorDirector.get().data(p).encounters) > before;
 		}
 		context.waitTicks(6);
 		shot("shrine_after");

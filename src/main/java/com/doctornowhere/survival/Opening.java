@@ -203,7 +203,15 @@ public final class Opening {
 		WarSave.Person me = war.person(p);
 		me.scenes.add("opening");
 		Net.data(p, "close", "{}");
-		var spot = Mc.standNear(war.world, at.add(p.getRandom().nextInt(3) - 1, 0, p.getRandom().nextInt(3) - 1), 2F).orElse(at);
+		// friends come round a few steps from each other, not inside each other
+		var spot = at;
+		for (int i = 0; i < 12; i++) {
+			double turn = i * 2.4, r = i == 0 ? 0 : 2.5 + i * 0.35;
+			var q = Mc.standNear(war.world, at.add(Math.cos(turn) * r, 0, Math.sin(turn) * r), 2F).orElse(null);
+			if (q == null || war.world.getPlayers(o -> o != p && !o.isSpectator() && o.squaredDistanceTo(q) < 4.5).size() > 0) continue;
+			spot = q;
+			break;
+		}
 		p.teleportTo(new TeleportTarget(war.world, spot, Vec3d.ZERO, (float) WarFeature.column(war.map, war.world).get(9)[2], 0F, TeleportTarget.NO_OP));
 		p.setSpawnPoint(new ServerPlayerEntity.Respawn(net.minecraft.world.WorldProperties.SpawnPoint.create(war.world.getRegistryKey(), BlockPos.ofFloored(spot), 0F, 0F), true), false);
 		p.giveItemStack(new ItemStack(ModItems.PISTOL));
