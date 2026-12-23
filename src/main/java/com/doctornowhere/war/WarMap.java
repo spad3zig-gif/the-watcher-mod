@@ -57,6 +57,8 @@ public final class WarMap {
 	public final List<Site> sites = new ArrayList<>();
 	private final Site[] grid = new Site[SIDE * SIDE];
 	public final List<Road> roads = new ArrayList<>();
+	/** Where the convoy lies, once somebody has asked. */
+	public volatile List<double[]> column;
 
 	public static WarMap of(long seed) {
 		return CACHE.computeIfAbsent(seed, WarMap::new);

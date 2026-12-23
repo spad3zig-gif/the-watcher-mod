@@ -57,7 +57,7 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 			for (TownPlan.Lot l : TownPlan.of(s).all(TownPlan.Kind.TUNNEL)) shaft(p, l.cx(), y, l.cz());
 		}
 		lines(p, map, x0, z0, x1, z1);
-		wreck(p, map, x0, z0);
+		wreck(p, map, sw, x0, z0);
 		shrine(p, map, x0, z0);
 		bunker(p, map, x0, z0, x1, z1);
 		if (s == null) woods(p, map, x0, z0);
@@ -325,52 +325,77 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 	}
 
 	/** The convoy the game begins in: beside the road, a little way out of the first village. */
-	public static BlockPos convoy(WarMap map) {
-		double[] c = column(map).get(3);
+	public static BlockPos convoy(WarMap map, ServerWorld sw) {
+		double[] c = column(map, sw).get(3);
 		return new BlockPos((int) Math.floor(c[0]), 0, (int) Math.floor(c[1]));
 	}
 
 	/** Nine trucks, nose to tail: x, z, which way each points, and how far over it lies. The tenth is where the road was blocked. */
-	public static List<double[]> column(WarMap map) {
+	public static List<double[]> column(WarMap map, ServerWorld sw) {
+		if (map.column != null) return map.column;
 		Site s = null;
 		for (Site o : map.sites) if (o.size() == Size.VILLAGE && !o.home().hostileToStrangers() && (s == null || Math.hypot(o.x(), o.z()) < Math.hypot(s.x(), s.z()))) s = o;
 		if (s == null) s = map.sites.get(0);
-		List<double[]> out = new ArrayList<>();
-		Random r = new Random(map.seed + 99);
-		Road road = null;
-		double t = 0;
+		List<double[]> any = null;
 		for (Road q : map.roads) {
 			if (q.a() != s && q.b() != s) continue;
-			for (int i = 0; i <= 200 && road == null; i++) {
-				double[] c = q.at(q.a() == s ? i / 200.0 : 1 - i / 200.0);
-				if (s.distance(c[0], c[1]) > s.size().radius + 78) {
-					road = q;
-					t = i / 200.0;
+			for (double far = s.size().radius + 78; far < Math.min(q.length() * 0.7, 420); far += 14) {
+				double t = -1;
+				for (int i = 0; i <= 300 && t < 0; i++) {
+					double[] c = q.at(q.a() == s ? i / 300.0 : 1 - i / 300.0);
+					if (s.distance(c[0], c[1]) > far) t = i / 300.0;
 				}
+				if (t < 0) break;
+				List<double[]> l = along(map, s, q, t);
+				if (any == null) any = l;
+				if (dry(map, sw, l)) return map.column = l;
 			}
-			if (road != null) break;
 		}
-		for (int i = 0; i < 10; i++) {
-			double[] c, d;
-			if (road == null) {
-				c = new double[]{s.x() + s.size().radius + 78 + (3 - i) * 7.5 - (i == 9 ? 11 : 0), s.z()};
-				d = new double[]{c[0] - 1, c[1]};
-			} else { // they were on their way in
-				double at = t - ((i - 3) * 7.5 + (i == 9 ? 11 : 0)) / road.length(), on = at - 1.5 / road.length();
-				c = road.at(road.a() == s ? at : 1 - at);
-				d = road.at(road.a() == s ? on : 1 - on);
+		// no road out of there keeps its feet dry: across the fields, then
+		for (int i = 0; i < 24; i++) {
+			double a = Math.PI * 2 * i / 24;
+			List<double[]> l = new ArrayList<>();
+			Random r = new Random(map.seed + 99);
+			for (int k = 0; k < 10; k++) {
+				double d = s.size().radius + 78 - (k - 3) * 7.5 - (k == 9 ? 11 : 0);
+				l.add(truck(s.x() + Math.cos(a) * d, s.z() + Math.sin(a) * d, Math.toDegrees(a) + 90, k, r));
 			}
-			double yaw = Math.toDegrees(Math.atan2(-(d[0] - c[0]), d[1] - c[1])), off = i == 3 ? 3.2 : i == 9 ? 0 : r.nextInt(5) * 0.5 - 1, a = Math.toRadians(yaw);
-			double roll = i == 3 ? 86 : i == 6 ? -88 : r.nextInt(11) - 5;
-			out.add(new double[]{c[0] + Math.cos(a) * off, c[1] + Math.sin(a) * off, yaw + (i == 9 ? 0 : i == 3 ? 24 : r.nextInt(25) - 12), roll});
+			if (any == null) any = l;
+			if (dry(map, sw, l)) return map.column = l;
+		}
+		return map.column = any;
+	}
+
+	private static boolean dry(WarMap map, ServerWorld sw, List<double[]> l) {
+		int low = 999, high = -999;
+		for (double[] c : l) {
+			int y = map.surface(sw, (int) Math.floor(c[0]), (int) Math.floor(c[1]));
+			low = Math.min(low, y);
+			high = Math.max(high, y);
+		}
+		return low >= 64 && high - low < 26;
+	}
+
+	private static List<double[]> along(WarMap map, Site s, Road road, double t) {
+		List<double[]> out = new ArrayList<>();
+		Random r = new Random(map.seed + 99);
+		for (int i = 0; i < 10; i++) { // they were on their way in
+			double at = t - ((i - 3) * 7.5 + (i == 9 ? 11 : 0)) / road.length(), on = at - 1.5 / road.length();
+			double[] c = road.at(road.a() == s ? at : 1 - at), d = road.at(road.a() == s ? on : 1 - on);
+			out.add(truck(c[0], c[1], Math.toDegrees(Math.atan2(-(d[0] - c[0]), d[1] - c[1])), i, r));
 		}
 		return out;
 	}
 
-	private static void wreck(Paint p, WarMap map, int x0, int z0) {
-		BlockPos c = convoy(map);
+	private static double[] truck(double x, double z, double yaw, int i, Random r) {
+		double off = i == 3 ? 3.2 : i == 9 ? 0 : r.nextInt(5) * 0.5 - 1, a = Math.toRadians(yaw);
+		return new double[]{x + Math.cos(a) * off, z + Math.sin(a) * off, yaw + (i == 9 ? 0 : i == 3 ? 24 : r.nextInt(25) - 12), i == 3 ? 86 : i == 6 ? -88 : r.nextInt(11) - 5};
+	}
+
+	private static void wreck(Paint p, WarMap map, ServerWorld sw, int x0, int z0) {
+		BlockPos c = convoy(map, sw);
 		if (Math.abs(c.getX() - x0 - 8) > 80 || Math.abs(c.getZ() - z0 - 8) > 80) return;
-		List<double[]> all = column(map);
+		List<double[]> all = column(map, sw);
 		// they stopped where the trees are thin
 		for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
 			if (!p.in(x, z)) continue;

@@ -182,10 +182,10 @@ public final class Cult {
 				put(p, w, CultLayout.TABLE, 180F);
 				p.networkHandler.requestTeleport(CultLayout.TABLE.getX() + 0.5, CultLayout.TABLE.getY() + 0.5, CultLayout.TABLE.getZ() + 0.5, 180F, -4F);
 				Net.effect(p, "wake", 90);
-				gather(w, CultLayout.TABLE, new double[][]{{-1.5, -1.6}, {0, -2.2}, {1.6, -1.5}, {-2.4, -0.2}, {2.4, 0.4}, {0.4, 2.3}});
 			}
 			case TABLE -> {
 				BlockPos t = CultLayout.TABLE;
+				if (h.choice == 0 && !h.asked && h.ticks == 14) gather(w, CultLayout.TABLE, new double[][]{{-1.5, -1.6}, {0, -2.2}, {1.6, -1.5}, {-2.4, -0.2}, {2.4, 0.4}, {0.4, 2.3}});
 				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 0.6) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5, p.getYaw(), p.getPitch());
 				if (h.ticks < 90) return;
 				if (h.choice >= 3) {
@@ -195,7 +195,6 @@ public final class Cult {
 						clearRoom(w, t);
 						put(p, w, CultLayout.RITUAL, 180F);
 						Net.effect(p, "wake", 60);
-						gather(w, CultLayout.RITUAL, new double[][]{{-3, -8.4}, {3, -8.4}, {-6, -7}, {6, -7}, {-7.4, -4.5}, {7.4, -4.5}, {-1.4, -8.6}, {1.4, -8.6}, {-5, 0.6}, {5, 0.6}});
 					}
 					return;
 				}
@@ -208,6 +207,7 @@ public final class Cult {
 			}
 			case RITUAL -> {
 				BlockPos t = CultLayout.RITUAL;
+				if (h.ticks == 10) gather(w, CultLayout.RITUAL, new double[][]{{-3, -8.4}, {3, -8.4}, {-6, -7}, {6, -7}, {-7.4, -4.5}, {7.4, -4.5}, {-1.4, -8.6}, {1.4, -8.6}, {-5, 0.6}, {5, 0.6}});
 				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 1.2) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, p.getYaw(), p.getPitch());
 				if (h.ticks == 30) for (int i = 0; i < 3; i++) Roads.later(i * 44, () -> line(p, "fight"));
 				if (h.ticks == 40) Net.sound(p, "chant", Vec3d.ofCenter(t.north(6)), 2F, 1F);
@@ -440,10 +440,19 @@ public final class Cult {
 		return best == null ? war.map.sites.get(0) : best;
 	}
 
+	/** Dry ground a little way out of their town. */
 	private static Vec3d outside(War war, WarMap.Site s) {
-		int x = s.x() + s.size().radius + 26, z = s.z();
-		war.world.getChunk(x >> 4, z >> 4);
-		return new Vec3d(x + 0.5, war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5);
+		Vec3d best = null;
+		for (int d : new int[]{26, 40, 12, 60, -6}) for (int i = 0; i < 12; i++) {
+			double a = Math.PI * 2 * i / 12;
+			int x = s.x() + (int) (Math.cos(a) * (s.size().radius + d)), z = s.z() + (int) (Math.sin(a) * (s.size().radius + d));
+			if (d > 0 && war.map.surface(war.world, x, z) < 63) continue;
+			war.world.getChunk(x >> 4, z >> 4);
+			int y = war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+			best = new Vec3d(x + 0.5, y, z + 0.5);
+			if (war.world.getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) return best;
+		}
+		return best;
 	}
 
 	private static void free(ServerPlayerEntity p) {

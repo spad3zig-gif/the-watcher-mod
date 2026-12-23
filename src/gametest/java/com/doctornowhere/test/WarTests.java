@@ -579,7 +579,7 @@ public class WarTests implements FabricClientGameTest {
 	}
 
 	private void nest() {
-		double[] q = ask(p -> com.doctornowhere.world.gen.WarFeature.column(War.get().map)).get(0);
+		double[] q = ask(p -> com.doctornowhere.world.gen.WarFeature.column(War.get().map, War.get().world)).get(0);
 		server(p -> p.networkHandler.requestTeleport(q[0] + 60, 120, q[1] + 40, 0F, 10F));
 		settle(60);
 		server(p -> { // somewhere dry
@@ -609,7 +609,7 @@ public class WarTests implements FabricClientGameTest {
 
 	private void road() {
 		run("time set 5000");
-		List<double[]> line = ask(p -> com.doctornowhere.world.gen.WarFeature.column(War.get().map));
+		List<double[]> line = ask(p -> com.doctornowhere.world.gen.WarFeature.column(War.get().map, War.get().world));
 		double[] at = line.get(8), to = line.get(9);
 		for (String w : new String[]{"convoy", "refugees", "deserters", "hitchhiker"}) {
 			server(p -> {

@@ -1,6 +1,7 @@
 package com.doctornowhere.war;
 
 import com.doctornowhere.config.DnConfig;
+import com.doctornowhere.entity.ShellEntity;
 import com.doctornowhere.entity.SoldierEntity;
 import com.doctornowhere.entity.SoldierEntity.Role;
 import com.doctornowhere.entity.VehicleEntity;

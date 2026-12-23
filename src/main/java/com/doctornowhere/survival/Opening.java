@@ -158,7 +158,7 @@ public final class Opening {
 	/** The trucks themselves, once, the first time anybody is near enough to see them. */
 	public static void column(War war, boolean now) {
 		if (war.save.column) return;
-		List<double[]> all = WarFeature.column(war.map);
+		List<double[]> all = WarFeature.column(war.map, war.world);
 		double[] mid = all.get(4);
 		if (!now && war.world.getClosestPlayer(mid[0], 64, mid[1], 110, false) == null) return;
 		war.save.column = true;
@@ -172,9 +172,9 @@ public final class Opening {
 
 	/** Where the overturned truck lies. */
 	public static Vec3d wreck(War war) {
-		BlockPos c = WarFeature.convoy(war.map);
+		BlockPos c = WarFeature.convoy(war.map, war.world);
 		for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) war.world.getChunk((c.getX() >> 4) + i, (c.getZ() >> 4) + j);
-		double[] q = WarFeature.column(war.map).get(3);
+		double[] q = WarFeature.column(war.map, war.world).get(3);
 		double a = Math.toRadians(q[2]), x = q[0] + Math.cos(a) * 3, z = q[1] + Math.sin(a) * 3; // beside it
 		int y = war.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
 		var s = Mc.standNear(war.world, new Vec3d(x, y, z), 2F);
@@ -204,7 +204,7 @@ public final class Opening {
 		me.scenes.add("opening");
 		Net.data(p, "close", "{}");
 		var spot = Mc.standNear(war.world, at.add(p.getRandom().nextInt(3) - 1, 0, p.getRandom().nextInt(3) - 1), 2F).orElse(at);
-		p.teleportTo(new TeleportTarget(war.world, spot, Vec3d.ZERO, (float) WarFeature.column(war.map).get(9)[2], 0F, TeleportTarget.NO_OP));
+		p.teleportTo(new TeleportTarget(war.world, spot, Vec3d.ZERO, (float) WarFeature.column(war.map, war.world).get(9)[2], 0F, TeleportTarget.NO_OP));
 		p.setSpawnPoint(new ServerPlayerEntity.Respawn(net.minecraft.world.WorldProperties.SpawnPoint.create(war.world.getRegistryKey(), BlockPos.ofFloored(spot), 0F, 0F), true), false);
 		p.giveItemStack(new ItemStack(ModItems.PISTOL));
 		p.giveItemStack(new ItemStack(ModItems.ROUNDS, 6));
@@ -214,7 +214,7 @@ public final class Opening {
 		giveMap(war, p, me);
 		if (!film) return;
 		double x = at.x, y = at.y, z = at.z;
-		List<double[]> all = WarFeature.column(war.map);
+		List<double[]> all = WarFeature.column(war.map, war.world);
 		double[] e = all.get(9), m = all.get(5), b = all.get(0);
 		double len = Math.max(1, Math.hypot(e[0] - b[0], e[1] - b[1])), fx = (e[0] - b[0]) / len, fz = (e[1] - b[1]) / len, nx = -fz, nz = fx, ey = ground(war, e[0], e[1]);
 		double lies = Math.toRadians(all.get(3)[2]), rx = Math.cos(lies), rz = Math.sin(lies);
@@ -254,7 +254,7 @@ public final class Opening {
 			if (e != null) e.damage(war.world, war.world.getDamageSources().genericKill(), 10000F);
 		}
 		// what they stopped for: there while the film looks at the road, gone afterwards
-		double[] q = WarFeature.column(war.map).get(9);
+		double[] q = WarFeature.column(war.map, war.world).get(9);
 		WatcherEntity stood = HorrorDirector.get().spawn(p, Creature.PALE_WITNESS, new Vec3d(q[0], ground(war, q[0], q[1]), q[1]), WatcherEntity.Mode.WATCH, 462, true);
 		if (stood != null) {
 			stood.hold();
