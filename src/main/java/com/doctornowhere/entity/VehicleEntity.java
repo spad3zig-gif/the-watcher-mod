@@ -164,6 +164,13 @@ public class VehicleEntity extends Entity {
 		return k == Kind.TRUCK || k == Kind.GUN_NEST || k == Kind.MORTAR || k == Kind.ANTI_AIR || k == Kind.TRAIN;
 	}
 
+	/** Known on both sides: a soldier is at the wheel. */
+	public boolean convoy() {
+		if (convoy) return true;
+		if (kind() == Kind.TRUCK) for (Entity e : getPassengerList()) if (e instanceof SoldierEntity) return true;
+		return false;
+	}
+
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
 		return getPassengerList().size() < (kind() == Kind.TRUCK ? convoy ? 6 : 4 : kind() == Kind.TRAIN ? 6 : 1);
@@ -172,8 +179,16 @@ public class VehicleEntity extends Entity {
 	@Override
 	protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scale) {
 		int i = Math.max(0, getPassengerList().indexOf(passenger));
-		Vec3d seat = switch (kind()) {
-			case TRUCK -> new Vec3d(i % 2 == 0 ? 0.45 : -0.45, i < 2 ? 0.55 : 0.75, i < 2 ? 0.55 : -1.1 - (i / 2 - 1) * 0.75);
+		boolean convoy = convoy();
+		if (convoy) { // the game always counts players before anybody else, and the soldier drives
+			i = 0;
+			for (Entity e : getPassengerList()) {
+				if (e == passenger) break;
+				if (!(e instanceof SoldierEntity)) i++;
+			}
+		}
+		Vec3d seat = convoy ? passenger instanceof SoldierEntity ? new Vec3d(0.45, 0.05, 0.5) : new Vec3d(i % 2 == 0 ? -0.5 : 0.5, 0.85, -1.0 - i / 2 * 0.75) : switch (kind()) {
+			case TRUCK -> new Vec3d(i % 2 == 0 ? 0.45 : -0.45, i < 2 ? 0.55 : 0.75, i < 2 ? 0.55 : -1.1);
 			case TRAIN -> new Vec3d(i % 2 == 0 ? 0.6 : -0.6, 0.4, -2 + i);
 			case GUN_NEST, ANTI_AIR -> new Vec3d(0, 0.1, -0.9);
 			default -> new Vec3d(0, 0.1, -0.8);

@@ -512,7 +512,10 @@ public class WarTests implements FabricClientGameTest {
 		look(o.getX(), 206, o.getZ() - 4, o.getX(), 200, o.getZ() + 5);
 		context.waitTicks(30);
 		shot("tracks");
-		look(o.getX() - 8, 200, o.getZ() - 4, o.getX() - 6, 200, o.getZ() + 6);
+		look(o.getX() - 14.5, 200, o.getZ() + 1.5, o.getX() - 14.5, 199, o.getZ() + 4.5);
+		context.waitTicks(20);
+		shot("tracks_snow");
+		look(o.getX() + 1.5, 200, o.getZ() + 1.5, o.getX() + 1.5, 199, o.getZ() + 4.5);
 		context.waitTicks(20);
 		shot("tracks_close");
 		check(before > 40, "trails were not laid: " + before);
@@ -553,6 +556,7 @@ public class WarTests implements FabricClientGameTest {
 			for (; t < 260 && ask(p -> com.doctornowhere.war.Convoys.running()) > 0; t++) {
 				context.waitTicks(10);
 				if (t == 14) shot("convoy_" + go + "_road");
+				if (t % 8 == 6 && ask(p -> p.hurtTime > 0 || p.getHealth() < 20)) System.out.println("[war-test] hurt on the way at " + t + ": " + ask(p -> p.getHealth() + " " + (p.getRecentDamageSource() == null ? "nothing" : p.getRecentDamageSource().getName() + " by " + p.getRecentDamageSource().getAttacker())));
 				if (t % 40 == 30) {
 					context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK));
 					context.waitTicks(5);
@@ -569,6 +573,7 @@ public class WarTests implements FabricClientGameTest {
 			double far = ask(p -> Math.hypot(p.getX() - town[2], p.getZ() - town[3]));
 			System.out.println("[war-test] convoy " + go + ": over after " + t / 2 + " s, " + (int) far + " blocks from the middle of the town" + (trouble ? ", ambushed: " + pictured : ""));
 			shot("convoy_" + go + "_arrived");
+			System.out.println("[war-test] health after the ride: " + ask(p -> p.getHealth() + ", last hurt by " + (p.getRecentDamageSource() == null ? "nothing" : p.getRecentDamageSource().getName() + " " + p.getRecentDamageSource().getAttacker())));
 			check(far < 170, "the ride ended " + (int) far + " blocks away");
 			check(!trouble || pictured, "nobody lay in wait");
 		}
