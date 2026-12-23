@@ -1,0 +1,41 @@
+name: voices
+on:
+  push:
+    branches: [voices]
+concurrency: { group: voices, cancel-in-progress: true }
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0,1,2,3,4,5,6,7,8,9,10,11] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q kokoro-onnx==0.6.1 sherpa-onnx==2.0.4 pyworld==0.3.5 scipy soundfile numpy
+          curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-pocket-tts-2026-01-26.tar.bz2 | tar xj
+          mkdir -p asr && curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-base-en-int8.tar.bz2 | tar xj -C asr
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -fsSLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done; ls -la
+      - name: Record
+        run: python rec3.py ${{ matrix.shard }} 12 2> err.log || (tail -40 err.log; exit 1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "rec-${{ matrix.shard }}", path: "rec/\nrec_*.json", if-no-files-found: ignore }
+  gather:
+    needs: record
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: all, pattern: 'rec-*', merge-multiple: true }
+      - run: |
+          cd all && ls | head; find . -name '*.ogg' | wc -l
+          git init -q && git checkout -q -b r && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Voices ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:voices-out
