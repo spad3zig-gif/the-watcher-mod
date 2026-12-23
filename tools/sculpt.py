@@ -382,7 +382,8 @@ def the_widow_machine():
     for k in(1,-1):
         s.path('body',[(k*.82,.62,1.2),(k*.82,.68,0),(k*.82,.55,-1.2)],[.2,.2,.18],mat='claw',k=.06,sx=.7)
         for i in range(7): z=1.05-.35*i;s.add('body',(k*.95,.3,z),(k*1.0,.3,z),.17,.17,mat='claw',k=.03);s.add('body',(k*1.06,.3,z),(k*1.08,.3,z),.06,.05,mat='bone',op=2)
-        for i in range(15): z=1.3-.19*i;s.add('body',(k*.72,.885,z),(k*1.06,.885,z),.045,.045,mat='dark',op=2);s.add('body',(k*.72,.08,z),(k*1.06,.08,z),.045,.045,mat='dark',op=2)
+        loop=[(1.22+.24*math.sin(a),.33-.25*math.cos(a)) for a in np.linspace(0,math.pi,6)]+[(-1.24-.24*math.sin(a),.33+.25*math.cos(a)) for a in np.linspace(0,math.pi,6)];loop.append(loop[0])
+        for q in(-1,0,1): s.path('body',[(k*(.93+.075*q),y,z) for z,y in loop],[.05]*len(loop),mat='dark',op=2 if q==-1 else 0,k=.03) # the track, all the way round
     s.path('chest',[(0,1.2,.45),(0,1.24,-.2)],[.34,.3],mat='shell',k=.12,sx=1.75)
     s.path('gun',[(0,1.3,-.5),(.03,1.33,-1.3),(.1,1.22,-2.0)],[.1,.07,.06],mat='claw',k=.04);s.add('gun',(.1,1.22,-2.0),(.11,1.2,-2.12),.085,.09,mat='claw',op=2);s.add('gun',(.11,1.2,-2.05),(.12,1.18,-2.2),.045,mat='dark',op=1,k=.01)
     s.path('chest',[(.27*math.sin(q),1.5,.12+.25*math.cos(q)) for q in np.linspace(0,6.28,10)],[.055]*10,mat='claw',k=.02);s.add('chest',(.42,1.56,.42),(.5,1.86,.5),.19,.19,mat='claw',op=2,sz=.2) # the hatch they welded
@@ -465,6 +466,7 @@ def paint(name,pal,X,M,G,AO,c,big,mid,fine,is_,gore):
     vein=np.exp(-(fbm(X+.13*np.stack([mid,big,mid],1)*.3,7,2)/.045)**2)[:,None]; sore=np.clip(fbm(X+5,3.4,4)*2.2-.35,0,1)[:,None]*(1 if gore else .25)
     if name!='daystar': c=np.where(is_('skin'),c*(1-.42*vein*np.array([.55,.9,.6]))*(1-sore*np.array([.12,.52,.5])),c)
     stain=np.clip(fbm(X+11,2.7,5)*2-(.4 if gore else .75),0,1)[:,None]*(1 if gore else .3)
+    if name=='the_understudy': stain=stain*np.clip((X[:,1:2]-1.2)*5,0,1)
     c=np.where(is_('cloth'),c*(1-stain*np.array([.35,.8,.82])),c)
     if name in('pale_witness','the_tenant','the_maw','the_choir','the_stitcher'): c=np.where(is_('bone','skin'),c*(1-.6*stain*np.array([.4,1,1])),c)
     if gore and name not in('daystar','skybound','the_mourner','the_usher','the_understudy','the_quiet'):
