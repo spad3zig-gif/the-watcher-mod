@@ -86,7 +86,7 @@ Heaven heaven() {
 
 vec3 lampLight(float level) {
     level = unit(level);
-    float near2 = pow(level, 5.5) * 1.05 + sq(level) * 0.19 + level * 0.016;
+    float near2 = pow(level, 5.5) * 1.05 + sq(level) * 0.25 + level * 0.024;
     float flicker = 1.0 + 0.035 * sin(frameTimeCounter * 11.0) * sin(frameTimeCounter * 7.3 + 1.7);
     return mix(vec3(1.0, 0.40, 0.14), vec3(1.0, 0.62, 0.33), sq(level)) * near2 * flicker;
 }
@@ -95,7 +95,7 @@ float inHand(float distance) { return max(0.0, float(max(heldBlockLightValue, he
 
 vec3 floorLight() {
     vec3 c = vec3(0.0027, 0.0031, 0.0040) + vec3(0.0060, 0.0080, 0.0100) * nightVision;
-    if (!hasSkylight) c += vec3(0.0075, 0.0070, 0.0062); // rooms with no outside
+    if (!hasSkylight) c += vec3(0.0150, 0.0140, 0.0124); // rooms with no outside
     return c + toLinear(max(fogColor, vec3(0.05))) * ambientLight * 1.1;
 }
 

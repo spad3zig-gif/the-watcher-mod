@@ -28,7 +28,11 @@ void main() {
 #endif
     vec3 n = normalize(normal);
     if (!gl_FrontFacing) n = -n;
+#ifdef LIVING
+    outColor = vec4(pow(c.rgb, vec3(1.72)), 1.0); // dark cloth and burnt metal keep their shape
+#else
     outColor = vec4(toLinear(c.rgb), 1.0);
+#endif
     outLight = vec4(lm, float(kind) / 255.0, open);
     outNormal = vec4(n * 0.5 + 0.5, 1.0);
 }

@@ -28,7 +28,7 @@ public final class ClientLand {
 
 	private static final int N = LandPainter.N, ALL = LandPainter.ALL;
 	public static final Identifier NEAR = DoctorNowhereMod.id("war_land"), FAR = DoctorNowhereMod.id("war_land_small"), NOW = DoctorNowhereMod.id("war_map_now"), BEFORE = DoctorNowhereMod.id("war_map_before");
-	private static byte[] high = new byte[ALL * ALL], kind = new byte[ALL * ALL / 4];
+	private static byte[] high = new byte[ALL * ALL / 4], kind = new byte[ALL * ALL];
 	private static boolean[] have = new boolean[LandPainter.SIDE * LandPainter.SIDE];
 	private static int version, wanted, drawn = -1;
 	private static boolean busy;
@@ -38,8 +38,8 @@ public final class ClientLand {
 	public static boolean ready;
 
 	public static void clear() {
-		high = new byte[ALL * ALL];
-		kind = new byte[ALL * ALL / 4];
+		high = new byte[ALL * ALL / 4];
+		kind = new byte[ALL * ALL];
 		have = new boolean[LandPainter.SIDE * LandPainter.SIDE];
 		version++;
 		wanted++;
@@ -70,9 +70,9 @@ public final class ClientLand {
 		} finally {
 			in.end();
 		}
-		int tx = t % LandPainter.SIDE * N, tz = t / LandPainter.SIDE * N;
-		for (int j = 0; j < N; j++) for (int i = 0, v = 0; i < N; i++) high[(tz + j) * ALL + tx + i] = (byte) (v += d[j * N + i]);
-		for (int j = 0; j < N / 2; j++) System.arraycopy(d, N * N + j * N / 2, kind, (tz / 2 + j) * ALL / 2 + tx / 2, N / 2);
+		int tx = t % LandPainter.SIDE * N, tz = t / LandPainter.SIDE * N, half = N / 2;
+		for (int j = 0; j < half; j++) for (int i = 0, v = 0; i < half; i++) high[(tz / 2 + j) * ALL / 2 + tx / 2 + i] = (byte) (v += d[j * half + i]);
+		for (int j = 0; j < N; j++) System.arraycopy(d, half * half + j * N, kind, (tz + j) * ALL + tx, N);
 		have[t] = true;
 		version++;
 	}

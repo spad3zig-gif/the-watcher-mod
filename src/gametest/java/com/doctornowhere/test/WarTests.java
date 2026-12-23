@@ -399,7 +399,7 @@ public class WarTests implements FabricClientGameTest {
 		shot("map_start_close");
 		context.runOnClient(c -> c.setScreen(null));
 		run("dn war do discover");
-		for (int i = 0; i < 100 && pieces < 250; i++) {
+		for (int i = 0; i < 40 && pieces < 250; i++) {
 			context.waitTicks(100);
 			pieces = context.computeOnClient(c -> com.doctornowhere.client.world.ClientLand.pieces());
 		}

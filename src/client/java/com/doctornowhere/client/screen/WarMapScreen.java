@@ -84,7 +84,6 @@ public class WarMapScreen extends Look {
 		}
 		sheet(g, PAPER, l - 6, t - 6, s + 12, s + 12);
 		g.enableScissor(l, t, l + s, t + s);
-		grid(g, l, t, s);
 		if (ClientLand.ready) {
 			int x0 = sx(ClientLand.x0), z0 = sz(ClientLand.z0), w = sx(ClientLand.x0 + ClientLand.wide) - x0, h = sz(ClientLand.z0 + ClientLand.tall) - z0;
 			layer(g, zoom * MinecraftClient.getInstance().getWindow().getScaleFactor() < 0.3 ? ClientLand.FAR : ClientLand.NEAR, x0, z0, w, h, 1);
@@ -198,15 +197,6 @@ public class WarMapScreen extends Look {
 
 	private static void layer(DrawContext g, Identifier id, int x, int y, int w, int h, float a) {
 		g.drawTexture(RenderPipelines.GUI_TEXTURED, id, x, y, 0F, 0F, w, h, w, h, (int) (255 * MathHelper.clamp(a, 0, 1)) << 24 | 0xFFFFFF);
-	}
-
-	/** Pencil lines a thousand blocks apart, under everything, so land nobody has seen still has a size. */
-	private void grid(DrawContext g, int l, int t, int s) {
-		for (int k = (int) (-half / 1000); k <= half / 1000; k++) {
-			int x = sx(k * 1000), y = sz(k * 1000);
-			if (x >= l && x < l + s) g.fill(x, t, x + 1, t + s, 0x24402C18);
-			if (y >= t && y < t + s) g.fill(l, y, l + s, y + 1, 0x24402C18);
-		}
 	}
 
 	/** Houses for a village, walls and a tower for a city, and more of everything for a big one, under the flag of whoever holds it. */

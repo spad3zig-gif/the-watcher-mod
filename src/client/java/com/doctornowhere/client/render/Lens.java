@@ -330,7 +330,7 @@ public final class Lens {
 	private static boolean asked;
 
 	/** With a shader pack running, the pack does shadows, mist and glow, and this only does the color and the nerves. */
-	private static boolean otherShaders() {
+	public static boolean otherShaders() {
 		if (!asked) {
 			asked = true;
 			if (FabricLoader.getInstance().isModLoaded("iris")) try {

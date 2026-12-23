@@ -170,8 +170,10 @@ public final class ClientWar {
 		looked++;
 		if (mc.getCurrentFps() < 26) slow++;
 		if (looked < 50) return;
-		if (slow > 38 && !DnConfig.get().graphics.preset.equals("low")) {
-			mc.player.sendMessage(net.minecraft.text.Text.literal("This is running slowly. Press J, open Graphics and pick " + (DnConfig.get().graphics.preset.equals("ultra") ? "High" : DnConfig.get().graphics.preset.equals("high") ? "Medium" : "Low") + ".").formatted(net.minecraft.util.Formatting.GOLD), false);
+		boolean pack = com.doctornowhere.client.render.Lens.otherShaders();
+		if (slow > 38 && (pack || !DnConfig.get().graphics.preset.equals("low"))) {
+			mc.player.sendMessage(net.minecraft.text.Text.literal("This is running slowly. " + (pack ? "Turn the shader pack off first: Options, Video Settings, Shader Packs, or the Toggle Shaders key. The mod keeps its own lighter look."
+					: "Press J, open Graphics and pick " + (DnConfig.get().graphics.preset.equals("ultra") ? "High" : DnConfig.get().graphics.preset.equals("high") ? "Medium" : "Low") + ".")).formatted(net.minecraft.util.Formatting.GOLD), false);
 			slow = -1;
 			return;
 		}

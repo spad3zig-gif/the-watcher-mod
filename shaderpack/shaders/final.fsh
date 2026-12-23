@@ -20,7 +20,7 @@ void main() {
     // eyes get used to the light, but only so far
     vec3 sun = normalize(mat3(gbufferModelViewInverse) * sunPosition);
     float bright = smoothstep(-0.05, 0.25, sun.y) * up * (1.0 - 0.35 * rainStrength) * (hasSkylight ? 1.0 : 0.0);
-    c = toScreen(film(c * mix(1.30, 0.66, bright)));
+    c = toScreen(film(c * mix(1.55, 0.50, bright)));
     c += (hash12(gl_FragCoord.xy + fract(frameTimeCounter) * 61.0) - 0.5) / 255.0;
     outColor = vec4(c, 1.0);
 }

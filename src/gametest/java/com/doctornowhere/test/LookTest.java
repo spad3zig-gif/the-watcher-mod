@@ -195,7 +195,8 @@ public class LookTest implements FabricClientGameTest {
 			run("gamemode creative", "dn war do nest", "time set 13000");
 			settle(80);
 			double[] c = ask(p -> new double[]{p.getX(), p.getY(), p.getZ()});
-			look(c[0] + 14, c[1] + 15, c[2] + 14, c[0], c[1] - 1, c[2]);
+			double top = ask(p -> (double) com.doctornowhere.util.Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, (int) c[0] + 12, (int) c[2] + 12));
+			look(c[0] + 12, Math.max(top, c[1]) + 4, c[2] + 12, c[0], c[1], c[2]);
 			settle(60);
 			shots("nest_dusk");
 			WarMap.Site f = go("village", "alder_rangers");

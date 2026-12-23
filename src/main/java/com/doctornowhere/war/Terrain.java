@@ -15,9 +15,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.BitSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -32,7 +34,7 @@ import java.util.zip.Deflater;
  * quiet thread of its own, only for land somebody has seen, so the chunks themselves are never touched.
  */
 public final class Terrain {
-	/** The war is SIDE by SIDE tiles of TILE blocks; each holds N by N heights and half as many kinds of ground each way. */
+	/** The war is SIDE by SIDE tiles of TILE blocks; each holds N by N kinds of ground and half as many heights each way, because heights take long to work out. */
 	public static final int TILE = 640, SIDE = WarMap.HALF * 2 / TILE, N = 64, STEP = TILE / N;
 	/** One square of ground walked over, for remembering where somebody has been. */
 	public static final int WALK = 128, WALKS = WarMap.HALF * 2 / WALK;
@@ -89,23 +91,23 @@ public final class Terrain {
 		BitSet have = sent.computeIfAbsent(p.getUuid(), k -> new BitSet());
 		if (p.age % 100 >= 20 && have.cardinality() > 0 && p.age > 400) return;
 		int n = 0;
+		List<Integer> next = new ArrayList<>();
 		for (int t = 0; t < SIDE * SIDE; t++) {
 			if (have.get(t) || !known(w, map, t)) continue;
 			String d = tiles.get(t);
 			if (d == null) {
-				if (asked.add(t)) {
-					int k = t;
-					worker.execute(() -> draw(k));
-				}
+				if (asked.add(t)) next.add(t);
 				continue;
 			}
-			if (n++ >= 12) return;
+			if (n++ >= 12) break;
 			have.set(t);
 			JsonObject o = new JsonObject();
 			o.addProperty("t", t);
 			o.addProperty("d", d);
 			Net.data(p, "land", o.toString());
 		}
+		next.sort(java.util.Comparator.comparingDouble(t -> Math.hypot(t % SIDE * TILE - WarMap.HALF + TILE / 2.0 - p.getX(), t / SIDE * TILE - WarMap.HALF + TILE / 2.0 - p.getZ())));
+		for (int t : next) worker.execute(() -> draw(t)); // what is close comes first
 	}
 
 	private static boolean known(WarSave.Person w, WarMap map, int t) {
@@ -130,18 +132,19 @@ public final class Terrain {
 			var noise = cm.getNoiseConfig();
 			var sampler = noise.getMultiNoiseSampler();
 			int x0 = t % SIDE * TILE - WarMap.HALF, z0 = t / SIDE * TILE - WarMap.HALF;
-			byte[] out = new byte[N * N + N * N / 4];
-			int[] high = new int[N * N];
+			int half = N / 2, wide = STEP * 2;
+			byte[] out = new byte[N * N + half * half];
+			int[] high = new int[half * half];
 			int low = gen.getSeaLevel() - 33;
-			for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) {
+			for (int j = 0; j < half; j++) for (int i = 0; i < half; i++) {
 				if (closed) return;
-				int h = gen.getHeight(x0 + i * STEP + STEP / 2, z0 + j * STEP + STEP / 2, Heightmap.Type.OCEAN_FLOOR_WG, world, noise);
-				high[j * N + i] = h;
-				out[j * N + i] = (byte) (Math.max(0, Math.min(255, h - low)) - (i == 0 ? 0 : Math.max(0, Math.min(255, high[j * N + i - 1] - low)))); // steps pack better than heights
+				int h = gen.getHeight(x0 + i * wide + STEP, z0 + j * wide + STEP, Heightmap.Type.OCEAN_FLOOR_WG, world, noise);
+				high[j * half + i] = h;
+				out[j * half + i] = (byte) (Math.max(0, Math.min(255, h - low)) - (i == 0 ? 0 : Math.max(0, Math.min(255, high[j * half + i - 1] - low)))); // steps pack better than heights
 			}
-			for (int j = 0; j < N / 2; j++) for (int i = 0; i < N / 2; i++) {
-				int h = Math.max(low + 33, high[j * 2 * N + i * 2]);
-				out[N * N + j * N / 2 + i] = kind(gen.getBiomeSource().getBiome((x0 + i * STEP * 2 + STEP) >> 2, h >> 2, (z0 + j * STEP * 2 + STEP) >> 2, sampler));
+			for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) {
+				int h = Math.max(low + 33, high[j / 2 * half + i / 2]);
+				out[half * half + j * N + i] = kind(gen.getBiomeSource().getBiome((x0 + i * STEP + STEP / 2) >> 2, h >> 2, (z0 + j * STEP + STEP / 2) >> 2, sampler));
 			}
 			Deflater d = new Deflater(Deflater.BEST_COMPRESSION);
 			d.setInput(out);

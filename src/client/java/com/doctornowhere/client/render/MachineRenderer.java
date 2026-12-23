@@ -79,7 +79,7 @@ public final class MachineRenderer {
 			else m.turn("rotor", 0, 0, turn);
 			m.turn("tail", turn * 1.6F, 0, 0);
 			float[] bent = m.bend();
-			int light = s.light, scorched = dead ? 138 : (int) (255 * (1 - s.broken * 0.45F)), grey = 0xFF000000 | scorched << 16 | scorched << 8 | scorched;
+			int light = s.light, scorched = dead ? 158 : (int) (255 * (1 - s.broken * 0.45F)), grey = 0xFF000000 | scorched << 16 | scorched << 8 | scorched;
 			// the side's color, faded by weather
 			int r = mix(s.color >> 16 & 255, scorched), g = mix(s.color >> 8 & 255, scorched), b = mix(s.color & 255, scorched);
 			int paint = 0xFF000000 | r << 16 | g << 8 | b;

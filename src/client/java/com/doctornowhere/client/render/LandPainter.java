@@ -10,7 +10,7 @@ import java.util.List;
  * game, takes numbers and gives back pixels, so it can run on a thread of its own.
  */
 public final class LandPainter {
-	/** Tiles each way, heights each way in a tile, blocks a height, and the shape of the ground that has been walked. */
+	/** Tiles each way, kinds of ground each way in a tile, blocks to one, and the shape of the ground that has been walked. */
 	public static final int SIDE = 16, N = 64, STEP = 10, ALL = SIDE * N, WALKS = 80, WALK = 128, HALF = 5120;
 	/** Heights arrive counted from here, so the sea is always at the same number whatever world it is. */
 	public static final float SEA = 32.5F;
@@ -19,7 +19,8 @@ public final class LandPainter {
 
 	public static final class In {
 		public final boolean[] have = new boolean[SIDE * SIDE];
-		public final byte[] high = new byte[ALL * ALL], kind = new byte[ALL * ALL / 4];
+		/** Heights are half as fine as the kinds of ground. */
+		public final byte[] high = new byte[ALL * ALL / 4], kind = new byte[ALL * ALL];
 		public long[] walked;
 		/** x, z and how far around it the land is known. */
 		public final List<double[]> known = new ArrayList<>();
@@ -141,15 +142,16 @@ public final class LandPainter {
 
 	/** The heights, with land nobody has surveyed filled in from the nearest edge so slopes do not end in a cliff. */
 	private float[] heights() {
-		float[] g = new float[ALL * ALL];
-		for (int j = 0; j < ALL; j++) for (int i = 0; i < ALL; i++) {
+		int half = ALL / 2, m = N / 2;
+		float[] c = new float[half * half];
+		for (int j = 0; j < half; j++) for (int i = 0; i < half; i++) {
 			int a = i, b = j;
-			if (!in.have[j / N * SIDE + i / N]) {
+			if (!in.have[j / m * SIDE + i / m]) {
 				int best = Integer.MAX_VALUE;
 				for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
-					int tx = i / N + dx, tz = j / N + dz;
+					int tx = i / m + dx, tz = j / m + dz;
 					if (tx < 0 || tz < 0 || tx >= SIDE || tz >= SIDE || !in.have[tz * SIDE + tx]) continue;
-					int ni = Math.max(tx * N, Math.min(tx * N + N - 1, i)), nj = Math.max(tz * N, Math.min(tz * N + N - 1, j)), d = Math.abs(ni - i) + Math.abs(nj - j);
+					int ni = Math.max(tx * m, Math.min(tx * m + m - 1, i)), nj = Math.max(tz * m, Math.min(tz * m + m - 1, j)), d = Math.abs(ni - i) + Math.abs(nj - j);
 					if (d < best) {
 						best = d;
 						a = ni;
@@ -157,16 +159,25 @@ public final class LandPainter {
 					}
 				}
 			}
-			g[j * ALL + i] = in.high[b * ALL + a] & 255;
+			c[j * half + i] = in.high[b * half + a] & 255;
+		}
+		float[] g = new float[ALL * ALL];
+		for (int j = 0; j < ALL; j++) for (int i = 0; i < ALL; i++) {
+			int a = Math.max(0, (i - 1) / 2), b = Math.max(0, (j - 1) / 2), a1 = Math.min(half - 1, a + 1), b1 = Math.min(half - 1, b + 1);
+			float u = clamp((i + 0.5F) / 2 - 0.5F - a), v = clamp((j + 0.5F) / 2 - 0.5F - b);
+			float h = (c[b * half + a] * (1 - u) + c[b * half + a1] * u) * (1 - v) + (c[b1 * half + a] * (1 - u) + c[b1 * half + a1] * u) * v;
+			int k = in.kind[j * ALL + i];
+			if ((k == 18 || k == 19) && h > SEA - 2.5F && h < SEA + 12 && in.have[j / N * SIDE + i / N]) h = SEA - 2.5F; // a river runs here even if no height fell on it
+			g[j * ALL + i] = h;
 		}
 		return g;
 	}
 
 	/** What grows where, with the water's own kinds replaced by the nearest bank. */
 	private byte[] ground() {
-		int n = ALL / 2;
+		int n = ALL;
 		byte[] k = in.kind.clone();
-		for (int pass = 0; pass < 6; pass++) {
+		for (int pass = 0; pass < 9; pass++) {
 			byte[] was = k.clone();
 			for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
 				byte v = was[j * n + i];
@@ -203,6 +214,12 @@ public final class LandPainter {
 				if (d < t[2]) v = Math.max(v, (float) Math.min(1, (t[2] - d) / 90));
 			}
 			m[j * n + i] = v;
+		}
+		int q = N / 4; // land that is known but not surveyed yet ends softly, not along a ruler
+		float[] sure = m.clone();
+		for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) if (sure[j * n + i] > 0) for (int d = 1; d <= 3; d++) for (int e = 0; e < 8; e++) {
+			int a = i + (e < 3 ? -d : e < 5 ? 0 : d), b = j + (e == 0 || e == 3 || e == 5 ? -d : e == 1 || e == 6 ? 0 : d);
+			if (a >= 0 && b >= 0 && a < n && b < n && !in.have[b / q * SIDE + a / q]) m[j * n + i] = Math.min(m[j * n + i], (d - 1) / 3F + 0.1F);
 		}
 		for (int pass = 0; pass < 2; pass++) {
 			float[] o = m.clone();
@@ -245,7 +262,7 @@ public final class LandPainter {
 	}
 
 	private void wash(byte[] kinds) {
-		int n = ALL / 2;
+		int n = ALL;
 		float step = (float) s;
 		for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) {
 			int p = j * w + i;
@@ -260,7 +277,7 @@ public final class LandPainter {
 			}
 			// blend the four nearest kinds of ground, with the border between them wandering
 			double jx = (noise(x / 26, z / 26, 5) - 0.5) * 46 + (noise(x / 9, z / 9, 7) - 0.5) * 16, jz = (noise(x / 26, z / 26, 6) - 0.5) * 46 + (noise(x / 9, z / 9, 8) - 0.5) * 16;
-			double u = (x + jx + HALF) / (STEP * 2) - 0.5, t = (z + jz + HALF) / (STEP * 2) - 0.5;
+			double u = (x + jx + HALF) / STEP - 0.5, t = (z + jz + HALF) / STEP - 0.5;
 			int a = (int) Math.floor(u), b = (int) Math.floor(t);
 			float fu = (float) (u - a), ft = (float) (t - b);
 			int c = mix(mix(paint(kinds, n, a, b), paint(kinds, n, a + 1, b), fu), mix(paint(kinds, n, a, b + 1), paint(kinds, n, a + 1, b + 1), fu), ft);
@@ -375,7 +392,7 @@ public final class LandPainter {
 	/** Trees, dunes, reeds and peaks, from the far side of the sheet to the near one. */
 	private void things(float[] g, byte[] kinds) {
 		List<Thing> all = new ArrayList<>();
-		int cell = 9, n = ALL / 2;
+		int cell = 9, n = ALL;
 		boolean[] taken = new boolean[ALL * ALL];
 		// peaks stand where nothing around them is higher
 		int gx0 = (int) ((x0 + HALF) / STEP), gz0 = (int) ((z0 + HALF) / STEP), gx1 = gx0 + (int) (w * s / STEP), gz1 = gz0 + (int) (h * s / STEP);
@@ -396,7 +413,7 @@ public final class LandPainter {
 			double x = i * STEP + STEP / 2.0 - HALF, z = j * STEP + STEP / 2.0 - HALF;
 			if (busy(x, z, 40)) continue;
 			double size = Math.min(150, 46 + (v - SEA) * 0.62);
-			int ground = kinds[(j / 2) * n + i / 2];
+			int ground = kinds[j * n + i];
 			all.add(new Thing(x, z + size * 0.35, size, ground == 9 || ground == 11 || ground == 10 ? 101 : v - SEA > 82 || ground == 5 || ground == 6 || ground == 13 || ground == 19 ? 102 : 100, hash(i, j, 21)));
 			for (int b = -4; b <= 4; b++) for (int a = -5; a <= 5; a++) taken[Math.max(0, Math.min(ALL - 1, j + b)) * ALL + Math.max(0, Math.min(ALL - 1, i + a))] = true;
 		}
@@ -406,7 +423,7 @@ public final class LandPainter {
 			double x = (i + 0.15 + 0.7 * hash(i, j, 32) + (j & 1) * 0.5) * gap, z = (j + 0.2 + 0.6 * hash(i, j, 33)) * gap;
 			int a = (int) ((x + HALF) / STEP), b = (int) ((z + HALF) / STEP);
 			if (a < 1 || b < 1 || a >= ALL - 1 || b >= ALL - 1 || g[b * ALL + a] < SEA + 0.6F || taken[b * ALL + a]) continue;
-			int k = kinds[(b / 2) * n + a / 2];
+			int k = kinds[b * n + a];
 			float chance = switch (k) {
 				case 1, 3, 4, 5, 7, 16, 20 -> 0.86F;
 				case 2 -> 1F;
