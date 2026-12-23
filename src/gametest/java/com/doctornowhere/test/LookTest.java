@@ -69,9 +69,17 @@ public class LookTest implements FabricClientGameTest {
 
 	/** With Iris there, use the pack that belongs to the mod. */
 	private void shaderPack() {
-		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris") || "none".equals(System.getenv("WATCHER_PACK"))) return;
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris") || System.getenv("WATCHER_PACK_DIR") == null) return;
 		context.runOnClient(c -> {
 			try {
+				java.nio.file.Path from = java.nio.file.Path.of(System.getenv("WATCHER_PACK_DIR")), to = java.nio.file.Path.of("shaderpacks/TheWatcher");
+				try (var all = java.nio.file.Files.walk(from)) {
+					for (java.nio.file.Path f : all.toList()) {
+						java.nio.file.Path t = to.resolve(from.relativize(f).toString());
+						if (java.nio.file.Files.isDirectory(f)) java.nio.file.Files.createDirectories(t);
+						else java.nio.file.Files.copy(f, t, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+					}
+				}
 				Class<?> k = Class.forName("net.irisshaders.iris.Iris");
 				Object config = k.getMethod("getIrisConfig").invoke(null);
 				System.out.println("[look] shader pack before: " + k.getMethod("getCurrentPackName").invoke(null) + ", folder " + java.util.Arrays.toString(new java.io.File("shaderpacks").list()));
@@ -80,7 +88,7 @@ public class LookTest implements FabricClientGameTest {
 				config.getClass().getMethod("save").invoke(config);
 				k.getMethod("reload").invoke(null);
 				System.out.println("[look] shader pack now: " + k.getMethod("getCurrentPackName").invoke(null));
-			} catch (ReflectiveOperationException e) {
+			} catch (ReflectiveOperationException | java.io.IOException e) {
 				throw new AssertionError("the shader pack", e);
 			}
 		});
