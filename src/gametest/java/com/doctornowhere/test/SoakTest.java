@@ -81,12 +81,20 @@ public class SoakTest implements FabricClientGameTest {
 					if (!go || War.get() == null) return;
 					WarMap map = War.get().map;
 					WarMap.Site t = map.sites.get(r.nextInt(map.sites.size()));
+					for (int i = 0; i < 200 && Math.hypot(t.x(), t.z()) > 2200; i++) t = map.sites.get(r.nextInt(map.sites.size()));
 					double a = r.nextDouble() * Math.PI * 2, d = r.nextInt(3) == 0 ? 150 + r.nextInt(120) : r.nextInt(t.size().radius);
 					int x = (int) (t.x() + Math.cos(a) * d), z = (int) (t.z() + Math.sin(a) * d);
 					War.get().world.getChunk(x >> 4, z >> 4);
 					int y = War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-					boolean away = p.getEntityWorld() != War.get().world;
-					if (away && r.nextInt(3) != 0) return; // stay a while wherever it has been taken
+					if (com.doctornowhere.dream.DreamWorld.isIn(p)) { // stays a while wherever it has been taken, then finds the way out
+						if (r.nextInt(2) == 0) com.doctornowhere.dream.DreamWorld.wake(p, "You are awake.");
+						return;
+					}
+					if (com.doctornowhere.survival.Cult.isIn(p)) {
+						if (com.doctornowhere.survival.Cult.held(p) && r.nextInt(3) == 0) com.doctornowhere.survival.Cult.pit(p, "They have come for you.");
+						return;
+					}
+					if (p.getEntityWorld() != War.get().world) return;
 					p.teleportTo(new net.minecraft.world.TeleportTarget(War.get().world, new Vec3d(x + 0.5, y + 0.2, z + 0.5), Vec3d.ZERO, r.nextInt(360), 0, net.minecraft.world.TeleportTarget.NO_OP));
 				});
 				// walk about, shoot now and then, talk to whoever is there
