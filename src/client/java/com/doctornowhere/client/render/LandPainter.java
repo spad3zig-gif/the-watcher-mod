@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Draws the war map's ground the way an army surveyor would have: washed colors for what grows there, light from the north
- * west on the hills, contour lines, inked coasts, and small drawings of trees, dunes and peaks. Knows nothing about the
+ * west on the hills, inked coasts, and small drawings of trees, dunes and peaks. Knows nothing about the
  * game, takes numbers and gives back pixels, so it can run on a thread of its own.
  */
 public final class LandPainter {
@@ -258,12 +258,6 @@ public final class LandPainter {
 			float shade = 0.62F + 0.52F * clamp(light);
 			c = lit(c, shade * (0.93F + 0.05F * grain));
 			if (light < 0.3F) c = mix(c, 0x3A3436, (0.3F - light) * 0.55F);
-			// contour lines, every sixteenth block and a heavier one every eightieth
-			int here = (int) Math.floor(up / 16);
-			if (here > 0 && (Math.floor((r - SEA) / 16) != here || Math.floor((q - SEA) / 16) != here)) {
-				int top = Math.max(here, (int) Math.max(Math.floor((r - SEA) / 16), Math.floor((q - SEA) / 16)));
-				c = mix(c, 0x4A3322, top % 5 == 0 ? 0.55F : 0.26F);
-			}
 			px[p] = c;
 		}
 	}
@@ -310,7 +304,7 @@ public final class LandPainter {
 	private void road(int[] r) {
 		double wide = Math.max(3.2, 9 / s), in = Math.max(1.7, 5 / s);
 		for (int pass = 0; pass < 2; pass++) for (int k = 0; k + 3 < r.length; k += 2) {
-			line((r[k] - x0) / s, (r[k + 1] - z0) / s, (r[k + 2] - x0) / s, (r[k + 3] - z0) / s, pass == 0 ? wide : in, pass == 0 ? 0x3E2E20 : 0xC4AE82, pass == 0 ? 0.75F : 0.95F);
+			line((r[k] - x0) / s, (r[k + 1] - z0) / s, (r[k + 2] - x0) / s, (r[k + 3] - z0) / s, pass == 0 ? wide : in, pass == 0 ? 0x3A2A1C : 0x94744A, pass == 0 ? 0.7F : 0.95F);
 		}
 	}
 
@@ -563,41 +557,46 @@ public final class LandPainter {
 	}
 
 	/**
-	 * Whose land it is: a thin wash in each side's color that gets strong toward the border, and ink where two of them meet.
+	 * Whose land it is: one flat, light wash in each side's color, and one clean line where two of them meet. Every town pulls
+	 * on the land around it, and the pull of a side's towns adds up, so borders come out as calm curves instead of corners.
 	 * @param step blocks to a pixel
-	 * @param who the owner at each town; below zero is nobody
+	 * @param who the owner at each town; -1 is nobody and -2 is nobody any more
 	 */
-	public static int[] sides(int w, int h, double x0, double z0, double step, double[] x, double[] z, int[] who, int[] colors) {
+	public static int[] sides(Out land, int w, int h, double x0, double z0, double step, double[] x, double[] z, int[] who, int[] colors) {
 		int[] out = new int[w * h];
-		int part = 32;
+		int part = 32, all = colors.length + 2;
 		int[] near = new int[x.length];
-		double reach = 1500 + part * step;
+		double soft = 110, reach = 1300 + part * step;
+		double[] pull = new double[all];
 		for (int pj = 0; pj < h; pj += part) for (int pi = 0; pi < w; pi += part) {
 			int n = 0;
 			double mx = x0 + (pi + part / 2.0) * step, mz = z0 + (pj + part / 2.0) * step;
 			for (int k = 0; k < x.length; k++) if (Math.abs(x[k] - mx) < reach && Math.abs(z[k] - mz) < reach) near[n++] = k;
 			if (n == 0) continue;
 			for (int j = pj; j < Math.min(h, pj + part); j++) for (int i = pi; i < Math.min(w, pi + part); i++) {
-				double wx = x0 + (i + 0.5) * step, wz = z0 + (j + 0.5) * step;
-				double ax = wx + 80 * Math.sin(wz * 0.006) + 34 * Math.sin(wz * 0.019 + 2) + (noise(wx / 40, wz / 40, 61) - 0.5F) * 34, az = wz + 80 * Math.sin(wx * 0.0055 + 1) + 34 * Math.sin(wx * 0.021) + (noise(wx / 40, wz / 40, 62) - 0.5F) * 34;
-				double best = Double.MAX_VALUE, other = Double.MAX_VALUE;
-				int b = -1;
+				double wx = x0 + (i + 0.5) * step, wz = z0 + (j + 0.5) * step, close = Double.MAX_VALUE;
+				Arrays.fill(pull, 0);
 				for (int m = 0; m < n; m++) {
 					int k = near[m];
-					double d = (ax - x[k]) * (ax - x[k]) + (az - z[k]) * (az - z[k]);
-					if (d < best) {
-						if (b >= 0 && who[k] != who[b]) other = best;
-						best = d;
-						b = k;
-					} else if (d < other && who[k] != who[b]) other = d;
+					double d = Math.sqrt((wx - x[k]) * (wx - x[k]) + (wz - z[k]) * (wz - z[k]));
+					close = Math.min(close, d);
+					if (who[k] + 2 < all) pull[who[k] + 2] += Math.exp(-d / soft);
 				}
-				double d1 = Math.sqrt(best), gap = other == Double.MAX_VALUE ? 1e6 : (Math.sqrt(other) - d1) / 2;
-				float fade = clamp((float) (1.2 - d1 / 640));
-				int o = who[b];
-				if (fade <= 0 || o == -1 && gap > 10) continue;
-				int c = o == -2 ? 0x120C0C : o < 0 || o >= colors.length ? 0x2A2A2A : colors[o];
-				float wash = o == -1 ? 0 : (float) ((o == -2 ? 105 : 46) + 135 * Math.exp(-gap / 34)), line = clamp((float) ((Math.max(5, step * 1.3) - gap) / Math.max(2.5, step) + 0.5));
-				out[j * w + i] = (int) ((wash + (228 - wash) * line) * fade) << 24 | mix(c, lit(c, 0.3F), line);
+				int first = -1, second = -1;
+				for (int k = 0; k < all; k++) if (pull[k] > 0) {
+					if (first < 0 || pull[k] > pull[first]) {
+						second = first;
+						first = k;
+					} else if (second < 0 || pull[k] > pull[second]) second = k;
+				}
+				float fade = clamp((float) ((700 - close) / 160));
+				if (first < 0 || fade <= 0) continue;
+				double gap = second < 0 ? 1e6 : soft * Math.log(pull[first] / pull[second]) / 2;
+				float line = clamp((float) ((Math.max(4, step) - gap) / step + 0.5));
+				int o = first - 2, c = o == -2 ? 0x120C0C : o < 0 ? 0x4A4034 : colors[o];
+				float wash = o == -1 ? 0 : o == -2 ? 110 : 56, a = wash + (215 - wash) * line;
+				a *= (land.pixels[Math.min(land.h - 1, (int) ((wz - land.z0) / land.scale)) * land.w + Math.min(land.w - 1, (int) ((wx - land.x0) / land.scale))] >>> 24) / 255F; // only as far as the drawing goes
+				if (a > 0) out[j * w + i] = (int) (a * fade) << 24 | mix(c, 0x2A211A, line * 0.75F);
 			}
 		}
 		return out;

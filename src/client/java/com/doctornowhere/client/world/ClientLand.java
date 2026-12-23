@@ -121,7 +121,7 @@ public final class ClientLand {
 			if (o == null) return null;
 			double step = Math.max(4, Math.max(o.w, o.h) * o.scale / 1024);
 			int w = (int) Math.ceil(o.w * o.scale / step), h = (int) Math.ceil(o.h * o.scale / step);
-			return new Object[]{o, image(o.pixels, o.w, o.h), image(o.small, o.w / 4, o.h / 4), image(LandPainter.sides(w, h, o.x0, o.z0, step, x, z, who, colors), w, h), image(LandPainter.sides(w, h, o.x0, o.z0, step, x, z, was, colors), w, h)};
+			return new Object[]{o, image(o.pixels, o.w, o.h), image(o.small, o.w / 4, o.h / 4), image(LandPainter.sides(o, w, h, o.x0, o.z0, step, x, z, who, colors), w, h), image(LandPainter.sides(o, w, h, o.x0, o.z0, step, x, z, was, colors), w, h)};
 		}).whenComplete((r, e) -> MinecraftClient.getInstance().execute(() -> {
 			busy = false;
 			drawn = key;
