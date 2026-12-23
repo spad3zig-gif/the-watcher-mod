@@ -123,7 +123,7 @@ public final class RelationsMenu extends GenericContainerScreenHandler {
 		int n = Relations.standing(p, f);
 		String now = Relations.now(p, f);
 		List<Text> l = new ArrayList<>(List.of(text(now, now.startsWith("Hostile") || now.startsWith("Enemy") || now.startsWith("Hunting") ? 0xFF6A5A : now.startsWith("Neutral") ? 0xD8D0C0 : 0x8FE07A), gray("Points: " + n + " (from -100 to 100)")));
-		ItemStack s = icon(f.style.cloth().asItem(), text(War.title(f), RelationsCommand.readable(War.color(f))), l.toArray(Text[]::new));
+		ItemStack s = icon(look(f), text(War.title(f), RelationsCommand.readable(War.color(f))), l.toArray(Text[]::new));
 		if (Relations.member(p, f)) s.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
 		return s;
 	}
@@ -159,6 +159,27 @@ public final class RelationsMenu extends GenericContainerScreenHandler {
 			told(p, f);
 		} : null);
 		put(45, icon(Items.ARROW, text("Back", 0xFFFFFF), gray("Every faction")), () -> faction = null);
+	}
+
+	/** Close to their color on the war map, and no two alike. */
+	private static Item look(Faction f) {
+		return switch (f) {
+			case COLLECTORS -> Items.RED_WOOL;
+			case FORSAKEN -> Items.PURPLE_WOOL;
+			case FREE_CAMPS -> Items.LIME_WOOL;
+			case NINTH_DIVISION -> Items.GREEN_TERRACOTTA;
+			case LANTERN_GUARD -> Items.YELLOW_WOOL;
+			case SALT_REPUBLIC -> Items.CYAN_WOOL;
+			case HOLLOW_CROWN -> Items.CRIMSON_PLANKS;
+			case VESPER_INSTITUTE -> Items.WHITE_WOOL;
+			case IRONMOUTH_UNION -> Items.ORANGE_WOOL;
+			case DROWNED_FLEET -> Items.BLUE_WOOL;
+			case PALE_ROAD -> Items.BIRCH_PLANKS;
+			case HEARTHLESS -> Items.BROWN_WOOL;
+			case BLACK_ORCHARD -> Items.MOSS_BLOCK;
+			case ALDER_RANGERS -> Items.GREEN_WOOL;
+			case GLASS_EYE -> Items.LIGHT_GRAY_WOOL;
+		};
 	}
 
 	private static Item look(Relations.Level l) {

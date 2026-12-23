@@ -196,9 +196,8 @@ public class RelationsTests implements FabricClientGameTest {
 			click(20, SlotActionType.PICKUP, 0);
 			check(!shot(Faction.COLLECTORS, false), "the ally button");
 			context.runOnClient(c -> {
-				double sx = c.getWindow().getWidth() / 2.0 - 30, sy = c.getWindow().getHeight() / 2.0 - 100;
-				org.lwjgl.glfw.GLFW.glfwSetCursorPos(c.getWindow().getHandle(), sx, sy);
 			});
+			context.getInput().setCursorPos(400, 70);
 			context.waitTicks(5);
 			context.takeScreenshot("rel_one_ally");
 			click(24, SlotActionType.PICKUP, 0);
