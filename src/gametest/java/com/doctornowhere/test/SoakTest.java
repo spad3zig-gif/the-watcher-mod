@@ -39,8 +39,9 @@ public class SoakTest implements FabricClientGameTest {
 			for (int i = 0; i < 60 && !context.computeOnClient(c -> c.currentScreen instanceof PresetScreen); i++) context.waitTicks(5);
 			context.takeScreenshot("soak_first");
 			if (!context.computeOnClient(c -> c.currentScreen instanceof PresetScreen)) throw new AssertionError("it should ask how it should look first");
+			context.waitTicks(120); // nobody reads that fast
 			context.runOnClient(c -> c.currentScreen.close());
-			context.waitTicks(5);
+			context.waitTicks(2);
 			if (!context.computeOnClient(c -> c.currentScreen instanceof LobbyScreen)) throw new AssertionError("and then who is coming");
 			context.clickScreenButton("Start now");
 			context.waitTicks(700);
