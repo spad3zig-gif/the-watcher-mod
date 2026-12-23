@@ -37,6 +37,15 @@ public final class Dawn {
 			for (long l : w.walked) b.putLong(l);
 			o.addProperty("walked", java.util.Base64.getEncoder().encodeToString(b.array()));
 		}
+		JsonArray ruins = new JsonArray();
+		for (String k : w.scenes) if (k.startsWith("ruin ")) {
+			String[] q = k.split(" ");
+			JsonArray a = new JsonArray();
+			a.add(Integer.parseInt(q[1]));
+			a.add(Integer.parseInt(q[2]));
+			ruins.add(a);
+		}
+		o.add("ruins", ruins);
 		JsonArray sides = new JsonArray();
 		for (Faction f : Faction.ALL) {
 			JsonObject s = new JsonObject();

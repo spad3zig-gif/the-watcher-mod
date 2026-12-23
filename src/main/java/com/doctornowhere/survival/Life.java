@@ -65,7 +65,7 @@ public final class Life {
 		return n;
 	}
 
-	private static boolean pay(ServerPlayerEntity p, Item i, int n) {
+	public static boolean pay(ServerPlayerEntity p, Item i, int n) {
 		if (p.isCreative()) return true;
 		if (count(p, i) < n) return false;
 		for (int k = 0; k < p.getInventory().size() && n > 0; k++) {
@@ -595,6 +595,8 @@ public final class Life {
 			w.markAngle += (r.nextDouble() - 0.5) * 0.2;
 			if (w.markDistance <= 0 && w.scenes.add("arrived")) Roads.later(400, () -> arrived(p));
 			if (!war.isInside(p)) Cult.marksAtHome(p, war);
+			var homes = com.doctornowhere.event.HorrorDirector.get().data(p).homes;
+			if (!homes.isEmpty() && r.nextInt(3) == 0 && !war.truce()) com.doctornowhere.war.Tracks.circled(war.world, new net.minecraft.util.math.Vec3d(homes.get(0).x, homes.get(0).y, homes.get(0).z), 9 + r.nextInt(4)); // it does not come in. Not tonight
 			if (war.day() == war.save.truceDay) Roads.later(200, () -> Scenes.bells(p));
 		}
 	}

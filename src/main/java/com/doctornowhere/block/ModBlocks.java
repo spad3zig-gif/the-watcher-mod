@@ -45,6 +45,7 @@ public final class ModBlocks {
 	public static final Block GUN_NEST = register("gun_nest", WarBlocks.GunNest::new, hard(4F, BlockSoundGroup.METAL).nonOpaque());
 	public static final Block CULT_DOOR = register("cult_door", WarBlocks.CultDoor::new, hard(-1F, BlockSoundGroup.STONE).noCollision().luminance(s -> 5));
 	public static final Block PAYPHONE = register("payphone", WarBlocks.Payphone::new, hard(3F, BlockSoundGroup.METAL).nonOpaque().luminance(s -> 6));
+	public static final Block OLD_RADIO = register("old_radio", WarBlocks.Radio::new, hard(1.5F, BlockSoundGroup.WOOD).nonOpaque().luminance(s -> s.get(net.minecraft.state.property.Properties.LIT) ? 4 : 0));
 	public static final Block BARBED_WIRE = register("barbed_wire", WarBlocks.Wire::new, hard(2F, BlockSoundGroup.CHAIN).noCollision().nonOpaque());
 	public static final Block LANDMINE = register("landmine", WarBlocks.Mine::new, hard(1F, BlockSoundGroup.METAL).noCollision().nonOpaque());
 	public static final Block BEAR_TRAP = register("bear_trap", WarBlocks.Trap::new, hard(1F, BlockSoundGroup.METAL).noCollision().nonOpaque());
@@ -62,7 +63,7 @@ public final class ModBlocks {
 
 	/** Those of them that can be carried. */
 	public static void registerItems(java.util.List<net.minecraft.item.Item> all) {
-		for (Block b : new Block[]{SANDBAGS, BARBED_WIRE, LANDMINE, BEAR_TRAP, GENERATOR, FLOODLIGHT, ALARM_BELL, BOARDS, GUN_NEST, PAYPHONE, TOWN_BOARD, NEST_FLESH}) {
+		for (Block b : new Block[]{SANDBAGS, BARBED_WIRE, LANDMINE, BEAR_TRAP, GENERATOR, FLOODLIGHT, ALARM_BELL, BOARDS, GUN_NEST, PAYPHONE, OLD_RADIO, TOWN_BOARD, NEST_FLESH}) {
 			RegistryKey<net.minecraft.item.Item> key = RegistryKey.of(RegistryKeys.ITEM, Registries.BLOCK.getId(b));
 			all.add(Registry.register(Registries.ITEM, key, new net.minecraft.item.BlockItem(b, new net.minecraft.item.Item.Settings().registryKey(key).useBlockPrefixedTranslationKey())));
 		}

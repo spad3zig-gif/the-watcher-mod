@@ -51,6 +51,11 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.BLOOD, ModBlocks.BLOOD_WALL, ModBlocks.REMAINS, ModBlocks.HANGING, ModBlocks.PRINT, ModBlocks.RIFT);
 		HudElementRegistry.addLast(DoctorNowhereMod.id("overlay"), (context, counter) -> com.doctornowhere.util.Guard.run("the overlay", () -> ScreenEffects.render(context)));
 		ClientPlayNetworking.registerGlobalReceiver(Net.EffectPayload.ID, (payload, context) -> context.client().execute(() -> ScreenEffects.start(payload.effect(), payload.ticks())));
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_ENTITIES.register(com.doctornowhere.client.world.Marks::draw);
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			com.doctornowhere.client.world.Echo.tick(mc);
+			com.doctornowhere.client.world.Marks.tick(mc);
+		});
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(Net.DataPayload.ID, (payload, context) -> context.client().execute(() -> com.doctornowhere.util.Guard.run("a message from the war", () -> com.doctornowhere.client.world.ClientWar.data(payload.kind(), payload.json()))));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
@@ -80,6 +85,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 	private static void play(Net.SoundPayload s) {
 		Identifier id = s.sound().indexOf(':') >= 0 ? Identifier.tryParse(s.sound()) : DoctorNowhereMod.id(s.sound());
 		if (id == null) return;
+		if (s.sound().indexOf(':') < 0 && com.doctornowhere.client.world.Echo.heard(s.sound(), s.x(), s.y(), s.z(), s.volume(), s.pitch())) return;
 		float volume = s.volume() * (DnConfig.get().accessibility.reduceDisturbingAudio ? 0.35F : 1F);
 		MinecraftClient.getInstance().getSoundManager().play(new PositionedSoundInstance(SoundEvent.of(id), SoundCategory.HOSTILE, volume, s.pitch(), Random.create(), s.x(), s.y(), s.z()));
 	}

@@ -95,6 +95,7 @@ public final class Roads {
 			if (war.truce()) continue;
 			Vec3d at = ahead(war, p, 38, 62);
 			if (at != null) meet(war, p, at, r.nextInt(100));
+			else if (DnConfig.get().war.tracks && r.nextInt(3) == 0) Tracks.find(war, p, r.nextInt(100));
 			else if (r.nextInt(5) == 0) {
 				Vec3d side = Mc.around(p, r.nextInt(120) - 60, 40);
 				int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) side.x, (int) side.z);

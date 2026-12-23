@@ -71,6 +71,8 @@ public class VehicleEntity extends Entity {
 	public Vec3d orders;
 	public int site = -1;
 	public boolean attacker;
+	/** On its way somewhere with people in the back, and not to be driven by them. */
+	public boolean convoy;
 	private int reload, burst, bombs = 6, fuel = 1200, stuck;
 	private double circle, steer;
 	private LivingEntity target;
@@ -164,14 +166,14 @@ public class VehicleEntity extends Entity {
 
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
-		return getPassengerList().size() < (kind() == Kind.TRUCK ? 4 : kind() == Kind.TRAIN ? 6 : 1);
+		return getPassengerList().size() < (kind() == Kind.TRUCK ? convoy ? 6 : 4 : kind() == Kind.TRAIN ? 6 : 1);
 	}
 
 	@Override
 	protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scale) {
 		int i = Math.max(0, getPassengerList().indexOf(passenger));
 		Vec3d seat = switch (kind()) {
-			case TRUCK -> new Vec3d(i % 2 == 0 ? 0.45 : -0.45, i < 2 ? 0.55 : 0.75, i < 2 ? 0.55 : -1.1);
+			case TRUCK -> new Vec3d(i % 2 == 0 ? 0.45 : -0.45, i < 2 ? 0.55 : 0.75, i < 2 ? 0.55 : -1.1 - (i / 2 - 1) * 0.75);
 			case TRAIN -> new Vec3d(i % 2 == 0 ? 0.6 : -0.6, 0.4, -2 + i);
 			case GUN_NEST, ANTI_AIR -> new Vec3d(0, 0.1, -0.9);
 			default -> new Vec3d(0, 0.1, -0.8);
@@ -193,7 +195,7 @@ public class VehicleEntity extends Entity {
 			p.sendMessage(Text.literal("Fuel: " + fuel / 24 + "%"), true);
 			return ActionResult.SUCCESS;
 		}
-		if (kind() == Kind.TRUCK && p.isSneaking() && getPassengerList().isEmpty()) {
+		if (kind() == Kind.TRUCK && !convoy && p.isSneaking() && getPassengerList().isEmpty()) {
 			ItemStack key = new ItemStack(ModItems.TRUCK_KEY);
 			com.doctornowhere.item.Attach.put(key, "fuel", fuel);
 			if (!p.giveItemStack(key)) p.dropItem(key, false);
@@ -203,7 +205,7 @@ public class VehicleEntity extends Entity {
 		if (seats() && canAddPassenger(p) && !p.isSneaking()) {
 			p.startRiding(this);
 			p.sendMessage(Text.literal(switch (kind()) {
-				case TRUCK -> "Drive with your movement keys. Fuel: " + fuel / 24 + "%";
+				case TRUCK -> convoy ? "You are in the back. Crouch to jump off." : "Drive with your movement keys. Fuel: " + fuel / 24 + "%";
 				case TRAIN -> "The doors close behind you.";
 				default -> "Hold jump to fire. Crouch to let go.";
 			}), true);
@@ -248,7 +250,12 @@ public class VehicleEntity extends Entity {
 			case HELICOPTER -> helicopter(w);
 			case PLANE -> plane(w);
 			case WARSHIP -> ship(w);
-			case TRUCK -> truck();
+			case TRUCK -> {
+				if (convoy) {
+					if (com.doctornowhere.war.Convoys.ride(this) == null && age > 20 * 60) discard();
+				} else if (getCommandTags().contains("dn_convoy")) discard(); // left over from before the world was closed
+				else truck();
+			}
 			case GUN_NEST, MORTAR, ANTI_AIR -> manned(w);
 			case TRAIN -> War.trainTick(this);
 			default -> settle();

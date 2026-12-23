@@ -46,6 +46,9 @@ public final class DoctorNowhereMod implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			com.doctornowhere.war.War.stop();
 			com.doctornowhere.war.Roads.clear();
+			com.doctornowhere.war.Convoys.clear();
+			com.doctornowhere.war.Tracks.clear();
+			com.doctornowhere.war.Ruins.clear();
 			com.doctornowhere.war.Nests.clear();
 			com.doctornowhere.war.Wilds.clear();
 			com.doctornowhere.survival.Survival.clear();
@@ -63,6 +66,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> com.doctornowhere.util.Guard.run("the opening", () -> com.doctornowhere.survival.Opening.joined(handler.player))));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (com.doctornowhere.war.War.get() != null) com.doctornowhere.war.War.get().land.forget(handler.player.getUuid());
+			com.doctornowhere.war.Tracks.forget(handler.player.getUuid());
 			com.doctornowhere.survival.Opening.left(handler.player);
 			com.doctornowhere.survival.Survival.forget(handler.player);
 		});

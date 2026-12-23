@@ -81,6 +81,41 @@ public final class WarBlocks {
 		}
 	}
 
+	/** Still on, though nobody has changed the battery. */
+	public static class Radio extends Used {
+		private static final VoxelShape WIDE = createCuboidShape(2, 0, 4, 14, 10, 12), DEEP = createCuboidShape(4, 0, 2, 12, 10, 14);
+
+		public Radio(Settings s) {
+			super(s);
+			setDefaultState(getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.NORTH).with(Properties.LIT, false));
+		}
+
+		@Override
+		protected void appendProperties(StateManager.Builder<Block, BlockState> b) {
+			b.add(Properties.HORIZONTAL_FACING, Properties.LIT);
+		}
+
+		@Override
+		public BlockState getPlacementState(ItemPlacementContext c) {
+			return getDefaultState().with(Properties.HORIZONTAL_FACING, c.getHorizontalPlayerFacing().getOpposite());
+		}
+
+		@Override
+		protected VoxelShape getOutlineShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) {
+			return s.get(Properties.HORIZONTAL_FACING).getAxis() == Direction.Axis.Z ? WIDE : DEEP;
+		}
+
+		@Override
+		void used(BlockState state, ServerWorld w, BlockPos pos, ServerPlayerEntity p) {
+			boolean on = !state.get(Properties.LIT);
+			w.setBlockState(pos, state.with(Properties.LIT, on));
+			w.playSound(null, pos, net.minecraft.sound.SoundEvents.BLOCK_LEVER_CLICK, net.minecraft.sound.SoundCategory.BLOCKS, 0.6F, on ? 1.2F : 0.8F);
+			if (!on && p.getRandom().nextInt(4) == 0) com.doctornowhere.war.Roads.later(20 * (6 + p.getRandom().nextInt(8)), () -> { // it does not care for that
+				if (w.getBlockState(pos).isOf(this) && !w.getBlockState(pos).get(Properties.LIT)) w.setBlockState(pos, w.getBlockState(pos).with(Properties.LIT, true));
+			});
+		}
+	}
+
 	public static class GunNest extends Used {
 		private static final VoxelShape SHAPE = createCuboidShape(2, 0, 2, 14, 12, 14);
 
