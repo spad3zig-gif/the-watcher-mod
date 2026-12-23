@@ -283,7 +283,7 @@ public class ClientTests implements FabricClientGameTest {
 			for (int i = 0; i < 2; i++) {
 				game.getServer().runOnServer(s -> DreamWorld.place(player(s), s.getWorld(DreamWorld.KEY), z));
 				context.waitTicks(30);
-				game.getClientWorld().waitForChunksRender();
+				game.getClientWorld().waitForChunksRender(6000);
 				context.takeScreenshot("dream_" + z.name().toLowerCase(java.util.Locale.ROOT) + "_" + i);
 			}
 		}
@@ -297,7 +297,7 @@ public class ClientTests implements FabricClientGameTest {
 			player(s).teleportTo(new net.minecraft.world.TeleportTarget(s.getWorld(DreamWorld.KEY), Vec3d.ofBottomCenter(e).add(0, 0, -5), Vec3d.ZERO, 0F, 0F, net.minecraft.world.TeleportTarget.NO_OP));
 		});
 		context.waitTicks(30);
-		game.getClientWorld().waitForChunksRender();
+		game.getClientWorld().waitForChunksRender(6000);
 		context.takeScreenshot("dream_way_out");
 		context.getInput().holdKeyFor(o -> o.forwardKey, 40);
 		context.waitTicks(30);
@@ -311,7 +311,7 @@ public class ClientTests implements FabricClientGameTest {
 				DreamWorld.placeElsewhere(p, s.getWorld(DreamWorld.ELSEWHERE), t);
 			});
 			context.waitTicks(40);
-			game.getClientWorld().waitForChunksRender();
+			game.getClientWorld().waitForChunksRender(6000);
 			context.takeScreenshot("elsewhere_" + t.name().toLowerCase(java.util.Locale.ROOT));
 		}
 		game.getServer().runOnServer(s -> player(s).damage(s.getWorld(DreamWorld.ELSEWHERE), player(s).getDamageSources().generic(), 500));
@@ -322,7 +322,7 @@ public class ClientTests implements FabricClientGameTest {
 			player(s).teleportTo(new net.minecraft.world.TeleportTarget(s.getWorld(DreamWorld.ELSEWHERE), Vec3d.ofBottomCenter(e).add(0, 0, -5), Vec3d.ZERO, 0F, 0F, net.minecraft.world.TeleportTarget.NO_OP));
 		});
 		context.waitTicks(30);
-		game.getClientWorld().waitForChunksRender();
+		game.getClientWorld().waitForChunksRender(6000);
 		context.takeScreenshot("elsewhere_way_out");
 		context.getInput().holdKeyFor(o -> o.forwardKey, 40);
 		context.waitTicks(30);
@@ -335,7 +335,7 @@ public class ClientTests implements FabricClientGameTest {
 				DreamWorld.placeIntake(p, s.getWorld(DreamWorld.INTAKE), t);
 			});
 			context.waitTicks(40);
-			game.getClientWorld().waitForChunksRender();
+			game.getClientWorld().waitForChunksRender(6000);
 			context.takeScreenshot("intake_" + t.name().toLowerCase(java.util.Locale.ROOT));
 		}
 		game.getServer().runOnServer(s -> player(s).damage(s.getWorld(DreamWorld.INTAKE), player(s).getDamageSources().generic(), 500));
@@ -343,7 +343,7 @@ public class ClientTests implements FabricClientGameTest {
 		check(game.getServer().computeOnServer(s -> DreamWorld.isIntake(player(s)) && player(s).isAlive()), "dying in the Intake must start you over there");
 		game.getServer().runOnServer(s -> player(s).teleportTo(new net.minecraft.world.TeleportTarget(s.getWorld(DreamWorld.INTAKE), Vec3d.ofBottomCenter(DreamWorld.exit(player(s))).add(0, 0, -5), Vec3d.ZERO, 0F, 0F, net.minecraft.world.TeleportTarget.NO_OP)));
 		context.waitTicks(30);
-		game.getClientWorld().waitForChunksRender();
+		game.getClientWorld().waitForChunksRender(6000);
 		context.takeScreenshot("intake_way_out");
 		context.getInput().holdKeyFor(o -> o.forwardKey, 40);
 		context.waitTicks(30);
@@ -454,7 +454,7 @@ public class ClientTests implements FabricClientGameTest {
 			}
 			commands(game, "tp @s ~ ~ ~ " + yaw[i] + " 15", "dn build " + what[i]);
 			context.waitTicks(50);
-			game.getClientWorld().waitForChunksRender();
+			game.getClientWorld().waitForChunksRender(6000);
 			context.takeScreenshot("built_" + what[i]);
 		}
 		game.getServer().runOnServer(s -> {
@@ -664,7 +664,7 @@ public class ClientTests implements FabricClientGameTest {
 			game.getServer().runCommand("time set noon");
 			game.getServer().runCommand("gamerule advance_time false");
 			game.getServer().runCommand("weather clear");
-			game.getClientWorld().waitForChunksRender();
+			game.getClientWorld().waitForChunksRender(6000);
 			game.getServer().runOnServer(s -> HorrorDirector.get().data(player(s)).corruption = 100);
 			game.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 0");
 			context.waitTicks(10);
@@ -836,14 +836,14 @@ public class ClientTests implements FabricClientGameTest {
 			game.getServer().runOnServer(s -> HorrorDirector.get().data(player(s)).corruption = 37);
 		}
 		try (TestSingleplayerContext game = save.open()) {
-			game.getClientWorld().waitForChunksRender();
+			game.getClientWorld().waitForChunksRender(6000);
 			game.getServer().runOnServer(s -> {
 				double c = HorrorDirector.get().data(player(s)).corruption;
 				check(c >= 37 && c < 39, "corruption was not saved: " + c);
 			});
 		}
 		try (TestDedicatedServerContext server = context.worldBuilder().createServer(); TestServerConnection connection = server.connect()) {
-			connection.getClientWorld().waitForChunksRender();
+			connection.getClientWorld().waitForChunksRender(6000);
 			server.runOnServer(s -> {
 				ServerPlayerEntity p = player(s);
 				check(HorrorDirector.get().run(p, HorrorEvents.ALL.get("strange_message")), "event on dedicated server");

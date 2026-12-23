@@ -192,13 +192,18 @@ public class InjuryScreen extends Look {
 			g.fill(x0 + 116, y0 + h - 9, x0 + 116 + (int) ((W - 128) * done), y0 + h - 6, FIXED);
 		} else {
 			String bag = have("bandage") >= 64 ? "" : "Bag: " + have("bandage") + " bandages, " + have("splint") + " splints";
-			g.drawText(textRenderer, about != null && step < 20 ? about : bag, x0 + 116, y0 + h - 18, about != null && step < 20 ? INK : FADED, false);
+			g.drawText(textRenderer, bag, x0 + 116, y0 + h - 18, FADED, false);
 		}
 		for (int[] q : buttons) { // these can be pressed, and should look it
 			g.fill(q[0], q[1], q[0] + q[2], q[1] + 14, 0xFF6A4E30);
 			g.fill(q[0] + 1, q[1] + 1, q[0] + q[2] - 1, q[1] + 13, 0xFFEBDDBB);
 		}
 		drawLines(g, mx, my);
+		if (about != null && step < 20) { // no room for it under the name, so beside the mouse
+			int tw = textRenderer.getWidth(about) + 8, tx = Math.min(mx + 10, x0 + W - tw), ty = Math.max(2, my - 16);
+			g.fill(tx, ty, tx + tw, ty + 14, 0xFF2A211A);
+			g.drawText(textRenderer, about, tx + 4, ty + 3, 0xFFF0E4C8, false);
+		}
 	}
 
 	/** Their own skin, from the front, with what is wrong drawn on it. */

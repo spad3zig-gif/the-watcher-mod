@@ -1,0 +1,76 @@
+# scared: something is out there and it is close. plead: they have lost. grief: somebody beside them has just died. angry: you did that.
+@collectors
+scared|It is not on the list. It is not on any list!|Do not look at it, do not look at it!|Control? Control, it is standing at the fence!|My mask is fogging, I cannot see it, where is it?
+plead|I only filled in the forms!|Take the keys. Take them, please!|I have a number, look, I have a number!
+grief|Unit nine is gone. He was unit nine.|He used to hum. In the mask. All day.|I do not know which form this is.
+angry|That was an officer of the state!|You are finished! Do you hear me? Finished!|I will write your name down myself!
+@forsaken
+scared|It came! Oh, it came, it really came!|Not me, not me, take the new one!|We sang it right! We sang it right, I swear we did!|Do not run, it likes that!
+plead|You would not hurt your mother, would you?|I can sing for you! Please, I can sing!|It told me you were kind!
+grief|Oh, sweetheart. You went first.|Hush now. Hush. They will be so gentle with you.|She was only little when they found us.
+angry|You ungrateful thing! We made a bed for you!|Look what you did to her face! Look at it!|You will say sorry! You will say it over and over!
+@free_camps
+scared|Oh God, it is looking at us! It is looking right at us!|What is that? What the hell is that?|Get the kids! Get the kids inside, now!|I can hear it breathing! Can you hear it breathing?
+plead|Please, I have got a family!|All right! All right, I give up, do not shoot!|I was only here for the soup, I swear to you!
+grief|No. No, no, no. Get up. Come on, get up.|He was going to teach me to fish.|Somebody has to tell her. I cannot tell her.
+angry|What is wrong with you? He was just a kid!|You ate at our table! You ate at our table!|Get out! Get out of here before I kill you!
+@ninth_division
+scared|Contact front! That is not a man, that is not a man!|I am hitting it! I am hitting it and it does not care!|Command, we need to pull back! Command, please!|It has got Cedar Two! It is wearing his helmet!
+plead|I surrender! I surrender, weapon down!|Do not shoot! We did not even want this post!|I am a cook! I am only a cook!
+grief|Medic! Medic! Oh, come on, stay with me!|He had four days left. Four days.|I told him to take the left. I told him.
+angry|You just shot a soldier of the Ninth!|You are dead! You are a dead man!|That was my sergeant, you piece of dirt!
+@lantern_guard
+scared|The lamp is going out! Why is the lamp going out?|It is between the lights! It is standing between the lights!|Oil! Bring more oil, for God's sake, hurry!|Nobody count. Nobody count out loud.
+plead|Take my lamp. Take it, just leave me one candle!|Not in the dark! Please, not in the dark!|I will go! I will go, only let me carry a light!
+grief|Light one for him. Somebody light one for him.|His lamp is still warm.|One fewer. It will know we are one fewer.
+angry|You brought the dark in here with you!|He kept that flame for thirty years! Thirty years!|I hope it finds you with your eyes open!
+@salt_republic
+scared|Shut the shutters! Shut them, shut them all!|It put a coin on my counter! It put a coin on my counter!|I will pay! Whatever it wants, tell it I will pay!|That is not a customer! Do not let it in!
+plead|Name your price! Anything, name it!|Take the stock, take the whole stock!|My friend, my good friend, let us talk about this!
+grief|He owed me eleven coins. I do not want them.|We came here together. With one camel.|Close his eyes. Please, will you close his eyes?
+angry|You will pay for that! You will pay for that in blood!|Thief! Murderer! I gave you a fair price!|No one in this desert will ever sell you water again!
+@hollow_crown
+scared|It is sitting on the throne! God help us, it is sitting on the throne!|Hold the line! Hold the, oh Lord, what is it?|It bowed! Why did it bow to me?|The bells are ringing, and there is nobody in the tower!
+plead|I yield! By the Crown, I yield!|Ransom! I am worth a ransom!|Spare me, and I will kneel to whoever you like!
+grief|Rest, brother. The king will not forget you. I will not let him.|He swore he would die in a bed.|Cover him with the banner. It is all we have.
+angry|You have struck a sworn man! Kneel!|Coward! Turn and face me!|I will hang your colors in the privy!
+@vesper_institute
+scared|It should be sedated! Why is it not sedated?|Do not run, it was trained to chase! Do not run!|That is not possible, we burned that one!|Lock the ward! Lock it, leave them, lock it!
+plead|I have medicine! I can help you, please!|I only signed the papers! I never held the knife!|You need a doctor! You need me alive!
+grief|Time of death. I do not, I do not have the time.|She had such steady hands.|I did everything right. I did everything right.
+angry|Do you know how long it took to train him?|You animal! There are patients in here!|I will remember your face when they carry you in to me!
+@ironmouth_union
+scared|It came up the shaft! Something came up the shaft!|Lights out, down there! They all went out at once!|That is not the wind! Get out, everybody out!|It is knocking back! Oh God, it is knocking back!
+plead|All right, all right! I put it down!|I have three girls at home! Three girls!|Do not leave me down here! Do anything, but not down here!
+grief|He went in for the others. He always went in for the others.|Thirty years we shared a lamp.|Ring the bell. Ring it for Tom.
+angry|You killed a working man!|Come here! Come here and say that to his wife!|I will bury you so deep they will need a map!
+@drowned_fleet
+scared|There is something under the boat! It is as long as the boat!|They are standing on the water! Look at them, they are standing on it!|Cut the anchor! Cut it, cut it, cut it!|That is my brother's voice. My brother drowned!
+plead|Not the water! Shoot me, but not the water!|Mercy! Mercy, for a sailor's sake!|Take the ship! Take her, she is cursed anyway!
+grief|Give him to the sea. No. No, not that sea.|He could not even swim. All these years.|His pipe is still lit.
+angry|You will hang from the yard for that!|He pulled forty men out of the water! Forty!|I will feed you to it myself!
+@pale_road
+scared|Do not stop walking! Whatever you do, do not stop walking!|It is on the road ahead! It was behind us, and now it is ahead!|There were nine of us! Count again! There were nine!|It knows the song! How does it know our song?
+plead|We are only passing through! Please, we are only passing!|Take the wagon! Leave me my shoes!|I have walked so far. Please. I have walked so far.
+grief|We do not bury them. We carry them a mile, and then we say goodbye.|She wanted to see where it ended.|Take his boots. He would want them to keep going.
+angry|He was a hundred years old, you monster!|May the road never end for you!|We shared our fire with you! Our fire!
+@hearthless
+scared|It is hungrier than us! Run, it is hungrier than us!|Not the back door! It is at the back door!|It took Uncle! It did not even chew!|Put the fire out, it can smell us!
+plead|You would not like me! I am all gristle!|We can share! We always share!|I will show you where the larder is!
+grief|Nobody touches him. Nobody. Not this one.|He always gave me the best part.|Set his place at the table. Set it anyway.
+angry|That was family! That was family!|I am going to start with your fingers!|You let him go cold! What a waste! What a waste!
+@black_orchard
+scared|There is somebody hanging in the last tree, and it is waving!|The bees have stopped! Why have the bees stopped?|It is coming up through the roots! Get off the grass!|I buried that one! I buried that one myself!
+plead|I am only the picker! I only pick!|Take the harvest! Take it all, just go!|My wife is in the ground here! Do not make me leave her!
+grief|Under the big one, by the wall. He liked the shade.|She will come up lovely in the spring.|I had apples in my pocket for him.
+angry|You will feed the roots for that!|My boy! That was my boy!|Nothing will grow where you lie! Nothing!
+@alder_rangers
+scared|It is wearing the antlers. Oh God, it is wearing his antlers!|The birds have gone. All of them, at once.|Do not move! It is right behind you!|Those are not trees! Those are not trees!
+plead|I put the bow down! Look, I put it down!|Let me go, and you will never see me again!|Please! The woods will not take me like this!
+grief|He could walk on dry leaves, and you would never hear him.|Lay him under the alder. Face him north.|Quiet. Just give me a minute. Quiet.
+angry|He never even saw you! You coward!|You had better sleep with your eyes open!|I will track you until your boots wear through!
+@glass_eye
+scared|It is reading my file! It has got my file!|There is one more of us than there was this morning!|It is on every screen! Turn them off, turn them off!|It said my real name! Nobody has my real name!
+plead|I can make your file disappear! Let me do that for you!|I know things! I know so many things, please!|You do not want to do this. We both know how it ends!
+grief|I had his whole life in a drawer. It was very thin.|He watched the door for me. Every night.|I will have to write down that he is dead.
+angry|We know where you sleep! We have always known!|I am going to put you in a room with no door!|That was my partner! Eleven years, my partner!

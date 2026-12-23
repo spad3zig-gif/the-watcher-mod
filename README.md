@@ -41,6 +41,8 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 - **Battles** are real while you are near them, and decided on the map while you are not. Holding the gate, the radio tower and the hall wins them. Tanks, helicopters, planes and warships join the bigger ones.
 - **Getting shot**: an unarmored hit in the head or chest kills. Arms, legs and stomach break and bleed. Bandage, splint, then find a doctor.
 - **Sabotage**: a charge on a parked tank or at a city gate, shears on a radio, something bad in the food.
+- **Feelings**: people's faces, bodies and words follow what happens to them. They grieve for somebody who dies beside them, shake when a monster is near, cheer when a town is held, and do not forget who shot one of theirs.
+- **Ordinary mobs**: townspeople go after zombies, skeletons and spiders with whatever is by the door, soldiers shoot them, and everybody backs away from creepers unless they have a gun.
 - **Injuries**: press N to see what is hurt, what it does to you and what fixes it, and to bandage or splint yourself or a friend next to you. Nobody can use anything while they are down.
 - **The cult** (Forsaken) carries you off instead of killing you. Pick the lock, find the keys, loosen the bars over two nights, or wait for your friends. The guards leave you alone in your cell. Outside it they bring you back once; the second time it is the pit.
 - **Sanity** falls when you are alone too long. Company, a fire, the radio or a dog brings it back.
@@ -82,7 +84,7 @@ By default every death sends you to the dream: an endless, repeating set of wron
 Two switches: "Blood in the world" (the host's setting: stains, remains, writing, particles and the flesh rooms) and "Less gore (just me)" (cleaner creatures, no blood on your screen).
 
 ## Voices
-Everybody speaks, in natural synthesised voices; only official broadcasts use the emergency one. Type in chat near one and it may answer. Broadcasts can spell out the player's name. The server only checks messages for a few words such as "who" or "leave"; nothing is stored or sent anywhere. The audio contains no real emergency alert tones.
+Everybody speaks, in synthesised voices of their own, and sounds the way they feel: shouting in a fight, panicking when something is close, quiet at night, tired after a battle, glad to see somebody they know. Only official broadcasts use the emergency voice. The voices are made with Kyutai's Pocket TTS (weights CC BY 4.0) and Kokoro (Apache 2.0) from made-up speakers; no real person was copied. Type in chat near one and it may answer. Broadcasts can spell out the player's name. The server only checks messages for a few words such as "who" or "leave"; nothing is stored or sent anywhere. The audio contains no real emergency alert tones.
 
 ## World safety
 Horror block changes are sent to one player's screen only and are never written to the world. The exceptions that affect everyone: `wrong_storm` starts a real thunderstorm, stares briefly turn nearby animals and villagers, and hunting creatures deal damage. Creatures are never saved to disk.

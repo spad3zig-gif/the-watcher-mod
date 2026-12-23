@@ -256,8 +256,8 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 				} else if (free) for (String n : new String[]{R, L}) m.turn("fore" + n, 0.35F, 0, 0);
 			}
 			case SoldierEntity.SAD -> {
-				m.turn("chest", -0.17F, 0, 0);
-				m.turn("neck", -0.34F, 0, 0.02F * sin(t * 0.05F));
+				m.turn("chest", -0.09F, 0, 0);
+				m.turn("neck", -0.30F, 0, 0.02F * sin(t * 0.05F));
 				m.turn("head", -0.14F, 0, 0);
 				if (free && s.offset % 3 == 0) { // a hand over the eyes
 					m.turn("arm" + R, 1.15F, 0.30F, 0);
