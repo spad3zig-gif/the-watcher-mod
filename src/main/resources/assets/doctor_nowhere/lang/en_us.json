@@ -90,5 +90,7 @@
   "subtitles.doctor_nowhere.stitcher": "Needles click",
   "subtitles.doctor_nowhere.mourner": "Someone is crying",
   "subtitles.doctor_nowhere.mourner_scream": "A scream",
-  "subtitles.doctor_nowhere.collector_siren": "A siren, far off"
+  "subtitles.doctor_nowhere.collector_siren": "A siren, far off",
+  "item.doctor_nowhere.sniper": "Sniper Rifle",
+  "item.doctor_nowhere.sniper_rounds": "Sniper Rounds"
 }

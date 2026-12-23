@@ -26,38 +26,47 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Hitscan guns. Made for what is out there: they hit the creatures and the Forsaken hard, and anything else (players included)
- * no harder than a sword. Every shot costs ammunition and a moment to work the action.
+ * Hitscan guns, each with its own damage. They hit the creatures hardest, the armed factions hard, and other players least:
+ * nothing here takes a healthy player down in one shot. Every shot costs ammunition and a moment to work the action.
  */
 public class GunItem extends Item {
 	public enum Kind {
-		//            cooldown pellets spread  monster  forsaken other  range
-		PISTOL("pistol", 9, 1, 0.012, 24F, 10F, 5F, 48),
-		SHOTGUN("shotgun", 22, 7, 0.085, 7.5F, 3.2F, 1.6F, 22),
-		RIFLE("rifle", 32, 1, 0.002, 60F, 18F, 9F, 96);
+		//               cooldown pellets spread monster faction other player range
+		/** Quick and cheap: five shots for a Tenant. */
+		PISTOL("pistol", 8, 1, 0.012, 32F, 12F, 7F, 6F, 48),
+		/** Each pellet counts. All eight up close is 160; across a field it is almost nothing. */
+		SHOTGUN("shotgun", 22, 8, 0.075, 20F, 6F, 3F, 2F, 22),
+		/** Steady at any distance: three shots for a Tenant. */
+		RIFLE("rifle", 18, 1, 0.004, 65F, 20F, 11F, 8F, 96),
+		/** One shot for most of them, two for the biggest. Slow, dear, and only straight when you crouch to aim. */
+		SNIPER("sniper", 55, 1, 0.045, 190F, 80F, 40F, 14F, 200);
 
 		public final String id;
 		public final int cooldown, pellets, range;
 		public final double spread;
-		public final float monster, forsaken, other;
+		/** Damage of one pellet to creatures, to Forsaken and Collectors, to anything else, and to other players. */
+		public final float monster, faction, other, player;
 
-		Kind(String id, int cooldown, int pellets, double spread, float monster, float forsaken, float other, int range) {
+		Kind(String id, int cooldown, int pellets, double spread, float monster, float faction, float other, float player, int range) {
 			this.id = id;
 			this.cooldown = cooldown;
 			this.pellets = pellets;
 			this.spread = spread;
 			this.monster = monster;
-			this.forsaken = forsaken;
+			this.faction = faction;
 			this.other = other;
+			this.player = player;
 			this.range = range;
 		}
 
 		public Item ammo() {
-			return this == SHOTGUN ? ModItems.SHELLS : ModItems.ROUNDS;
+			return this == SHOTGUN ? ModItems.SHELLS : this == SNIPER ? ModItems.SNIPER_ROUNDS : ModItems.ROUNDS;
 		}
 
 		public float damageTo(Entity e) {
-			return e instanceof WatcherEntity ? monster : e instanceof ForsakenEntity || e instanceof com.doctornowhere.entity.CollectorEntity ? forsaken : other;
+			if (e instanceof WatcherEntity) return monster;
+			if (e instanceof ForsakenEntity || e instanceof com.doctornowhere.entity.CollectorEntity) return faction;
+			return e instanceof PlayerEntity ? player : other;
 		}
 	}
 
@@ -66,6 +75,20 @@ public class GunItem extends Item {
 	public GunItem(Settings settings, Kind kind) {
 		super(settings);
 		this.kind = kind;
+	}
+
+	/** The sniper's scope: crouch with it in hand. */
+	public static boolean scoped(PlayerEntity p) {
+		return p.isSneaking() && p.getMainHandStack().isOf(ModItems.SNIPER);
+	}
+
+	@Override
+	@SuppressWarnings("deprecation")
+	public void appendTooltip(ItemStack stack, TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent display, java.util.function.Consumer<net.minecraft.text.Text> text, net.minecraft.item.tooltip.TooltipType type) {
+		String per = kind.pellets > 1 ? kind.pellets + " x " : "";
+		text.accept(net.minecraft.text.Text.literal("Monsters: " + per + (int) kind.monster + "   Raiders: " + per + (int) kind.faction).formatted(net.minecraft.util.Formatting.RED));
+		text.accept(net.minecraft.text.Text.literal("Uses ").append(kind.ammo().getName()).formatted(net.minecraft.util.Formatting.GRAY));
+		if (kind == Kind.SNIPER) text.accept(net.minecraft.text.Text.literal("Crouch to use the scope").formatted(net.minecraft.util.Formatting.GRAY));
 	}
 
 	@Override
@@ -100,10 +123,11 @@ public class GunItem extends Item {
 		Vec3d eye = shooter.getEyePos();
 		Vec3d look = shooter.getRotationVec(1F);
 		boolean low = DnConfig.get().performance.lowEnd;
+		double spread = kind == Kind.SNIPER && scoped(shooter) ? 0 : kind.spread;
 		Map<Entity, Float> dealt = new LinkedHashMap<>();
 		for (int i = 0; i < kind.pellets; i++) {
 			var r = shooter.getRandom();
-			Vec3d dir = look.add(r.nextGaussian() * kind.spread, r.nextGaussian() * kind.spread, r.nextGaussian() * kind.spread).normalize();
+			Vec3d dir = look.add(r.nextGaussian() * spread, r.nextGaussian() * spread, r.nextGaussian() * spread).normalize();
 			Vec3d end = eye.add(dir.multiply(kind.range));
 			BlockHitResult block = world.raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, shooter));
 			if (block.getType() != HitResult.Type.MISS) end = block.getPos();
@@ -118,7 +142,7 @@ public class GunItem extends Item {
 			}
 			if (i == 0 || !low) {
 				double len = eye.distanceTo(at);
-				for (double d = 3; d < len; d += low ? 4 : 2) {
+				for (double d = 3, step = Math.max(low ? 4 : 2, len / 24); d < len; d += step) {
 					Vec3d p = eye.add(dir.multiply(d));
 					world.spawnParticles(ParticleTypes.SMOKE, p.x, p.y - 0.1, p.z, 1, 0, 0, 0, 0);
 				}
@@ -127,14 +151,14 @@ public class GunItem extends Item {
 		Vec3d muzzle = eye.add(look.multiply(1.6)).add(0, -0.2, 0);
 		world.spawnParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, low ? 1 : 3, 0.03, 0.03, 0.03, 0.01);
 		for (ServerPlayerEntity o : world.getPlayers()) {
-			if (o.squaredDistanceTo(shooter) < 96 * 96) Net.sound(o, "gun_" + kind.id, muzzle, kind == Kind.RIFLE ? 4F : 3F, 0.94F + shooter.getRandom().nextFloat() * 0.12F);
+			if (o.squaredDistanceTo(shooter) < 128 * 128) Net.sound(o, "gun_" + kind.id, muzzle, kind == Kind.SNIPER ? 6F : kind == Kind.RIFLE ? 4F : 3F, 0.94F + shooter.getRandom().nextFloat() * 0.12F);
 		}
 		if (shooter instanceof ServerPlayerEntity p) Net.effect(p, "recoil_" + kind.id, 2);
 		for (Map.Entry<Entity, Float> e : dealt.entrySet()) {
 			Entity t = e.getKey();
 			t.timeUntilRegen = 0;
 			t.damage(world, world.getDamageSources().playerAttack(shooter), e.getValue());
-			if (t instanceof LivingEntity l) l.takeKnockback(kind == Kind.SHOTGUN ? 0.5 : 0.2, -look.x, -look.z);
+			if (t instanceof LivingEntity l) l.takeKnockback(kind == Kind.SHOTGUN || kind == Kind.SNIPER ? 0.5 : 0.2, -look.x, -look.z);
 		}
 		return dealt.size();
 	}

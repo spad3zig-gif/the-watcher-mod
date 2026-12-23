@@ -267,8 +267,16 @@ public class ServerTests {
 		check(c, java.util.Objects.equals(a, b), "the same seed must give the same city");
 		for (com.doctornowhere.item.GunItem.Kind k : com.doctornowhere.item.GunItem.Kind.values()) {
 			check(c, k.monster * k.pellets > 14, k.id + " should hit creatures far harder than a sword");
-			check(c, k.other <= 9, k.id + " should be no better than a sword against anything else");
+			check(c, k.player * k.pellets < 20, k.id + " must not take a healthy player down in one shot");
 		}
+		com.doctornowhere.item.GunItem.Kind s = com.doctornowhere.item.GunItem.Kind.SNIPER;
+		int one = 0;
+		for (Creature k : Creature.values()) {
+			check(c, k.health() <= 2 * s.monster, "a sniper should need no more than two shots for " + k.id);
+			if (k.health() <= s.monster) one++;
+		}
+		check(c, one > Creature.values().length / 2, "a sniper should take most of them in one: " + one);
+		check(c, com.doctornowhere.item.GunItem.Kind.PISTOL.monster < com.doctornowhere.item.GunItem.Kind.RIFLE.monster && com.doctornowhere.item.GunItem.Kind.RIFLE.monster < s.monster, "bigger guns should hit harder");
 		c.complete();
 	}
 

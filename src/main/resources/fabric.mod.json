@@ -12,7 +12,7 @@
     "main": ["com.doctornowhere.DoctorNowhereMod"],
     "client": ["com.doctornowhere.client.DoctorNowhereClient"]
   },
-  "mixins": ["doctor_nowhere.mixins.json"],
+  "mixins": ["doctor_nowhere.mixins.json", {"config": "doctor_nowhere.client.mixins.json", "environment": "client"}],
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": "~1.21.11",

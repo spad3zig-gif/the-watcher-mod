@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "com.doctornowhere.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ScopeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

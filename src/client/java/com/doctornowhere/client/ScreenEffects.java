@@ -40,7 +40,7 @@ public final class ScreenEffects {
 		if (id.startsWith("recoil_")) {
 			var pl = MinecraftClient.getInstance().player;
 			if (pl != null) {
-				float kick = id.endsWith("rifle") ? 5F : id.endsWith("shotgun") ? 7F : 3F;
+				float kick = id.endsWith("sniper") ? 9F : id.endsWith("rifle") ? 4F : id.endsWith("shotgun") ? 7F : 3F;
 				pl.setPitch(Math.max(-90F, pl.getPitch() - kick));
 				pl.setYaw(pl.getYaw() + (NOISE.nextFloat() - 0.5F) * kick * 0.4F);
 			}
@@ -108,6 +108,7 @@ public final class ScreenEffects {
 
 	public static void render(DrawContext g) {
 		MinecraftClient mc = MinecraftClient.getInstance();
+		if (mc.player != null && mc.currentScreen == null && mc.options.getPerspective().isFirstPerson() && com.doctornowhere.item.GunItem.scoped(mc.player)) scope(g);
 		if (gloom > 0.01F && mc.world != null && mc.player != null) {
 			// darker the less light there is where you stand, but never quite clear
 			float lit = mc.world.getLightLevel(net.minecraft.util.math.BlockPos.ofFloored(mc.player.getEyePos())) / 15F;
@@ -239,6 +240,20 @@ public final class ScreenEffects {
 
 	private static float sinI(float v) {
 		return (float) Math.sin(v);
+	}
+
+	/** Black round a circle, and a thin cross. */
+	private static void scope(DrawContext g) {
+		int w = g.getScaledWindowWidth(), h = g.getScaledWindowHeight(), r = h * 46 / 100, cx = w / 2, cy = h / 2, step = 2;
+		for (int y = 0; y < h; y += step) {
+			int dy = y + step / 2 - cy, half = Math.abs(dy) >= r ? 0 : (int) Math.sqrt(r * r - dy * dy);
+			g.fill(0, y, cx - half, y + step, 0xFF000000);
+			g.fill(cx + half, y, w, y + step, 0xFF000000);
+		}
+		g.fill(cx - r, cy, cx - 4, cy + 1, 0xC0000000);
+		g.fill(cx + 5, cy, cx + r, cy + 1, 0xC0000000);
+		g.fill(cx, cy - r, cx + 1, cy - 4, 0xC0000000);
+		g.fill(cx, cy + 5, cx + 1, cy + r, 0xC0000000);
 	}
 
 	/** Two rows of teeth closing from above and below. 0 open, 1 shut. */

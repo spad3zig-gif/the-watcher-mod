@@ -383,7 +383,7 @@ public class ClientTests implements FabricClientGameTest {
 		}
 		int fired = shots;
 		System.out.println("[watcher-test] the maw took " + fired + " pistol shots");
-		check(fired >= 4 && fired <= 12, "a pistol should take a few shots, not one and not many: " + fired);
+		check(fired >= 4 && fired <= 9, "a pistol should take a few shots, not one and not many: " + fired);
 		game.getServer().runOnServer(s -> {
 			ServerPlayerEntity p = player(s);
 			int left = p.getInventory().count(com.doctornowhere.item.ModItems.ROUNDS);
@@ -392,6 +392,47 @@ public class ClientTests implements FabricClientGameTest {
 			HorrorDirector.get().stopAll();
 		});
 		context.waitTicks(20);
+		// The sniper: crouched and scoped. One shot for a Tenant, two for the Choir.
+		context.getInput().holdKey(o -> o.sneakKey);
+		for (Creature k : new Creature[]{Creature.THE_TENANT, Creature.THE_CHOIR}) {
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(com.doctornowhere.item.ModItems.SNIPER));
+				p.getInventory().insertStack(new net.minecraft.item.ItemStack(com.doctornowhere.item.ModItems.SNIPER_ROUNDS, 8));
+				WatcherEntity w = HorrorDirector.get().spawn(p, k, new Vec3d(p.getX(), p.getY(), p.getZ() + 30), WatcherEntity.Mode.WATCH, 2000, false);
+				check(w != null, "nothing to snipe");
+				w.hold();
+			});
+			context.waitTicks(30);
+			int need = k == Creature.THE_TENANT ? 1 : 2;
+			for (int i = 1; i <= need; i++) {
+				int n = i;
+				game.getServer().runOnServer(s -> {
+					ServerPlayerEntity p = player(s);
+					check(com.doctornowhere.item.GunItem.scoped(p), "crouching should scope the sniper");
+					WatcherEntity w = HorrorDirector.get().watchers().get(0);
+					check(!w.isVanishing(), k.id + " went down too early, shot " + n);
+					p.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES, com.doctornowhere.util.Mc.pos(w).add(0, w.getHeight() * 0.5, 0));
+				});
+				if (n == 1) {
+					context.waitTicks(12);
+					context.takeScreenshot("sniper_scope_" + k.id);
+					System.out.println("[watcher-test] scope zoom: " + context.computeOnClient(c -> c.player.getFovMultiplier(true, 1F)));
+					check(context.computeOnClient(c -> c.player.getFovMultiplier(true, 1F)) < 0.4F, "the scope does not zoom");
+				}
+				game.getServer().runOnServer(s -> player(s).getMainHandStack().getItem().use(player(s).getEntityWorld(), player(s), net.minecraft.util.Hand.MAIN_HAND));
+				context.waitTicks(4);
+			}
+			check(game.getServer().computeOnServer(s -> HorrorDirector.get().watchers().isEmpty() || HorrorDirector.get().watchers().get(0).isVanishing()), k.id + " should be gone after " + need + " sniper shots");
+			System.out.println("[watcher-test] sniper: " + k.id + " in " + need);
+			game.getServer().runOnServer(s -> {
+				player(s).getInventory().clear();
+				HorrorDirector.get().stopAll();
+			});
+			context.waitTicks(20);
+		}
+		context.getInput().releaseKey(o -> o.sneakKey);
+		context.waitTicks(5);
 	}
 
 	/** Builds each new structure on purpose, looks at it, and calls in a raid. */

@@ -70,10 +70,16 @@ public class SurvivorEntity extends WanderingTraderEntity {
 		o.add(new TradeOffer(new TradedItem(Items.EMERALD, 30), Optional.of(new TradedItem(Items.DIAMOND, 2)), new ItemStack(ModItems.RIFLE), 1, 12, 0.05F));
 		o.add(new TradeOffer(new TradedItem(Items.EMERALD, 2), Optional.empty(), new ItemStack(Items.BREAD, 6), 12, 1, 0.05F));
 		o.add(new TradeOffer(new TradedItem(Items.EMERALD, 3), Optional.empty(), new ItemStack(Items.TORCH, 16), 12, 1, 0.05F));
+		sniper(o);
 		// what they want in return
 		o.add(new TradeOffer(new TradedItem(Items.ROTTEN_FLESH, 20), Optional.empty(), new ItemStack(Items.EMERALD), 16, 2, 0.05F));
 		o.add(new TradeOffer(new TradedItem(Items.IRON_INGOT, 5), Optional.empty(), new ItemStack(Items.EMERALD, 2), 12, 2, 0.05F));
 		o.add(new TradeOffer(new TradedItem(Items.GUNPOWDER, 6), Optional.empty(), new ItemStack(Items.EMERALD), 12, 2, 0.05F));
+	}
+
+	private static void sniper(TradeOfferList o) {
+		o.add(new TradeOffer(new TradedItem(Items.EMERALD, 44), Optional.of(new TradedItem(Items.DIAMOND, 4)), new ItemStack(ModItems.SNIPER), 1, 15, 0.05F));
+		o.add(new TradeOffer(new TradedItem(Items.EMERALD, 6), Optional.empty(), new ItemStack(ModItems.SNIPER_ROUNDS, 4), 8, 3, 0.05F));
 	}
 
 	@Override
@@ -82,6 +88,8 @@ public class SurvivorEntity extends WanderingTraderEntity {
 			talkCooldown = 20 * 30;
 			Voices.play(p, "survivor.trade" + (1 + random.nextInt(4)), com.doctornowhere.util.Mc.pos(this).add(0, 1.6, 0), 1F);
 		}
+		// survivors met before there were snipers start stocking them too
+		if (!getEntityWorld().isClient() && getOffers().stream().noneMatch(o -> o.getSellItem().isOf(ModItems.SNIPER))) sniper(getOffers());
 		return super.interactMob(player, hand);
 	}
 

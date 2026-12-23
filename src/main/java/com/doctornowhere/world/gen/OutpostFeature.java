@@ -76,6 +76,8 @@ public class OutpostFeature extends Feature<DefaultFeatureConfig> {
 		loot.add(new ItemStack(Items.EMERALD, 2 + random.nextInt(6)));
 		loot.add(new ItemStack(Items.GUNPOWDER, 2 + random.nextInt(5)));
 		loot.add(new ItemStack(Items.NAME_TAG, 1 + random.nextInt(3)));
+		loot.add(new ItemStack(ModItems.SNIPER_ROUNDS, random.nextInt(4)));
+		if (random.nextInt(12) == 0) loot.add(new ItemStack(ModItems.SNIPER));
 		int gun = random.nextInt(6);
 		if (gun < 2) loot.add(new ItemStack(gun == 0 ? ModItems.SHOTGUN : ModItems.PISTOL));
 		b.chest(cx - 3, y, cz - 7, Direction.SOUTH, loot);

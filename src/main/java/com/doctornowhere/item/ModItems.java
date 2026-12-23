@@ -13,7 +13,7 @@ import java.util.function.Function;
 
 /** Guns and what they eat. Survivors sell them; nobody else does. */
 public final class ModItems {
-	public static Item PISTOL, SHOTGUN, RIFLE, ROUNDS, SHELLS;
+	public static Item PISTOL, SHOTGUN, RIFLE, SNIPER, ROUNDS, SHELLS, SNIPER_ROUNDS;
 
 	private ModItems() {}
 
@@ -21,14 +21,18 @@ public final class ModItems {
 		PISTOL = item("pistol", s -> new GunItem(s, GunItem.Kind.PISTOL), new Item.Settings().maxCount(1));
 		SHOTGUN = item("shotgun", s -> new GunItem(s, GunItem.Kind.SHOTGUN), new Item.Settings().maxCount(1));
 		RIFLE = item("rifle", s -> new GunItem(s, GunItem.Kind.RIFLE), new Item.Settings().maxCount(1));
+		SNIPER = item("sniper", s -> new GunItem(s, GunItem.Kind.SNIPER), new Item.Settings().maxCount(1));
+		SNIPER_ROUNDS = item("sniper_rounds", Item::new, new Item.Settings().maxCount(32));
 		ROUNDS = item("rounds", Item::new, new Item.Settings().maxCount(64));
 		SHELLS = item("shells", Item::new, new Item.Settings().maxCount(64));
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e -> {
 			e.add(PISTOL);
 			e.add(SHOTGUN);
 			e.add(RIFLE);
+			e.add(SNIPER);
 			e.add(ROUNDS);
 			e.add(SHELLS);
+			e.add(SNIPER_ROUNDS);
 		});
 	}
 
