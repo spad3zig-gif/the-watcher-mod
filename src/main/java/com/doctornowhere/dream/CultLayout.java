@@ -127,6 +127,27 @@ public final class CultLayout {
 		};
 	}
 
+	/** From every cell, once its door is open, you can walk to the way up and to the chest with your things. */
+	public static boolean escapable() {
+		for (int n = 0; n < 6; n++) {
+			java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+			java.util.ArrayDeque<BlockPos> q = new java.util.ArrayDeque<>();
+			q.add(cell(n));
+			seen.add(cell(n));
+			boolean up = false, chest = false;
+			while (!q.isEmpty()) {
+				BlockPos b = q.poll();
+				if (plan(b.getX(), b.getZ()) == 'X') up = true;
+				for (Direction d : Direction.Type.HORIZONTAL) {
+					BlockPos o = b.offset(d);
+					if (plan(o.getX(), o.getZ()) == 'K') chest = true;
+					if (open(o.getX(), o.getZ()) && seen.add(o)) q.add(o);
+				}
+			}
+			if (!up || !chest) return false;
+		}
+		return true;
+	}
 
 	public static boolean open(int x, int z) {
 		char c = plan(x, z);

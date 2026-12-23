@@ -91,8 +91,10 @@ class Body:
         s.p.append([*a,*b,r1,r1 if r2 is None else r2,max(k,1e-3),MI[mat],op,sx,sz]);s.b.append(bone);return s
     def both(s,bone,a,b,*r,**kw):
         for t,k in(('l',1),('r',-1)): s.add(bone+'_'+t,(a[0]*k,*a[1:]),(b[0]*k,*b[1:]),*r,**kw)
+        return s
     def path(s,bone,pts,rs,**kw):
         for i in range(len(pts)-1): s.add(bone,pts[i],pts[i+1],rs[i],rs[i+1],**kw)
+        return s
     def hand(s,bone,x,y,z,L,r=.022,n=4,mat='skin',claw='claw',fwd=-.15,spread=.03):
         for t,k in(('l',1),('r',-1)):
             for i in range(n):
@@ -358,7 +360,7 @@ def the_kennel():
     return s
 def the_understudy():
     s=Body((.006,5,.01,10,.3)); humanoid(s,.92,1.32,1.6,1.7,(.19,1.5,0),(.27,1.17,.03),(.3,.86,-.05),.09,(.1,.5,-.02),(.1,.05,0))
-    s.path('chest',[(0,.92,0),(0,1.12,.01),(0,1.44,.02)],[.125,.12,.155],mat='cloth',k=.12,sx=1.18,sz=.78)
+    s.path('chest',[(0,1.0,0),(0,1.14,.01),(0,1.44,.02)],[.118,.12,.155],mat='cloth',k=.12,sx=1.18,sz=.78);s.add('body',(0,.91,0),(0,.96,0),.122,.124,mat='shell',k=.05,sx=1.12,sz=.8);s.path('body',[(.15*math.sin(a),.995,-.105*math.cos(a)) for a in np.linspace(0,6.29,14)],[.014]*14,mat='dark',op=2)
     s.both('arm',(.04,1.5,.01),(.19,1.5,0),.075,.062,mat='cloth',k=.07);s.both('arm',(.19,1.5,0),(.27,1.17,.03),.056,.046,mat='cloth',k=.04);s.both('fore',(.27,1.17,.03),(.3,.86,-.05),.036,.027,k=.03)
     s.hand('hand',.3,.86,-.05,.15,r=.011,n=5,spread=.018,claw='skin')
     s.both('leg',(.085,.9,0),(.1,.5,-.02),.082,.058,mat='shell',k=.07);s.both('shin',(.1,.5,-.02),(.1,.1,0),.056,.045,mat='shell',k=.04);s.both('shin',(.1,.045,.03),(.1,.035,-.14),.042,.034,mat='dark',k=.03)
