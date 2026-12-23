@@ -110,10 +110,15 @@ public final class CreaturePoser {
 				float cry = (1 - hunt) * (0.05F * sin(t * 0.9F) * Math.max(0, sin(t * 0.08F)) + 0.02F * sin(t * 0.07F));
 				m.turn("chest", (1 - hunt) * -0.22F + cry, 0, 0);
 				m.turn("head", (1 - hunt) * -0.30F + hunt * 0.25F, 0, hunt * 0.25F * sin(t * 1.7F));
-				m.turn("arm_l", (1 - hunt) * 0.95F + hunt * 1.5F + cry, 0, (1 - hunt) * -0.18F + hunt * 0.25F);
-				m.turn("arm_r", (1 - hunt) * 0.95F + hunt * 1.5F + cry, 0, (1 - hunt) * 0.18F - hunt * 0.25F);
-				m.turn("fore_l", (1 - hunt) * 1.45F, 0, (1 - hunt) * -0.25F);
-				m.turn("fore_r", (1 - hunt) * 1.45F, 0, (1 - hunt) * 0.25F);
+				m.turn("neck", -pitch * 0.4F * (1 - hunt), -yaw * 0.4F * (1 - hunt), 0); // it does not turn to you: the hands stay where they are
+				m.turn("head", -(pitch * 0.6F - talk * 0.10F) * (1 - hunt), -yaw * 0.6F * (1 - hunt), 0);
+				// {arm x, y, z, forearm x, y, z}: solved so that the palms land on the face, and so that the arms reach out
+				float[] a = hunt > 0 ? new float[]{1.38F, 0.64F, 0.07F, 0.37F, -0.15F, -0.33F} : new float[]{-0.20F, 2.59F, 0.85F, 3.40F, -2.22F, -0.36F};
+				float claw = hunt * 0.12F * sin(t * 0.9F);
+				m.turn("arm_l", a[0] + claw, a[1], a[2]);
+				m.turn("arm_r", a[0] - claw, -a[1], -a[2]);
+				m.turn("fore_l", a[3], a[4], a[5]);
+				m.turn("fore_r", a[3], -a[4], -a[5]);
 				m.move("body", 0, hunt * 0.05F * sin(t * 0.8F), 0);
 			}
 			case THE_TENANT -> {

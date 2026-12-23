@@ -384,6 +384,10 @@ public class ClientTests implements FabricClientGameTest {
 		String[] what = {"camp", "village", "city", "outpost"};
 		int[] yaw = {0, 90, 180, 270};
 		for (int i = 0; i < what.length; i++) {
+			if (what[i].equals("outpost")) {
+				commands(game, "tp @s ~-160 ~ ~ 0 0");
+				context.waitTicks(40);
+			}
 			commands(game, "tp @s ~ ~ ~ " + yaw[i] + " 15", "dn build " + what[i]);
 			context.waitTicks(50);
 			game.getClientWorld().waitForChunksRender();
