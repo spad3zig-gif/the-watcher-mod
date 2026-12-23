@@ -3,7 +3,7 @@
 #include "/lib/shadow.glsl"
 #include "/lib/sky.glsl"
 
-// Wet ground and water show the world upside down; then the air itself, with whatever light finds its way through it.
+// Wet ground and water show the world upside down; the air comes after this.
 uniform sampler2D colortex0, colortex1, colortex2, depthtex0, depthtex1;
 in vec2 uv;
 /* RENDERTARGETS: 0 */
@@ -79,14 +79,14 @@ void main() {
 #endif
 
     if (hand) {
-        outColor = vec4(closeIn(c), 1.0);
+        outColor = vec4(c, 1.0);
         return;
     }
     if (isEyeInWater == 1) {
         float up = float(eyeBrightnessSmooth.y) / 240.0;
         vec3 deep = vec3(0.012, 0.045, 0.050) * (luma(h.sky) * 2.2 * up + 0.02);
         c = mix(deep, c * exp(-vec3(0.26, 0.11, 0.09) * min(dist, 60.0)), exp(-dist * 0.055));
-        outColor = vec4(closeIn(c), 1.0);
+        outColor = vec4(c, 1.0);
         return;
     }
     if (isEyeInWater > 1) {
@@ -95,33 +95,5 @@ void main() {
         return;
     }
 
-    // the air
-    float turn = gradientNoise(gl_FragCoord.xy + float(frameCounter % 16) * 5.588);
-    float end = min(dist, 110.0), left = 1.0, up = float(eyeBrightnessSmooth.y) / 240.0;
-    float toward = dot(dir, h.toLight), phase = 0.10 + 0.95 * pow(max(0.0, toward), 7.0) + 0.22 * sq(max(0.0, toward));
-    vec3 sum = vec3(0.0), still = hasSkylight ? h.sky * mix(0.35, 0.85, up) : toLinear(fogColor) * 0.55;
-    vec3 sun = normalize(mat3(gbufferModelViewInverse) * sunPosition);
-    float dawn = 1.0 - smoothstep(0.0, 0.34, abs(sun.y));
-    float thick = AIR_THICKNESS * (hasSkylight ? 0.0032 + 0.020 * (1.0 - h.day) + 0.020 * dawn + 0.014 * rainStrength : 0.010);
-    vec3 wind = vec3(frameTimeCounter * 0.05, 0.0, frameTimeCounter * 0.03);
-    for (int i = 0; i < AIR_STEPS; i++) {
-        float a = (float(i) + turn) / float(AIR_STEPS), t = end * a * a, dt = end * 2.0 * a / float(AIR_STEPS);
-        vec3 q = dir * t, at = q + cameraPosition;
-        float low = hasSkylight ? exp(-max(0.0, at.y - 66.0) * 0.085) : 1.0;
-        float wisps = noise3(at * vec3(0.075, 0.14, 0.075) + wind) * 0.65 + noise3(at * vec3(0.22, 0.36, 0.22) + wind * 2.1) * 0.35;
-        float dens = thick * (0.10 + low * 1.7 * smoothstep(0.26, 0.84, wisps)) * dt;
-        float s = hasSkylight ? airShadow(q) : 0.0;
-        float gone = 1.0 - exp(-dens);
-        sum += left * gone * (still + h.light * s * phase * 2.6);
-        left *= 1.0 - gone;
-    }
-    c = c * left + sum;
-
-    // how far you can see at all: the weather, the edge of the world
-    float wall = fogEnd < 300.0 ? pow(unit((dist - fogStart * 0.5) / max(fogEnd - fogStart * 0.5, 1.0)), 1.15) : 0.0;
-    wall = max(wall, d >= 1.0 && hasSkylight ? 0.0 : smoothstep(0.55, 0.98, dist / far));
-    vec3 veil = hasSkylight ? haze(dir, h) * mix(0.55, 1.0, max(up, 0.25)) : toLinear(fogColor);
-    c = mix(c, veil, wall);
-    if (blindness > 0.0) c *= 1.0 - blindness * smoothstep(1.0, 6.0, dist);
-    outColor = vec4(closeIn(c), 1.0);
+    outColor = vec4(c, 1.0);
 }

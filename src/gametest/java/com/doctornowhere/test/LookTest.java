@@ -191,6 +191,39 @@ public class LookTest implements FabricClientGameTest {
 			run("effect clear @s", "setblock ~2 21 ~2 torch");
 			context.waitTicks(80);
 			shots("cave_torch");
+			// a house on fire at night, a nest, and the places you wake up in
+			run("gamemode creative", "dn war do nest", "time set 13000");
+			settle(80);
+			double[] c = ask(p -> new double[]{p.getX(), p.getY(), p.getZ()});
+			look(c[0] + 12, c[1] + 5, c[2] + 12, c[0], c[1], c[2]);
+			settle(60);
+			shots("nest_dusk");
+			WarMap.Site f = go("village", "alder_rangers");
+			if (f != null) {
+				int fy = height(f);
+				TownPlan.Lot b = ask(p -> TownPlan.of(f).lots.stream().filter(q -> q.kind() == TownPlan.Kind.HOUSE).findFirst().orElse(null));
+				run("time set 18000");
+				look(b.x1() + 9, fy + 5, b.z1() + 9, b.cx(), fy + 2, b.cz());
+				settle(40);
+				ask(p -> {
+					com.doctornowhere.war.Blast.fire(Mc.world(p), new Vec3d(b.cx() + 0.5, fy + 1, b.cz() + 0.5), 5, null);
+					return 0;
+				});
+				context.waitTicks(150);
+				shots("fire_night");
+			}
+			run("gamemode survival", "effect give @s resistance 600 4 true");
+			ask(p -> com.doctornowhere.dream.DreamWorld.enter(p, com.doctornowhere.dream.DreamWorld.KEY, null, null));
+			settle(120);
+			shots("dream");
+			ask(p -> {
+				com.doctornowhere.dream.DreamWorld.wake(p, null);
+				return 0;
+			});
+			settle(60);
+			ask(p -> com.doctornowhere.dream.DreamWorld.enter(p, com.doctornowhere.dream.DreamWorld.INTAKE, null, null));
+			settle(120);
+			shots("intake");
 			if (pack) Runtime.getRuntime().halt(0);
 		}
 	}

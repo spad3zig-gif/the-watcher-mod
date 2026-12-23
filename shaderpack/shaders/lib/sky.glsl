@@ -17,5 +17,5 @@ vec3 withClouds(vec3 sky, vec3 dir, Heaven h) {
 
 vec3 haze(vec3 dir, Heaven h) {
     float toward = pow(max(0.0, dot(dir, h.toLight)), 5.0);
-    return h.sky * 0.85 + h.light * (0.035 + 0.22 * toward);
+    return h.sky * 0.92 + h.light * (0.020 + 0.24 * toward);
 }

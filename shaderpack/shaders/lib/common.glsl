@@ -70,14 +70,14 @@ Heaven heaven() {
     h.gray = max(rainStrength, airShut() * 0.95);
     h.toLight = normalize(mat3(gbufferModelViewInverse) * shadowLightPosition);
     float low = 1.0 - smoothstep(0.02, 0.42, abs(sun.y));
-    vec3 sunLight = mix(vec3(3.7, 3.35, 2.75), vec3(3.4, 1.35, 0.42), low) * smoothstep(-0.03, 0.14, sun.y);
+    vec3 sunLight = mix(vec3(2.55, 2.32, 1.92), vec3(2.6, 0.98, 0.30), low) * smoothstep(-0.03, 0.14, sun.y);
     float moonSize = 0.30 + 0.70 * abs(float(moonPhase) - 4.0) * 0.25;
     vec3 moonLight = vec3(0.060, 0.082, 0.125) * moonSize * NIGHT_LIGHT * smoothstep(-0.02, 0.16, -sun.y);
     h.light = (sun.y > 0.0 ? sunLight : moonLight) * (1.0 - h.gray * 0.93);
-    vec3 daySky = mix(vec3(0.34, 0.45, 0.66), vec3(0.42, 0.30, 0.32), low * 0.8), nightSky = vec3(0.0085, 0.0120, 0.0205) * NIGHT_LIGHT * (0.7 + 0.6 * moonSize);
+    vec3 daySky = mix(vec3(0.235, 0.315, 0.47), vec3(0.27, 0.19, 0.215), low * 0.85), nightSky = vec3(0.0085, 0.0120, 0.0205) * NIGHT_LIGHT * (0.7 + 0.6 * moonSize);
     vec3 shutSky = vec3(luma(daySky)) * vec3(0.92, 0.94, 0.98) * 1.05;
     h.sky = mix(nightSky, mix(daySky, shutSky, h.gray), h.day) * (1.0 - 0.45 * thunderStrength);
-    if (airShut() > 0.05) h.sky = mix(h.sky, toLinear(fogColor) * 0.75 + h.sky * 0.15, airShut() * 0.75);
+    h.sky = mix(h.sky, toLinear(fogColor) * 0.80, smoothstep(0.05, 0.75, airShut()));
     if (!hasSkylight) h.sky = h.light = vec3(0.0);
     return h;
 }
@@ -86,15 +86,15 @@ Heaven heaven() {
 
 vec3 lampLight(float level) {
     level = unit(level);
-    float near2 = pow(level, 5.0) * 2.1 + sq(level) * 0.34 + level * 0.035;
+    float near2 = pow(level, 5.5) * 1.05 + sq(level) * 0.19 + level * 0.016;
     float flicker = 1.0 + 0.035 * sin(frameTimeCounter * 11.0) * sin(frameTimeCounter * 7.3 + 1.7);
-    return mix(vec3(1.0, 0.34, 0.095), vec3(1.0, 0.56, 0.25), sq(level)) * near2 * flicker;
+    return mix(vec3(1.0, 0.40, 0.14), vec3(1.0, 0.62, 0.33), sq(level)) * near2 * flicker;
 }
 
 float inHand(float distance) { return max(0.0, float(max(heldBlockLightValue, heldBlockLightValue2)) - distance) / 15.0; }
 
 vec3 floorLight() {
-    vec3 c = vec3(0.0011, 0.0013, 0.0017) + vec3(0.0032, 0.0044, 0.0056) * nightVision;
+    vec3 c = vec3(0.0027, 0.0031, 0.0040) + vec3(0.0060, 0.0080, 0.0100) * nightVision;
     return c + toLinear(max(fogColor, vec3(0.05))) * ambientLight * 1.1;
 }
 

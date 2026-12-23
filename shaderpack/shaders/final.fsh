@@ -17,8 +17,10 @@ void main() {
     // eyes lose color before they lose shape
     c = mix(c, vec3(l) * vec3(0.72, 0.95, 1.30), 0.55 * (1.0 - smoothstep(0.002, 0.045, l)));
     float up = float(eyeBrightnessSmooth.y) / 240.0;
-    c *= 1.32 + 0.22 * (1.0 - up);
-    c = toScreen(film(c * 0.82));
+    // eyes get used to the light, but only so far
+    vec3 sun = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+    float bright = smoothstep(-0.05, 0.25, sun.y) * up * (1.0 - 0.35 * rainStrength) * (hasSkylight ? 1.0 : 0.0);
+    c = toScreen(film(c * mix(1.30, 0.66, bright)));
     c += (hash12(gl_FragCoord.xy + fract(frameTimeCounter) * 61.0) - 0.5) / 255.0;
     outColor = vec4(c, 1.0);
 }

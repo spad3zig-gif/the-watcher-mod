@@ -27,8 +27,8 @@ vec3 lit(vec3 albedo, vec3 n, vec2 lm, vec3 world, float open, int kind, Heaven 
     vec3 light = (above + bounced + floorLight()) * open + straight * mix(1.0, open, 0.25) + lampLight(lamp) * mix(1.0, open, 0.7);
     vec3 c = albedo * light;
     float bright = max(albedo.r, max(albedo.g, albedo.b));
-    if (kind == KIND_LAMP) c += albedo * smoothstep(0.16, 0.75, bright) * 3.6;
-    if (kind == KIND_FIRE) c += albedo * (0.6 + 3.2 * bright);
+    if (kind == KIND_LAMP) c += albedo * smoothstep(0.16, 0.75, bright) * 3.0;
+    if (kind == KIND_FIRE) c += albedo * (0.5 + 2.8 * bright);
     if (kind == KIND_COLD) c += albedo * smoothstep(0.10, 0.7, bright) * 2.1;
     return c;
 }
