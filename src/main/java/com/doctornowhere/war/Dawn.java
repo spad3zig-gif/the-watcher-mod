@@ -83,6 +83,7 @@ public final class Dawn {
 				line.add((int) q[0]);
 				line.add((int) q[1]);
 			}
+			line.add(war.map.main(r) ? 1 : 0);
 			roads.add(line);
 		}
 		o.add("roads", roads);

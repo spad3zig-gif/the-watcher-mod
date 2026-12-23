@@ -152,6 +152,12 @@ public final class WarMap {
 		}
 	}
 
+	/** The roads that run from city to city; the rest only join up villages. */
+	public boolean main(Road r) {
+		int ai = r.a.id / SIDE, aj = r.a.id % SIDE, bi = r.b.id / SIDE, bj = r.b.id % SIDE;
+		return ai == bi && ai % 2 == 1 || aj == bj && aj % 2 == 1;
+	}
+
 	public Site cell(int i, int j) {
 		return i < 0 || j < 0 || i >= SIDE || j >= SIDE ? null : grid[i * SIDE + j];
 	}

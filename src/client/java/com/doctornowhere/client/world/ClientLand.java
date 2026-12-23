@@ -105,9 +105,9 @@ public final class ClientLand {
 		}
 		for (JsonElement r : map.getAsJsonArray("roads")) {
 			JsonArray a = r.getAsJsonArray();
-			int[] q = new int[a.size()];
+			int[] q = new int[a.size() & ~1]; // the odd one at the end says whether it matters
 			for (int i = 0; i < q.length; i++) q[i] = a.get(i).getAsInt();
-			if (q.length >= 4) in.roads.add(q);
+			if (q.length >= 4) (a.size() % 2 == 1 && a.get(a.size() - 1).getAsInt() == 1 ? in.main : in.roads).add(q);
 		}
 		ByteBuffer b = ByteBuffer.wrap(Base64.getDecoder().decode(map.get("walked").getAsString()));
 		in.walked = new long[LandPainter.WALKS * LandPainter.WALKS / 64];
@@ -115,13 +115,18 @@ public final class ClientLand {
 		JsonArray sides = map.getAsJsonArray("sides");
 		int[] colors = new int[sides.size()];
 		for (int i = 0; i < colors.length; i++) colors[i] = sides.get(i).getAsJsonObject().get("color").getAsInt();
+		boolean[] keep = new boolean[n];
+		int me = -9;
+		for (com.doctornowhere.war.Faction f : com.doctornowhere.war.Faction.ALL) if (f.id.equals(map.get("mine").getAsString())) me = f.ordinal();
+		for (int i = 0; i < n; i++) keep[i] = who[i] != was[i] || who[i] == me || who[i] == -2;
+		int[] now = LandPainter.calm(x, z, who, keep), before = LandPainter.calm(x, z, was, keep);
 		int mine = ++wanted;
 		CompletableFuture.supplyAsync(() -> {
 			Out o = LandPainter.paint(in);
 			if (o == null) return null;
 			double step = Math.max(4, Math.max(o.w, o.h) * o.scale / 1024);
 			int w = (int) Math.ceil(o.w * o.scale / step), h = (int) Math.ceil(o.h * o.scale / step);
-			return new Object[]{o, image(o.pixels, o.w, o.h), image(o.small, o.w / 4, o.h / 4), image(LandPainter.sides(o, w, h, o.x0, o.z0, step, x, z, who, colors), w, h), image(LandPainter.sides(o, w, h, o.x0, o.z0, step, x, z, was, colors), w, h)};
+			return new Object[]{o, image(o.pixels, o.w, o.h), image(o.small, o.smallW, o.smallH), image(LandPainter.sides(o, w, h, o.x0, o.z0, step, x, z, now, colors), w, h), image(LandPainter.sides(o, w, h, o.x0, o.z0, step, x, z, before, colors), w, h)};
 		}).whenComplete((r, e) -> MinecraftClient.getInstance().execute(() -> {
 			busy = false;
 			drawn = key;

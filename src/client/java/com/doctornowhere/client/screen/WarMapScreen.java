@@ -87,7 +87,7 @@ public class WarMapScreen extends Look {
 		grid(g, l, t, s);
 		if (ClientLand.ready) {
 			int x0 = sx(ClientLand.x0), z0 = sz(ClientLand.z0), w = sx(ClientLand.x0 + ClientLand.wide) - x0, h = sz(ClientLand.z0 + ClientLand.tall) - z0;
-			layer(g, zoom * MinecraftClient.getInstance().getWindow().getScaleFactor() < 0.17 ? ClientLand.FAR : ClientLand.NEAR, x0, z0, w, h, 1);
+			layer(g, zoom * MinecraftClient.getInstance().getWindow().getScaleFactor() < 0.3 ? ClientLand.FAR : ClientLand.NEAR, x0, z0, w, h, 1);
 			if (dawn && shown < 1) layer(g, ClientLand.BEFORE, x0, z0, w, h, 1 - shown);
 			if (shown > 0) layer(g, ClientLand.NOW, x0, z0, w, h, shown);
 		} else for (var r : roads) { // the drawing is still wet
