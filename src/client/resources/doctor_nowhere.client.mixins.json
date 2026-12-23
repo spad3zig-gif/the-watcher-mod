@@ -12,6 +12,7 @@
     "GunPoseMixin",
     "NightVisionMixin",
     "LightMixin",
+    "LightningAccessor",
     "WorldLensMixin",
     "FilmMixin"
   ],

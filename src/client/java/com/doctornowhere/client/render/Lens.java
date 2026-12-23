@@ -103,7 +103,7 @@ public final class Lens {
 			sky *= 1 - rain * 0.28F - storm * 0.22F;
 			sky *= 1 - 0.45F * ClientWar.black - 0.18F * ClientWar.ash - 0.10F * ClientWar.smoke;
 			sky *= 1 - 0.42F * gloom * (1 - up * 0.72F);
-			if (w.getLightningTicksLeft() > 0 && !c.accessibility.disableFlashing) sky = Math.max(sky, 0.92F);
+			if (((com.doctornowhere.client.mixin.LightningAccessor) w).doctorNowhere$lightning() > 0 && !c.accessibility.disableFlashing) sky = Math.max(sky, 0.92F);
 			if (!type.hasSkyLight()) sky = 0;
 			float low = c.accessibility.noExtraDarkness ? 0.055F : 0.017F * (1 - 0.5F * gloom);
 			flicker += ((float) (Math.random() - Math.random()) * 0.06F - flicker) * 0.35F;
