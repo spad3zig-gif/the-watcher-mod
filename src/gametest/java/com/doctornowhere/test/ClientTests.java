@@ -616,11 +616,15 @@ public class ClientTests implements FabricClientGameTest {
 				p.setHealth(20);
 				check(HorrorDirector.get().spawn(p, k, new Vec3d(p.getX(), p.getY(), p.getZ() + 9), k == Creature.THE_TENANT ? WatcherEntity.Mode.WATCH : WatcherEntity.Mode.HUNT, 900, true) != null, k.id + " did not spawn");
 			});
-			context.waitTicks(k == Creature.THE_CHOIR ? 330 : 220);
+			// they hit hard enough to kill in two or three blows, so stop at the first
+			float hp = 20;
+			for (int i = 0; i < 40 && hp >= 20; i++) {
+				context.waitTicks(10);
+				hp = game.getServer().computeOnServer(s -> player(s).isAlive() ? player(s).getHealth() : 0F);
+			}
+			System.out.println("[watcher-test] health after " + k.id + ": " + hp);
+			check(hp < 20 && hp > 0, k.id + (hp <= 0 ? " killed with one blow" : " never landed a hit"));
 			game.getServer().runOnServer(s -> {
-				float hp = player(s).getHealth();
-				System.out.println("[watcher-test] health after " + k.id + ": " + hp + ", still here: " + HorrorDirector.get().watchers().size());
-				check(hp < 20, k.id + " never landed a hit");
 				HorrorDirector.get().stopAll();
 				player(s).clearStatusEffects();
 				player(s).setHealth(20);
