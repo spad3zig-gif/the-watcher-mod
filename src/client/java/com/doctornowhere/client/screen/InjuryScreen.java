@@ -25,6 +25,7 @@ public class InjuryScreen extends Look {
 	private JsonObject data;
 	private int who = -1, x0, y0, h, since;
 	private final List<Wrong> list = new ArrayList<>();
+	private final List<int[]> buttons = new ArrayList<>();
 	private boolean asked;
 
 	public InjuryScreen(JsonObject o) {
@@ -36,6 +37,12 @@ public class InjuryScreen extends Look {
 		data = o;
 		since = age;
 		if (client != null) build();
+	}
+
+	/** Looks at somebody else, if they are close enough. */
+	public void look(int id) {
+		who = id;
+		build();
 	}
 
 	private JsonObject body() {
@@ -60,6 +67,7 @@ public class InjuryScreen extends Look {
 
 	private void build() {
 		clearLines();
+		buttons.clear();
 		list.clear();
 		h = Math.min(232, height - 8);
 		x0 = (width - W) / 2;
@@ -103,15 +111,17 @@ public class InjuryScreen extends Look {
 					case "splint" -> "Splint it (" + n + ")";
 					default -> "Bandage (" + n + ")";
 				};
-				if (n > 0) use(x0 + W - 98, y + (step >= 22 ? 3 : 0), 86, verb, w.item);
+				if (n > 0) use(x0 + W - 98, y - 3 + (step >= 22 ? 3 : 0), 86, verb, w.item);
 			}
 			y += step;
 		}
 		int numb = b.get("numb").getAsInt();
-		if (idle && have("painkillers") > 0 && numb < 10 && !list.isEmpty()) use(x0 + W - 136, y0 + h - 21, 124, "Painkillers (" + have("painkillers") + ")", "painkillers");
+		boolean pain = is(b, "leg") || is(b, "arm") || is(b, "ribs") || wound || bullets > 0;
+		if (idle && have("painkillers") > 0 && numb < 10 && pain) use(x0 + W - 136, y0 + h - 21, 124, "Painkillers (" + have("painkillers") + ")", "painkillers");
 	}
 
 	private void use(int x, int y, int w, String text, String item) {
+		buttons.add(new int[]{x, y, w});
 		line(x, y, w, text, true, () -> ClientWar.act("treat " + item + " " + who));
 	}
 
@@ -147,12 +157,17 @@ public class InjuryScreen extends Look {
 		if (numb > 0) g.drawText(textRenderer, "Numb for " + numb + " s", x0 + 14, y0 + h - 18, FADED, false);
 
 		int y = top(), step = step();
+		String about = null;
 		if (!data.get("on").getAsBoolean()) g.drawText(textRenderer, "Injuries are turned off in this world.", x0 + 116, y, FADED, false);
 		else if (list.isEmpty()) {
 			g.drawText(textRenderer, me ? "Nothing is wrong with you." : "Nothing is wrong with them.", x0 + 116, y, GOOD, false);
 			g.drawText(textRenderer, "Nothing you can see, anyway.", x0 + 116, y + 12, FADED, false);
 		}
 		for (Wrong w : list) {
+			if (mx >= x0 + 108 && mx < x0 + W - 10 && my >= y - 2 && my < y + step - 2) {
+				g.fill(x0 + 108, y - 2, x0 + W - 10, y + step - 3, 0x18402A18);
+				about = w.does;
+			}
 			g.fill(x0 + 108, y + 1, x0 + 111, y + step - 4, w.color);
 			g.drawText(textRenderer, w.name, x0 + 116, y, w.color, false);
 			boolean button = w.item != null && have(w.item) > 0;
@@ -177,7 +192,11 @@ public class InjuryScreen extends Look {
 			g.fill(x0 + 116, y0 + h - 9, x0 + 116 + (int) ((W - 128) * done), y0 + h - 6, FIXED);
 		} else {
 			String bag = have("bandage") >= 64 ? "" : "Bag: " + have("bandage") + " bandages, " + have("splint") + " splints";
-			g.drawText(textRenderer, bag, x0 + 116, y0 + h - 18, FADED, false);
+			g.drawText(textRenderer, about != null && step < 20 ? about : bag, x0 + 116, y0 + h - 18, about != null && step < 20 ? INK : FADED, false);
+		}
+		for (int[] q : buttons) { // these can be pressed, and should look it
+			g.fill(q[0], q[1], q[0] + q[2], q[1] + 14, 0xFF6A4E30);
+			g.fill(q[0] + 1, q[1] + 1, q[0] + q[2] - 1, q[1] + 13, 0xFFEBDDBB);
 		}
 		drawLines(g, mx, my);
 	}

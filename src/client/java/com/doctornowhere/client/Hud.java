@@ -46,13 +46,10 @@ public final class Hud {
 			x += 17;
 			any = true;
 		}
-		if (any && x < w - 18) { // and what to press to find out more
+		if (any) { // and what to press to find out more
 			TextRenderer font = MinecraftClient.getInstance().textRenderer;
-			String key = DoctorNowhereClient.bodyKey.getBoundKeyLocalizedText().getString();
-			if (key.length() < 4) {
-				g.fill(x + 1, y + 2, x + 7 + font.getWidth(key), y + 14, 0x90100C0A);
-				g.drawText(font, key, x + 4, y + 4, 0xD0E8DCC4, false);
-			}
+			String key = "[" + DoctorNowhereClient.bodyKey.getBoundKeyLocalizedText().getString() + "] injuries";
+			if (font.getWidth(key) < w / 2 - 100) g.drawText(font, key, w / 2 + 99, y - 11, 0xB0E8DCC4, true);
 		}
 	}
 

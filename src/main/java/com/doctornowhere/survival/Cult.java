@@ -233,6 +233,7 @@ public final class Cult {
 				if (h.ticks < 130) return;
 				h.stage = Stage.TABLE;
 				h.ticks = 0;
+				light(w);
 				put(p, w, CultLayout.TABLE, 180F);
 				p.networkHandler.requestTeleport(CultLayout.TABLE.getX() + 0.5, CultLayout.TABLE.getY() + 0.5, CultLayout.TABLE.getZ() + 0.5, 180F, -4F);
 				Net.effect(p, "wake", 90);
@@ -404,12 +405,17 @@ public final class Cult {
 		}
 	}
 
-	/** Lamps in the passages and one over each bed of straw, so there is something to see by. Worlds from before this get them too. */
+	/** Lamps in the passages, over each bed of straw and where they do their work, so there is something to see by. Worlds from before this get them too. */
 	private static void light(ServerWorld w) {
 		int y = CultLayout.FLOOR + 3;
-		BlockState lamp = Blocks.SOUL_LANTERN.getDefaultState().with(Properties.HANGING, true), warm = Blocks.LANTERN.getDefaultState().with(Properties.HANGING, true);
+		BlockState lamp = Blocks.LANTERN.getDefaultState().with(Properties.HANGING, true);
 		for (int i = 0; i < 6; i++) hang(w, CultLayout.cell(i).up(3), lamp);
-		for (int[] q : new int[][]{{10, 24}, {17, 24}, {10, 30}, {17, 30}, {14, 20}, {14, 33}, {14, 11}, {14, 14}, {38, 24}, {34, 30}, {48, 27}, {26, 16}, {44, 9}, {48, 4}, {5, 8}}) hang(w, new BlockPos(q[0], y, q[1]), warm);
+		for (int[] q : new int[][]{{10, 21}, {17, 21}, {10, 24}, {17, 24}, {10, 27}, {17, 27}, {10, 30}, {17, 30}, {14, 19}, {14, 33}, {12, 7}, {18, 7}, {14, 11}, {14, 14}, {38, 21}, {38, 24}, {34, 30}, {48, 27}, {26, 16}, {44, 9}, {48, 4}, {5, 8}}) hang(w, new BlockPos(q[0], y, q[1]), lamp);
+		BlockPos altar = CultLayout.find('F', 0);
+		for (int[] q : new int[][]{{-3, 1}, {3, 1}, {-7, 4}, {7, 4}}) {
+			BlockPos at = altar.add(q[0], 0, q[1]);
+			if (w.getBlockState(at).isAir() && w.getBlockState(at.down()).isSolidBlock(w, at.down())) w.setBlockState(at, Blocks.LANTERN.getDefaultState());
+		}
 	}
 
 	private static void hang(ServerWorld w, BlockPos at, BlockState lamp) {

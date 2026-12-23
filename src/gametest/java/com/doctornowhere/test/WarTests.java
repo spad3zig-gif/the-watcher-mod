@@ -306,9 +306,12 @@ public class WarTests implements FabricClientGameTest {
 		});
 		context.runOnClient(c -> ClientWar.act("check"));
 		context.waitTicks(10);
+		context.runOnClient(c -> {
+			if (c.currentScreen instanceof com.doctornowhere.client.screen.InjuryScreen i) i.look(friend);
+		});
+		shot("injuries_friend");
 		context.runOnClient(c -> ClientWar.act("treat bandage " + friend));
 		context.waitTicks(14);
-		shot("injuries_friend");
 		context.waitTicks(36);
 		game.getServer().runOnServer(s -> check(!War.get().person(other(s, "Friend")).bleeding, "a friend's bandage from the screen did nothing"));
 		context.runOnClient(c -> c.setScreen(null));
