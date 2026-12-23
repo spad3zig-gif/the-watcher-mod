@@ -72,7 +72,7 @@ public final class Talk {
 		String key = who != null ? Voices.next(who, "", s.getRandom()) : Voices.next("people_" + s.faction().id + "." + cat, s.look() % 2 == 1 ? "f" : "m", s.getRandom());
 		if (key == null) return;
 		double reach = 14 + 16 * volume;
-		for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(s) < reach * reach) Voices.play(p, key, s.getEyePos(), volume);
+		for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(s) < reach * reach) Voices.play(p, key, s.getEyePos(), volume, !cat.equals("fight") && !cat.equals("hurt") || p.squaredDistanceTo(s) < 81 && s.getRandom().nextInt(3) == 0); // in a battle most of it is only noise
 	}
 
 	public static boolean interact(SoldierEntity s, ServerPlayerEntity p) {

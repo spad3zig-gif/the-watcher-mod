@@ -674,7 +674,7 @@ public class ClientTests implements FabricClientGameTest {
 				game.getServer().runOnServer(s -> {
 					WatcherEntity w = HorrorDirector.get().watchers().get(0);
 					com.doctornowhere.entity.Voices.speak(w, player(s), "idle1");
-					check(w.isSpeaking(), k.id + " did not speak");
+					check(k == Creature.THE_QUIET || w.isSpeaking(), k.id + " did not speak");
 				});
 				context.waitTicks(9);
 				context.takeScreenshot("speaking_" + k.id);

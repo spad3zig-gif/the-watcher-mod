@@ -73,11 +73,16 @@ public final class Voices {
 
 	/** One player hears a line from a point in the world. */
 	public static void play(ServerPlayerEntity p, String key, Vec3d at, float volume) {
+		play(p, key, at, volume, true);
+	}
+
+	/** @param written whether it is worth putting in words on the screen as well */
+	public static void play(ServerPlayerEntity p, String key, Vec3d at, float volume, boolean written) {
 		Line l = LINES.get(key);
 		if (l == null) return;
 		DnConfig.Voice cfg = DnConfig.get().voice;
 		if (cfg.enableVoices) Net.sound(p, "voice." + key, at, volume, 1F);
-		if ((cfg.subtitles || !cfg.enableVoices) && !key.startsWith("spell.")) p.sendMessage(subtitle(key, l.text));
+		if (written && (cfg.subtitles || !cfg.enableVoices) && !key.startsWith("spell.")) p.sendMessage(subtitle(key, l.text));
 	}
 
 	private static MutableText subtitle(String key, String text) {

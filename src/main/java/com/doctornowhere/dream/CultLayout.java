@@ -110,7 +110,7 @@ public final class CultLayout {
 			case 'c' -> up == 0 ? Blocks.CANDLE.getDefaultState().with(Properties.CANDLES, 1 + h % 4).with(Properties.LIT, true) : Blocks.AIR.getDefaultState();
 			case 'B' -> Blocks.IRON_BARS.getDefaultState().with(Properties.NORTH, true).with(Properties.SOUTH, true);
 			case 'D' -> up < 2 ? Blocks.IRON_DOOR.getDefaultState().with(DoorBlock.FACING, x < 14 ? Direction.EAST : Direction.WEST).with(DoorBlock.HALF, up == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER) : Blocks.IRON_BARS.getDefaultState().with(Properties.NORTH, true).with(Properties.SOUTH, true);
-			case 'T' -> up == 0 ? Blocks.SMOOTH_STONE_SLAB.getDefaultState() : up == 3 ? Blocks.SOUL_LANTERN.getDefaultState().with(Properties.HANGING, true) : Blocks.AIR.getDefaultState();
+			case 'T' -> up == 0 ? Blocks.SMOOTH_STONE_SLAB.getDefaultState() : up == 3 ? Blocks.LANTERN.getDefaultState().with(Properties.HANGING, true) : Blocks.AIR.getDefaultState();
 			case 'K' -> up == 0 ? Blocks.CHEST.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.SOUTH) : Blocks.AIR.getDefaultState();
 			case 'h' -> up == 3 ? Blocks.IRON_CHAIN.getDefaultState() : up == 2 && gore ? ModBlocks.hanging(h % 4) : Blocks.AIR.getDefaultState();
 			case 's' -> up == 0 ? (h % 3 == 0 ? Blocks.HAY_BLOCK : Blocks.YELLOW_CARPET).getDefaultState() : Blocks.AIR.getDefaultState();

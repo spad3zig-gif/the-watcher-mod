@@ -186,7 +186,7 @@ public final class Cult {
 			case TABLE -> {
 				BlockPos t = CultLayout.TABLE;
 				if (h.ticks % 20 == 2) Net.effect(p, "lying", 45);
-				if (h.choice == 0 && !h.asked && h.ticks == 14) gather(w, CultLayout.TABLE, new double[][]{{-1.5, -1.6}, {0, -2.2}, {1.6, -1.5}, {-2.4, -0.2}, {2.4, 0.4}, {0.4, 2.3}});
+				if (h.choice == 0 && !h.asked && h.ticks == 14) gather(w, CultLayout.TABLE, new double[][]{{-0.8, -1.3}, {0.8, -1.35}, {0, -2}, {-1.7, -0.5}, {1.7, -0.4}}, true);
 				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 0.6) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5, p.getYaw(), p.getPitch());
 				if (h.ticks < 90) return;
 				if (h.choice >= 3) {
@@ -209,7 +209,7 @@ public final class Cult {
 			case RITUAL -> {
 				BlockPos t = CultLayout.RITUAL;
 				if (h.ticks == 1) Net.effect(p, "lying", 0);
-				if (h.ticks == 10) gather(w, CultLayout.RITUAL, new double[][]{{-3, -8.4}, {3, -8.4}, {-6, -7}, {6, -7}, {-7.4, -4.5}, {7.4, -4.5}, {-1.4, -8.6}, {1.4, -8.6}, {-5, 0.6}, {5, 0.6}});
+				if (h.ticks == 10) gather(w, CultLayout.RITUAL, new double[][]{{-3, -8.4}, {3, -8.4}, {-6, -7}, {6, -7}, {-7.4, -4.5}, {7.4, -4.5}, {-1.4, -8.6}, {1.4, -8.6}, {-5, 0.6}, {5, 0.6}}, false);
 				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 1.2) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, p.getYaw(), p.getPitch());
 				if (h.ticks == 30) for (int i = 0; i < 3; i++) Roads.later(i * 44, () -> line(p, "fight"));
 				if (h.ticks == 40) Net.sound(p, "chant", Vec3d.ofCenter(t.north(6)), 2F, 1F);
@@ -274,9 +274,10 @@ public final class Cult {
 		com.doctornowhere.war.Talk.line(p, Faction.FORSAKEN, cat, p.getRandom().nextInt(2), p.getEyePos().add(p.getRandom().nextInt(3) - 1, 0.3, -1.2), 1.1F);
 	}
 
-	private static void gather(ServerWorld w, BlockPos c, double[][] at) {
+	private static void gather(ServerWorld w, BlockPos c, double[][] at, boolean exact) {
 		for (double[] q : at) {
-			var s = Mc.standNear(w, Vec3d.ofBottomCenter(c).add(q[0], 0, q[1]), 2F);
+			Vec3d to = Vec3d.ofBottomCenter(c).add(q[0], 0, q[1]);
+			var s = exact ? java.util.Optional.of(to) : Mc.standNear(w, to, 2F);
 			if (s.isEmpty()) continue;
 			SoldierEntity e = SoldierEntity.spawn(w, s.get(), Faction.FORSAKEN, Role.CIVILIAN, -2);
 			if (e == null) continue;
