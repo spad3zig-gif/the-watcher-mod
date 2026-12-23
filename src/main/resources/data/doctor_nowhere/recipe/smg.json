@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"equipment","key":{"I":"minecraft:iron_ingot","P":"doctor_nowhere:gun_parts","S":"doctor_nowhere:scrap_metal"},"pattern":["IPP"," SI"],"result":{"id":"doctor_nowhere:smg","count":1}}

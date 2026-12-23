@@ -117,7 +117,7 @@ def truck():
         for z in(-1.55,.75,1.65): s.wheel('hull',x,.42,z,.42,.13)
     return s
 def gun_truck():
-    s=truck();s.bone('turret','hull',0,1.35,1.2).bone('barrel','turret',0,1.95,1.1);s.b['hull']=s.b['hull'][:-0 or None];s.cyl('turret',(0,1.0,1.2),(0,1.75,1.2),.1,mat='metal');s.cyl('turret',(0,1.02,1.2),(0,1.08,1.2),.5,mat='metal');s.box('turret',(0,1.95,.82),(.5,.34,.03),'paint',r=.02);s.box('turret',(.52,1.92,1.0),(.03,.3,.2),'paint',r=.02,yaw=-20,both=True);s.box('turret',(0,1.95,.82),(.09,.36,.05),'dark',op=1)
+    s=truck();s.bone('turret','hull',0,1.35,1.2).bone('barrel','turret',0,1.95,1.1);s.b['hull']=s.b['hull'][:-0 or None];s.cyl('turret',(0,1.0,1.2),(0,1.75,1.2),.1,mat='metal');s.cyl('turret',(0,1.02,1.2),(0,1.08,1.2),.5,mat='metal');s.box('turret',(0,1.95,.82),(.5,.34,.03),'paint',r=.02);s.box('turret',(.52,1.92,1.0),(.03,.3,.2),'paint',r=.02,yaw=-20,both=True);s.box('turret',(0,1.95,.82),(.09,.13,.05),'dark',op=1)
     s.box('barrel',(0,1.95,1.12),(.09,.11,.36),'metal');s.cyl('barrel',(0,1.97,.8),(0,1.97,-.15),.05,mat='dark');s.cyl('barrel',(0,1.97,-.15),(0,1.97,-.3),.07,mat='metal');s.box('barrel',(-.22,1.92,1.05),(.12,.12,.18),'canvas',r=.03);s.box('barrel',(0,1.95,1.55),(.12,.02,.02),'dark',r=.008);return s
 def warship():
     s=V().bone('hull',None,0,0,0).bone('turret','hull',0,1.6,-3.0).bone('barrel','turret',0,2.05,-3.5)
@@ -132,7 +132,7 @@ def warship():
 def gun_nest():
     s=V().bone('hull',None,0,0,0).bone('turret','hull',0,.8,0).bone('barrel','turret',0,1.12,0)
     for a in(90,210,330): s.cyl('hull',(0,.75,0),(.55*math.cos(math.radians(a)),.03,.55*math.sin(math.radians(a))),.035,mat='metal')
-    s.box('turret',(0,1.12,-.22),(.42,.3,.025),'paint',r=.02);s.box('turret',(0,1.12,-.22),(.08,.32,.05),'dark',op=1);s.cyl('turret',(0,.72,0),(0,1.05,0),.05,mat='metal');s.box('barrel',(0,1.14,.12),(.075,.09,.34),'metal');s.cyl('barrel',(0,1.16,-.2),(0,1.16,-1.05),.065,mat='dark')
+    s.box('turret',(0,1.12,-.22),(.42,.3,.025),'paint',r=.02);s.box('turret',(0,1.12,-.22),(.08,.12,.05),'dark',op=1);s.cyl('turret',(0,.72,0),(0,1.05,0),.05,mat='metal');s.box('barrel',(0,1.14,.12),(.075,.09,.34),'metal');s.cyl('barrel',(0,1.16,-.2),(0,1.16,-1.05),.065,mat='dark')
     for i in range(6): s.cyl('barrel',(0,1.16,-.3-.11*i),(0,1.16,-.34-.11*i),.08,mat='metal')
     s.box('barrel',(.17,1.08,.1),(.09,.12,.14),'canvas',r=.03);s.box('barrel',(.09,1.17,.1),(.06,.015,.04),'brass',r=.008);s.box('barrel',(0,1.14,.52),(.12,.018,.018),'dark',r=.008);return s
 def mortar():
@@ -141,7 +141,7 @@ def mortar():
 def anti_air():
     s=V().bone('hull',None,0,0,0).bone('turret','hull',0,.5,0).bone('barrel','turret',0,1.25,.1)
     for a in range(0,360,90): c,z=math.cos(math.radians(a+45)),math.sin(math.radians(a+45));s.box('hull',(c*.55,.1,z*.55),(.55,.06,.09),'metal',yaw=-(a+45));s.cyl('hull',(c*1.05,.0,z*1.05),(c*1.05,.1,z*1.05),.17,mat='metal')
-    s.cyl('hull',(0,.05,0),(0,.45,0),.3,.2,'paint');s.cyl('turret',(0,.45,0),(0,.6,0),.45,mat='metal');s.box('turret',(.34,.95,.1),(.05,.42,.3),r=.03,both=True);s.box('turret',(0,1.35,-.35),(.7,.42,.03),r=.02);s.box('turret',(0,1.4,-.35),(.3,.45,.06),'dark',op=1);s.box('turret',(0,.72,.75),(.2,.03,.2),'wood');s.cyl('turret',(0,.55,.5),(0,.72,.75),.035)
+    s.cyl('hull',(0,.05,0),(0,.45,0),.3,.2,'paint');s.cyl('turret',(0,.45,0),(0,.6,0),.45,mat='metal');s.box('turret',(.34,.95,.1),(.05,.42,.3),r=.03,both=True);s.box('turret',(0,1.35,-.35),(.7,.42,.03),r=.02);s.box('turret',(0,1.4,-.35),(.3,.15,.06),'dark',op=1);s.box('turret',(0,.72,.75),(.2,.03,.2),'wood');s.cyl('turret',(0,.55,.5),(0,.72,.75),.035)
     for x in(.17,-.17):
         s.box('barrel',(x,1.25,.2),(.09,.1,.45),'metal');s.cyl('barrel',(x,1.27,-.2),(x,1.27,-1.75),.05,.04,'dark');s.cyl('barrel',(x,1.27,-1.7),(x,1.27,-1.95),.06,.085,'metal');s.box('barrel',(x,1.42,.2),(.05,.12,.12),'brass',r=.02)
     return s
@@ -189,7 +189,7 @@ def bake(name):
         q=own_b==bi
         if q.any() and len(parts[n]): M[q],AO[q],_=look(X[q],G[q],parts[n],all_)
     c=COL[M].copy();big,mid,fine=fbm(X,1.1,4),fbm(X,5,4),fbm(X,26,3);c*=(1+.10*big+.12*mid+.09*fine)[:,None]
-    hard=np.isin(M,[0,1,6,11]);chip=(fbm(X+9,13,4)>.40)&hard;c[chip]=c[chip]*.5+np.array((72,58,48.))*.5;rust=np.clip(fbm(X*np.array([1,.45,1])+17,3.2,5)*2.0-.55,0,1)*hard;c=c*(1-.7*rust[:,None])+.7*rust[:,None]*np.array((104,58,34.))
+    hard=np.isin(M,[0,1,6,11]);chip=(fbm(X+9,9,4)>.50)&hard;c[chip]=c[chip]*.5+np.array((72,58,48.))*.5;rust=np.clip(fbm(X*np.array([1,.45,1])+17,3.2,5)*2.0-.55,0,1)*hard;c=c*(1-.7*rust[:,None])+.7*rust[:,None]*np.array((104,58,34.))
     seam=np.zeros(len(X),bool)
     for ax,o in((0,2),(2,0)): seam|=(np.abs(((X[:,ax]+.21)%.62)-.31)<.0075)&(np.abs(G[:,ax])<.5)
     seam|=(np.abs(((X[:,1]+.1)%.55)-.27)<.007)&(np.abs(G[:,1])<.5);c[seam&(M==0)]*=.55

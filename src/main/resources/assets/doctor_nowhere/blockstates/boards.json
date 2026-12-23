@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"doctor_nowhere:block/boards","y":0},"facing=east":{"model":"doctor_nowhere:block/boards","y":90},"facing=south":{"model":"doctor_nowhere:block/boards","y":180},"facing=west":{"model":"doctor_nowhere:block/boards","y":270}}}
