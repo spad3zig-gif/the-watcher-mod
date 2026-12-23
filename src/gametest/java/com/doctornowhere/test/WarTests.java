@@ -157,6 +157,7 @@ public class WarTests implements FabricClientGameTest {
 			save = g.getWorldSave();
 			part("lobby", this::lobby);
 			part("opening", this::opening);
+			part("friends", this::friends);
 			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "time set 5000", "weather clear", "gamemode creative");
 			part("villages and cities", this::towns);
 			part("talking and joining", this::joining);
@@ -213,7 +214,77 @@ public class WarTests implements FabricClientGameTest {
 		context.clickScreenButton("Wait for friends");
 		context.waitTicks(15);
 		shot("lobby_waiting");
-		context.clickScreenButton("Begin without waiting");
+		friend("Friend");
+		context.waitTicks(20);
+		check(context.computeOnClient(c -> c.currentScreen instanceof LobbyScreen l && l.count() == 2), "the friend is not on the list");
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity f = other(s, "Friend");
+			check(com.doctornowhere.survival.Opening.waiting(f), "the friend should be waiting too");
+			com.doctornowhere.survival.Opening.act(f, "start");
+			check(com.doctornowhere.survival.Opening.waiting(f), "only the host may start it");
+			com.doctornowhere.survival.Opening.act(f, "ready");
+		});
+		context.waitTicks(10);
+		shot("lobby_everybody_ready");
+		context.clickScreenButton("Everyone is ready. Begin");
+	}
+
+	/** Somebody else, as far as the server can tell. */
+	private void friend(String name) {
+		game.getServer().runOnServer(s -> {
+			com.mojang.authlib.GameProfile profile = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name);
+			net.minecraft.server.network.ConnectedClientData data = net.minecraft.server.network.ConnectedClientData.createDefault(profile, false);
+			ServerPlayerEntity f = new ServerPlayerEntity(s, s.getOverworld(), profile, data.syncedOptions());
+			net.minecraft.network.ClientConnection line = new net.minecraft.network.ClientConnection(net.minecraft.network.NetworkSide.SERVERBOUND);
+			new io.netty.channel.embedded.EmbeddedChannel(line);
+			s.getPlayerManager().onPlayerConnect(line, f, data);
+			if (!com.doctornowhere.survival.Opening.waiting(f)) com.doctornowhere.survival.Opening.joined(f);
+		});
+	}
+
+	private static ServerPlayerEntity other(net.minecraft.server.MinecraftServer s, String name) {
+		ServerPlayerEntity f = s.getPlayerManager().getPlayer(name);
+		check(f != null, name + " is not here");
+		return f;
+	}
+
+	/** Two at the wreck, one more who joins late, and one picking the other up. */
+	private void friends() {
+		game.getServer().runOnServer(s -> {
+			Vec3d w = com.doctornowhere.survival.Opening.wreck(War.get());
+			ServerPlayerEntity f = other(s, "Friend");
+			System.out.println("[war-test] the friend is at " + f.getBlockPos().toShortString());
+			check(f.squaredDistanceTo(w) < 30 * 30, "the friend should wake in the same convoy");
+			check(f.getInventory().count(ModItems.PISTOL) == 1, "the friend should have a pistol too");
+		});
+		friend("Late");
+		context.waitTicks(20);
+		game.getServer().runOnServer(s -> {
+			Vec3d w = com.doctornowhere.survival.Opening.wreck(War.get());
+			ServerPlayerEntity f = other(s, "Late");
+			System.out.println("[war-test] the late one is at " + f.getBlockPos().toShortString());
+			check(f.squaredDistanceTo(w) < 30 * 30, "somebody late should wake at the wreck while the others are still there");
+			ServerPlayerEntity p = player(s);
+			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+			p.setHealth(20);
+		});
+		context.waitTicks(130);
+		game.getServer().runOnServer(s -> player(s).damage(Mc.world(player(s)), com.doctornowhere.war.Ballistics.source(Mc.world(player(s)), com.doctornowhere.war.Ballistics.SHELL, null), 100F));
+		context.waitTicks(10);
+		check(ask(Survival::isDown), "with friends about you should go down, not die");
+		for (int i = 0; i < 14 && ask(Survival::isDown); i++) {
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s), f = other(s, "Friend");
+				f.refreshPositionAndAngles(p.getX() + 1, p.getY(), p.getZ(), 90, 0);
+				net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(f, f.getEntityWorld(), Hand.MAIN_HAND, p, null);
+			});
+			context.waitTicks(5);
+		}
+		check(ask(p -> !Survival.isDown(p) && p.isAlive()), "the friend could not pick you up");
+		game.getServer().runOnServer(s -> {
+			for (String n : new String[]{"Friend", "Late"}) s.getPlayerManager().remove(other(s, n));
+			check(s.getPlayerManager().getPlayerList().size() == 1, "they should have left");
+		});
 	}
 
 	private void opening() {

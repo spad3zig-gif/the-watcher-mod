@@ -38,6 +38,10 @@ public class LobbyScreen extends Look {
 		else button(width / 2 - 100, y, 200, ready ? "Not ready after all" : "Ready", () -> ClientWar.act("ready"));
 	}
 
+	public int count() {
+		return players.size();
+	}
+
 	private boolean everybody() {
 		for (var e : players) if (!e.getAsJsonObject().get("ready").getAsBoolean() && !e.getAsJsonObject().get("host").getAsBoolean()) return false;
 		return players.size() > 1;
