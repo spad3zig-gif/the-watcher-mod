@@ -168,6 +168,11 @@ public class WarTests implements FabricClientGameTest {
 			part("going down", this::down);
 			part("sky", this::sky);
 			part("nest", this::nest);
+			part("the front", this::front);
+			part("shrine", this::shrine);
+			part("sabotage", this::sabotage);
+			part("fire", this::burn);
+			part("followed", this::followed);
 			part("road events", this::road);
 			part("battle", () -> battle(owner));
 			part("city battle", this::siege);
@@ -574,9 +579,18 @@ public class WarTests implements FabricClientGameTest {
 	}
 
 	private void nest() {
-		WarMap.Site near = go("village", "free_camps");
-		server(p -> p.networkHandler.requestTeleport(near.x() - 105, p.getY() + 30, near.z() + 4, 0F, 10F));
+		double[] q = ask(p -> com.doctornowhere.world.gen.WarFeature.column(War.get().map)).get(0);
+		server(p -> p.networkHandler.requestTeleport(q[0] + 60, 120, q[1] + 40, 0F, 10F));
 		settle(60);
+		server(p -> { // somewhere dry
+			for (int i = 0; i < 400; i++) {
+				int x = (int) (q[0] + 60 + 3 * Math.sqrt(i) * Math.cos(i * 2.4)), z = (int) (q[1] + 40 + 3 * Math.sqrt(i) * Math.sin(i * 2.4)), top = Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, x, z);
+				if (!Mc.world(p).getFluidState(new BlockPos(x, top - 1, z)).isEmpty()) continue;
+				p.networkHandler.requestTeleport(x, 120, z, 0F, 10F);
+				break;
+			}
+		});
+		context.waitTicks(10);
 		server(p -> p.networkHandler.requestTeleport(p.getX(), Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) + 1, p.getZ(), 0F, 10F));
 		context.waitTicks(20);
 		run("dn war do nest");
@@ -605,7 +619,20 @@ public class WarTests implements FabricClientGameTest {
 			settle(40);
 			run("dn war do " + w);
 			context.waitTicks(40);
-			System.out.println("[war-test] " + w + ": " + ask(p -> Mc.world(p).getOtherEntities(p, p.getBoundingBox().expand(70), e -> e instanceof SoldierEntity || e instanceof VehicleEntity v && !v.kind().dead()).size()) + " on the road");
+			System.out.println("[war-test] " + w + ": " + ask(p -> {
+				StringBuilder b = new StringBuilder();
+				Entity near = null;
+				for (Entity e : Mc.world(p).getOtherEntities(p, p.getBoundingBox().expand(60), e -> e instanceof SoldierEntity f && f.site < 0 || e instanceof VehicleEntity v && !v.kind().dead())) {
+					b.append(e instanceof SoldierEntity f ? f.role().name() : ((VehicleEntity) e).kind().name()).append(' ').append((int) e.distanceTo(p)).append(", ");
+					if (near == null || e.distanceTo(p) < near.distanceTo(p)) near = e;
+				}
+				if (near != null) {
+					Vec3d c = Mc.pos(near).add(5, 3, 6), d = Mc.pos(near).add(0, 1, 0).subtract(c.add(0, 1.62, 0));
+					p.networkHandler.requestTeleport(c.x, c.y, c.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+				}
+				return b.toString();
+			}));
+			context.waitTicks(8);
 			shot("road_" + w);
 			server(p -> {
 				for (Entity e : Mc.world(p).getOtherEntities(p, p.getBoundingBox().expand(90), e -> e instanceof SoldierEntity || e instanceof VehicleEntity v && !v.kind().dead())) e.discard();
@@ -614,6 +641,106 @@ public class WarTests implements FabricClientGameTest {
 		run("dn war do crash");
 		context.waitTicks(80);
 		shot("crash");
+	}
+
+	private void front() {
+		run("time set 5000", "dn war do front");
+		settle(60);
+		double[] c = ask(p -> new double[]{p.getX(), p.getY(), p.getZ()});
+		look(c[0] + 24, c[1] + 17, c[2] + 24, c[0], c[1] - 1, c[2]);
+		settle(50);
+		shot("front_above");
+		int bags = ask(p -> {
+			int n = 0;
+			for (BlockPos b : BlockPos.iterate((int) c[0] - 40, (int) c[1] - 14, (int) c[2] - 40, (int) c[0] + 40, (int) c[1] + 14, (int) c[2] + 40)) if (Mc.world(p).getBlockState(b).isOf(com.doctornowhere.block.ModBlocks.SANDBAGS)) n++;
+			return n;
+		});
+		System.out.println("[war-test] sandbags at the front: " + bags);
+		check(bags > 30, "no trenches: " + bags);
+		look(c[0] + 7, c[1] + 2, c[2] + 9, c[0] - 8, c[1] - 1, c[2] - 9);
+		settle(20);
+		shot("front_ground");
+	}
+
+	private void shrine() {
+		run("dn war do shrine");
+		settle(60);
+		double[] c = ask(p -> new double[]{p.getX(), p.getY(), p.getZ() - 4});
+		look(c[0] + 5, c[1] + 2.5, c[2] + 9, c[0], c[1] + 2, c[2]);
+		run("time set 17000");
+		settle(30);
+		shot("shrine");
+		server(p -> check(com.doctornowhere.survival.Deeds.sing(p, War.get(), new Vec3d(c[0], c[1] - 1, c[2])), "nobody came to sing"));
+		context.waitTicks(100);
+		shot("shrine_singing");
+		context.waitTicks(1040);
+		shot("shrine_after");
+		check(ask(p -> !Mc.world(p).getEntitiesByClass(WatcherEntity.class, p.getBoundingBox().expand(60), e -> true).isEmpty()), "nothing answered the singing");
+		run("time set 5000");
+	}
+
+	private void sabotage() {
+		WarMap.Site s = go("city", "salt_republic");
+		check(s != null, "no city");
+		server(p -> {
+			War war = War.get();
+			int y = war.map.height(war.world, s);
+			com.doctornowhere.war.TownPlan.Lot radio = com.doctornowhere.war.TownPlan.of(s).first(com.doctornowhere.war.TownPlan.Kind.RADIO), inn = com.doctornowhere.war.TownPlan.of(s).first(com.doctornowhere.war.TownPlan.Kind.INN);
+			ItemStack shears = new ItemStack(net.minecraft.item.Items.SHEARS), bad = new ItemStack(net.minecraft.item.Items.SPIDER_EYE);
+			boolean cut = false, foul = false;
+			for (BlockPos b : BlockPos.iterate(radio.x0(), y - 1, radio.z0(), radio.x1(), y + 24, radio.z1())) if (!cut && com.doctornowhere.survival.Deeds.used(p, b.toImmutable(), shears)) cut = true;
+			for (BlockPos b : BlockPos.iterate(inn.x0(), y - 1, inn.z0(), inn.x1(), y + 24, inn.z1())) if (!foul && com.doctornowhere.survival.Deeds.used(p, b.toImmutable(), bad)) foul = true;
+			check(cut && war.town(s).silentUntil > war.day(), "the radio could not be cut");
+			check(foul && war.town(s).poisoned && bad.isEmpty(), "the food could not be spoiled");
+		});
+	}
+
+	/** Set a house alight with nobody able to reach it, wait for the roof, then see the town put it right. */
+	private void burn() {
+		WarMap.Site s = go("village", "alder_rangers");
+		check(s != null, "no village");
+		run("gamerule fire_spread_radius_around_player 128");
+		int y = ask(p -> War.get().map.height(War.get().world, s));
+		com.doctornowhere.war.TownPlan.Lot l = ask(p -> com.doctornowhere.war.TownPlan.of(s).lots.stream().filter(q -> q.kind() == com.doctornowhere.war.TownPlan.Kind.HOUSE).findFirst().orElse(null));
+		check(l != null, "no house");
+		look(l.x1() + 9, y + 7, l.z1() + 9, l.cx(), y + 2, l.cz());
+		settle(40);
+		int before = blocks(l, y);
+		shot("house_before");
+		server(p -> com.doctornowhere.war.Blast.fire(Mc.world(p), new Vec3d(l.cx() + 0.5, y + 1, l.cz() + 0.5), 4, null));
+		context.waitTicks(200);
+		shot("house_burning");
+		int helpers = ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(70), e -> e.getOffHandStack().isOf(net.minecraft.item.Items.WATER_BUCKET)).size());
+		System.out.println("[war-test] people with buckets: " + helpers);
+		server(p -> com.doctornowhere.war.Fires.fall(Mc.world(p), new BlockPos(l.cx(), y + 1, l.cz())));
+		context.waitTicks(30);
+		shot("house_falling");
+		context.waitTicks(80);
+		int after = blocks(l, y);
+		shot("house_fallen");
+		System.out.println("[war-test] the house: " + before + " blocks, then " + after);
+		check(after < before * 0.7, "it did not come down");
+		run("dn war do mend");
+		context.waitTicks(160);
+		int again = blocks(l, y);
+		System.out.println("[war-test] rebuilt to " + again);
+		shot("house_rebuilt");
+		check(again > before * 0.85, "it was not rebuilt: " + again + " of " + before);
+	}
+
+	private int blocks(com.doctornowhere.war.TownPlan.Lot l, int y) {
+		return ask(p -> {
+			int n = 0;
+			for (BlockPos b : BlockPos.iterate(l.x0(), y + 2, l.z0(), l.x1(), y + 14, l.z1())) if (!Mc.world(p).getBlockState(b).isAir()) n++;
+			return n;
+		});
+	}
+
+	private void followed() {
+		run("time set 13000", "gamemode survival", "dn war do follow");
+		context.waitTicks(100);
+		check(ask(p -> !Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(60), e -> e.getCommandTags().contains("followed")).isEmpty()), "nobody followed");
+		run("time set 5000");
 	}
 
 	/** The big one: shells, armor, fire, in bad light. */

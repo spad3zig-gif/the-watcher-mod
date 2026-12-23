@@ -26,8 +26,16 @@ public final class Paint {
 	public final StructureWorldAccess w;
 	private final BlockPos.Mutable m = new BlockPos.Mutable();
 	private final int x0, z0, x1, z1;
+	/** What it should look like, kept aside until {@link #finish}; null when drawing straight into the world. */
+	private final java.util.Map<BlockPos, BlockState> wanted;
 
 	public Paint(StructureWorldAccess w, int x0, int z0, int x1, int z1) {
+		this(w, x0, z0, x1, z1, false);
+	}
+
+	/** @param mend only fill what is missing, and only once it is all known */
+	public Paint(StructureWorldAccess w, int x0, int z0, int x1, int z1, boolean mend) {
+		wanted = mend ? new java.util.HashMap<>() : null;
 		this.w = w;
 		this.x0 = x0;
 		this.z0 = z0;
@@ -45,7 +53,21 @@ public final class Paint {
 	}
 
 	public void set(int x, int y, int z, BlockState s) {
-		if (in(x, z)) w.setBlockState(m.set(x, y, z), s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		if (!in(x, z)) return;
+		if (wanted != null) wanted.put(new BlockPos(x, y, z), s);
+		else w.setBlockState(m.set(x, y, z), s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+	}
+
+	/** Puts back what is gone. Anything that is there now stays, whoever put it there. */
+	public int finish() {
+		int n = 0;
+		if (wanted != null) for (var e : wanted.entrySet()) {
+			BlockState is = w.getBlockState(e.getKey());
+			if (e.getValue().isAir() || !is.isAir() && !(is.getBlock() instanceof net.minecraft.block.AbstractFireBlock)) continue;
+			w.setBlockState(e.getKey(), e.getValue(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+			n++;
+		}
+		return n;
 	}
 
 	public void set(int x, int y, int z, Block b) {
@@ -53,7 +75,8 @@ public final class Paint {
 	}
 
 	public BlockState get(int x, int y, int z) {
-		return w.getBlockState(m.set(x, y, z));
+		BlockState s = wanted == null ? null : wanted.get(new BlockPos(x, y, z));
+		return s != null ? s : w.getBlockState(m.set(x, y, z));
 	}
 
 	/** First free block above the bare ground, before trees; for a finished world, above whatever is there. */
@@ -148,7 +171,7 @@ public final class Paint {
 		for (int i = 0; i < slots.length; i++) slots[i] = r.nextInt(27); // taken whether or not it is drawn here
 		if (!in(x, z)) return;
 		set(x, y, z, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, facing));
-		if (w.getBlockEntity(m.set(x, y, z)) instanceof ChestBlockEntity c) {
+		if (wanted == null && w.getBlockEntity(m.set(x, y, z)) instanceof ChestBlockEntity c) {
 			for (int i = 0; i < slots.length; i++) {
 				int s = slots[i];
 				while (!c.getStack(s).isEmpty()) s = (s + 1) % 27;
@@ -171,7 +194,7 @@ public final class Paint {
 	}
 
 	private void text(int x, int y, int z, String... lines) {
-		if (!(w.getBlockEntity(m.set(x, y, z)) instanceof SignBlockEntity s)) return;
+		if (wanted != null || !(w.getBlockEntity(m.set(x, y, z)) instanceof SignBlockEntity s)) return;
 		// written as saved data: while a chunk is being made a sign does not yet know which world it is in
 		var t = s.getText(true);
 		for (int i = 0; i < Math.min(4, lines.length); i++) t = t.withMessage(i, Text.literal(lines[i]));

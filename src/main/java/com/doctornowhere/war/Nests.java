@@ -97,7 +97,7 @@ public final class Nests {
 				}
 				continue;
 			}
-			n.age += 600 / 24000.0;
+			n.age += (Sky.now(war).equals("black") ? 2 : 1) * 600 / 24000.0;
 			int s = 1;
 			for (int i = 0; i < 4; i++) if (n.age >= GROWS[i]) s = i + 1;
 			n.stage = s;

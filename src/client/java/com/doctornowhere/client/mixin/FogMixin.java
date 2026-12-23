@@ -14,11 +14,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The weather closes in. Never a setting: everybody sees equally little. */
 @Mixin(AtmosphericFogModifier.class)
 public abstract class FogMixin {
+	private static float sight(float k, float blocks) {
+		return k < 0.01F ? 999 : blocks + (float) Math.pow(1 - k, 1.5) * 300;
+	}
+
 	@Inject(method = "applyStartEndModifier", at = @At("TAIL"), require = 0)
 	private void doctorNowhere$weather(FogData data, Camera camera, ClientWorld world, float viewDistance, RenderTickCounter counter, CallbackInfo ci) {
-		float k = Math.max(ClientWar.fog, Math.max(ClientWar.ash * 0.75F, Math.max(ClientWar.snow * 0.8F, ClientWar.black * 0.6F)));
-		if (k < 0.01F) return;
-		float end = 30 + (1 - k) * 260;
+		float end = Math.min(Math.min(sight(ClientWar.fog, 17), sight(ClientWar.ash, 21)), Math.min(Math.min(sight(ClientWar.snow, 40), sight(ClientWar.black, 46)), sight(ClientWar.smoke, 92)));
+		if (end > 300) return;
 		data.environmentalStart = Math.min(data.environmentalStart, end * 0.05F);
 		data.environmentalEnd = Math.min(data.environmentalEnd, end);
 		data.skyEnd = Math.min(data.skyEnd, end * 1.2F);

@@ -29,6 +29,34 @@ public final class Talk {
 		if (key != null) Voices.play(p, key, at, volume);
 	}
 
+	/** What somebody would really say just now, given the sky, the town and who is standing there, or null for something ordinary. */
+	public static String now(SoldierEntity s, ServerPlayerEntity p) {
+		War war = War.get();
+		if (war == null || s.getEntityWorld() != war.world || s.getRandom().nextInt(100) > 62) return null;
+		java.util.ArrayList<String> l = new java.util.ArrayList<>();
+		if (war.world.isSkyVisible(s.getBlockPos().up())) {
+			String sky = Sky.now(war);
+			if (sky.equals("snow") || war.winter()) l.add("cold");
+			else if (!sky.equals("clear")) l.add(sky);
+			if (Sky.open(war)) {
+				l.add("moon");
+				l.add("moon");
+			}
+		}
+		WarMap.Site at = war.map.byId(s.site);
+		if (at != null && war.day() - war.town(at).fought <= 1 && !war.battles.containsKey(at.id())) l.add("after");
+		if (p != null) {
+			WarSave.Person w = war.person(p);
+			if (w.bleeding) {
+				l.add("bleeding");
+				l.add("bleeding");
+			}
+			if (w.sanity < 40) l.add("mad");
+			if (s.faction().id.equals(w.faction) || w.standing.getOrDefault(s.faction().id, 0) >= 30) l.add("known");
+		} else l.add("idle");
+		return l.isEmpty() ? null : l.get(s.getRandom().nextInt(l.size()));
+	}
+
 	public static void say(SoldierEntity s, String cat, float volume) {
 		if (!(s.getEntityWorld() instanceof ServerWorld w)) return;
 		String who = switch (s.role()) {
@@ -63,7 +91,8 @@ public final class Talk {
 		switch (s.role()) {
 			case TRADER -> {
 				if (s.getCustomer() != null) return true;
-				s.say("trade", 1F);
+				String cat = now(s, p);
+				s.say(cat != null && s.getRandom().nextBoolean() ? cat : "trade", 1F);
 				s.setCustomer(p);
 				s.sendOffers(p, net.minecraft.text.Text.literal(War.title(s.faction())), 1);
 			}
@@ -94,7 +123,8 @@ public final class Talk {
 			}
 			default -> {
 				s.getLookControl().lookAt(p);
-				s.say(s.getRandom().nextBoolean() ? "hi" : "rumor", 1F);
+				String cat = now(s, p);
+				s.say(cat != null ? cat : s.getRandom().nextBoolean() ? "hi" : "rumor", 1F);
 				if (s.getRandom().nextInt(3) == 0) Life.rumor(p, war);
 			}
 		}

@@ -29,6 +29,11 @@ public final class WarSave {
 		public double strength = 100, supply = 100;
 		public boolean overrun, sabotaged;
 		public long fell = -100;
+		/** Things players have done to it: the radio cut until this day, the food, the gate. */
+		public long silentUntil = -1;
+		public boolean poisoned, gate;
+		/** Day of the last battle, and the day something was last knocked down, or -1. */
+		public long fought = -100, wrecked = -1;
 	}
 
 	public static final class Side {
@@ -75,7 +80,7 @@ public final class WarSave {
 		public List<String> marks = new ArrayList<>();
 		// the cult
 		public boolean captive;
-		public int captiveNights, doorMarks;
+		public int captiveNights, doorMarks, bars, barsNight;
 		public long captiveSince;
 		public List<String> kept = new ArrayList<>();
 		public boolean opened;

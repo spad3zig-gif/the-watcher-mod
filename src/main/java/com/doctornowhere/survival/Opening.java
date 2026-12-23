@@ -204,7 +204,7 @@ public final class Opening {
 		me.scenes.add("opening");
 		Net.data(p, "close", "{}");
 		var spot = Mc.standNear(war.world, at.add(p.getRandom().nextInt(3) - 1, 0, p.getRandom().nextInt(3) - 1), 2F).orElse(at);
-		p.teleportTo(new TeleportTarget(war.world, spot, Vec3d.ZERO, 90F, 0F, TeleportTarget.NO_OP));
+		p.teleportTo(new TeleportTarget(war.world, spot, Vec3d.ZERO, (float) WarFeature.column(war.map).get(9)[2], 0F, TeleportTarget.NO_OP));
 		p.setSpawnPoint(new ServerPlayerEntity.Respawn(net.minecraft.world.WorldProperties.SpawnPoint.create(war.world.getRegistryKey(), BlockPos.ofFloored(spot), 0F, 0F), true), false);
 		p.giveItemStack(new ItemStack(ModItems.PISTOL));
 		p.giveItemStack(new ItemStack(ModItems.ROUNDS, 6));
@@ -217,10 +217,11 @@ public final class Opening {
 		List<double[]> all = WarFeature.column(war.map);
 		double[] e = all.get(9), m = all.get(5), b = all.get(0);
 		double len = Math.max(1, Math.hypot(e[0] - b[0], e[1] - b[1])), fx = (e[0] - b[0]) / len, fz = (e[1] - b[1]) / len, nx = -fz, nz = fx, ey = ground(war, e[0], e[1]);
+		double lies = Math.toRadians(all.get(3)[2]), rx = Math.cos(lies), rz = Math.sin(lies);
 		new Scenes.Film().at(0, m[0] - fx * 34 + nx * 26, y + 30, m[1] - fz * 34 + nz * 26, m[0], y, m[1]).at(170, m[0] - fx * 10 + nx * 17, y + 11, m[1] - fz * 10 + nz * 17, m[0], y + 1, m[1])
 				.at(171, b[0] - fx * 9 + nx * 4, y + 6, b[1] - fz * 9 + nz * 4, m[0], y + 1, m[1]).at(318, x - fx * 5 + nx * 4.4, y + 4.4, z - fz * 5 + nz * 4.4, m[0] + fx * 6, y + 1, m[1] + fz * 6)
-				.at(319, e[0] - fx * 25 + nx * 2.6, ey + 2.5, e[1] - fz * 25 + nz * 2.6, e[0], ey + 2.2, e[1]).at(455, e[0] - fx * 13 + nx * 1.7, ey + 2.1, e[1] - fz * 13 + nz * 1.7, e[0], ey + 2.4, e[1])
-				.at(456, x - 4, y + 2.4, z + 4, x + 1, y + 0.8, z).at(580, x + 1.2, y + 2.6, z + 1.4, x, y + 0.3, z)
+				.at(319, e[0] - fx * 16 + nx * 2.2, ey + 2.4, e[1] - fz * 16 + nz * 2.2, e[0], ey + 2.3, e[1]).at(455, e[0] - fx * 8 + nx * 1.2, ey + 1.9, e[1] - fz * 8 + nz * 1.2, e[0], ey + 2.7, e[1])
+				.at(456, x + rx * 5 + fx * 3, y + 2.8, z + rz * 5 + fz * 3, x - rx * 2, y + 0.9, z - rz * 2).at(580, x + rx * 1.6 + fx * 0.6, y + 1.5, z + rz * 1.6 + fz * 0.6, x - rx, y + 0.5, z - rz)
 				.say(30, 150, "The war is eleven years old", "Nobody remembers who gave the order").say(170, 300, "Your convoy left at noon", "Nine trucks. You were in the third").say(320, 450, "Something was standing in the road", "").say(470, 575, "", "It is still here").sound(2, "drone").sound(300, "dread").sound(440, "maw").play(p);
 		Roads.later(585, () -> {
 			if (p.isRemoved()) return;

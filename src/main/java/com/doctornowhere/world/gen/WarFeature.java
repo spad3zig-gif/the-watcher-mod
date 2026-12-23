@@ -56,7 +56,9 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 			TownBuilder.draw(p, s, y, x0, z0, x1, z1);
 			for (TownPlan.Lot l : TownPlan.of(s).all(TownPlan.Kind.TUNNEL)) shaft(p, l.cx(), y, l.cz());
 		}
+		lines(p, map, x0, z0, x1, z1);
 		wreck(p, map, x0, z0);
+		shrine(p, map, x0, z0);
 		bunker(p, map, x0, z0, x1, z1);
 		if (s == null) woods(p, map, x0, z0);
 		return true;
@@ -122,6 +124,113 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 	}
 
 	/** A trap, now and then, where the trees are thick. Set by the Rangers, and by other things. */
+	/** Where two sides have been looking at each other across the same road for years: trenches, wire, mines, and what is left between them. */
+	private static void lines(Paint p, WarMap map, int x0, int z0, int x1, int z1) {
+		for (Road r : map.roads) {
+			if (!front(map, r)) continue;
+			double[] m = r.at(0.5), n = r.at(0.51);
+			if (Math.abs(m[0] - x0 - 8) > 60 || Math.abs(m[1] - z0 - 8) > 60) continue;
+			double len = Math.max(0.01, Math.hypot(n[0] - m[0], n[1] - m[1])), fx = (n[0] - m[0]) / len, fz = (n[1] - m[1]) / len;
+			for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+				double dx = x + 0.5 - m[0], dz = z + 0.5 - m[1], along = dx * fx + dz * fz, across = -dx * fz + dz * fx;
+				double rough = 3 * Math.sin(across * 0.21) + 2 * Math.cos(across * 0.09 + 1);
+				if (Math.abs(across) > 38 || Math.abs(along) > 26 + rough * 0.5) continue;
+				int g = p.ground(x, z);
+				long h = WarMap.mix(map.seed + 71, x, z);
+				BlockState under = p.get(x, g - 1, z);
+				if (!under.getFluidState().isEmpty() || p.get(x, g - 2, z).isAir()) continue;
+				for (int k = g + 24; k >= g - 1; k--) {
+					BlockState q = p.get(x, k, z);
+					if (q.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) || k > g + 4 && q.isIn(net.minecraft.registry.tag.BlockTags.LOGS)) p.set(x, k, z, Blocks.AIR);
+				}
+				while (p.get(x, g - 1, z).isIn(net.minecraft.registry.tag.BlockTags.LOGS) && g > -50) g--;
+				boolean road = Math.abs(across) < 3.4;
+				int mud = (int) Math.floorMod(h, 10);
+				if (!road) p.set(x, g - 1, z, mud < 4 ? Blocks.MUD : mud < 7 ? Blocks.COARSE_DIRT : mud < 9 ? Blocks.PACKED_MUD : Blocks.GRAVEL);
+				if (!road && !p.get(x, g, z).isIn(net.minecraft.registry.tag.BlockTags.LOGS)) p.set(x, g, z, Blocks.AIR);
+				double line = Math.abs(along) - 17 - rough * 0.6;
+				if (road) {
+					if (Math.abs(line) < 0.8 && Math.abs(across) > 1.4) p.set(x, g, z, ModBlocks.SANDBAGS);
+					continue;
+				}
+				if (Math.abs(line) <= 1.2) { // the trench itself, with boards along the bottom and a step every so often
+					boolean end = Math.abs(across) < 5 || Math.abs(across) > 36.6;
+					int deep = end ? 1 : 3;
+					for (int k = 1; k <= deep; k++) p.set(x, g - k, z, Blocks.AIR);
+					p.set(x, g - deep - 1, z, Math.floorMod(h >> 5, 3) == 0 ? Blocks.MUD : Blocks.SPRUCE_PLANKS);
+					if (!end && Math.floorMod((int) Math.floor(across), 11) == 0) {
+						p.set(x, g - deep, z, Blocks.SPRUCE_PLANKS);
+						if (Math.floorMod((int) Math.floor(across), 22) == 0) p.set(x, g - deep + 1, z, Blocks.SPRUCE_SLAB);
+					} else if (Math.floorMod(h >> 9, 34) == 0) p.set(x, g - deep, z, ModBlocks.remains((int) Math.floorMod(h >> 14, 3)));
+					else if (Math.floorMod(h >> 9, 41) == 1) p.set(x, g - deep, z, Blocks.LANTERN);
+					else if (Math.floorMod(h >> 9, 90) == 2) p.chest(x, g - deep, z, Direction.NORTH, Loot.town(Loot.Kind.WRECK, new Random(h)), new Random(h));
+				} else if (line < 0 && line >= -2.3) p.set(x, g, z, Math.floorMod(h >> 7, 9) == 0 ? Blocks.AIR : ModBlocks.SANDBAGS); // facing the others
+				else if (Math.abs(Math.abs(along) - 9 - rough * 0.4) < 1.1 && Math.floorMod(h >> 6, 5) > 0) p.set(x, g, z, ModBlocks.BARBED_WIRE);
+				else if (Math.abs(along) < 13) {
+					int k = (int) Math.floorMod(h >> 11, 260);
+					if (k < 5) p.set(x, g, z, ModBlocks.LANDMINE);
+					else if (k < 10) p.set(x, g, z, ModBlocks.remains(k % 3));
+					else if (k < 15) p.set(x, g, z, ModBlocks.blood(k % 4));
+					else if (k < 17) for (int y = 0; y < 3 + k % 3; y++) p.set(x, g + y, z, Blocks.STRIPPED_SPRUCE_LOG); // it was a wood once
+				}
+			}
+			Random q = new Random(WarMap.mix(map.seed + 72, r.a().id(), r.b().id()));
+			for (int i = 0; i < 13; i++) { // where the shells came down
+				double al = q.nextInt(23) - 11, ac = (q.nextInt(32) + 5) * (q.nextBoolean() ? 1 : -1);
+				int cx = (int) (m[0] + fx * al - fz * ac), cz = (int) (m[1] + fz * al + fx * ac), size = 2 + q.nextInt(3);
+				for (int a = -size; a <= size; a++) for (int b = -size; b <= size; b++) {
+					int x = cx + a, z = cz + b, d = (int) Math.round((size + 0.5 - Math.hypot(a, b)) * 0.8);
+					if (d <= 0 || !p.in(x, z)) continue;
+					int g = p.ground(x, z);
+					if (!p.get(x, g - 1, z).getFluidState().isEmpty()) continue;
+					for (int k = 0; k <= d; k++) p.set(x, g - k, z, Blocks.AIR);
+					p.set(x, g - d - 1, z, d >= size - 1 && i % 3 == 0 ? Blocks.WATER : Blocks.MUD);
+				}
+			}
+			for (int side : new int[]{-1, 1}) for (int ac : new int[]{-20, 20}) { // a gun on each side, pointing at the other
+				int x = (int) Math.floor(m[0] + fx * side * 14.5 - fz * ac), z = (int) Math.floor(m[1] + fz * side * 14.5 + fx * ac);
+				if (p.in(x, z)) p.set(x, p.ground(x, z), z, ModBlocks.GUN_NEST);
+			}
+		}
+	}
+
+	/** Whether a road crosses a line two sides are holding. */
+	public static boolean front(WarMap map, Road r) {
+		return r.length() > 330 && com.doctornowhere.war.War.rivals(r.a().home(), r.b().home()) && !WarMap.wild((int) r.at(0.5)[0], (int) r.at(0.5)[1]) && Math.floorMod(WarMap.mix(map.seed + 70, r.a().id(), r.b().id()), 3) != 0;
+	}
+
+	/** Out in the trees, with nobody near it. The candles are always fresh. */
+	private static void shrine(Paint p, WarMap map, int x0, int z0) {
+		BlockPos c = com.doctornowhere.survival.Deeds.shrineIn(map, x0 >> 4, z0 >> 4);
+		if (c == null) return;
+		int x = c.getX(), z = c.getZ(), g = p.ground(x, z);
+		if (!p.get(x, g - 1, z).getFluidState().isEmpty()) return;
+		Random r = new Random(WarMap.mix(map.seed + 59, x, z));
+		for (int a = -6; a <= 6; a++) for (int b = -6; b <= 6; b++) {
+			double d = Math.hypot(a, b);
+			if (d > 6.4 || !p.in(x + a, z + b)) continue;
+			int y = p.ground(x + a, z + b);
+			for (int k = y + 20; k >= y - 2; k--) {
+				BlockState q = p.get(x + a, k, z + b);
+				if (q.isIn(net.minecraft.registry.tag.BlockTags.LOGS) || q.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)) p.set(x + a, k, z + b, Blocks.AIR);
+			}
+			for (int k = Math.min(y, g); k < g; k++) p.set(x + a, k, z + b, Blocks.DIRT);
+			for (int k = g; k < y + 1; k++) p.set(x + a, k, z + b, Blocks.AIR);
+			p.set(x + a, g - 1, z + b, d < 2.2 ? Blocks.BLACKSTONE : r.nextInt(3) == 0 ? Blocks.SOUL_SOIL : r.nextBoolean() ? Blocks.PODZOL : Blocks.COARSE_DIRT);
+			if (d > 5.2 && r.nextInt(3) == 0) p.set(x + a, g, z + b, Blocks.BLACK_CANDLE.getDefaultState().with(net.minecraft.state.property.Properties.CANDLES, 1 + r.nextInt(4)).with(net.minecraft.state.property.Properties.LIT, true));
+			else if (d > 2.4 && r.nextInt(16) == 0) p.set(x + a, g, z + b, ModBlocks.blood(r.nextInt(4)));
+		}
+		int kind = r.nextInt(5), tall = new int[]{8, 3, 5, 6, 4}[kind];
+		for (int k = 0; k < tall; k++) p.set(x, g + k, z, k == tall - 1 ? Blocks.CARVED_PUMPKIN : kind == 1 ? ModBlocks.FLESH : kind == 3 ? Blocks.BONE_BLOCK : Blocks.STRIPPED_DARK_OAK_WOOD);
+		for (int i = 1; i <= (kind == 0 ? 2 : 3); i++) for (int j : new int[]{-1, 1}) {
+			p.set(x + i * j, g + Math.max(1, tall - 3) + (kind == 2 ? i : -i / 2), z, kind == 3 ? Blocks.BONE_BLOCK : Blocks.DARK_OAK_FENCE);
+			if (kind == 4) p.set(x, g + 1, z + i * j, Blocks.IRON_CHAIN);
+		}
+		p.set(x, g, z + 2, Blocks.SKELETON_SKULL);
+		p.set(x + 1, g, z + 2, ModBlocks.remains(r.nextInt(3)));
+		p.chest(x - 2, g, z + 1, Direction.SOUTH, Loot.town(Loot.Kind.WRECK, r), r);
+	}
+
 	private static void woods(Paint p, WarMap map, int x0, int z0) {
 		long h = WarMap.mix(map.seed + 57, x0, z0);
 		if (Math.floorMod(h, 9) != 0) return;
@@ -234,7 +343,7 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 			if (q.a() != s && q.b() != s) continue;
 			for (int i = 0; i <= 200 && road == null; i++) {
 				double[] c = q.at(q.a() == s ? i / 200.0 : 1 - i / 200.0);
-				if (s.distance(c[0], c[1]) > s.size().radius + 62) {
+				if (s.distance(c[0], c[1]) > s.size().radius + 78) {
 					road = q;
 					t = i / 200.0;
 				}
@@ -244,10 +353,10 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 		for (int i = 0; i < 10; i++) {
 			double[] c, d;
 			if (road == null) {
-				c = new double[]{s.x() + s.size().radius + 62 + (3 - i) * 7.5, s.z()};
+				c = new double[]{s.x() + s.size().radius + 78 + (3 - i) * 7.5 - (i == 9 ? 11 : 0), s.z()};
 				d = new double[]{c[0] - 1, c[1]};
 			} else { // they were on their way in
-				double at = t - (i - 3) * 7.5 / road.length(), on = at - 1.5 / road.length();
+				double at = t - ((i - 3) * 7.5 + (i == 9 ? 11 : 0)) / road.length(), on = at - 1.5 / road.length();
 				c = road.at(road.a() == s ? at : 1 - at);
 				d = road.at(road.a() == s ? on : 1 - on);
 			}
@@ -267,12 +376,14 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 			if (!p.in(x, z)) continue;
 			double d = 99;
 			for (double[] q : all) d = Math.min(d, Math.hypot(x - q[0], z - q[1]));
-			if (d > 11 + 2 * Math.sin(x * 0.7) + 2 * Math.cos(z * 0.9)) continue;
+			boolean edge = d > 11 + 2 * Math.sin(x * 0.7) + 2 * Math.cos(z * 0.9);
+			if (d > 17) continue;
 			int g = p.ground(x, z);
 			for (int h = Math.max(-60, g - 1); h < g + 34; h++) {
 				BlockState q = p.get(x, h, z);
-				if (q.isIn(net.minecraft.registry.tag.BlockTags.LOGS) || q.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) || h > g + 1 && q.isOf(Blocks.SNOW)) p.set(x, h, z, Blocks.AIR);
+				if (!edge && q.isIn(net.minecraft.registry.tag.BlockTags.LOGS) || q.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) && (!edge || q.contains(net.minecraft.state.property.Properties.DISTANCE_1_7) && q.get(net.minecraft.state.property.Properties.DISTANCE_1_7) > 2) || h > g + 1 && q.isOf(Blocks.SNOW)) p.set(x, h, z, Blocks.AIR);
 			}
+			if (edge) continue;
 			if (p.get(x, g - 1, z).getFluidState().isEmpty() && d < 3.4 && Math.floorMod(WarMap.mix(map.seed + 7, x, z), 5) < 3) p.set(x, g - 1, z, Math.floorMod(WarMap.mix(map.seed + 8, x, z), 3) == 0 ? Blocks.GRAVEL : Blocks.COARSE_DIRT); // burnt
 		}
 		for (int i = 0; i < 9; i++) { // what fell off the back

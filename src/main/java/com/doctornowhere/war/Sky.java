@@ -42,6 +42,12 @@ public final class Sky {
 		return open(war) && Mc.isOutside(p) && !now(war).equals("fog");
 	}
 
+	/** Whether they are standing in fog thick enough to lose the direction of things. */
+	public static boolean lost(ServerPlayerEntity p) {
+		War war = War.get();
+		return war != null && p.getEntityWorld() == war.world && now(war).equals("fog") && Mc.isOutside(p);
+	}
+
 	/** Every second, for everybody outside. */
 	public static void second(War war, ServerPlayerEntity p) {
 		if (p.getEntityWorld() != war.world || !Mc.isOutside(p) || p.isCreative()) return;

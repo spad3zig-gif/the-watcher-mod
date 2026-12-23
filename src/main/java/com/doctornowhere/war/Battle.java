@@ -41,7 +41,8 @@ public final class Battle {
 	private final Set<UUID> helpedAttack = new HashSet<>(), helpedDefend = new HashSet<>();
 	private final double from;
 	private int rolled, age, left, total, vehicles, joined, quiet;
-	private boolean over;
+	private boolean over, dug;
+	private float weak;
 
 	Battle(War war, Site site, Faction attacker) {
 		this.war = war;
@@ -57,6 +58,7 @@ public final class Battle {
 		};
 		vehicles = site.size() == Size.VILLAGE ? 0 : army <= 8 ? 1 : army <= 20 ? 2 : 4;
 		if (war.town(site).sabotaged) total = left = (int) (total * 0.8);
+		weak = com.doctornowhere.survival.Deeds.weaken(war, site);
 		Site near = null;
 		for (Site o : war.map.neighbors(site)) if (war.owner(o) == attacker) near = o;
 		from = near == null ? w.getRandom().nextDouble() * Math.PI * 2 : Math.atan2(near.z() - site.z(), near.x() - site.x());
@@ -75,6 +77,11 @@ public final class Battle {
 		points.add(new Vec3d(site.x() + 0.5, y, site.z() + 8.5));
 		names.add(site.size() == Size.VILLAGE ? "Square" : "Government hall");
 		held = new double[points.size()];
+		if (war.town(site).gate && held.length > 1) { // somebody left it open for them
+			held[0] = 1;
+			war.town(site).gate = false;
+		}
+		war.town(site).fought = war.day();
 		siren();
 	}
 
@@ -116,8 +123,57 @@ public final class Battle {
 		return null;
 	}
 
+	private final List<Vec3d> burning = new ArrayList<>();
+
+	private boolean shells() {
+		return attacker != Faction.FORSAKEN && attacker != Faction.HEARTHLESS && attacker != Faction.ALDER_RANGERS;
+	}
+
+	/** Every side has its own way of doing this. */
+	private void style() {
+		Random r = w.getRandom();
+		if (w.isNight() && age % 420 == 0) { // light, for a few seconds
+			Vec3d c = points.get(r.nextInt(points.size()));
+			ShellEntity.launch(w, null, c.add(r.nextInt(21) - 10, 4, r.nextInt(21) - 10), new Vec3d(0, 1.1, 0), ShellEntity.Kind.FLARE);
+		}
+		if (shells() && r.nextInt(site.size() == Size.VILLAGE ? 16 : 8) == 0) war.bombard(site, null); // strays, all through it
+		if (r.nextInt(3) == 0) burning.add(points.get(r.nextInt(points.size())).add(r.nextInt(41) - 20, 0, r.nextInt(41) - 20));
+		while (burning.size() > (DnConfig.get().performance.lowEnd ? 3 : 9)) burning.remove(0);
+		for (Vec3d c : burning) if (w.isChunkLoaded((int) c.x >> 4, (int) c.z >> 4)) {
+			int top = w.getTopY(Heightmap.Type.MOTION_BLOCKING, (int) c.x, (int) c.z);
+			w.spawnParticles(net.minecraft.particle.ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, false, c.x, top + 0.4, c.z, 3, 0.5, 0.2, 0.5, 0.012);
+			w.spawnParticles(net.minecraft.particle.ParticleTypes.LARGE_SMOKE, true, false, c.x, top + 0.3, c.z, 5, 0.7, 0.2, 0.7, 0.02);
+		}
+		if (attacker == Faction.BLACK_ORCHARD && age % 360 == 0) {
+			Vec3d c = points.get(Math.min(points.size() - 1, r.nextInt(points.size())));
+			Blast.gas(w, c.add(r.nextInt(15) - 7, 0.4, r.nextInt(15) - 7), null);
+		}
+		if (attacker == Faction.IRONMOUTH_UNION && !dug && left >= 4 && age > SHELLING + 240) {
+			dug = true;
+			Vec3d hall = points.get(points.size() - 1);
+			var in = Mc.standNear(w, hall.add(r.nextInt(17) - 8, 0, 6 + r.nextInt(8)), 2F);
+			if (in.isEmpty()) return;
+			Vec3d at = in.get();
+			for (int i = 0; i < 6; i++) Roads.later(i * 18, () -> {
+				w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(net.minecraft.particle.ParticleTypes.BLOCK, net.minecraft.block.Blocks.COBBLESTONE.getDefaultState()), at.x, at.y + 0.2, at.z, 40, 1.4, 0.1, 1.4, 0);
+				w.playSound(null, net.minecraft.util.math.BlockPos.ofFloored(at), net.minecraft.sound.SoundEvents.BLOCK_DEEPSLATE_BREAK, net.minecraft.sound.SoundCategory.BLOCKS, 2F, 0.6F);
+			});
+			tell("Something is digging under the square.", Formatting.RED);
+			Roads.later(120, () -> {
+				if (over) return;
+				Blast.at(w, null, at.add(0, -1, 0), 3F, true, false);
+				Roads.later(14, () -> {
+					if (!over) come(at, 5);
+				});
+			});
+		}
+	}
+
 	private void wave(int n) {
-		Vec3d at = edge(16);
+		come(edge(16), n);
+	}
+
+	private void come(Vec3d at, int n) {
 		if (at == null) {
 			quiet += 60;
 			return;
@@ -178,6 +234,10 @@ public final class Battle {
 
 	/** The town answers with what it has. */
 	private void answer() {
+		if (war.town(site).silentUntil > war.day()) {
+			tell("Nobody is answering the radio in " + site.name() + ".", Formatting.GRAY);
+			return;
+		}
 		if (defender == Faction.DROWNED_FLEET) {
 			VehicleEntity ship = Wilds.ship(war, site, defender);
 			if (ship != null) ship.site = site.id();
@@ -204,10 +264,20 @@ public final class Battle {
 		Random r = w.getRandom();
 		if (age < SHELLING) {
 			if (age > 80 && age % 45 == 0 && attacker != Faction.FORSAKEN && attacker != Faction.HEARTHLESS && attacker != Faction.ALDER_RANGERS && site.size() != Size.VILLAGE) war.bombard(site, null);
+			if (age == 40 && weak < 1) {
+				int n = 0;
+				for (LivingEntity e : War.combatants(w)) if (e instanceof SoldierEntity s && s.site == site.id() && s.role().fights && !s.attacker) {
+					s.setHealth(s.getHealth() * weak);
+					s.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS, 20 * 240, 0, false, false));
+					n++;
+				}
+				if (n > 0) tell("Half the wall is on its knees. It was something they ate.", Formatting.GRAY);
+			}
 			if (age == SHELLING - 200) answer();
 			return;
 		}
 		if (age % 20 != 0) return;
+		style();
 		int alive = 0;
 		for (var it = mine.iterator(); it.hasNext(); ) {
 			if (w.getEntity(it.next()) instanceof SoldierEntity s && s.isAlive()) {

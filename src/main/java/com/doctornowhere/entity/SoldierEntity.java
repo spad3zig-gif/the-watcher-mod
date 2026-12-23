@@ -309,8 +309,10 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		if (near == null || !War.voiceFree(w, this)) return;
 		if (role() == Role.WOUNDED || role() == Role.PRISONER || role() == Role.REFUGEE || role() == Role.DESERTER || role() == Role.FAKE || role() == Role.HITCHHIKER) say("line", 1F);
 		else if (busy) say("fight", 1.6F);
-		else if (w.isNight()) say("night", 1F);
-		else say(random.nextBoolean() ? "rumor" : "hi", 1F);
+		else {
+			String cat = Talk.now(this, near.distanceTo(this) < 6 && near instanceof ServerPlayerEntity p ? p : null);
+			say(cat != null ? cat : w.isNight() ? "night" : random.nextInt(3) == 0 ? "hi" : random.nextBoolean() ? "rumor" : "idle", 1F);
+		}
 	}
 
 	/** One of its lines, in its own voice, to everyone who could hear it. */

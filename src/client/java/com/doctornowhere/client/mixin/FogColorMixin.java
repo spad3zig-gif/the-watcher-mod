@@ -18,6 +18,7 @@ public abstract class FogColorMixin {
 		Vector4f c = cir.getReturnValue();
 		if (c == null) return;
 		float light = (c.x + c.y + c.z) / 3;
+		mix(c, light * 0.58F, light * 0.5F, light * 0.43F, ClientWar.smoke * 0.72F);
 		mix(c, light * 0.62F, light * 0.58F, light * 0.54F, ClientWar.ash * 0.9F);
 		mix(c, light * 0.16F, light * 0.15F, light * 0.18F, ClientWar.black * 0.9F);
 		mix(c, light * 0.8F, light * 0.82F, light * 0.84F, ClientWar.fog * 0.8F);

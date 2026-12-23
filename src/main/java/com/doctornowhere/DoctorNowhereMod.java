@@ -30,6 +30,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 		com.doctornowhere.block.ModBlocks.register();
 		com.doctornowhere.item.ModItems.register();
 		ModEntities.register();
+		com.doctornowhere.war.Ballistics.register();
 		com.doctornowhere.world.gen.ModFeatures.register();
 		com.doctornowhere.event.Finishers.register();
 		com.doctornowhere.world.Factions.register();
@@ -49,6 +50,8 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.war.Wilds.clear();
 			com.doctornowhere.survival.Survival.clear();
 			com.doctornowhere.survival.Life.clear();
+			com.doctornowhere.survival.Deeds.clear();
+			com.doctornowhere.war.Fires.clear();
 			com.doctornowhere.survival.Cult.clear();
 			com.doctornowhere.survival.Opening.clear();
 		});

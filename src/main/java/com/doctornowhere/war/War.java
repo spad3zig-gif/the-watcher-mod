@@ -338,6 +338,8 @@ public final class War {
 		Roads.second(this);
 		Nests.second(this);
 		Wilds.second(this);
+		Fires.second(this);
+		com.doctornowhere.survival.Deeds.second(this);
 		if (now % 1200 < 20) write();
 	}
 
@@ -346,7 +348,7 @@ public final class War {
 		Integer was = inside.get(p.getUuid());
 		WarSave.Person w = person(p);
 		if (s == null) {
-			inside.remove(p.getUuid());
+			if (inside.remove(p.getUuid()) != null && was != null) com.doctornowhere.survival.Deeds.left(p, this, map.byId(was));
 			// towns seen from a distance are towns heard of
 			Site far = map.near(p.getX(), p.getZ(), 90);
 			if (far != null && !w.seen.contains(far.id()) && w.heard.add(far.id())) p.sendMessage(Text.literal(town(far).overrun ? "Dark roofs ahead. No lights." : world.isNight() ? "Lights ahead." : "Smoke ahead.").formatted(Formatting.GRAY), true);
@@ -411,10 +413,30 @@ public final class War {
 		});
 	}
 
+	/** Holes in the walls are filled in again after a couple of days. Nothing anybody has put there is touched. */
+	private void mend(Site s, WarSave.Town t) {
+		if (t.wrecked < 0 || day() < t.wrecked + 2 || battles.containsKey(s.id()) || Fires.burning() > 0) return;
+		t.wrecked = -1;
+		int r = s.size().radius, y = map.height(world, s), i = 0;
+		for (int cx = s.x() - r >> 4; cx <= s.x() + r >> 4; cx++) for (int cz = s.z() - r >> 4; cz <= s.z() + r >> 4; cz++) {
+			int x0 = cx << 4, z0 = cz << 4;
+			Roads.later(20 + 2 * i++, () -> {
+				if (!world.isChunkLoaded(x0 >> 4, z0 >> 4) || battles.containsKey(s.id())) {
+					t.wrecked = day() - 2;
+					return;
+				}
+				Paint p = new Paint(world, x0, z0, x0 + 15, z0 + 15, true);
+				TownBuilder.draw(p, s, y, x0, z0, x0 + 15, z0 + 15);
+				p.finish();
+			});
+		}
+	}
+
 	private void fill(Site s, Garrison g) {
 		WarSave.Town t = town(s);
 		g.people.removeIf(u -> !(world.getEntity(u) instanceof LivingEntity e) || !e.isAlive());
 		if (t.overrun) return;
+		mend(s, t);
 		if (g.owner != t.owner) {
 			if (g.people.size() > 0 && !battles.containsKey(s.id())) dismiss(g);
 			g.owner = t.owner;
@@ -607,6 +629,8 @@ public final class War {
 		t.strength = 60;
 		t.supply = 60;
 		t.sabotaged = false;
+		t.poisoned = false;
+		t.gate = false;
 		t.fell = day();
 	}
 
@@ -782,7 +806,13 @@ public final class War {
 		Site s = siteAt(p);
 		if (s == null || town(s).overrun || p.isCreative()) return;
 		if (person(p).home == s.id() && person(p).standing.getOrDefault(owner(s).id, 0) >= 60) return;
-		if (!(world.getBlockEntity(at) instanceof ChestBlockEntity)) return;
+		if (world.getBlockEntity(at) instanceof ChestBlockEntity) caught(p);
+	}
+
+	/** Doing something they would mind, if anybody is there to see it. */
+	public void caught(ServerPlayerEntity p) {
+		Site s = siteAt(p);
+		if (s == null || p.isCreative()) return;
 		for (SoldierEntity e : world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(16, 6, 16), e -> e.role().fights && e.stance() != SoldierEntity.LYING && e.canSee(p))) {
 			if (disguise(p) == e.faction() && e.distanceTo(p) > 4) continue;
 			e.say("warn", 1.4F);

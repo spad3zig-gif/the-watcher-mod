@@ -41,7 +41,7 @@ import static net.minecraft.server.command.CommandManager.literal;
 final class WarCommand {
 	private WarCommand() {}
 
-	private static final List<String> DO = List.of("status", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker");
+	private static final List<String> DO = List.of("status", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker");
 
 	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
 		return literal("war").requires(op)
@@ -103,6 +103,12 @@ final class WarCommand {
 		war.world.getChunk(best.x() >> 4, best.z() >> 4);
 		p.teleportTo(new TeleportTarget(war.world, new Vec3d(best.x() + 8.5, war.map.height(war.world, best), best.z() + 8.5), Vec3d.ZERO, 0F, 0F, TeleportTarget.NO_OP));
 		return ok(s, best.name() + ", " + War.title(war.owner(best)) + ", at " + best.x() + " " + best.z() + ".");
+	}
+
+	private static int at(ServerPlayerEntity p, War war, double x, double z) {
+		war.world.getChunk((int) x >> 4, (int) z >> 4);
+		p.teleportTo(new TeleportTarget(war.world, new Vec3d(x, war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)) + 1, z), Vec3d.ZERO, p.getYaw(), 0F, TeleportTarget.NO_OP));
+		return 1;
 	}
 
 	private static int run(ServerCommandSource s, String what) throws CommandSyntaxException {
@@ -170,6 +176,39 @@ final class WarCommand {
 				int g = war.map.surface(war.world, best.getX() - 6, best.getZ() - 5);
 				war.world.getChunk(best.getX() >> 4, best.getZ() >> 4);
 				p.teleportTo(new TeleportTarget(war.world, new Vec3d(best.getX() + 2.5, g - 11, best.getZ() + 0.5), Vec3d.ZERO, 90F, 0F, TeleportTarget.NO_OP));
+			}
+			case "front" -> {
+				double[] best = null;
+				for (WarMap.Road r : war.map.roads) if (com.doctornowhere.world.gen.WarFeature.front(war.map, r)) {
+					double[] m = r.at(0.5);
+					if (best == null || Math.hypot(m[0] - p.getX(), m[1] - p.getZ()) < Math.hypot(best[0] - p.getX(), best[1] - p.getZ())) best = m;
+				}
+				if (best == null) return 0;
+				return at(p, war, best[0], best[1]);
+			}
+			case "shrine" -> {
+				int cx = p.getBlockX() >> 4, cz = p.getBlockZ() >> 4;
+				for (int r = 0; r < 90; r++) for (int i = -r; i <= r; i++) for (int j = -r; j <= r; j += Math.abs(i) == r ? 1 : Math.max(1, 2 * r)) {
+					BlockPos b = com.doctornowhere.survival.Deeds.shrineIn(war.map, cx + i, cz + j);
+					if (b == null) continue;
+					war.world.getChunk(b.getX() >> 4, b.getZ() >> 4);
+					if (war.world.getFluidState(new BlockPos(b.getX() + 4, war.world.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, b.getX() + 4, b.getZ() + 4) - 1, b.getZ() + 4)).isEmpty()) return at(p, war, b.getX() + 0.5, b.getZ() + 4.5);
+				}
+				return 0;
+			}
+			case "sing" -> {
+				return com.doctornowhere.survival.Deeds.sing(p, war, Mc.around(p, 0, 7)) ? 1 : 0;
+			}
+			case "follow" -> {
+				return com.doctornowhere.survival.Deeds.follow(p, war, war.map.nearest(p.getX(), p.getZ())) ? 1 : 0;
+			}
+			case "tracks" -> {
+				return com.doctornowhere.survival.Deeds.tracks(p, war.world) ? 1 : 0;
+			}
+			case "torch" -> com.doctornowhere.war.Blast.fire(war.world, Mc.around(p, 0, 4), 4, null);
+			case "mend" -> {
+				if (here == null) return 0;
+				war.town(here).wrecked = war.day() - 3;
 			}
 			case "dawn" -> Dawn.show(war);
 			case "crash" -> {

@@ -80,6 +80,7 @@ public final class Survival {
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
 			if (!(player instanceof ServerPlayerEntity p) || hand != Hand.MAIN_HAND) return ActionResult.PASS;
 			if (Cult.used(p, hit.getBlockPos())) return ActionResult.SUCCESS;
+			if (Deeds.used(p, hit.getBlockPos(), p.getMainHandStack())) return ActionResult.SUCCESS;
 			if (War.get() != null && p.getEntityWorld() == War.get().world) War.get().theft(p, hit.getBlockPos());
 			return ActionResult.PASS;
 		});

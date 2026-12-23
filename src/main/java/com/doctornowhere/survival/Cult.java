@@ -401,6 +401,7 @@ public final class Cult {
 			} else p.sendMessage(Text.literal("Locked. There might be something in the straw."), true);
 			return true;
 		}
+		if (s.isOf(Blocks.IRON_BARS) && inCell(p)) return Deeds.bars(p, at);
 		if (s.isOf(Blocks.HAY_BLOCK) || s.isOf(Blocks.YELLOW_CARPET)) {
 			if (!p.getInventory().contains(new ItemStack(ModItems.BONE_PICK)) && p.getRandom().nextInt(3) == 0) {
 				p.giveItemStack(new ItemStack(ModItems.BONE_PICK));

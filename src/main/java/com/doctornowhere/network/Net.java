@@ -56,6 +56,10 @@ public final class Net {
 
 	/** @param sound a key from the mod's sounds.json, or a full id such as minecraft:block.chest.open */
 	public static void sound(ServerPlayerEntity p, String sound, Vec3d at, float volume, float pitch) {
+		if (com.doctornowhere.war.Sky.lost(p) && at.squaredDistanceTo(p.getEyePos()) > 100) { // fog carries it round behind you
+			Vec3d d = at.subtract(p.getEyePos());
+			at = p.getEyePos().add(d.rotateY((float) (Math.floorMod(p.getUuid().hashCode() + p.age / 160 * 7919, 200) / 100.0 - 1) * 2.4F));
+		}
 		if (ServerPlayNetworking.canSend(p, SoundPayload.ID)) ServerPlayNetworking.send(p, new SoundPayload(sound, at.x, at.y, at.z, volume, pitch));
 	}
 

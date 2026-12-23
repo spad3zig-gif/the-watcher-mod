@@ -33,7 +33,8 @@ public final class ClientWar {
 	public static boolean bleeding, wound, leg, arm, ribs, concussion, camera, moon, town, captive;
 	public static String sky = "clear", mood = "";
 	/** Eases towards the weather, 0 to 1. */
-	public static float ash, black, fog, snow, eye;
+	public static float ash, black, fog, snow, eye, smoke;
+	private static int slow, looked;
 	private static boolean raining;
 	public static String big = "", small = "";
 	public static int wordAge, wordLength;
@@ -55,7 +56,8 @@ public final class ClientWar {
 		sky = "clear";
 		mood = "";
 		Music.stop();
-		ash = black = fog = snow = eye = 0;
+		ash = black = fog = snow = eye = smoke = 0;
+		slow = looked = 0;
 		wordLength = 0;
 		pointName = null;
 		FLASHES.clear();
@@ -140,6 +142,20 @@ public final class ClientWar {
 		}
 	}
 
+	/** If it has been running badly for most of a minute, say what would help. Once. */
+	private static void speed(MinecraftClient mc) {
+		if (slow < 0 || mc.isPaused() || !mc.isWindowFocused() || mc.player.age % 20 != 0 || mc.player.age < 600 || mc.currentScreen != null) return;
+		looked++;
+		if (mc.getCurrentFps() < 26) slow++;
+		if (looked < 50) return;
+		if (slow > 38 && !DnConfig.get().graphics.preset.equals("low")) {
+			mc.player.sendMessage(net.minecraft.text.Text.literal("This is running slowly. Press J, open Graphics and pick " + (DnConfig.get().graphics.preset.equals("ultra") ? "High" : DnConfig.get().graphics.preset.equals("high") ? "Medium" : "Low") + ".").formatted(net.minecraft.util.Formatting.GOLD), false);
+			slow = -1;
+			return;
+		}
+		slow = looked = 0;
+	}
+
 	private static float ease(float v, boolean on) {
 		return v + ((on ? 1 : 0) - v) * 0.02F;
 	}
@@ -153,6 +169,8 @@ public final class ClientWar {
 		fog = ease(fog, above && sky.equals("fog"));
 		snow = ease(snow, above && sky.equals("snow"));
 		eye = ease(eye, above && moon);
+		smoke = ease(smoke, above && mood.equals("battle"));
+		speed(mc);
 		if (black > 0.05F) { // it really rains, and it is not water
 			raining = true;
 			mc.world.setRainGradient(Math.min(1, black * 1.1F));
@@ -161,7 +179,7 @@ public final class ClientWar {
 			mc.world.setRainGradient(mc.world.getLevelProperties().isRaining() ? 1 : 0);
 		}
 		double amount = DnConfig.get().graphics.particles * (DnConfig.get().accessibility.reduceParticles ? 0.3 : 1);
-		if (shown && above && ash + black + snow > 0.05F) fall(mc, amount);
+		if (shown && above && ash + black + snow + smoke > 0.05F) fall(mc, amount);
 		for (int i = FLASHES.size() - 1; i >= 0; i--) if (--FLASHES.get(i)[0] <= 0) flash(mc, FLASHES.remove(i));
 		SceneScreen.advance();
 		Music.tick(mc);
@@ -170,7 +188,7 @@ public final class ClientWar {
 	/** Ash, snow, and rain that is the wrong color, only where the sky can reach. */
 	private static void fall(MinecraftClient mc, double amount) {
 		Vec3d c = mc.gameRenderer.getCamera().getCameraPos();
-		int n = (int) (amount * (ash * 16 + snow * 26 + black * 12));
+		int n = (int) (amount * (ash * 22 + snow * 30 + black * 14 + smoke * 5));
 		for (int i = 0; i < n; i++) {
 			double x = c.x + (RANDOM.nextDouble() - 0.5) * 34, y = c.y + 4 + RANDOM.nextDouble() * 10, z = c.z + (RANDOM.nextDouble() - 0.5) * 34;
 			if (mc.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z)) > y) continue;

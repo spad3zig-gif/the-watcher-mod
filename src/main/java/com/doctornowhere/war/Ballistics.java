@@ -148,6 +148,11 @@ public final class Ballistics {
 		return s.getSoundGroup() == BlockSoundGroup.GLASS && s.getBlock().getHardness() >= 0 && s.getBlock().getHardness() < 1;
 	}
 
+	/** A bullet on its way. Sent with where it lands as its velocity. */
+	public static final net.minecraft.particle.SimpleParticleType TRACER = net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.PARTICLE_TYPE, com.doctornowhere.DoctorNowhereMod.id("tracer"), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple(true));
+
+	public static void register() { }
+
 	/** @return how many things it hit */
 	public static int shoot(ServerWorld world, LivingEntity shooter, Vec3d eye, Vec3d look, GunItem.Kind kind, double spread, float scale, boolean quiet) {
 		boolean low = DnConfig.get().performance.lowEnd;
@@ -205,7 +210,7 @@ public final class Ballistics {
 				for (double d = 1.5; d < len; d += 1.1) world.spawnParticles(ParticleTypes.FLAME, eye.x + dir.x * d, eye.y - 0.2 + dir.y * d, eye.z + dir.z * d, low ? 1 : 3, 0.05 * d, 0.05 * d, 0.05 * d, 0.02);
 			} else if (i == 0 || !low && kind.pellets < 5) {
 				double len = eye.distanceTo(at);
-				for (double d = 3, step = Math.max(low ? 6 : 3, len / 16); d < len; d += step) world.spawnParticles(ParticleTypes.CRIT, eye.x + dir.x * d, eye.y - 0.1 + dir.y * d, eye.z + dir.z * d, 1, 0, 0, 0, 0);
+				if (len > 2.5 && !quiet) world.spawnParticles(TRACER, true, false, muzzle.x, muzzle.y, muzzle.z, 0, at.x - muzzle.x, at.y - muzzle.y, at.z - muzzle.z, 1);
 			}
 		}
 		if (kind != GunItem.Kind.FLAMETHROWER) world.spawnParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, low ? 1 : 3, 0.03, 0.03, 0.03, 0.01);

@@ -46,6 +46,8 @@ public final class Blast {
 				if (!s.isAir() && s.getHardness(w, p) >= 0 && s.getFluidState().isEmpty()) w.setBlockState(p, Blocks.AIR.getDefaultState());
 			}
 		}
+		if (fire) Fires.lit(w, BlockPos.ofFloored(at));
+		if (breaks) hole(w, at);
 		boolean low = DnConfig.get().performance.lowEnd;
 		w.spawnParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1, at.z, low ? 8 : 40, power * 0.4, power * 0.3, power * 0.4, 0.04);
 		w.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 1, at.z, low ? 2 : 10, 0.6, 0.4, 0.6, 0.03);
@@ -67,9 +69,18 @@ public final class Blast {
 		for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(at) < 48 * 48) Net.sound(p, "minecraft:item.firecharge.use", at, 1.4F, 0.8F);
 		for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(c).expand(radius), LivingEntity::isAlive)) e.setOnFireFor(6);
 		if (!DnConfig.get().war.blockDamage) return;
+		Fires.lit(w, c);
 		for (BlockPos p : BlockPos.iterate(c.add(-radius, -1, -radius), c.add(radius, 1, radius))) {
 			if (p.getSquaredDistance(c) <= radius * radius && w.getRandom().nextInt(3) > 0 && w.getBlockState(p).isAir() && AbstractFireBlock.canPlaceAt(w, p, Direction.UP)) w.setBlockState(p, AbstractFireBlock.getState(w, p));
 		}
+	}
+
+	/** The town will have to put this right. */
+	static void hole(ServerWorld w, Vec3d at) {
+		War war = War.get();
+		if (war == null || w != war.world) return;
+		WarMap.Site s = war.map.near(at.x, at.z, 0);
+		if (s != null) war.town(s).wrecked = war.day();
 	}
 
 	public static void gas(ServerWorld w, Vec3d at, LivingEntity by) {
