@@ -22,8 +22,8 @@ void main() {
     vec2 uv = (floor(texCoord * Size.xy * 0.5) * 2.0 + 0.5) * Size.zw;
     float d = texture(Depth, uv).r;
     vec3 p = worldAt(uv, d);
-    float far = length(p), packed = clamp(log2(far + 1.0) / 10.0, 0.0, 1.0) * 255.0;
-    fragColor = vec4(1.0, 1.0, floor(packed) / 255.0, fract(packed));
+    float far = length(p), away = clamp(log2(far + 1.0) / 10.0, 0.0, 1.0) * 255.0;
+    fragColor = vec4(1.0, 1.0, floor(away) / 255.0, fract(away));
     if (d >= 1.0 || far > 90.0) return;
     vec3 n = normalAt(uv, d, p);
     p += n * (0.004 + far * 0.0012);

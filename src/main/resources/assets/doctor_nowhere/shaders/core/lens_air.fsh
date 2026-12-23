@@ -73,5 +73,5 @@ void main() {
             }
         }
     }
-    fragColor = vec4(c, 1.0);
+    fragColor = vec4(c, sky ? 0.0 : 1.0);
 }

@@ -44,7 +44,7 @@ import java.util.OptionalInt;
 public final class Lens {
 	private static final int LENS_SIZE = 2 * 64 + 12 * 16, LIGHT_SIZE = 4 * 16;
 	private static final RenderPipeline LIGHT = pipeline("light", "Light", false), CORNERS = pipeline("corners", "Lens", false, "Depth"), SOFTEN = pipeline("soften", "Lens", false, "Corners"),
-			AIR = pipeline("air", "Lens", false, "Picture", "Depth", "Corners"), BRIGHT = pipeline("bright", "Lens", false, "Picture", "Depth"), DOWN = pipeline("down", null, false, "Picture"), UP = pipeline("up", null, true, "Picture"),
+			AIR = pipeline("air", "Lens", false, "Picture", "Depth", "Corners"), BRIGHT = pipeline("bright", "Lens", false, "Picture"), DOWN = pipeline("down", null, false, "Picture"), UP = pipeline("up", null, true, "Picture"),
 			FILM = pipeline("film", "Lens", false, "Picture", "Glow", "Depth");
 	private static GpuBuffer lens, light;
 	private static Framebuffer copy, corners, soft;
@@ -190,9 +190,15 @@ public final class Lens {
 			fill(mc, mc.world, mc.player, camera, main, tick);
 			ready = true;
 			DnConfig.Graphics g = DnConfig.get().graphics;
+			if (debug == 2) { // the hand wipes the depth, so it has to be now
+				copyMain(main);
+				GLOW[0] = fit(GLOW[0], "glow 0", 1, 1);
+				picture(main);
+				ready = false;
+			}
 			if (debug > 0 || otherShaders() || main.getDepthAttachmentView() == null) return;
 			boolean ao = g.corners;
-			if (!ao && !g.mist && !g.shafts) return;
+			if (!ao && !g.mist && !g.shafts && !g.glow) return;
 			copyMain(main);
 			int hw = (main.textureWidth + 1) / 2, hh = (main.textureHeight + 1) / 2;
 			corners = fit(corners, "corners", ao ? hw : 1, ao ? hh : 1);
@@ -222,10 +228,7 @@ public final class Lens {
 			int w = main.textureWidth, h = main.textureHeight;
 			for (int i = 0; i < GLOW.length; i++) GLOW[i] = fit(GLOW[i], "glow " + i, glow ? w >> i + 2 : 1, glow ? h >> i + 2 : 1);
 			if (glow) {
-				draw(BRIGHT, GLOW[0], true, p -> {
-					bind(p, "Picture", copy.getColorAttachmentView(), true);
-					bind(p, "Depth", main.getDepthAttachmentView(), false);
-				});
+				draw(BRIGHT, GLOW[0], true, p -> bind(p, "Picture", copy.getColorAttachmentView(), true));
 				for (int i = 1; i < GLOW.length; i++) {
 					Framebuffer from = GLOW[i - 1];
 					draw(DOWN, GLOW[i], false, p -> bind(p, "Picture", from.getColorAttachmentView(), true));
@@ -235,14 +238,18 @@ public final class Lens {
 					draw(UP, GLOW[i - 1], false, p -> bind(p, "Picture", from.getColorAttachmentView(), true));
 				}
 			}
-			draw(FILM, main, true, p -> {
-				bind(p, "Picture", copy.getColorAttachmentView(), true);
-				bind(p, "Glow", GLOW[0].getColorAttachmentView(), true);
-				bind(p, "Depth", main.getDepthAttachmentView(), false);
-			});
+			picture(main);
 		} catch (RuntimeException e) {
 			fail("the picture", e);
 		}
+	}
+
+	private static void picture(Framebuffer main) {
+		draw(FILM, main, true, p -> {
+			bind(p, "Picture", copy.getColorAttachmentView(), true);
+			bind(p, "Glow", GLOW[0].getColorAttachmentView(), true);
+			bind(p, "Depth", main.getDepthAttachmentView(), false);
+		});
 	}
 
 	private static float ease(float from, float to, float seconds, float time) {
