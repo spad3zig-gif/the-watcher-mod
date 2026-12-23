@@ -54,7 +54,7 @@ void main() {
             left *= exp(-Mist.x * low * smoothstep(0.24, 0.86, wisps) * smoothstep(0.6, 3.5, t) * dt);
         }
         thick = min(1.0 - left, 0.86);
-        c = mix(c, Fog.rgb * 1.12 + glow * 0.35, thick);
+        c = mix(c, Fog.rgb * 1.12 + glow * 0.35 + vec3(0.017, 0.022, 0.030) * (1.0 - Misc.z), thick);
     }
 
     if (Use.z > 0.0 && Sun.w > 0.02) {

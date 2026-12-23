@@ -114,7 +114,7 @@ public final class Lens {
 			if (light == null) light = RenderSystem.getDevice().createBuffer(() -> "The Watcher, light", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, LIGHT_SIZE);
 			try (MemoryStack stack = MemoryStack.stackPush()) {
 				RenderSystem.getDevice().createCommandEncoder().writeToBuffer(light.slice(), Std140Builder.onStack(stack, LIGHT_SIZE)
-						.putVec4(1.0F, 0.80F, 0.58F, 1.12F + flicker)
+						.putVec4(1.0F, 0.80F, 0.56F, 1.30F + flicker)
 						.putVec4(0.60F + 0.40F * up, 0.72F + 0.27F * up, 1.0F - 0.04F * up, sky)
 						.putVec4(low * 0.92F, low, low * 1.18F, Math.min(1, type.ambientLight()))
 						.putVec4(night, gone, ClientWar.eye, slider).get());

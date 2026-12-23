@@ -114,9 +114,9 @@ public class LookTest implements FabricClientGameTest {
 				settle(40);
 				shots("room_night");
 			}
-			WarMap.Site v = go("village", "forsaken");
+			WarMap.Site v = go("village", "free_camps");
 			int vy = height(v);
-			look(v.x() + 17, vy + 1, v.z() + 19, v.x(), vy + 3, v.z());
+			look(v.x() + 9, vy + 1, v.z() + 13, v.x(), vy + 2, v.z());
 			settle(40);
 			shots("village_night");
 			run("time set 23600");

@@ -20,7 +20,7 @@ void main() {
     float lampLevel = clamp(floor(texCoord.x * 16.0) / 15.0, 0.0, 1.0), skyLevel = clamp(floor(texCoord.y * 16.0) / 15.0, 0.0, 1.0);
     float lamp = curve(lampLevel) * Lamp.w, sky = curve(skyLevel) * SkyLight.w;
     // near a flame nearly white, at the edge of its reach a deep dirty orange
-    vec3 lampColor = mix(Lamp.rgb * vec3(1.0, 0.72, 0.5), mix(Lamp.rgb, vec3(1.0), 0.45), smoothstep(0.1, 0.9, lampLevel));
+    vec3 lampColor = mix(Lamp.rgb * vec3(1.0, 0.66, 0.40), mix(Lamp.rgb, vec3(1.0), 0.18), smoothstep(0.15, 1.0, lampLevel));
     vec3 c = Floor.rgb + lampColor * lamp + SkyLight.rgb * sky;
     c = mix(c, vec3(1.0), Floor.w);
     c = mix(c, c * vec3(1.0, 0.30, 0.26), Extra.z * 0.55 * skyLevel * (1.0 - min(1.0, lamp)));

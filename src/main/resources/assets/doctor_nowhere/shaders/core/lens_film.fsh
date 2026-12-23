@@ -53,16 +53,17 @@ void main() {
     float l = luma(c);
     // everything has lost its color except blood and fire
     float red = smoothstep(0.03, 0.26, c.r - max(c.g, c.b)), warm = smoothstep(0.10, 0.45, c.r - c.b);
-    float keep = mix(0.66, 1.12, max(red, warm * 0.8));
+    float keep = mix(0.68, 1.22, max(red, warm * 0.9));
     keep = mix(keep, 0.95, Misc.z * 0.25);
     keep -= 0.30 * mad * (1.0 - red) + 0.25 * hurt * (1.0 - red);
     c = mix(vec3(l), c, clamp(keep, 0.0, 1.2));
     // cold where it is dark, dirty yellow where it is not
-    c *= mix(vec3(0.90, 1.00, 1.09), vec3(1.045, 1.0, 0.915), smoothstep(0.05, 0.65, l));
+    c *= mix(vec3(0.93, 1.00, 1.09), vec3(1.05, 1.0, 0.90), smoothstep(0.04, 0.55, l + warm * 0.3));
     // a film curve: deep blacks, a soft shoulder
     c = clamp(c, 0.0, 1.0);
-    c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
-    c *= 1.0 - 0.30 * Mind.z * (1.0 - smoothstep(0.1, 0.6, l));
+    c = mix(c, c * c * (3.0 - 2.0 * c), 0.34);
+    c += c * (1.0 - c) * 0.30 * (1.0 - smoothstep(0.0, 0.30, l)); // but never so deep that you cannot tell a wall from a door
+    c *= 1.0 - 0.14 * Mind.z * (1.0 - smoothstep(0.1, 0.6, l));
     c = mix(c, c * vec3(1.10, 0.80, 0.78), Mind.w * 0.55);
     // the places you wake up in are too bright, too soft and slightly pink
     c = mix(c, pow(c, vec3(0.86)) * vec3(1.05, 0.985, 0.93) + vec3(0.028, 0.018, 0.026), Place.x * 0.75);
@@ -71,7 +72,7 @@ void main() {
 
     float pulse = 0.5 + 0.5 * sin(t * 5.2) * sin(t * 2.6);
     float dark = smoothstep(0.12, 1.05, edge * (1.0 + 0.35 * mad + 0.35 * hurt * (0.7 + 0.3 * pulse)));
-    c *= 1.0 - dark * More.x * (0.62 + 0.30 * Mind.z) * (1.0 - 0.55 * Place.x);
+    c *= 1.0 - dark * More.x * (0.50 + 0.25 * Mind.z) * (1.0 - 0.55 * Place.x);
     c += vec3(0.16, 0.0, 0.0) * hurt * hurt * smoothstep(0.35, 1.0, edge) * (0.55 + 0.45 * pulse);
 
     // grain, strongest in the middle greys, the way film does it; and a last speck of noise so dark fog has no bands
