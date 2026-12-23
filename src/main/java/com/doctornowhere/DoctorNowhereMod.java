@@ -38,7 +38,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.register(HorrorDirector::start);
 		ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> HorrorDirector.get().save());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> HorrorDirector.get().shutdown());
-		ServerTickEvents.END_SERVER_TICK.register(server -> HorrorDirector.get().tick(server));
+		ServerTickEvents.END_SERVER_TICK.register(server -> com.doctornowhere.util.Guard.run("horror director", () -> HorrorDirector.get().tick(server)));
 		net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents.START_SLEEPING.register((entity, pos) -> {
 			if (entity instanceof net.minecraft.server.network.ServerPlayerEntity p) HorrorDirector.get().onSleep(p);
 		});

@@ -44,7 +44,7 @@ public final class Factions {
 	private Factions() {}
 
 	public static void register() {
-		ServerTickEvents.END_SERVER_TICK.register(Factions::tick);
+		ServerTickEvents.END_SERVER_TICK.register(server -> com.doctornowhere.util.Guard.run("faction war", () -> tick(server)));
 	}
 
 	private static void tick(MinecraftServer server) {

@@ -15,7 +15,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -89,17 +89,17 @@ public final class Rifts {
 	}
 
 	private void tickTrails(MinecraftServer s, int now) {
-		for (Iterator<Trail> it = trails.values().iterator(); it.hasNext(); ) {
-			Trail t = it.next();
+		// Copies throughout: stepping through one moves a player out of the very list being walked.
+		for (Trail t : List.copyOf(trails.values())) {
 			ServerPlayerEntity dreamer = s.getPlayerManager().getPlayer(t.dreamer);
 			if (now >= t.endsAt || dreamer == null || !DreamWorld.isIn(dreamer)) {
-				it.remove();
+				trails.remove(t.dreamer);
 				continue;
 			}
 			if (now % 100 == 0) showTrail(t, now); // also for anyone who has only just come close
 			Vec3d c = Vec3d.ofBottomCenter(t.pos);
 			Box door = new Box(c.x - 0.6, c.y, c.z - 0.6, c.x + 0.6, c.y + 2, c.z + 0.6);
-			for (ServerPlayerEntity o : t.world.getPlayers()) {
+			for (ServerPlayerEntity o : List.copyOf(t.world.getPlayers())) {
 				if (o == dreamer || !o.isAlive() || o.isSpectator() || com.doctornowhere.event.HorrorDirector.get().data(o).safe) continue;
 				if (now % 8 == 0 && o.squaredDistanceTo(c) < 48 * 48) t.world.spawnParticles(o, ParticleTypes.REVERSE_PORTAL, true, false, c.x, c.y + 1, c.z, 5, 0.2, 0.7, 0.2, 0.02);
 				if (o.getBoundingBox().intersects(door)) DreamWorld.join(o, dreamer, t.world.getRegistryKey().getValue().toString(), c);
@@ -112,24 +112,24 @@ public final class Rifts {
 		int now = s.getTicks();
 		if (!trails.isEmpty()) tickTrails(s, now);
 		if (open.isEmpty()) return;
-		for (Iterator<Map.Entry<UUID, Rift>> it = open.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<UUID, Rift> e = it.next();
+		for (Map.Entry<UUID, Rift> e : List.copyOf(Map.copyOf(open).entrySet())) {
 			Rift r = e.getValue();
+			if (open.get(e.getKey()) != r) continue; // closed by somebody else going through a moment ago
 			ServerPlayerEntity p = s.getPlayerManager().getPlayer(e.getKey());
 			if (p == null || now >= r.endsAt || p.getEntityWorld() != r.world || !p.isAlive()) {
 				if (p != null && now >= r.endsAt) Net.sound(p, "vanish", Vec3d.ofCenter(r.pos.up()), 0.8F, 0.6F);
-				it.remove();
+				open.remove(e.getKey());
 				continue;
 			}
 			Vec3d c = Vec3d.ofBottomCenter(r.pos);
 			if (now % 8 == 0) r.world.spawnParticles(p, ParticleTypes.REVERSE_PORTAL, true, false, c.x, c.y + 1, c.z, 5, 0.2, 0.7, 0.2, 0.02);
 			if (now % 60 == 0) Net.sound(p, "dream_hum", c.add(0, 1, 0), 0.5F, 0.7F);
 			Box door = new Box(c.x - 0.6, c.y, c.z - 0.6, c.x + 0.6, c.y + 2, c.z + 0.6);
-			for (ServerPlayerEntity o : r.world.getPlayers()) {
+			for (ServerPlayerEntity o : List.copyOf(r.world.getPlayers())) {
 				if (o != p && o.isAlive() && !o.isSpectator() && o.getBoundingBox().intersects(door) && com.doctornowhere.config.DnConfig.get().multiplayer.sharedScares) DreamWorld.enterRift(o, r.world.getRegistryKey().getValue().toString(), c);
 			}
 			if (p.getBoundingBox().intersects(door)) {
-				it.remove();
+				open.remove(e.getKey());
 				DreamWorld.enterRift(p, r.world.getRegistryKey().getValue().toString(), c);
 			}
 		}

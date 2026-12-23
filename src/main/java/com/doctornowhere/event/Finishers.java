@@ -19,7 +19,6 @@ import net.minecraft.util.math.Vec3d;
 
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -75,7 +74,9 @@ public final class Finishers {
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayerEntity p) || !begin(p, source));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayerEntity p) || !ACTIVE.containsKey(p.getUuid())
 				|| ENDING.contains(p.getUuid()) || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY));
-		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (!com.doctornowhere.util.Guard.run("kill animation", Finishers::tick)) ACTIVE.clear(); // never leave anybody held
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ACTIVE.remove(handler.player.getUuid()));
 	}
 
@@ -101,18 +102,17 @@ public final class Finishers {
 
 	private static void tick() {
 		if (ACTIVE.isEmpty()) return;
-		for (Iterator<Kill> it = ACTIVE.values().iterator(); it.hasNext(); ) {
-			Kill k = it.next();
+		for (Kill k : java.util.List.copyOf(ACTIVE.values())) {
 			ServerPlayerEntity p = k.player;
 			if (p.isRemoved() || !p.isAlive()) {
-				it.remove();
+				ACTIVE.remove(p.getUuid());
 				continue;
 			}
 			k.age++;
 			ServerWorld world = Mc.world(p);
 			WatcherEntity w = k.by.isAlive() && !k.by.isRemoved() && !k.by.isVanishing() ? k.by : null;
 			if (w == null && k.age < LENGTH - 8) { // driven off in time
-				it.remove();
+				ACTIVE.remove(p.getUuid());
 				Net.effect(p, "clear", 1);
 				p.sendMessage(Text.translatable("doctor_nowhere.rescued").formatted(Formatting.GRAY, Formatting.ITALIC), true);
 				continue;
@@ -160,7 +160,7 @@ public final class Finishers {
 				for (ServerPlayerEntity o : audience(p)) Net.sound(o, hit, Mc.pos(p).add(0, 1, 0), 1.1F, 0.8F + p.getRandom().nextFloat() * 0.3F);
 			}
 			if (k.age >= LENGTH) {
-				it.remove();
+				ACTIVE.remove(p.getUuid());
 				finish(p, w, world);
 			}
 		}

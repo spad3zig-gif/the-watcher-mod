@@ -476,6 +476,79 @@ public class ClientTests implements FabricClientGameTest {
 		context.waitTicks(20);
 	}
 
+	/** A second player, as the game sees one: joins, is there for the shared scares, and walks through the rifts. */
+	private static void together(ClientGameTestContext context, TestSingleplayerContext game) {
+		commands(game, "gamemode creative", "tp @s ~600 ~ ~ 0 0", "time set midnight");
+		context.waitTicks(60);
+		java.util.UUID id = java.util.UUID.nameUUIDFromBytes("second".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		game.getServer().runOnServer(s -> {
+			com.mojang.authlib.GameProfile profile = new com.mojang.authlib.GameProfile(id, "SecondPlayer");
+			net.minecraft.server.network.ConnectedClientData data = net.minecraft.server.network.ConnectedClientData.createDefault(profile, false);
+			ServerPlayerEntity f = new ServerPlayerEntity(s, s.getOverworld(), profile, data.syncedOptions());
+			net.minecraft.network.ClientConnection line = new net.minecraft.network.ClientConnection(net.minecraft.network.NetworkSide.SERVERBOUND);
+			new io.netty.channel.embedded.EmbeddedChannel(line);
+			s.getPlayerManager().onPlayerConnect(line, f, data);
+			ServerPlayerEntity p = player(s);
+			f.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ() + 8, 0, 0);
+			check(s.getPlayerManager().getPlayerList().size() == 2, "the second player did not join");
+			HorrorDirector.get().data(p).corruption = 60;
+			HorrorDirector.get().data(f).corruption = 60;
+		});
+		context.waitTicks(20);
+		// The events that need company.
+		for (String e : HorrorEvents.GROUP) {
+			boolean ok = game.getServer().computeOnServer(s -> {
+				HorrorDirector.get().data(player(s)).chain = null;
+				return HorrorDirector.get().run(player(s), HorrorEvents.ALL.get(e));
+			});
+			System.out.println("[watcher-test] with a friend, " + e + ": " + ok);
+			if (e.equals("headcount")) check(ok, "headcount should run with two players");
+			context.waitTicks(20);
+			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+			context.waitTicks(20);
+		}
+		// One dies and goes under; the other walks in after them.
+		Vec3d here = game.getServer().computeOnServer(s -> com.doctornowhere.util.Mc.pos(player(s)));
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s), f = s.getPlayerManager().getPlayer(id);
+			BlockPos b = p.getBlockPos();
+			f.refreshPositionAndAngles(b.getX() + 20.5, b.getY(), b.getZ() + 0.5, 0, 0);
+			check(DreamWorld.enter(p, DreamWorld.ELSEWHERE, "minecraft:overworld", here), "could not enter");
+			HorrorDirector.get().rifts().follow(s.getOverworld(), b, p);
+			check(HorrorDirector.get().rifts().hasTrail(p.getUuid()), "no way in was left behind");
+			f.refreshPositionAndAngles(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 0, 0);
+		});
+		context.waitTicks(30);
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s), f = s.getPlayerManager().getPlayer(id);
+			check(f.getEntityWorld() == p.getEntityWorld() && DreamWorld.isIn(f), "a friend could not follow into the dream");
+			DreamWorld.wake(p, null);
+			DreamWorld.wake(f, null);
+		});
+		context.waitTicks(40);
+		// Both step into the same rift at the same moment.
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s), f = s.getPlayerManager().getPlayer(id);
+			check(!DreamWorld.isIn(p) && !DreamWorld.isIn(f), "both should be awake");
+			HorrorDirector.get().data(p).chain = null;
+			check(HorrorDirector.get().run(p, HorrorEvents.ALL.get("rift_opens")), "no rift opened");
+			BlockPos r = HorrorDirector.get().rifts().of(p.getUuid());
+			f.refreshPositionAndAngles(r.getX() + 0.5, r.getY(), r.getZ() + 0.5, 0, 0);
+			p.networkHandler.requestTeleport(r.getX() + 0.5, r.getY(), r.getZ() + 0.5, p.getYaw(), 0);
+		});
+		context.waitTicks(40);
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s), f = s.getPlayerManager().getPlayer(id);
+			check(DreamWorld.isIn(p) && DreamWorld.isIn(f), "a rift should take both of them: " + DreamWorld.isIn(p) + " " + DreamWorld.isIn(f));
+			DreamWorld.wake(p, null);
+			DreamWorld.wake(f, null);
+			HorrorDirector.get().stopAll();
+			s.getPlayerManager().remove(f);
+			System.out.println("[watcher-test] two players: followed, shared a rift, and woke up");
+		});
+		context.waitTicks(40);
+	}
+
 	/** Hunting creatures must reach a survival player who is standing still, hurt them, and then leave. */
 	private static void hunted(ClientGameTestContext context, TestSingleplayerContext game) {
 		commands(game, "effect clear @s", "tp @s ~40 ~ ~ 180 0", "gamemode survival");
@@ -629,6 +702,7 @@ public class ClientTests implements FabricClientGameTest {
 			dream(context, game);
 			world(context, game);
 			kills(context, game);
+			together(context, game);
 
 			context.runOnClient(c -> ScreenEffects.start("static", 100));
 			context.waitTicks(20);

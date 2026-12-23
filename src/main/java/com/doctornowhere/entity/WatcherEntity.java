@@ -188,7 +188,7 @@ public class WatcherEntity extends PathAwareEntity {
 	public void tick() {
 		super.tick();
 		if (getEntityWorld() instanceof ServerWorld world) {
-			serverTick(world);
+			if (!com.doctornowhere.util.Guard.run(creature.id, () -> serverTick(world))) discard();
 		} else {
 			clientTick();
 		}
