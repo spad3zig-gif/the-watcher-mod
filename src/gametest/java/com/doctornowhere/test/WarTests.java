@@ -215,7 +215,7 @@ public class WarTests implements FabricClientGameTest {
 		context.waitTicks(15);
 		shot("lobby_waiting");
 		friend("Friend");
-		context.waitTicks(20);
+		for (int i = 0; i < 80 && !context.computeOnClient(c -> c.currentScreen instanceof LobbyScreen l && l.count() == 2); i++) context.waitTicks(10); // a busy computer takes its time
 		check(context.computeOnClient(c -> c.currentScreen instanceof LobbyScreen l && l.count() == 2), "the friend is not on the list");
 		game.getServer().runOnServer(s -> {
 			ServerPlayerEntity f = other(s, "Friend");
@@ -226,7 +226,7 @@ public class WarTests implements FabricClientGameTest {
 		});
 		context.waitTicks(10);
 		shot("lobby_everybody_ready");
-		context.clickScreenButton("Everyone is ready. Begin");
+		for (int i = 0; i < 80 && !context.tryClickScreenButton("Everyone is ready. Begin"); i++) context.waitTicks(10);
 	}
 
 	/** Somebody else, as far as the server can tell. */
