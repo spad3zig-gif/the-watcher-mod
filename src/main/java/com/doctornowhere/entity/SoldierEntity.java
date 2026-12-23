@@ -145,11 +145,6 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		return !isShade() && super.canHit();
 	}
 
-	@Override
-	public boolean isPushable() {
-		return !isShade() && super.isPushable();
-	}
-
 	public int stance() {
 		return dataTracker.get(STANCE);
 	}
@@ -823,7 +818,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 
 	@Override
 	public boolean isPushable() {
-		return super.isPushable() && stance() != LYING && stance() != DOWN;
+		return !isShade() && super.isPushable() && stance() != LYING && stance() != DOWN;
 	}
 
 	public boolean blockAhead(BlockPos p) {
