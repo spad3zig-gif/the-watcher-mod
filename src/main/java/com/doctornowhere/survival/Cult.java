@@ -62,6 +62,8 @@ public final class Cult {
 
 	private static final Map<UUID, Held> HELD = new HashMap<>();
 	private static final Map<UUID, Integer> PICKING = new HashMap<>();
+	/** There is one table. Whoever is not on it waits in a cell. */
+	private static final java.util.Set<UUID> WAITING = new java.util.HashSet<>();
 	private static final String[] ASK = {
 			"The one with the soft voice wipes your forehead. \"Where do you sleep?\"",
 			"Something is laid out on cloth, piece by piece. \"Who else is with you?\"",
@@ -81,6 +83,7 @@ public final class Cult {
 	public static void clear() {
 		HELD.clear();
 		PICKING.clear();
+		WAITING.clear();
 	}
 
 	private static ServerWorld base(ServerPlayerEntity p) {
@@ -99,8 +102,21 @@ public final class Cult {
 		boolean theirs = source.getAttacker() instanceof ForsakenEntity || source.getAttacker() instanceof SoldierEntity s && s.faction() == Faction.FORSAKEN;
 		if (!DnConfig.get().survival.cultCaptures || HorrorDirector.get().data(p).safe) return false;
 		if (isIn(p)) { // caught again, or killed trying to get out
-			if (!War.get().person(p).captive) return theirs && take(p);
-			pit(p, "They caught you.");
+			WarSave.Person me = War.get().person(p);
+			if (!me.captive) return theirs && take(p);
+			boolean loose = !inCell(p);
+			if (theirs && loose && ++me.caught >= 2) { // the second time they have had enough of you
+				me.caught = 0;
+				pit(p, "They caught you again. \"We did ask nicely.\"");
+				return true;
+			}
+			p.setHealth(4F);
+			Survival.safeFor(p, 140);
+			Net.effect(p, "blackout", 60);
+			p.sendMessage(Text.literal(theirs && loose ? "They carry you back, very gently. \"Please do not do that again, sweetheart.\"" : "They patch you up and leave you where you were.").formatted(Formatting.GRAY, Formatting.ITALIC), false);
+			Roads.later(2, () -> {
+				if (isIn(p) && p.isAlive()) cell(p, Mc.world(p), false);
+			});
 			return true;
 		}
 		return theirs && take(p);
@@ -120,10 +136,48 @@ public final class Cult {
 		me.captiveNights = 0;
 		me.captiveSince = war.day();
 		me.doorMarks = 0;
+		me.caught = 0;
+		Injuries.stitch(p);
+		if (busy(p)) { // a friend is on the table, and there is only one
+			WAITING.add(p.getUuid());
+			Survival.safeFor(p, 200);
+			Net.effect(p, "taken", 90);
+			Scenes.text(p, "", "They take your friend in first", 90);
+			Roads.later(74, () -> {
+				if (p.isAlive() && !p.isDisconnected()) cell(p, w, false);
+			});
+			return true;
+		}
 		HELD.put(p.getUuid(), new Held());
 		Net.effect(p, "taken", 150);
 		Scenes.text(p, "", "They are being very careful with you", 130);
 		return true;
+	}
+
+	/** Whether somebody else is on the table, or on the way to it. */
+	private static boolean busy(ServerPlayerEntity p) {
+		for (var e : HELD.entrySet()) if (!e.getKey().equals(p.getUuid()) && e.getValue().stage != Stage.RITUAL && p.getEntityWorld().getServer().getPlayerManager().getPlayer(e.getKey()) != null) return true;
+		return false;
+	}
+
+	/** Locked up. The guards have no reason to touch you, and nothing here can finish you off. */
+	public static boolean lockedUp(ServerPlayerEntity p) {
+		return isIn(p) && inCell(p) && War.get() != null && War.get().person(p).captive;
+	}
+
+	/** Somebody left in the middle of it and has come back. Without this they would be alone in the dark with nothing happening. */
+	public static void joined(ServerPlayerEntity p) {
+		War war = War.get();
+		if (war == null || !war.person(p).captive || HELD.containsKey(p.getUuid())) return;
+		if (isIn(p)) {
+			boolean middle = p.squaredDistanceTo(Vec3d.ofBottomCenter(CultLayout.TABLE)) < 25 || p.squaredDistanceTo(Vec3d.ofBottomCenter(CultLayout.RITUAL)) < 9; // anywhere else, they were on their way out
+			if (middle) Roads.later(20, () -> {
+				if (isIn(p) && !HELD.containsKey(p.getUuid())) cell(p, Mc.world(p), false);
+			});
+		} else if (p.getEntityWorld() == war.world) {
+			HELD.put(p.getUuid(), new Held());
+			Net.effect(p, "taken", 150);
+		} else free(p);
 	}
 
 	/** Everything you had goes into a chest you will have to come back for. */
@@ -179,21 +233,28 @@ public final class Cult {
 				if (h.ticks < 130) return;
 				h.stage = Stage.TABLE;
 				h.ticks = 0;
+				light(w);
 				put(p, w, CultLayout.TABLE, 180F);
 				p.networkHandler.requestTeleport(CultLayout.TABLE.getX() + 0.5, CultLayout.TABLE.getY() + 0.5, CultLayout.TABLE.getZ() + 0.5, 180F, -4F);
 				Net.effect(p, "wake", 90);
 			}
 			case TABLE -> {
 				BlockPos t = CultLayout.TABLE;
-				if (h.ticks % 20 == 2) Net.effect(p, "lying", 45);
-				if (h.choice == 0 && !h.asked && h.ticks == 14) gather(w, CultLayout.TABLE, new double[][]{{-0.8, -1.3}, {0.8, -1.35}, {0, -2}, {-1.7, -0.5}, {1.7, -0.4}}, true);
+				if (h.ticks % 20 == 2) {
+					Net.effect(p, "lying", 45);
+					Net.effect(p, "held", 45);
+				}
+				if (h.choice == 0 && !h.asked && h.ticks == 14) {
+					clearRoom(w, "table");
+					gather(w, CultLayout.TABLE, new double[][]{{-1.0, -1.35}, {1.0, -1.35}, {0, -2.1}, {-2.0, -0.4}, {2.0, -0.4}}, true, "table", SoldierEntity.REACH);
+				}
 				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 0.6) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5, p.getYaw(), p.getPitch());
 				if (h.ticks < 90) return;
 				if (h.choice >= 3) {
 					if (h.ticks > 200) {
 						h.stage = Stage.RITUAL;
 						h.ticks = 0;
-						clearRoom(w, t);
+						clearRoom(w, "table");
 						put(p, w, CultLayout.RITUAL, 180F);
 						Net.effect(p, "wake", 60);
 					}
@@ -209,9 +270,13 @@ public final class Cult {
 			case RITUAL -> {
 				BlockPos t = CultLayout.RITUAL;
 				if (h.ticks == 1) Net.effect(p, "lying", 0);
-				if (h.ticks == 10) gather(w, CultLayout.RITUAL, new double[][]{{-3, -8.4}, {3, -8.4}, {-6, -7}, {6, -7}, {-7.4, -4.5}, {7.4, -4.5}, {-1.4, -8.6}, {1.4, -8.6}, {-5, 0.6}, {5, 0.6}}, false);
+				if (h.ticks % 20 == 2) Net.effect(p, "held", 45);
+				if (h.ticks == 10) {
+					clearRoom(w, "ritual");
+					gather(w, CultLayout.RITUAL, new double[][]{{-4, -8.2}, {4, -8.2}, {-6.4, -6.6}, {6.4, -6.6}, {-7.6, -4}, {7.6, -4}, {-7.8, -1}, {7.8, -1}}, false, "ritual", SoldierEntity.WORSHIP);
+				}
 				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 1.2) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, p.getYaw(), p.getPitch());
-				if (h.ticks == 30) for (int i = 0; i < 3; i++) Roads.later(i * 44, () -> line(p, "fight"));
+				if (h.ticks == 34 || h.ticks == 104) line(p, "fight");
 				if (h.ticks == 40) Net.sound(p, "chant", Vec3d.ofCenter(t.north(6)), 2F, 1F);
 				if (h.ticks == 170) {
 					Creature[] c = {Creature.PALE_WITNESS, Creature.THE_STITCHER, Creature.THE_CHOIR, Creature.THE_TENANT, Creature.THE_MOURNER};
@@ -230,11 +295,11 @@ public final class Cult {
 					Net.effect(p, "blood", 160);
 				}
 				if (h.ticks == 330) {
-					p.sendMessage(Text.literal("Something has been cut into your shoulder. It is looking for itself.").formatted(Formatting.DARK_RED, Formatting.ITALIC), false);
+					p.sendMessage(Text.literal("There is a mark on your shoulder that you did not have before. It is warm. A doctor might know how to take it off.").formatted(Formatting.DARK_RED, Formatting.ITALIC), false);
 					HorrorDirector.get().stop(p);
-					clearRoom(w, t);
+					clearRoom(w, "ritual");
 					HELD.remove(p.getUuid());
-					cell(p, w);
+					cell(p, w, true);
 				}
 			}
 		}
@@ -254,7 +319,7 @@ public final class Cult {
 			Net.sound(p, "table" + (1 + p.getRandom().nextInt(2)), p.getEyePos(), 1.2F, 1F);
 			Roads.later(24, () -> Net.sound(p, "cry", p.getEyePos(), 1.4F, 0.95F));
 			Roads.later(66, () -> {
-				Net.effect(p, "blood", 200);
+				Net.effect(p, "blood", 34); // gone before the next question, which has to be read
 				Net.effect(p, "shake", 20);
 			});
 			Injuries.hurtBadly(p, h.resisted > 1);
@@ -274,37 +339,87 @@ public final class Cult {
 		com.doctornowhere.war.Talk.line(p, Faction.FORSAKEN, cat, p.getRandom().nextInt(2), p.getEyePos().add(p.getRandom().nextInt(3) - 1, 0.3, -1.2), 1.1F);
 	}
 
-	private static void gather(ServerWorld w, BlockPos c, double[][] at, boolean exact) {
+	private static void gather(ServerWorld w, BlockPos c, double[][] at, boolean exact, String room, int stance) {
 		for (double[] q : at) {
 			Vec3d to = Vec3d.ofBottomCenter(c).add(q[0], 0, q[1]);
 			var s = exact ? java.util.Optional.of(to) : Mc.standNear(w, to, 2F);
 			if (s.isEmpty()) continue;
 			SoldierEntity e = SoldierEntity.spawn(w, s.get(), Faction.FORSAKEN, Role.CIVILIAN, -2);
 			if (e == null) continue;
-			e.stance(SoldierEntity.HELD);
+			e.stance(stance);
 			e.addCommandTag("gathered");
+			e.addCommandTag("gathered_" + room);
 			e.setYaw(Mc.yawTo(s.get(), Vec3d.ofBottomCenter(c)));
 			e.setHeadYaw(e.getYaw());
 			e.setBodyYaw(e.getYaw());
 		}
 	}
 
-	private static void clearRoom(ServerWorld w, BlockPos c) {
-		for (SoldierEntity e : w.getEntitiesByClass(SoldierEntity.class, new Box(c).expand(16), e -> e.getCommandTags().contains("gathered"))) e.discard();
+	private static void clearRoom(ServerWorld w, String room) {
+		for (SoldierEntity e : w.getEntitiesByClass(SoldierEntity.class, new Box(-10, 0, -10, 80, 100, 60), e -> e.getCommandTags().contains("gathered_" + room))) e.discard();
 	}
 
 	// ---------------------------------------------------------------- the cells
 
-	private static void cell(ServerPlayerEntity p, ServerWorld w) {
+	/** @param first whether this is the end of being taken, or only being put back */
+	private static void cell(ServerPlayerEntity p, ServerWorld w, boolean first) {
 		int n = Math.floorMod(p.getUuid().hashCode(), 6);
+		for (int k = 0; k < 6; k++) { // one each
+			Vec3d c = Vec3d.ofBottomCenter(CultLayout.cell(n));
+			if (w.getPlayers().stream().noneMatch(o -> o != p && o.squaredDistanceTo(c) < 16)) break;
+			n = (n + 1) % 6;
+		}
+		Injuries.stitch(p);
 		p.setHealth(Math.max(p.getHealth(), p.getMaxHealth() * 0.6F)); // they want you able to walk
+		Survival.safeFor(p, 100);
 		BlockPos at = CultLayout.cell(n);
+		light(w);
+		for (SoldierEntity e : w.getEntitiesByClass(SoldierEntity.class, new Box(at).expand(2.6, 2, 2.6), e -> true)) e.discard(); // and nobody else in it
+		shut(w, n);
 		put(p, w, at, n % 2 == 0 ? -90F : 90F);
+		Net.effect(p, "lying", 0);
+		Net.effect(p, "held", 0);
 		Net.effect(p, "wake", 50);
-		Scenes.text(p, "The first night", "They come for you on the third", 100);
 		populate(w, n);
-		p.giveItemStack(new ItemStack(ModItems.BONE_PICK)); // left in the straw by somebody
-		p.sendMessage(Text.literal("There is something thin and sharp in the straw.").formatted(Formatting.GRAY, Formatting.ITALIC), false);
+		forgive(p, w);
+		if (first) Scenes.text(p, "The first night", "They come for you on the third", 100);
+		if (!p.getInventory().contains(new ItemStack(ModItems.BONE_PICK))) {
+			p.giveItemStack(new ItemStack(ModItems.BONE_PICK)); // left in the straw by somebody
+			p.sendMessage(Text.literal("There is something thin and sharp in the straw. It might fit the lock.").formatted(Formatting.GRAY, Formatting.ITALIC), false);
+		}
+	}
+
+	private static void shut(ServerWorld w, int n) {
+		BlockPos d = CultLayout.find('D', n);
+		for (int k = 0; k < 2; k++) {
+			BlockState s = w.getBlockState(d.up(k));
+			if (s.getBlock() instanceof DoorBlock) w.setBlockState(d.up(k), s.with(Properties.OPEN, false));
+		}
+	}
+
+	/** Nobody down here is angry with somebody who is where they ought to be. */
+	private static void forgive(ServerPlayerEntity p, ServerWorld w) {
+		for (SoldierEntity e : w.getEntitiesByClass(SoldierEntity.class, new Box(-10, 0, -10, 80, 100, 60), e -> true)) {
+			e.grudge(null, 0);
+			if (e.getTarget() == p) e.setTarget(null);
+		}
+	}
+
+	/** Lamps in the passages, over each bed of straw and where they do their work, so there is something to see by. Worlds from before this get them too. */
+	private static void light(ServerWorld w) {
+		int y = CultLayout.FLOOR + 3;
+		BlockState lamp = Blocks.LANTERN.getDefaultState().with(Properties.HANGING, true);
+		for (int i = 0; i < 6; i++) hang(w, CultLayout.cell(i).up(3), lamp);
+		for (int[] q : new int[][]{{10, 21}, {17, 21}, {10, 24}, {17, 24}, {10, 27}, {17, 27}, {10, 30}, {17, 30}, {14, 19}, {14, 33}, {12, 7}, {18, 7}, {14, 11}, {14, 14}, {38, 21}, {38, 24}, {34, 30}, {48, 27}, {26, 16}, {44, 9}, {48, 4}, {5, 8}}) hang(w, new BlockPos(q[0], y, q[1]), lamp);
+		BlockPos altar = CultLayout.find('F', 0);
+		for (int[] q : new int[][]{{-3, 1}, {3, 1}, {-7, 4}, {7, 4}}) {
+			BlockPos at = altar.add(q[0], 0, q[1]);
+			if (w.getBlockState(at).isAir() && w.getBlockState(at.down()).isSolidBlock(w, at.down())) w.setBlockState(at, Blocks.LANTERN.getDefaultState());
+		}
+	}
+
+	private static void hang(ServerWorld w, BlockPos at, BlockState lamp) {
+		if (w.getBlockState(at).isAir() && w.getBlockState(at.up()).isSolidBlock(w, at.up())) w.setBlockState(at, lamp);
 	}
 
 	/** Guards on their rounds, and other people behind bars. Some of them are people. */
@@ -313,7 +428,9 @@ public final class Cult {
 		if (all.stream().filter(e -> e.role().fights).count() < 5) for (BlockPos b : new BlockPos[]{CultLayout.HALL, CultLayout.HALL.south(6), new BlockPos(16, CultLayout.FLOOR, 16), new BlockPos(48, CultLayout.FLOOR, 8), new BlockPos(40, CultLayout.FLOOR, 26), new BlockPos(26, CultLayout.FLOOR, 8)})
 			SoldierEntity.spawn(w, Vec3d.ofBottomCenter(b), Faction.FORSAKEN, Role.MILITIA, -4);
 		if (all.stream().noneMatch(e -> e.role() == Role.PRISONER || e.role() == Role.FAKE)) for (int i = 0; i < 6; i++) if (i != mine) {
-			SoldierEntity e = SoldierEntity.spawn(w, Vec3d.ofBottomCenter(CultLayout.cell(i)), Faction.ALL[w.getRandom().nextInt(15)], i == (mine + 3) % 6 ? Role.FAKE : Role.PRISONER, -4);
+			Vec3d c = Vec3d.ofBottomCenter(CultLayout.cell(i));
+			if (w.getPlayers().stream().anyMatch(o -> o.squaredDistanceTo(c) < 16)) continue; // a friend is in that one
+			SoldierEntity e = SoldierEntity.spawn(w, c, Faction.ALL[w.getRandom().nextInt(15)], i == (mine + 3) % 6 ? Role.FAKE : Role.PRISONER, -4);
 			if (e != null) e.stance(SoldierEntity.SITTING);
 		}
 	}
@@ -329,6 +446,16 @@ public final class Cult {
 			populate(w, 99);
 			return;
 		}
+		if (WAITING.contains(p.getUuid()) && !busy(p)) { // now it is your turn, unless you have found a way out
+			WAITING.remove(p.getUuid());
+			if (inCell(p)) {
+				HELD.put(p.getUuid(), new Held());
+				Net.effect(p, "taken", 150);
+				Scenes.text(p, "", "They have come back for you", 120);
+				return;
+			}
+		}
+		if (inCell(p)) forgive(p, w);
 		int nights = (int) (war.day() - me.captiveSince);
 		if (nights > me.captiveNights) {
 			me.captiveNights = nights;
@@ -358,7 +485,7 @@ public final class Cult {
 		}
 	}
 
-	private static boolean inCell(ServerPlayerEntity p) {
+	public static boolean inCell(ServerPlayerEntity p) {
 		return p.getZ() > 19 && (p.getX() < 6.3 || p.getX() > 21.7 && p.getX() < 27);
 	}
 
@@ -461,6 +588,8 @@ public final class Cult {
 	private static void free(ServerPlayerEntity p) {
 		WarSave.Person me = War.get().person(p);
 		me.captive = false;
+		me.caught = 0;
+		WAITING.remove(p.getUuid());
 		me.captiveNights = 0;
 		me.opened = false;
 		PICKING.remove(p.getUuid());

@@ -114,6 +114,10 @@ public final class ClientWar {
 			}
 			case "tracks" -> Marks.add(o.getAsJsonArray("m"));
 			case "land" -> ClientLand.tile(o);
+			case "check" -> {
+				if (mc.currentScreen instanceof com.doctornowhere.client.screen.InjuryScreen s) s.update(o);
+				else if (o.get("open").getAsBoolean() && mc.currentScreen == null) mc.setScreen(new com.doctornowhere.client.screen.InjuryScreen(o));
+			}
 			case "talk" -> mc.setScreen(new TalkScreen(o));
 			case "choice" -> mc.setScreen(new ChoiceScreen(o));
 			case "note" -> mc.setScreen(new NoteScreen(o));

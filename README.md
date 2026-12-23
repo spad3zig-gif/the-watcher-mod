@@ -4,7 +4,7 @@ Open-world horror and war for **Minecraft Java 1.21.11 (Fabric)**. Mod id `docto
 
 Fifteen factions fight a war that never stops, and the monsters are winning ground in between. You wake up in a wrecked convoy at dusk with a pistol, six rounds and a torn map.
 
-**Status: version 0.15.0.** GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
+**Status: version 0.15.1.** GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
 
 **Towns, roads and the convoy only appear in land nobody has explored yet, so start a new world.** Give Minecraft 6 to 8 GB of memory for big battles.
 
@@ -41,7 +41,8 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 - **Battles** are real while you are near them, and decided on the map while you are not. Holding the gate, the radio tower and the hall wins them. Tanks, helicopters, planes and warships join the bigger ones.
 - **Getting shot**: an unarmored hit in the head or chest kills. Arms, legs and stomach break and bleed. Bandage, splint, then find a doctor.
 - **Sabotage**: a charge on a parked tank or at a city gate, shears on a radio, something bad in the food.
-- **The cult** (Forsaken) carries you off instead of killing you. Pick the lock, find the keys, loosen the bars over two nights, or wait for your friends.
+- **Injuries**: press N to see what is hurt, what it does to you and what fixes it, and to bandage or splint yourself or a friend next to you. Nobody can use anything while they are down.
+- **The cult** (Forsaken) carries you off instead of killing you. Pick the lock, find the keys, loosen the bars over two nights, or wait for your friends. The guards leave you alone in your cell. Outside it they bring you back once; the second time it is the pit.
 - **Sanity** falls when you are alone too long. Company, a fire, the radio or a dog brings it back.
 - **Maps**: the war map shows the real land (hills, rivers, forests, deserts, snow), roads, towns and borders, and fills in as you visit or hear of places. Every sunrise shows what changed overnight.
 - **The look**: the mod has its own light and its own horror shader, on every PC, with parts that can be turned off (J, Graphics). Brightness settings, fullbright mods and night vision do not light the dark. For strong PCs there is a full shader pack in `shaderpack/` (needs Iris).

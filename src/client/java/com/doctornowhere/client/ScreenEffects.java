@@ -90,7 +90,7 @@ public final class ScreenEffects {
 			}
 			case "down" -> ACTIVE.put(id, new Effect(Math.max(20, length)));
 			case "up" -> ACTIVE.remove("down");
-			case "lying" -> {
+			case "lying", "held" -> {
 				if (length > 0) ACTIVE.put(id, new Effect(length));
 				else ACTIVE.remove(id);
 			}
@@ -219,6 +219,11 @@ public final class ScreenEffects {
 		}
 	}
 
+	/** Tied down or carried off: no walking, no hands and nothing to read off the screen. */
+	public static boolean held() {
+		return ACTIVE.containsKey("held") || ACTIVE.containsKey("taken");
+	}
+
 	/** On your back on a table, or down in the mud: 2, 1, or 0 for standing up. */
 	public static int lying() {
 		return ACTIVE.containsKey("lying") ? 2 : ACTIVE.containsKey("down") ? 1 : 0;
@@ -245,9 +250,14 @@ public final class ScreenEffects {
 		e = ACTIVE.get("taken");
 		if (e != null) { // cloth over your eyes, and light moving past outside it
 			float in = Math.min(1, e.age / 6F);
-			g.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, SACK, 0, (int) (6 * sinI(ticks * 0.5F)) - 6, 0F, 0F, w, h + 12, w, h + 12, (int) (252 * in) << 24 | 0xFFFFFF);
-			float pass = sinI(ticks * 0.09F) * sinI(ticks * 0.031F + 1);
-			if (pass > 0.2F) g.fillGradient(0, 0, w, h, (int) (60 * pass) << 24 | 0xC89850, 0x00C89850);
+			float breath = sinI(ticks * 0.11F); // it moves in and out with your breath, and sways as they carry you
+			int gx = 14 + (int) (4 * breath), gy = 10 + (int) (3 * breath), sx = (int) (6 * sinI(ticks * 0.16F)), sy = (int) (4 * sinI(ticks * 0.32F));
+			g.fill(0, 0, w, h, (int) (255 * in) << 24 | 0x0A0705);
+			g.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, SACK, sx - gx, sy - gy, 0F, 0F, w + 2 * gx, h + 2 * gy, w + 2 * gx, h + 2 * gy, (int) (255 * in) << 24 | 0xFFFFFF);
+			float pass = (ticks % 70) / 70F, glow = (float) Math.sin(pass * Math.PI); // a lamp goes by overhead, again and again
+			int ly = (int) (h * (pass * 1.5F - 0.35F)), lh = h / 3;
+			g.fillGradient(0, ly, w, ly + lh / 2, 0x00C88A40, (int) (54 * glow) << 24 | 0xC88A40);
+			g.fillGradient(0, ly + lh / 2, w, ly + lh, (int) (54 * glow) << 24 | 0xC88A40, 0x00C88A40);
 			float end = Math.max(0, 1 - (e.length - e.age) / 30F);
 			g.fill(0, 0, w, h, (int) (255 * end) << 24);
 		}

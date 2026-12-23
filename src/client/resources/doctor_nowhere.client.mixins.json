@@ -12,6 +12,8 @@
     "SourceMixin",
     "SoundSystemMixin",
     "GunPoseMixin",
+    "HeldMixin",
+    "HandMixin",
     "NightVisionMixin",
     "LightMixin",
     "LightningAccessor",

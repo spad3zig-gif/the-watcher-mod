@@ -143,6 +143,16 @@ public final class Injuries {
 		apply(p, w);
 	}
 
+	/** Sewn up by somebody who is not a doctor: it stops, and that is all. */
+	public static void stitch(ServerPlayerEntity p) {
+		if (War.get() == null) return;
+		WarSave.Person w = War.get().person(p);
+		w.bleeding = false;
+		w.concussion = 0;
+		SURGERY.remove(p.getUuid());
+		apply(p, w);
+	}
+
 	public static boolean hurt(ServerPlayerEntity p) {
 		WarSave.Person w = War.get().person(p);
 		return w.bleeding || w.deepWound || w.brokenLeg || w.brokenArm || w.ribs || w.bullets > 0 || w.concussion > 0 || p.getHealth() < p.getMaxHealth() || !w.marks.isEmpty();
@@ -279,7 +289,7 @@ public final class Injuries {
 		}
 		if (w.bleeding) {
 			int every = (w.deepWound ? 2 : 4) * (story ? 2 : 1);
-			if (p.age / 20 % every == 0) p.damage(Mc.world(p), Ballistics.source(Mc.world(p), Ballistics.BLED, null), nightmare ? 1.5F : 1F);
+			if (p.age / 20 % every == 0 && !(p.getHealth() <= 3F && Cult.isIn(p))) p.damage(Mc.world(p), Ballistics.source(Mc.world(p), Ballistics.BLED, null), nightmare ? 1.5F : 1F);
 			if (DnConfig.get().environment.bloodLikeEffects) Gore.drop(new HorrorContext(HorrorDirector.get(), p, HorrorDirector.get().data(p)), 2 + p.getRandom().nextInt(2));
 			com.doctornowhere.war.Noise.make(Mc.world(p), Mc.pos(p), 12, p);
 		}

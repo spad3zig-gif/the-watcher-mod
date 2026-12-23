@@ -99,6 +99,12 @@ public class ClientTests implements FabricClientGameTest {
 			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
 			context.waitTicks(20);
 		}
+		for (int i = 0; i < 3 && !ran.contains("animals_stare"); i++) { // the cows from before have walked off, or been eaten
+			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+			for (int k = 0; k < 5; k++) commands(game, "summon cow ~" + (k * 2 - 4) + " ~ ~3");
+			context.waitTicks(10);
+			event(game, ran, "animals_stare");
+		}
 		if (!ran.contains("every_door_opens")) {
 			game.getServer().runOnServer(s -> {
 				ServerPlayerEntity p = player(s);

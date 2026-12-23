@@ -57,6 +57,11 @@ public final class Acts {
 			case "give" -> Cult.choose(p, false);
 			case "slip" -> Injuries.slip(p);
 			case "out" -> Injuries.out(p);
+			case "check" -> Checkup.open(p);
+			case "checked" -> Checkup.close(p);
+			case "treat" -> {
+				return Checkup.treat(p, rest);
+			}
 			case "walkie" -> Life.walkie(p, rest);
 			case "work" -> Life.work(p);
 			case "done" -> Life.done(p);

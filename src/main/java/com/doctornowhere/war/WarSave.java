@@ -81,7 +81,7 @@ public final class WarSave {
 		public List<String> marks = new ArrayList<>();
 		// the cult
 		public boolean captive;
-		public int captiveNights, doorMarks, bars, barsNight;
+		public int captiveNights, doorMarks, bars, barsNight, caught;
 		public long captiveSince;
 		public List<String> kept = new ArrayList<>();
 		public boolean opened;

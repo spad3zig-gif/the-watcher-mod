@@ -72,7 +72,9 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		}
 	}
 
-	public static final int NORMAL = 0, AIMING = 1, DOWN = 2, SURRENDER = 3, SITTING = 4, LYING = 5, SALUTE = 6, HELD = 7;
+	public static final int NORMAL = 0, AIMING = 1, DOWN = 2, SURRENDER = 3, SITTING = 4, LYING = 5, SALUTE = 6, HELD = 7,
+			/** Leaning over somebody with both hands out, and on their knees with both hands up. */
+			REACH = 8, WORSHIP = 9;
 	/** Bits of {@link #LIMBS}. */
 	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 4, RIGHT_LEG = 8, LEFT_LEG = 16;
 

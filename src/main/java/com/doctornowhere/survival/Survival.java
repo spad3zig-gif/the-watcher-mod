@@ -116,6 +116,7 @@ public final class Survival {
 
 	public static boolean handsBusy(ServerPlayerEntity p) {
 		if (Cult.held(p) || Opening.waiting(p)) return true;
+		if (Checkup.busy(p)) return true;
 		if (isDown(p)) return true; // it is all you can do to breathe
 		if (carrying(p) == null) return false;
 		ItemStack s = p.getMainHandStack();
@@ -279,6 +280,7 @@ public final class Survival {
 						if (!DreamWorld.isIn(p)) mind(p, war);
 					}
 					Life.second(p, war);
+					Checkup.second(p);
 					hud(p, war);
 				});
 			}
@@ -324,11 +326,13 @@ public final class Survival {
 		Down d = DOWN.remove(p.getUuid());
 		if (d != null) p.stopRiding();
 		SENT.remove(p.getUuid());
+		Checkup.forget(p);
 		reviving.remove(p.getUuid());
 	}
 
 	public static void clear() {
 		DOWN.clear();
+		Checkup.clear();
 		SENT.clear();
 		SAFE_UNTIL.clear();
 	}

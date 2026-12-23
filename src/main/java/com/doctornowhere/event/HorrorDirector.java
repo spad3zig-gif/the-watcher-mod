@@ -205,7 +205,7 @@ public final class HorrorDirector {
 	}
 
 	public void onSleep(ServerPlayerEntity p) {
-		if (com.doctornowhere.dream.DreamWorld.isIn(p)) return;
+		if (com.doctornowhere.dream.DreamWorld.isIn(p) || com.doctornowhere.survival.Cult.isIn(p)) return; // the cult has its own ideas
 		learnHome(p, Homes.SETTLED);
 		HomeEvents.asleep(new HorrorContext(this, p, data(p)));
 	}
