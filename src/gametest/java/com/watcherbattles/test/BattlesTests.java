@@ -93,7 +93,7 @@ public class BattlesTests implements FabricClientGameTest {
 				game.getServer().runOnServer(q -> {
 					List<SoldierEntity> all = me(q).getEntityWorld().getEntitiesByClass(SoldierEntity.class, me(q).getBoundingBox().expand(140), e -> e.role().fights && e.getTarget() != null);
 					if (all.isEmpty()) return;
-					Vec3d e = all.get(k * 7 % all.size()).getEntityPos();
+					Vec3d e = com.doctornowhere.util.Mc.pos(all.get(k * 7 % all.size()));
 					look2(me(q), e.add(8, 7, 11), e.add(0, 1, 0));
 				});
 			}
