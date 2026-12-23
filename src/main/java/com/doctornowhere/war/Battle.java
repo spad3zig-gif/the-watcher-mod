@@ -40,7 +40,7 @@ public final class Battle {
 	private final double[] held;
 	private final Set<UUID> helpedAttack = new HashSet<>(), helpedDefend = new HashSet<>();
 	private final double from;
-	private int age, left, total, vehicles, joined, quiet;
+	private int rolled, age, left, total, vehicles, joined, quiet;
 	private boolean over;
 
 	Battle(War war, Site site, Faction attacker) {
@@ -216,7 +216,8 @@ public final class Battle {
 		}
 		int most = Math.max(4, DnConfig.get().war.armySize);
 		if (left > 0 && alive < most * 0.75 && age % 100 == 0) wave(Math.min(8, most - alive));
-		if (vehicles > 0 && age > SHELLING + 300 && age % 700 == 0) {
+		if (vehicles > 0 && age >= SHELLING + 160 + rolled * 500) {
+			rolled++;
 			vehicles--;
 			vehicle();
 		}

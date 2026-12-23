@@ -81,8 +81,8 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 		matrices.translate(p[0], p[1] - 0.085F, p[2] - 0.02F);
 		if (s.gun) {
 			matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(90)); // the barrel follows the forearm
-			matrices.translate(0, 0.07F, -0.04F);
-			matrices.scale(0.8F, 0.8F, 0.8F);
+			matrices.translate(0, 0.055F, -0.03F);
+			matrices.scale(0.64F, 0.64F, 0.64F);
 		} else {
 			matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(90));
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));

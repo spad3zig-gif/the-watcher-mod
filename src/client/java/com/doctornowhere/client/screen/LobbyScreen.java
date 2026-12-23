@@ -45,7 +45,7 @@ public class LobbyScreen extends Look {
 
 	@Override
 	public void renderBackground(DrawContext g, int mouseX, int mouseY, float delta) {
-		g.fill(0, 0, width, height, 0xE4050404);
+		g.fill(0, 0, width, height, 0xF6050404);
 	}
 
 	@Override
@@ -63,7 +63,8 @@ public class LobbyScreen extends Look {
 			y += 18;
 			if (y > height - 90) break;
 		}
-		g.drawCenteredTextWithShadow(textRenderer, "Time is stopped and nothing can hurt you. Friends can join until it begins, and after.", width / 2, height - 32, 0xFF8C8478);
+		g.drawCenteredTextWithShadow(textRenderer, "Time is stopped and nothing can hurt you.", width / 2, height - 35, 0xFF8C8478);
+		g.drawCenteredTextWithShadow(textRenderer, "Friends can join until it begins, and after.", width / 2, height - 24, 0xFF8C8478);
 	}
 
 	@Override

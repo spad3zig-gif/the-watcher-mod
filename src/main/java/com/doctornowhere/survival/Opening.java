@@ -4,6 +4,8 @@ import com.doctornowhere.config.DnConfig;
 import com.doctornowhere.entity.Creature;
 import com.doctornowhere.entity.SoldierEntity;
 import com.doctornowhere.entity.WatcherEntity;
+import java.util.List;
+import com.doctornowhere.entity.VehicleEntity;
 import com.doctornowhere.event.HorrorDirector;
 import com.doctornowhere.item.ModItems;
 import com.doctornowhere.network.Net;
@@ -153,13 +155,30 @@ public final class Opening {
 		if (server.getTicks() % 100 == 0) send(war); // in case somebody closed it
 	}
 
+	/** The trucks themselves, once, the first time anybody is near enough to see them. */
+	public static void column(War war, boolean now) {
+		if (war.save.column) return;
+		List<double[]> all = WarFeature.column(war.map);
+		double[] mid = all.get(4);
+		if (!now && war.world.getClosestPlayer(mid[0], 64, mid[1], 110, false) == null) return;
+		war.save.column = true;
+		for (int i = 0; i < 9; i++) {
+			double[] q = all.get(i);
+			int x = (int) Math.floor(q[0]), z = (int) Math.floor(q[1]);
+			war.world.getChunk(x >> 4, z >> 4);
+			VehicleEntity.hulk(war.world, new Vec3d(q[0], war.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) + 0.1, q[1]), VehicleEntity.Kind.HULK, Faction.NINTH_DIVISION, (float) q[2], (float) q[3]);
+		}
+	}
+
 	/** Where the overturned truck lies. */
 	public static Vec3d wreck(War war) {
 		BlockPos c = WarFeature.convoy(war.map);
-		for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) war.world.getChunk((c.getX() - 6 >> 4) + i, (c.getZ() + 4 >> 4) + j);
-		int y = war.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, c.getX() - 6, c.getZ() + 4);
-		var s = Mc.standNear(war.world, new Vec3d(c.getX() - 6, y, c.getZ() + 4), 2F);
-		return s.orElse(new Vec3d(c.getX() - 5.5, y, c.getZ() + 4.5));
+		for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) war.world.getChunk((c.getX() >> 4) + i, (c.getZ() >> 4) + j);
+		double[] q = WarFeature.column(war.map).get(3);
+		double a = Math.toRadians(q[2]), x = q[0] + Math.cos(a) * 3, z = q[1] + Math.sin(a) * 3; // beside it
+		int y = war.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+		var s = Mc.standNear(war.world, new Vec3d(x, y, z), 2F);
+		return s.orElse(new Vec3d(x, y, z));
 	}
 
 	public static void begin(War war) {
@@ -169,6 +188,7 @@ public final class Opening {
 		war.save.begun = true;
 		war.world.setTimeOfDay(war.world.getTimeOfDay() / 24000 * 24000 + 12300); // dusk
 		Vec3d at = wreck(war);
+		column(war, true);
 		boolean first = true;
 		for (UUID u : all) {
 			ServerPlayerEntity p = war.server.getPlayerManager().getPlayer(u);
@@ -194,7 +214,13 @@ public final class Opening {
 		giveMap(war, p, me);
 		if (!film) return;
 		double x = at.x, y = at.y, z = at.z;
-		new Scenes.Film().at(0, x + 34, y + 26, z - 26, x, y, z).at(170, x + 18, y + 11, z - 14, x, y + 1, z).at(330, x - 9, y + 4, z - 9, x + 3, y + 1, z + 1).at(470, x - 4, y + 2.4, z + 6, x + 2, y + 0.8, z).at(580, x + 1.2, y + 2.6, z + 1.4, x, y + 0.3, z)
+		List<double[]> all = WarFeature.column(war.map);
+		double[] e = all.get(9), m = all.get(5), b = all.get(0);
+		double len = Math.max(1, Math.hypot(e[0] - b[0], e[1] - b[1])), fx = (e[0] - b[0]) / len, fz = (e[1] - b[1]) / len, nx = -fz, nz = fx, ey = ground(war, e[0], e[1]);
+		new Scenes.Film().at(0, m[0] - fx * 34 + nx * 26, y + 30, m[1] - fz * 34 + nz * 26, m[0], y, m[1]).at(170, m[0] - fx * 10 + nx * 17, y + 11, m[1] - fz * 10 + nz * 17, m[0], y + 1, m[1])
+				.at(171, b[0] - fx * 9 + nx * 4, y + 6, b[1] - fz * 9 + nz * 4, m[0], y + 1, m[1]).at(318, x - fx * 5 + nx * 4.4, y + 4.4, z - fz * 5 + nz * 4.4, m[0] + fx * 6, y + 1, m[1] + fz * 6)
+				.at(319, e[0] - fx * 25 + nx * 2.6, ey + 2.5, e[1] - fz * 25 + nz * 2.6, e[0], ey + 2.2, e[1]).at(455, e[0] - fx * 13 + nx * 1.7, ey + 2.1, e[1] - fz * 13 + nz * 1.7, e[0], ey + 2.4, e[1])
+				.at(456, x - 4, y + 2.4, z + 4, x + 1, y + 0.8, z).at(580, x + 1.2, y + 2.6, z + 1.4, x, y + 0.3, z)
 				.say(30, 150, "The war is eleven years old", "Nobody remembers who gave the order").say(170, 300, "Your convoy left at noon", "Nine trucks. You were in the third").say(320, 450, "Something was standing in the road", "").say(470, 575, "", "It is still here").sound(2, "drone").sound(300, "dread").sound(440, "maw").play(p);
 		Roads.later(585, () -> {
 			if (p.isRemoved()) return;
@@ -203,6 +229,12 @@ public final class Opening {
 			p.sendMessage(Text.literal("You have a bandage. Everyone else is dead.").formatted(Formatting.GRAY), false);
 			p.sendMessage(Text.literal("There are lights down the road. Go quietly.").formatted(Formatting.GRAY), false);
 		});
+	}
+
+	private static double ground(War war, double x, double z) {
+		int a = (int) Math.floor(x), b = (int) Math.floor(z);
+		war.world.getChunk(a >> 4, b >> 4);
+		return war.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, a, b);
 	}
 
 	private static void giveMap(War war, ServerPlayerEntity p, WarSave.Person me) {
@@ -219,6 +251,15 @@ public final class Opening {
 			if (s.isEmpty()) continue;
 			SoldierEntity e = SoldierEntity.spawn(war.world, s.get(), Faction.NINTH_DIVISION, SoldierEntity.Role.REGULAR, -3);
 			if (e != null) e.damage(war.world, war.world.getDamageSources().genericKill(), 10000F);
+		}
+		// what they stopped for: there while the film looks at the road, gone afterwards
+		double[] q = WarFeature.column(war.map).get(9);
+		WatcherEntity stood = HorrorDirector.get().spawn(p, Creature.PALE_WITNESS, new Vec3d(q[0], ground(war, q[0], q[1]), q[1]), WatcherEntity.Mode.WATCH, 462, true);
+		if (stood != null) {
+			stood.hold();
+			stood.setYaw((float) q[2] + 180);
+			stood.setHeadYaw((float) q[2] + 180);
+			stood.setBodyYaw((float) q[2] + 180);
 		}
 		Roads.later(600, () -> {
 			if (p.isRemoved()) return;

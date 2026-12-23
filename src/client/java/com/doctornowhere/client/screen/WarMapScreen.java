@@ -180,6 +180,9 @@ public class WarMapScreen extends Look {
 		side(g, l + s + 16, t);
 		if (dawn && o.has("news") && age > 60) {
 			String news = o.get("news").getAsString();
+			int a = MathHelper.clamp((age - 60) * 9, 8, 205);
+			g.fillGradient(l, t + s - 70, l + s, t + s - 50, 0x0E0B08, a << 24 | 0x0E0B08);
+			g.fill(l, t + s - 50, l + s, t + s, a << 24 | 0x0E0B08);
 			SceneScreen.title(g, textRenderer, "Day " + o.get("day").getAsInt(), news, l + s / 2, t + s - 44, MathHelper.clamp((age - 60) * 12, 8, 255));
 		}
 	}

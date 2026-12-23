@@ -106,7 +106,7 @@ def plane():
     for i in range(3): s.box('rotor',(-.5*math.sin(math.radians(120*i)),.95+.5*math.cos(math.radians(120*i)),-2.35),(.06,.5,.015),'dark',r=.01,roll=120*i)
     return s
 def cab(s,h,z,mat='paint'):
-    s.box(h,(0,1.42,z),(.82,.62,.55),mat,r=.09);s.box(h,(0,1.62,z-.52),(.7,.28,.05),'glass',r=.03,pitch=8);s.box(h,(.81,1.62,z-.02),(.03,.25,.34),'glass',r=.02,both=True);s.box(h,(0,1.0,z-.85),(.68,.3,.5),mat,r=.08);s.box(h,(0,.98,z-1.36),(.5,.24,.03),'dark',r=.01)
+    s.box(h,(0,1.42,z),(.82,.62,.55),mat,r=.09);s.box(h,(0,1.46,z+.02),(.72,.5,.46),'dark',r=.03,op=1);s.box(h,(0,1.64,z-.52),(.66,.25,.2),'dark',r=.03,op=1);s.box(h,(.81,1.64,z-.02),(.2,.23,.32),'dark',r=.03,op=1,both=True);s.box(h,(0,1.66,z+.5),(.3,.14,.2),'dark',r=.03,op=1);s.box(h,(0,1.0,z-.85),(.68,.3,.5),mat,r=.08);s.box(h,(0,.98,z-1.36),(.5,.24,.03),'dark',r=.01)
     for i in range(6): s.box(h,(-.4+.16*i,.98,z-1.4),(.025,.22,.015),'metal',r=.008)
     s.box(h,(0,.66,z-1.42),(.88,.09,.07),'metal',r=.03);s.cyl(h,(.62,1.02,z-1.3),(.62,1.02,z-1.4),.11,mat='light',both=True);s.box(h,(.86,.92,z-.85),(.16,.05,.55),mat,r=.03,both=True);s.box(h,(1.02,1.7,z-.4),(.03,.13,.07),'dark',both=True);s.cyl(h,(.85,1.66,z-.4),(1.0,1.7,z-.4),.012,mat='metal',r=.004,both=True)
 def truck():

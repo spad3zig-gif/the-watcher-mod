@@ -56,7 +56,7 @@ public class SurgeryScreen extends Look {
 		int flesh = soft ? 0x3A3230 : 0x4A0E0C;
 		for (int i = STEPS * 2; i >= 0; i--) { // the way in, narrower the deeper it goes
 			float s = i / 2F, r = room(s) + beat * 1.5F;
-			int px = (int) cx(s), py = (int) cy(s), shade = 28 + (int) (16 * beat);
+			int px = (int) cx(s), py = (int) cy(s), shade = 74 + (int) (26 * beat);
 			g.fill((int) (px - r - 7), py - 2, (int) (px + r + 7), py + 3, 0xFF000000 | flesh);
 			g.fill((int) (px - r), py - 2, (int) (px + r), py + 3, 0xFF000000 | shade << 16 | shade / 3 << 8 | shade / 3);
 		}

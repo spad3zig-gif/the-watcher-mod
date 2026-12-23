@@ -180,12 +180,13 @@ public final class Cult {
 				h.stage = Stage.TABLE;
 				h.ticks = 0;
 				put(p, w, CultLayout.TABLE, 180F);
+				p.networkHandler.requestTeleport(CultLayout.TABLE.getX() + 0.5, CultLayout.TABLE.getY() + 0.5, CultLayout.TABLE.getZ() + 0.5, 180F, -4F);
 				Net.effect(p, "wake", 90);
-				gather(w, CultLayout.TABLE, 4, 2.6);
+				gather(w, CultLayout.TABLE, new double[][]{{-1.5, -1.6}, {0, -2.2}, {1.6, -1.5}, {-2.4, -0.2}, {2.4, 0.4}, {0.4, 2.3}});
 			}
 			case TABLE -> {
 				BlockPos t = CultLayout.TABLE;
-				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 1.2) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, p.getYaw(), p.getPitch());
+				if (p.squaredDistanceTo(Vec3d.ofBottomCenter(t)) > 0.6) p.networkHandler.requestTeleport(t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5, p.getYaw(), p.getPitch());
 				if (h.ticks < 90) return;
 				if (h.choice >= 3) {
 					if (h.ticks > 200) {
@@ -194,7 +195,7 @@ public final class Cult {
 						clearRoom(w, t);
 						put(p, w, CultLayout.RITUAL, 180F);
 						Net.effect(p, "wake", 60);
-						gather(w, CultLayout.RITUAL.north(5), 9, 7);
+						gather(w, CultLayout.RITUAL, new double[][]{{-3, -8.4}, {3, -8.4}, {-6, -7}, {6, -7}, {-7.4, -4.5}, {7.4, -4.5}, {-1.4, -8.6}, {1.4, -8.6}, {-5, 0.6}, {5, 0.6}});
 					}
 					return;
 				}
@@ -271,10 +272,9 @@ public final class Cult {
 		com.doctornowhere.war.Talk.line(p, Faction.FORSAKEN, cat, p.getRandom().nextInt(2), p.getEyePos().add(p.getRandom().nextInt(3) - 1, 0.3, -1.2), 1.1F);
 	}
 
-	private static void gather(ServerWorld w, BlockPos c, int n, double r) {
-		for (int i = 0; i < n; i++) {
-			double a = Math.PI * 2 * i / n;
-			var s = Mc.standNear(w, Vec3d.ofBottomCenter(c).add(Math.cos(a) * r, 0, Math.sin(a) * r), 2F);
+	private static void gather(ServerWorld w, BlockPos c, double[][] at) {
+		for (double[] q : at) {
+			var s = Mc.standNear(w, Vec3d.ofBottomCenter(c).add(q[0], 0, q[1]), 2F);
 			if (s.isEmpty()) continue;
 			SoldierEntity e = SoldierEntity.spawn(w, s.get(), Faction.FORSAKEN, Role.CIVILIAN, -2);
 			if (e == null) continue;
@@ -294,6 +294,7 @@ public final class Cult {
 
 	private static void cell(ServerPlayerEntity p, ServerWorld w) {
 		int n = Math.floorMod(p.getUuid().hashCode(), 6);
+		p.setHealth(Math.max(p.getHealth(), p.getMaxHealth() * 0.6F)); // they want you able to walk
 		BlockPos at = CultLayout.cell(n);
 		put(p, w, at, n % 2 == 0 ? -90F : 90F);
 		Net.effect(p, "wake", 50);

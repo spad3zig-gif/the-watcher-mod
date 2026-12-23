@@ -41,7 +41,13 @@ import net.minecraft.world.World;
 public class VehicleEntity extends Entity {
 	public enum Kind {
 		TANK(600, 3.2F, 2.5F, 0.12), HELICOPTER(300, 3.4F, 2.8F, 0.55), PLANE(200, 3.6F, 1.6F, 1.7), GUN_TRUCK(150, 2.4F, 2.4F, 0.24), WARSHIP(800, 6F, 4F, 0.06),
-		TRUCK(120, 2.4F, 2.2F, 0.42), GUN_NEST(80, 1.2F, 1.4F, 0), MORTAR(80, 1.2F, 1.1F, 0), ANTI_AIR(140, 1.6F, 1.8F, 0), TRAIN(9999, 2.8F, 2.8F, 0.6), PARKED(200, 3.2F, 2.4F, 0);
+		TRUCK(120, 2.4F, 2.2F, 0.42), GUN_NEST(80, 1.2F, 1.4F, 0), MORTAR(80, 1.2F, 1.1F, 0), ANTI_AIR(140, 1.6F, 1.8F, 0), TRAIN(9999, 2.8F, 2.8F, 0.6), PARKED(200, 3.2F, 2.4F, 0),
+		/** Burnt out. Nobody is coming back for them. */
+		HULK(120, 2.4F, 2.0F, 0), HULK_TANK(600, 3.2F, 2.2F, 0);
+
+		public boolean dead() {
+			return this == HULK || this == HULK_TANK;
+		}
 
 		public final float health, width, height;
 		public final double speed;
@@ -140,6 +146,15 @@ public class VehicleEntity extends Entity {
 		return v;
 	}
 
+	/** One that has already burnt, lying at this angle. */
+	public static VehicleEntity hulk(ServerWorld w, Vec3d at, Kind k, Faction f, float yaw, float roll) {
+		VehicleEntity v = spawn(w, at, k, f, yaw);
+		if (v == null) return null;
+		v.dataTracker.set(HEALTH, k.health * 0.1F);
+		v.dataTracker.set(BARREL, roll);
+		return v;
+	}
+
 	// ---------------------------------------------------------------- riding
 
 	private boolean seats() {
@@ -218,6 +233,12 @@ public class VehicleEntity extends Entity {
 			crash(w);
 			return;
 		}
+		if (kind().dead()) {
+			settle();
+			if (age % 9 == 0 && (kind() == Kind.HULK_TANK || getId() % 3 != 0)) w.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 1.5, getZ(), 1, 0.4, 0.1, 0.4, 0.012);
+			if (kind() == Kind.HULK_TANK && age > 20 * 60 * 9) discard();
+			return;
+		}
 		if (health() < kind().health * 0.4F && age % 4 == 0) w.spawnParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + kind().height, getZ(), 2, 0.4, 0.2, 0.4, 0.02);
 		engine(w);
 		if (kind() != Kind.TRUCK && kind() != Kind.TRAIN && age % 20 == 0) look(w);
@@ -230,7 +251,7 @@ public class VehicleEntity extends Entity {
 			case TRUCK -> truck();
 			case GUN_NEST, MORTAR, ANTI_AIR -> manned(w);
 			case TRAIN -> War.trainTick(this);
-			case PARKED -> settle();
+			default -> settle();
 		}
 		if (kind() != Kind.TRUCK && kind() != Kind.GUN_NEST && kind() != Kind.MORTAR && kind() != Kind.ANTI_AIR && kind() != Kind.PARKED && kind() != Kind.TRAIN && age > 20 * 60 * 12) discard();
 	}
@@ -480,6 +501,7 @@ public class VehicleEntity extends Entity {
 		float share = switch (kind()) {
 			case TANK, WARSHIP, TRAIN -> 0F; // bullets ring off it
 			case PARKED -> 0.05F;
+			case HULK, HULK_TANK -> 0F;
 			case HELICOPTER, PLANE -> gun == GunItem.Kind.MACHINE_GUN || gun.is(GunItem.Trait.HEAVY_PIERCE) ? 0.6F : 0.2F;
 			default -> 0.5F;
 		};
@@ -491,7 +513,7 @@ public class VehicleEntity extends Entity {
 	}
 
 	public void hurt(float amount, Entity by) {
-		if (isRemoved() || falling() || kind() == Kind.TRAIN) return;
+		if (isRemoved() || falling() || kind() == Kind.TRAIN || kind().dead()) return;
 		float h = health() - amount;
 		dataTracker.set(HEALTH, Math.max(0, h));
 		if (by instanceof ServerPlayerEntity p) War.crimeVehicle(this, p);
@@ -508,6 +530,7 @@ public class VehicleEntity extends Entity {
 		if (k == Kind.GUN_NEST || k == Kind.MORTAR || k == Kind.ANTI_AIR) return;
 		Blast.at(w, null, at, k == Kind.TANK || k == Kind.PARKED ? 3.5F : 2.5F, false, true);
 		War.wreck(w, at, k, f);
+		if (k == Kind.TANK || k == Kind.PARKED) hulk(w, at.add(0, -0.9, 0), Kind.HULK_TANK, f, getYaw(), random.nextInt(13) - 6);
 	}
 
 	private void crash(ServerWorld w) {
@@ -540,7 +563,7 @@ public class VehicleEntity extends Entity {
 
 	@Override
 	public boolean isCollidable(Entity e) {
-		return kind() == Kind.PARKED || kind() == Kind.TRAIN;
+		return kind() == Kind.PARKED || kind() == Kind.TRAIN || kind().dead();
 	}
 
 	@Override
@@ -559,6 +582,7 @@ public class VehicleEntity extends Entity {
 		dataTracker.set(FACTION, view.getInt("faction", 0));
 		dataTracker.set(HEALTH, view.getFloat("health", 100));
 		fuel = view.getInt("fuel", 0);
+		dataTracker.set(BARREL, view.getFloat("roll", 0));
 	}
 
 	@Override
@@ -567,11 +591,12 @@ public class VehicleEntity extends Entity {
 		view.putInt("faction", faction().ordinal());
 		view.putFloat("health", health());
 		view.putInt("fuel", fuel);
+		if (kind().dead()) view.putFloat("roll", barrel());
 	}
 
 	/** Only a player's own truck is worth keeping. */
 	@Override
 	public boolean shouldSave() {
-		return super.shouldSave() && kind() == Kind.TRUCK;
+		return super.shouldSave() && (kind() == Kind.TRUCK || kind() == Kind.HULK);
 	}
 }

@@ -24,6 +24,8 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /** Everything the war has built: roads, towns, and the tunnels under them. Each chunk draws its own part. */
@@ -215,59 +217,77 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 
 	/** The convoy the game begins in: beside the road, a little way out of the first village. */
 	public static BlockPos convoy(WarMap map) {
+		double[] c = column(map).get(3);
+		return new BlockPos((int) Math.floor(c[0]), 0, (int) Math.floor(c[1]));
+	}
+
+	/** Nine trucks, nose to tail: x, z, which way each points, and how far over it lies. The tenth is where the road was blocked. */
+	public static List<double[]> column(WarMap map) {
 		Site s = null;
 		for (Site o : map.sites) if (o.size() == Size.VILLAGE && !o.home().hostileToStrangers() && (s == null || Math.hypot(o.x(), o.z()) < Math.hypot(s.x(), s.z()))) s = o;
 		if (s == null) s = map.sites.get(0);
-		for (Road r : map.roads) {
-			if (r.a() != s && r.b() != s) continue;
-			for (int i = 0; i <= 100; i++) {
-				double[] q = r.at(r.a() == s ? i / 100.0 : 1 - i / 100.0);
-				if (s.distance(q[0], q[1]) > s.size().radius + 62) return new BlockPos((int) q[0], 0, (int) q[1]);
+		List<double[]> out = new ArrayList<>();
+		Random r = new Random(map.seed + 99);
+		Road road = null;
+		double t = 0;
+		for (Road q : map.roads) {
+			if (q.a() != s && q.b() != s) continue;
+			for (int i = 0; i <= 200 && road == null; i++) {
+				double[] c = q.at(q.a() == s ? i / 200.0 : 1 - i / 200.0);
+				if (s.distance(c[0], c[1]) > s.size().radius + 62) {
+					road = q;
+					t = i / 200.0;
+				}
 			}
+			if (road != null) break;
 		}
-		return new BlockPos(s.x() + s.size().radius + 62, 0, s.z());
+		for (int i = 0; i < 10; i++) {
+			double[] c, d;
+			if (road == null) {
+				c = new double[]{s.x() + s.size().radius + 62 + (3 - i) * 7.5, s.z()};
+				d = new double[]{c[0] - 1, c[1]};
+			} else { // they were on their way in
+				double at = t - (i - 3) * 7.5 / road.length(), on = at - 1.5 / road.length();
+				c = road.at(road.a() == s ? at : 1 - at);
+				d = road.at(road.a() == s ? on : 1 - on);
+			}
+			double yaw = Math.toDegrees(Math.atan2(-(d[0] - c[0]), d[1] - c[1])), off = i == 3 ? 3.2 : i == 9 ? 0 : r.nextInt(5) * 0.5 - 1, a = Math.toRadians(yaw);
+			double roll = i == 3 ? 86 : i == 6 ? -88 : r.nextInt(11) - 5;
+			out.add(new double[]{c[0] + Math.cos(a) * off, c[1] + Math.sin(a) * off, yaw + (i == 9 ? 0 : i == 3 ? 24 : r.nextInt(25) - 12), roll});
+		}
+		return out;
 	}
 
 	private static void wreck(Paint p, WarMap map, int x0, int z0) {
 		BlockPos c = convoy(map);
-		if (Math.abs(c.getX() - x0 - 8) > 40 || Math.abs(c.getZ() - z0 - 8) > 40) return;
+		if (Math.abs(c.getX() - x0 - 8) > 80 || Math.abs(c.getZ() - z0 - 8) > 80) return;
+		List<double[]> all = column(map);
 		// they stopped where the trees are thin
 		for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
-			double d = Math.hypot(x - c.getX(), z - c.getZ());
-			if (!p.in(x, z) || d > 19 + 3 * Math.sin(x * 0.7) + 3 * Math.cos(z * 0.9)) continue;
+			if (!p.in(x, z)) continue;
+			double d = 99;
+			for (double[] q : all) d = Math.min(d, Math.hypot(x - q[0], z - q[1]));
+			if (d > 11 + 2 * Math.sin(x * 0.7) + 2 * Math.cos(z * 0.9)) continue;
 			int g = p.ground(x, z);
 			for (int h = Math.max(-60, g - 1); h < g + 34; h++) {
 				BlockState q = p.get(x, h, z);
 				if (q.isIn(net.minecraft.registry.tag.BlockTags.LOGS) || q.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) || h > g + 1 && q.isOf(Blocks.SNOW)) p.set(x, h, z, Blocks.AIR);
 			}
+			if (p.get(x, g - 1, z).getFluidState().isEmpty() && d < 3.4 && Math.floorMod(WarMap.mix(map.seed + 7, x, z), 5) < 3) p.set(x, g - 1, z, Math.floorMod(WarMap.mix(map.seed + 8, x, z), 3) == 0 ? Blocks.GRAVEL : Blocks.COARSE_DIRT); // burnt
 		}
-		Random r = new Random(map.seed + 99);
-		for (int i = 0; i < 3; i++) {
-			int x = c.getX() + (i - 1) * 9 + r.nextInt(3), z = c.getZ() + (i == 1 ? 3 : -4 + r.nextInt(3));
-			int g = p.in(x, z) ? p.ground(x, z) : p.w.isChunkLoaded(x >> 4, z >> 4) ? p.ground(x, z) : Integer.MIN_VALUE;
-			if (g == Integer.MIN_VALUE) {
-				for (int k = 0; k < 8; k++) r.nextInt();
-				continue;
+		for (int i = 0; i < 9; i++) { // what fell off the back
+			Random r = new Random(map.seed + 990 + i);
+			double[] q = all.get(i);
+			double a = Math.toRadians(q[2]);
+			int bx = (int) Math.floor(q[0] + Math.sin(a) * 3.6), bz = (int) Math.floor(q[1] - Math.cos(a) * 3.6), fx = (int) Math.floor(q[0] - Math.sin(a) * 3.4 + 1), fz = (int) Math.floor(q[1] + Math.cos(a) * 3.4);
+			if (p.in(bx, bz) && (i < 5 || r.nextBoolean())) p.chest(bx, p.ground(bx, bz), bz, Direction.NORTH, Loot.town(Loot.Kind.WRECK, r), r);
+			if (p.in(bx + 1, bz)) p.set(bx + 1, p.ground(bx + 1, bz), bz, i % 3 == 0 ? Blocks.HAY_BLOCK : Blocks.BARREL);
+			if (i % 2 == 0 && p.in(fx, fz)) p.set(fx, p.ground(fx, fz), fz, Blocks.CAMPFIRE);
+			for (int k = 0; k < 4; k++) {
+				int x = (int) q[0] + r.nextInt(9) - 4, z = (int) q[1] + r.nextInt(9) - 4;
+				if (p.in(x, z) && p.get(x, p.ground(x, z), z).isReplaceable()) p.set(x, p.ground(x, z), z, k == 0 ? Blocks.GREEN_CARPET.getDefaultState() : ModBlocks.blood(r.nextInt(4)));
 			}
-			truck(p, x, g, z, i == 1, r);
 		}
-	}
-
-	/** An army truck; the middle one lies on its side, and that is where you wake up. */
-	private static void truck(Paint p, int x, int g, int z, boolean over, Random r) {
-		for (int a = -4; a <= 4; a++) for (int b = -2; b <= 2; b++) for (int h = 0; h < 4; h++) {
-			boolean shell = Math.abs(b) == 2 || h == 0 || h == 3 || a == -4;
-			boolean cab = a > 1;
-			if (over && (h == 3 && !cab && r.nextInt(3) > 0 || a == -4 && Math.abs(b) < 2 && h > 0)) {
-				p.set(x + a, g + h, z + b, Blocks.AIR);
-				continue;
-			}
-			if (!shell) p.set(x + a, g + h, z + b, Blocks.AIR);
-			else if (cab) p.set(x + a, g + h, z + b, h == 2 && Math.abs(b) == 2 ? Blocks.GRAY_STAINED_GLASS : Blocks.GREEN_TERRACOTTA);
-			else p.set(x + a, g + h, z + b, h == 0 ? Blocks.SPRUCE_PLANKS : r.nextInt(6) == 0 ? Blocks.AIR : Blocks.GREEN_WOOL);
-		}
-		for (int a : new int[]{-3, 3}) for (int b : new int[]{-3, 3}) p.set(x + a, over ? g + (b > 0 ? 3 : 0) : g, z + b, Blocks.COAL_BLOCK);
-		p.set(x + 5, g, z, Blocks.CAMPFIRE);
 	}
 
 	// ---------------------------------------------------------------- under the ground

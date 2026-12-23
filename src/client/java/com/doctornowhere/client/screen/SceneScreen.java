@@ -72,6 +72,9 @@ public class SceneScreen extends Screen {
 		while (i < k.length - 1 && k[i + 1][0] <= t) i++;
 		if (i == k.length - 1) return new double[]{k[i][1], k[i][2], k[i][3], k[i][4], k[i][5]};
 		double[] a = k[Math.max(0, i - 1)], b = k[i], c = k[i + 1], d = k[Math.min(k.length - 1, i + 2)];
+		if (c[0] - b[0] <= 1) return new double[]{b[1], b[2], b[3], b[4], b[5]}; // a cut
+		if (b[0] - a[0] <= 1) a = b;
+		if (d[0] - c[0] <= 1) d = c;
 		double f = (t - b[0]) / Math.max(1, c[0] - b[0]);
 		if (k.length == 2) f = f * f * (3 - 2 * f);
 		double[] out = new double[5];

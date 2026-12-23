@@ -81,7 +81,7 @@ public final class Hud {
 		g.drawText(font, "REC", m + 16, m + 6, c, false);
 		long day = time / 24000 + 1, minutes = (time % 24000 + 6000) % 24000 * 60 / 1000;
 		String clock = String.format(Locale.ROOT, "DAY %d  %02d:%02d:%02d", day, minutes / 60, minutes % 60, ticks / 20 % 60);
-		g.drawText(font, clock, m + 6, h - m - 36, c, false);
+		g.drawText(font, clock, m + 6, m + 18, c, false);
 		int left = MathHelper.clamp(ClientWar.battery * 100 / 180, 0, 100);
 		String b = left + "%";
 		g.drawText(font, b, w - m - 32 - font.getWidth(b), m + 6, left < 15 ? 0xFFD04030 : c, false);

@@ -76,9 +76,12 @@ public class WarTests implements FabricClientGameTest {
 				ScreenEffects.clear();
 				if (c.player != null && c.player.isDead()) c.player.requestRespawn();
 				c.setScreen(null);
+				c.inGameHud.getChatHud().clear(true);
 			});
 			context.waitTicks(5);
 			server(p2 -> {
+				HorrorDirector.get().stopAll();
+				if (p2.getY() > 150) for (Entity e : Mc.world(p2).getOtherEntities(p2, p2.getBoundingBox().expand(90, 60, 90))) if (!(e instanceof ServerPlayerEntity)) e.discard();
 				Injuries.clear(p2);
 				p2.setHealth(20);
 				p2.clearStatusEffects();
@@ -153,7 +156,7 @@ public class WarTests implements FabricClientGameTest {
 			save = g.getWorldSave();
 			part("lobby", this::lobby);
 			part("opening", this::opening);
-			run("gamerule spawn_mobs false", "gamerule advance_time false", "time set 5000", "weather clear", "gamemode creative");
+			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "time set 5000", "weather clear", "gamemode creative");
 			part("villages and cities", this::towns);
 			part("talking and joining", this::joining);
 			part("map and dawn", this::maps);
@@ -167,13 +170,14 @@ public class WarTests implements FabricClientGameTest {
 			part("nest", this::nest);
 			part("road events", this::road);
 			part("battle", () -> battle(owner));
+			part("city battle", this::siege);
 			part("the cult", this::cult);
 			part("screens", this::screens);
 			g.getServer().runCommand("dn war do status");
 		}
 		try (TestSingleplayerContext g = save.open()) {
 			game = g;
-			g.getClientWorld().waitForChunksRender();
+			settle(80);
 			part("saved", () -> {
 				check(ask(p -> War.get().person(p).faction) != null, "membership was not saved");
 				if (owner[1] > 0) check(ask(p -> War.get().owner(War.get().map.byId(owner[0])) != null), "the town was not saved");
@@ -570,8 +574,9 @@ public class WarTests implements FabricClientGameTest {
 	}
 
 	private void nest() {
-		run("tp @s ~400 ~ ~400");
-		settle(40);
+		WarMap.Site near = go("village", "free_camps");
+		server(p -> p.networkHandler.requestTeleport(near.x() - 105, p.getY() + 30, near.z() + 4, 0F, 10F));
+		settle(60);
 		server(p -> p.networkHandler.requestTeleport(p.getX(), Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) + 1, p.getZ(), 0F, 10F));
 		context.waitTicks(20);
 		run("dn war do nest");
@@ -590,17 +595,70 @@ public class WarTests implements FabricClientGameTest {
 
 	private void road() {
 		run("time set 5000");
+		List<double[]> line = ask(p -> com.doctornowhere.world.gen.WarFeature.column(War.get().map));
+		double[] at = line.get(8), to = line.get(9);
 		for (String w : new String[]{"convoy", "refugees", "deserters", "hitchhiker"}) {
-			server(p -> p.networkHandler.requestTeleport(p.getX() + 40, Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockX() + 40, p.getBlockZ()) + 1, p.getZ(), p.getYaw(), 5F));
-			settle(30);
+			server(p -> {
+				Mc.world(p).getChunk((int) at[0] >> 4, (int) at[1] >> 4);
+				p.networkHandler.requestTeleport(at[0], Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at[0]), (int) Math.floor(at[1])) + 3, at[1], (float) Math.toDegrees(Math.atan2(-(to[0] - at[0]), to[1] - at[1])), 8F);
+			});
+			settle(40);
 			run("dn war do " + w);
 			context.waitTicks(40);
+			System.out.println("[war-test] " + w + ": " + ask(p -> Mc.world(p).getOtherEntities(p, p.getBoundingBox().expand(70), e -> e instanceof SoldierEntity || e instanceof VehicleEntity v && !v.kind().dead()).size()) + " on the road");
 			shot("road_" + w);
-			run("kill @e[type=doctor_nowhere:soldier,distance=..90]", "kill @e[type=doctor_nowhere:vehicle,distance=..90]");
+			server(p -> {
+				for (Entity e : Mc.world(p).getOtherEntities(p, p.getBoundingBox().expand(90), e -> e instanceof SoldierEntity || e instanceof VehicleEntity v && !v.kind().dead())) e.discard();
+			});
 		}
 		run("dn war do crash");
 		context.waitTicks(80);
 		shot("crash");
+	}
+
+	/** The big one: shells, armor, fire, in bad light. */
+	private void siege() {
+		WarMap.Site s = go("city", "salt_republic");
+		check(s != null, "no city");
+		int y = ask(p -> War.get().map.height(War.get().world, s)), r = s.size().radius;
+		run("time set 12700", "dn war sky ash");
+		look(s.x() + 10, y + 7, s.z() + 14, s.x() - 8, y + 2, s.z() - 14);
+		settle(60);
+		state("before the city battle");
+		run("dn war do battle");
+		java.util.Set<String> seen = new java.util.TreeSet<>();
+		int most = 0;
+		double slowest = 0;
+		for (int i = 0; i < 16; i++) {
+			for (int k = 0; k < 5; k++) {
+				context.waitTicks(24);
+				seen.addAll(ask(p -> {
+					List<String> out = new ArrayList<>();
+					for (VehicleEntity v : Mc.world(p).getEntitiesByClass(VehicleEntity.class, p.getBoundingBox().expand(200), v -> true)) out.add(v.kind().name());
+					return out;
+				}));
+			}
+			shot("siege_" + i);
+			state("city battle " + i * 6 + " s");
+			slowest = Math.max(slowest, game.getServer().computeOnServer(q -> q.getAverageTickTime() * 1.0));
+			most = Math.max(most, ask(p -> Mc.world(p).getEntitiesByClass(CorpseEntity.class, p.getBoundingBox().expand(140), e -> true).size()));
+			int n = i;
+			// follow the fighting: behind somebody who is in it
+			server(p -> {
+				List<SoldierEntity> all = Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(140), e -> e.role().fights && e.getTarget() != null);
+				List<VehicleEntity> big = Mc.world(p).getEntitiesByClass(VehicleEntity.class, p.getBoundingBox().expand(140), e -> e.kind() == VehicleEntity.Kind.TANK || e.kind() == VehicleEntity.Kind.GUN_TRUCK || e.kind() == VehicleEntity.Kind.HELICOPTER);
+				Entity e = n % 2 == 0 && !big.isEmpty() ? big.get(n / 2 % big.size()) : all.isEmpty() ? null : all.get(n * 7 % all.size());
+				if (e == null) return;
+				Vec3d q = Mc.pos(e).add(e instanceof VehicleEntity ? 7 : 3.5, e instanceof VehicleEntity ? 4 : 2.2, e instanceof VehicleEntity ? 8 : 4), d = Mc.pos(e).add(0, 1.2, 0).subtract(q.add(0, 1.62, 0));
+				p.networkHandler.requestTeleport(q.x, q.y, q.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+			});
+		}
+		System.out.println("[war-test] city battle: " + most + " bodies at most, machines " + seen + ", slowest " + slowest + " ms a tick");
+		run("dn war do win");
+		context.waitTicks(40);
+		run("dn war sky auto", "time set 5000");
+		check(most >= 5, "hardly anybody died: " + most);
+		check(!seen.isEmpty(), "no machines came");
 	}
 
 	private void battle(int[] owner) {
@@ -662,8 +720,10 @@ public class WarTests implements FabricClientGameTest {
 		settle(40);
 		shot("cult_cell");
 		check(ask(p -> War.get().person(p).captive && p.isAlive()), "should be a living prisoner");
-		// out through the door at the far end
+		// out through the door at the far end, with nobody looking
 		server(p -> {
+			p.setHealth(20);
+			for (SoldierEntity e : Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(90), e -> true)) e.discard();
 			BlockPos x = CultLayout.find('X', 0);
 			p.networkHandler.requestTeleport(x.getX() - 3.5, x.getY(), x.getZ() + 0.5, -90F, 0F);
 		});
@@ -682,7 +742,7 @@ public class WarTests implements FabricClientGameTest {
 		context.waitTicks(4);
 		shot("preset");
 		context.runOnClient(c -> c.setScreen(null));
-		server(p -> com.doctornowhere.war.Notes.read(p, new ItemStack(ModItems.NOTE)));
+		server(p -> com.doctornowhere.war.Notes.read(p, com.doctornowhere.war.Notes.item(com.doctornowhere.war.Notes.COUNT - 3)));
 		context.waitTicks(6);
 		shot("note");
 		context.runOnClient(c -> c.setScreen(new com.doctornowhere.client.screen.WalkieScreen()));

@@ -57,6 +57,7 @@ public final class Wilds {
 	// ---------------------------------------------------------------- every second
 
 	static void second(War war) {
+		com.doctornowhere.survival.Opening.column(war, false);
 		for (ServerPlayerEntity p : war.world.getPlayers()) {
 			if (p.isSpectator() || !p.isAlive()) continue;
 			StatusEffectInstance n = p.getStatusEffect(StatusEffects.NIGHT_VISION);

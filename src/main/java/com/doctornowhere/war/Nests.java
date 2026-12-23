@@ -126,6 +126,11 @@ public final class Nests {
 
 	private static void draw(War war, WarSave.Nest n) {
 		ServerWorld w = war.world;
+		if (n.drawn == 0 && !w.getFluidState(new BlockPos(n.x, w.getTopY(Heightmap.Type.WORLD_SURFACE, n.x, n.z) - 1, n.z)).isEmpty()) { // nothing takes root at sea
+			n.alive = false;
+			n.quietUntil = -1;
+			return;
+		}
 		if (n.y == Integer.MIN_VALUE) n.y = w.getTopY(Heightmap.Type.OCEAN_FLOOR, n.x, n.z) - 6;
 		java.util.Random r = new java.util.Random(n.id * 91L + n.stage);
 		int radius = 3 + n.stage * 2;

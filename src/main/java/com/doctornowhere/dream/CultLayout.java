@@ -19,7 +19,7 @@ public final class CultLayout {
 	private static final String[] PLAN = {
 			"#########################################################",
 			"#########################################################",
-			"##.......##.........##.....................##..........##",
+			"##.......##.c.c.c.c.##.....................##..........##",
 			"##.h...h.##.c.....c.##...c......F......c...##.w..w..w..##",
 			"##.......##....T....##.....................##..........##",
 			"##...c...##.........##......c.......c......##..........##",
@@ -75,7 +75,7 @@ public final class CultLayout {
 		return new BlockPos(q[0], FLOOR, q[1]);
 	}
 
-	public static final BlockPos TABLE = new BlockPos(15, FLOOR, 5), RITUAL = new BlockPos(32, FLOOR, 12), ENTRY = new BlockPos(38, FLOOR, 27), HALL = new BlockPos(14, FLOOR, 24);
+	public static final BlockPos TABLE = new BlockPos(15, FLOOR, 4), RITUAL = new BlockPos(32, FLOOR, 12), ENTRY = new BlockPos(38, FLOOR, 27), HALL = new BlockPos(14, FLOOR, 24);
 
 	private static int height(int x, int z) {
 		return x >= 22 && x <= 42 && z >= 2 && z <= 14 ? 12 : 4; // the ritual hall is tall

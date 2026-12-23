@@ -51,6 +51,11 @@ public final class Roads {
 		for (Later l : due) Guard.run("delayed event", l.run);
 	}
 
+	private static boolean wet(ServerWorld w, Vec3d at) {
+		int x = (int) Math.floor(at.x), z = (int) Math.floor(at.z);
+		return !w.getFluidState(new BlockPos(x, w.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1, z)).isEmpty();
+	}
+
 	/** A point on the nearest road some way ahead of a player, or null. */
 	public static Vec3d ahead(War war, ServerPlayerEntity p, double min, double max) {
 		Vec3d best = null;
@@ -74,7 +79,7 @@ public final class Roads {
 				}
 			}
 		}
-		if (best == null || !war.world.isChunkLoaded((int) best.x >> 4, (int) best.z >> 4)) return null;
+		if (best == null || !war.world.isChunkLoaded((int) best.x >> 4, (int) best.z >> 4) || wet(war.world, best)) return null;
 		return new Vec3d(best.x + 0.5, war.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) best.x, (int) best.z), best.z + 0.5);
 	}
 
@@ -93,7 +98,7 @@ public final class Roads {
 			else if (r.nextInt(5) == 0) {
 				Vec3d side = Mc.around(p, r.nextInt(120) - 60, 40);
 				int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) side.x, (int) side.z);
-				deserters(war, new Vec3d(side.x, y, side.z), p);
+				if (!wet(w, side)) deserters(war, new Vec3d(side.x, y, side.z), p);
 			}
 		}
 	}

@@ -34,6 +34,7 @@ public final class ClientWar {
 	public static String sky = "clear", mood = "";
 	/** Eases towards the weather, 0 to 1. */
 	public static float ash, black, fog, snow, eye;
+	private static boolean raining;
 	public static String big = "", small = "";
 	public static int wordAge, wordLength;
 	public static String pointName;
@@ -152,6 +153,13 @@ public final class ClientWar {
 		fog = ease(fog, above && sky.equals("fog"));
 		snow = ease(snow, above && sky.equals("snow"));
 		eye = ease(eye, above && moon);
+		if (black > 0.05F) { // it really rains, and it is not water
+			raining = true;
+			mc.world.setRainGradient(Math.min(1, black * 1.1F));
+		} else if (raining) {
+			raining = false;
+			mc.world.setRainGradient(mc.world.getLevelProperties().isRaining() ? 1 : 0);
+		}
 		double amount = DnConfig.get().graphics.particles * (DnConfig.get().accessibility.reduceParticles ? 0.3 : 1);
 		if (shown && above && ash + black + snow > 0.05F) fall(mc, amount);
 		for (int i = FLASHES.size() - 1; i >= 0; i--) if (--FLASHES.get(i)[0] <= 0) flash(mc, FLASHES.remove(i));
@@ -166,9 +174,8 @@ public final class ClientWar {
 		for (int i = 0; i < n; i++) {
 			double x = c.x + (RANDOM.nextDouble() - 0.5) * 34, y = c.y + 4 + RANDOM.nextDouble() * 10, z = c.z + (RANDOM.nextDouble() - 0.5) * 34;
 			if (mc.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z)) > y) continue;
-			ParticleEffect p = snow > ash && snow > black ? ParticleTypes.SNOWFLAKE : black > ash ? ParticleTypes.SQUID_INK : RANDOM.nextInt(5) == 0 ? ParticleTypes.ASH : ParticleTypes.WHITE_ASH;
-			if (p == ParticleTypes.SQUID_INK && RANDOM.nextInt(3) > 0) p = ParticleTypes.ASH;
-			mc.world.addParticleClient(p, x, y, z, (RANDOM.nextDouble() - 0.4) * 0.05, p == ParticleTypes.SQUID_INK ? -0.7 : -0.06, (RANDOM.nextDouble() - 0.5) * 0.05);
+			ParticleEffect p = snow > ash && snow > black ? ParticleTypes.SNOWFLAKE : black > ash ? new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.FALLING_DUST, net.minecraft.block.Blocks.COAL_BLOCK.getDefaultState()) : RANDOM.nextInt(5) == 0 ? ParticleTypes.ASH : ParticleTypes.WHITE_ASH;
+			mc.world.addParticleClient(p, x, y, z, (RANDOM.nextDouble() - 0.4) * 0.05, -0.06, (RANDOM.nextDouble() - 0.5) * 0.05);
 		}
 	}
 

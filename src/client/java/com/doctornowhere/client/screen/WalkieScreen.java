@@ -17,7 +17,7 @@ public class WalkieScreen extends Look {
 	@Override
 	protected void init() {
 		int w = Math.min(300, width - 40);
-		box = addDrawableChild(new TextFieldWidget(textRenderer, (width - w) / 2, height - 60, w, 20, Text.literal("Say something")));
+		box = addDrawableChild(new TextFieldWidget(textRenderer, (width - w) / 2, height / 2 + 24, w, 20, Text.literal("Say something")));
 		box.setMaxLength(120);
 		setInitialFocus(box);
 	}
@@ -27,8 +27,9 @@ public class WalkieScreen extends Look {
 
 	@Override
 	protected void draw(DrawContext g, int mx, int my, float delta) {
+		g.fill(width / 2 - 158, height / 2 + 4, width / 2 + 158, height / 2 + 50, 0xB0080A06);
+		g.drawCenteredTextWithShadow(textRenderer, "Channel 6. Enter to send.", width / 2, height / 2 + 10, 0xFFB8C8A0);
 		super.draw(g, mx, my, delta);
-		g.drawCenteredTextWithShadow(textRenderer, "Channel 6. Enter to send.", width / 2, height - 74, 0xFFB8C8A0);
 	}
 
 	@Override

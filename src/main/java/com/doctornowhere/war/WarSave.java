@@ -96,7 +96,7 @@ public final class WarSave {
 	public int market = -1;
 	/** Places that have already been walked into for the first time. */
 	public Set<String> found = new TreeSet<>();
-	public boolean begun, waiting;
+	public boolean begun, waiting, column;
 
 	public Person person(UUID id) {
 		return people.computeIfAbsent(id.toString(), k -> new Person());

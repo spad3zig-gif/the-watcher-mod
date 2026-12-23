@@ -66,26 +66,31 @@ public final class MachineRenderer {
 
 		@Override
 		public void render(State s, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
-			String name = s.kind == VehicleEntity.Kind.PARKED ? "tank" : s.kind.name().toLowerCase(java.util.Locale.ROOT);
+			boolean dead = s.kind.dead();
+			String name = s.kind == VehicleEntity.Kind.PARKED || s.kind == VehicleEntity.Kind.HULK_TANK ? "tank" : s.kind == VehicleEntity.Kind.HULK ? "truck" : s.kind.name().toLowerCase(java.util.Locale.ROOT);
 			CreatureMesh m = MESHES.computeIfAbsent(name, n -> CreatureMesh.load("vehicles/" + n));
 			m.rest();
 			float t = s.age, swing = MathHelper.wrapDegrees(s.yaw - s.turret) * MathHelper.RADIANS_PER_DEGREE;
 			m.turn("turret", 0, swing, 0);
-			m.turn("barrel", -s.barrel * MathHelper.RADIANS_PER_DEGREE, 0, 0);
+			m.turn("barrel", dead ? 0.24F : -s.barrel * MathHelper.RADIANS_PER_DEGREE, 0, 0);
 			boolean air = s.kind == VehicleEntity.Kind.HELICOPTER || s.kind == VehicleEntity.Kind.PLANE;
 			float turn = s.spin * MathHelper.RADIANS_PER_DEGREE;
 			if (s.kind == VehicleEntity.Kind.HELICOPTER) m.turn("rotor", 0, turn, 0);
 			else m.turn("rotor", 0, 0, turn);
 			m.turn("tail", turn * 1.6F, 0, 0);
 			float[] bent = m.bend();
-			int light = s.light, scorched = (int) (255 * (1 - s.broken * 0.45F)), grey = 0xFF000000 | scorched << 16 | scorched << 8 | scorched;
+			int light = s.light, scorched = dead ? 92 : (int) (255 * (1 - s.broken * 0.45F)), grey = 0xFF000000 | scorched << 16 | scorched << 8 | scorched;
 			// the side's color, faded by weather
 			int r = mix(s.color >> 16 & 255, scorched), g = mix(s.color >> 8 & 255, scorched), b = mix(s.color & 255, scorched);
 			int paint = 0xFF000000 | r << 16 | g << 8 | b;
 			Identifier texture = DoctorNowhereMod.id("textures/entity/vehicles/" + name + ".png");
 			matrices.push();
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - s.yaw));
-			if (air) {
+			if (dead) { // over on its side, or down on one axle
+				float side = Math.min(1.1F, Math.abs(s.barrel) / 90F * 1.1F);
+				matrices.translate(0, side - (Math.abs(s.barrel) < 30 ? 0.12F : 0), 0);
+				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(s.barrel));
+			} else if (air) {
 				matrices.translate(0, 1.2F, 0);
 				matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(s.pitch + (s.falling ? 12 : 0)));
 				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(s.falling ? t * 9 : 3 * MathHelper.sin(t * 0.05F)));
