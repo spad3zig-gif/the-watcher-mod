@@ -39,6 +39,35 @@ public final class ModBlocks {
 	/** A tear in the world, seen by one player. */
 	public static final Block RIFT = register("rift", StainBlock.Wall::new, stain(BlockSoundGroup.AMETHYST_BLOCK).luminance(s -> 11));
 
+	// ---- the war
+	public static final Block TUNNEL_HATCH = register("tunnel_hatch", WarBlocks.TrainBell::new, hard(3F, BlockSoundGroup.METAL).nonOpaque());
+	public static final Block TOWN_BOARD = register("town_board", WarBlocks.Board::new, hard(2F, BlockSoundGroup.WOOD));
+	public static final Block GUN_NEST = register("gun_nest", WarBlocks.GunNest::new, hard(4F, BlockSoundGroup.METAL).nonOpaque());
+	public static final Block CULT_DOOR = register("cult_door", WarBlocks.CultDoor::new, hard(-1F, BlockSoundGroup.STONE).noCollision().luminance(s -> 5));
+	public static final Block PAYPHONE = register("payphone", WarBlocks.Payphone::new, hard(3F, BlockSoundGroup.METAL).nonOpaque().luminance(s -> 6));
+	public static final Block BARBED_WIRE = register("barbed_wire", WarBlocks.Wire::new, hard(2F, BlockSoundGroup.CHAIN).noCollision().nonOpaque());
+	public static final Block LANDMINE = register("landmine", WarBlocks.Mine::new, hard(1F, BlockSoundGroup.METAL).noCollision().nonOpaque());
+	public static final Block BEAR_TRAP = register("bear_trap", WarBlocks.Trap::new, hard(1F, BlockSoundGroup.METAL).noCollision().nonOpaque());
+	public static final Block GENERATOR = register("generator", WarBlocks.Generator::new, hard(3F, BlockSoundGroup.METAL).ticksRandomly().nonOpaque());
+	public static final Block FLOODLIGHT = register("floodlight", WarBlocks.Floodlight::new, hard(1.5F, BlockSoundGroup.METAL).nonOpaque().luminance(s -> s.get(net.minecraft.state.property.Properties.LIT) ? 15 : 0));
+	public static final Block ALARM_BELL = register("alarm_bell", WarBlocks.Alarm::new, hard(2F, BlockSoundGroup.METAL).nonOpaque());
+	public static final Block BOARDS = register("boards", WarBlocks.Boards::new, hard(3F, BlockSoundGroup.WOOD).nonOpaque());
+	public static final Block SANDBAGS = register("sandbags", Block::new, hard(2F, BlockSoundGroup.SAND));
+	public static final Block NEST_FLESH = register("nest_flesh", WarBlocks.NestFlesh::new, hard(1.2F, BlockSoundGroup.SLIME));
+	public static final Block NEST_HEART = register("nest_heart", WarBlocks.NestHeart::new, hard(18F, BlockSoundGroup.SLIME).luminance(s -> 6));
+
+	private static AbstractBlock.Settings hard(float hardness, BlockSoundGroup sound) {
+		return AbstractBlock.Settings.create().strength(hardness, hardness < 0 ? 3600000F : hardness * 2).sounds(sound);
+	}
+
+	/** Those of them that can be carried. */
+	public static void registerItems(java.util.List<net.minecraft.item.Item> all) {
+		for (Block b : new Block[]{SANDBAGS, BARBED_WIRE, LANDMINE, BEAR_TRAP, GENERATOR, FLOODLIGHT, ALARM_BELL, BOARDS, GUN_NEST, PAYPHONE, TOWN_BOARD, NEST_FLESH}) {
+			RegistryKey<net.minecraft.item.Item> key = RegistryKey.of(RegistryKeys.ITEM, Registries.BLOCK.getId(b));
+			all.add(Registry.register(Registries.ITEM, key, new net.minecraft.item.BlockItem(b, new net.minecraft.item.Item.Settings().registryKey(key).useBlockPrefixedTranslationKey())));
+		}
+	}
+
 	private ModBlocks() {}
 
 	/** Loading the class registers everything; this just makes sure that happens at the right moment. */

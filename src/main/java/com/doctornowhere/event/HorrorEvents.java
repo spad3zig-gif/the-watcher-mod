@@ -37,8 +37,15 @@ public final class HorrorEvents {
 	/** Need somebody else nearby; they never happen to a player on their own. */
 	public static final java.util.Set<String> GROUP = java.util.Set.of("behind_friend", "headcount", "left_behind", "everyone_hears");
 
-	private static final Map<Creature, String> SHORT = Map.of(Creature.PALE_WITNESS, "witness", Creature.HOLLOW_SWARM, "swarm", Creature.THE_REMNANT, "remnant", Creature.SKYBOUND, "skybound",
-			Creature.DAYSTAR, "daystar", Creature.THE_MAW, "maw", Creature.THE_CHOIR, "choir", Creature.THE_TENANT, "tenant", Creature.THE_STITCHER, "stitcher", Creature.THE_MOURNER, "mourner");
+	private static final Map<Creature, String> SHORT = shorts(Creature.PALE_WITNESS, "witness", Creature.HOLLOW_SWARM, "swarm", Creature.THE_REMNANT, "remnant", Creature.SKYBOUND, "skybound",
+			Creature.DAYSTAR, "daystar", Creature.THE_MAW, "maw", Creature.THE_CHOIR, "choir", Creature.THE_TENANT, "tenant", Creature.THE_STITCHER, "stitcher", Creature.THE_MOURNER, "mourner",
+			Creature.THE_USHER, "usher", Creature.THE_KENNEL, "kennel", Creature.THE_UNDERSTUDY, "understudy", Creature.THE_WIDOW_MACHINE, "widow", Creature.THE_QUIET, "quiet");
+
+	private static Map<Creature, String> shorts(Object... kv) {
+		Map<Creature, String> m = new java.util.EnumMap<>(Creature.class);
+		for (int i = 0; i < kv.length; i += 2) m.put((Creature) kv[i], (String) kv[i + 1]);
+		return m;
+	}
 
 	private HorrorEvents() {}
 
@@ -71,6 +78,11 @@ public final class HorrorEvents {
 		chain("chain_choir", 3, Creature.THE_CHOIR, "child_humming", "voice_choir", "sight_choir", "room_bleeds", "hunt_choir");
 		chain("chain_tenant", 2, Creature.THE_TENANT, "knocking", "voice_tenant", "wall_writing", "window_tenant", "hunt_tenant");
 		chain("chain_stitcher", 2, Creature.THE_STITCHER, "footsteps_behind", "voice_stitcher", "sight_stitcher", "remains", "hunt_stitcher");
+		chain("chain_usher", 2, Creature.THE_USHER, "knocking", "sight_usher", "every_door_opens", "hunt_usher");
+		chain("chain_kennel", 2, Creature.THE_KENNEL, "red_trail", "sight_kennel", "hunt_kennel");
+		chain("chain_understudy", 2, Creature.THE_UNDERSTUDY, "footsteps_behind", "sight_understudy", "window_tap", "hunt_understudy");
+		chain("chain_widow", 3, Creature.THE_WIDOW_MACHINE, "distant_groan", "sight_widow", "hunt_widow");
+		chain("chain_quiet", 2, Creature.THE_QUIET, "sight_quiet", "torches_out", "hunt_quiet");
 		chain("chain_mourner", 2, Creature.THE_MOURNER, "weeping", "voice_mourner", "sight_mourner", "room_changed", "hunt_mourner");
 	}
 
@@ -325,6 +337,16 @@ public final class HorrorEvents {
 		add("sight_stitcher", Category.ENTITY, 1, 1.8, 900, Creature.THE_STITCHER, x -> x.spawn(Creature.THE_STITCHER, 24, 40, 0, 60, Mode.GLIMPSE, 25, false) != null);
 		add("hunt_stitcher", Category.ENTITY, 2, 1.8, 1800, Creature.THE_STITCHER, x -> x.spawn(Creature.THE_STITCHER, 14, 22, 180, 100, Mode.WATCH, 50, true) != null);
 		add("sight_mourner", Category.ENTITY, 1, 1.8, 900, Creature.THE_MOURNER, x -> x.spawn(Creature.THE_MOURNER, 18, 32, 0, 60, Mode.WATCH, 60, false) != null);
+		add("sight_usher", Category.ENTITY, 1, 1.6, 900, Creature.THE_USHER, x -> x.spawn(Creature.THE_USHER, 16, 30, 0, 60, Mode.WATCH, 45, true) != null);
+		add("hunt_usher", Category.ENTITY, 2, 1.4, 2000, Creature.THE_USHER, x -> x.spawn(Creature.THE_USHER, 8, 14, 180, 60, Mode.WATCH, 50, true) != null);
+		add("sight_kennel", Category.ENTITY, 1, 1.6, 900, Creature.THE_KENNEL, x -> x.spawn(Creature.THE_KENNEL, 28, 42, 0, 60, Mode.GLIMPSE, 25, false) != null);
+		add("hunt_kennel", Category.ENTITY, 2, 1.7, 1800, Creature.THE_KENNEL, x -> x.spawn(Creature.THE_KENNEL, 22, 32, 0, 180, Mode.HUNT, 40, true) != null);
+		add("sight_understudy", Category.ENTITY, 1, 1.8, 900, Creature.THE_UNDERSTUDY, x -> x.spawn(Creature.THE_UNDERSTUDY, 22, 34, 0, 50, Mode.WATCH, 60, false) != null);
+		add("hunt_understudy", Category.ENTITY, 2, 1.5, 1800, Creature.THE_UNDERSTUDY, x -> x.spawn(Creature.THE_UNDERSTUDY, 14, 22, 180, 70, Mode.HUNT, 35, true) != null);
+		add("sight_widow", Category.ENTITY, 2, 0.9, 1800, Creature.THE_WIDOW_MACHINE, x -> x.spawn(Creature.THE_WIDOW_MACHINE, 34, 50, 0, 60, Mode.GLIMPSE, 30, true) != null);
+		add("hunt_widow", Category.ENTITY, 3, 0.9, 3000, Creature.THE_WIDOW_MACHINE, x -> x.spawn(Creature.THE_WIDOW_MACHINE, 26, 36, 0, 120, Mode.HUNT, 60, true) != null);
+		add("sight_quiet", Category.ENTITY, 1, 1.4, 1200, Creature.THE_QUIET, x -> x.spawn(Creature.THE_QUIET, 20, 32, 180, 60, Mode.WATCH, 40, true) != null);
+		add("hunt_quiet", Category.ENTITY, 2, 1.4, 2000, Creature.THE_QUIET, x -> x.spawn(Creature.THE_QUIET, 18, 26, 180, 60, Mode.HUNT, 40, true) != null);
 		add("hunt_mourner", Category.ENTITY, 3, 1.4, 2400, Creature.THE_MOURNER, x -> x.spawn(Creature.THE_MOURNER, 18, 26, 0, 120, Mode.HUNT, 24, true) != null);
 		add("surrounded", Category.ENTITY, 4, 1, 3600, Creature.PALE_WITNESS, x -> {
 			int n = 0;

@@ -62,7 +62,10 @@ public final class Finishers {
 			case PALE_WITNESS, THE_TENANT -> Style.STAB;
 			case HOLLOW_SWARM, THE_REMNANT -> Style.BITE;
 			case THE_STITCHER -> Style.SEW;
-			case THE_MOURNER -> Style.DRAG;
+			case THE_MOURNER, THE_QUIET -> Style.DRAG;
+			case THE_KENNEL -> Style.EAT;
+			case THE_USHER, THE_UNDERSTUDY -> Style.STAB;
+			case THE_WIDOW_MACHINE -> Style.SLAM;
 		};
 	}
 

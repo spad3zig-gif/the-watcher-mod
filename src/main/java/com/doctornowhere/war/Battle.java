@@ -1,0 +1,298 @@
+package com.doctornowhere.war;
+
+import com.doctornowhere.config.DnConfig;
+import com.doctornowhere.entity.SoldierEntity;
+import com.doctornowhere.entity.SoldierEntity.Role;
+import com.doctornowhere.entity.VehicleEntity;
+import com.doctornowhere.network.Net;
+import com.doctornowhere.util.Mc;
+import com.doctornowhere.war.WarMap.Site;
+import com.doctornowhere.war.WarMap.Size;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Heightmap;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * One battle for one town, fought by real soldiers while somebody watches: shelling, the assault, the streets, then a last
+ * stand at the government hall. Holding ground wins it, not kills.
+ */
+public final class Battle {
+	private static final int SHELLING = 20 * 30, LIMIT = 20 * 60 * 10;
+
+	private final War war;
+	private final ServerWorld w;
+	public final Site site;
+	public final Faction attacker, defender;
+	private final Set<UUID> mine = new HashSet<>();
+	private final List<Vec3d> points = new ArrayList<>();
+	private final List<String> names = new ArrayList<>();
+	private final double[] held;
+	private final Set<UUID> helpedAttack = new HashSet<>(), helpedDefend = new HashSet<>();
+	private final double from;
+	private int age, left, total, vehicles, joined, quiet;
+	private boolean over;
+
+	Battle(War war, Site site, Faction attacker) {
+		this.war = war;
+		this.w = war.world;
+		this.site = site;
+		this.attacker = attacker;
+		this.defender = war.owner(site);
+		int army = DnConfig.get().war.armySize;
+		total = left = switch (site.size()) {
+			case VILLAGE -> Math.max(5, army / 2);
+			case CITY -> army;
+			case BIG -> (int) (army * 1.35);
+		};
+		vehicles = site.size() == Size.VILLAGE ? 0 : army <= 8 ? 1 : army <= 20 ? 2 : 4;
+		if (war.town(site).sabotaged) total = left = (int) (total * 0.8);
+		Site near = null;
+		for (Site o : war.map.neighbors(site)) if (war.owner(o) == attacker) near = o;
+		from = near == null ? w.getRandom().nextDouble() * Math.PI * 2 : Math.atan2(near.z() - site.z(), near.x() - site.x());
+		int y = war.map.height(w, site);
+		int r = site.size().radius;
+		TownPlan plan = TownPlan.of(site);
+		if (site.size() != Size.VILLAGE) {
+			points.add(new Vec3d(site.x() + Math.cos(from) * (r - 9), y, site.z() + Math.sin(from) * (r - 9)));
+			names.add("Gate");
+			TownPlan.Lot radio = plan.first(TownPlan.Kind.RADIO);
+			if (radio != null) {
+				points.add(new Vec3d(radio.cx() + 8.5, y, radio.cz()));
+				names.add("Radio tower");
+			}
+		}
+		points.add(new Vec3d(site.x() + 0.5, y, site.z() + 8.5));
+		names.add(site.size() == Size.VILLAGE ? "Square" : "Government hall");
+		held = new double[points.size()];
+		siren();
+	}
+
+	private List<ServerPlayerEntity> audience() {
+		return w.getPlayers(p -> site.distance(p.getX(), p.getZ()) < site.size().radius + 80);
+	}
+
+	private void siren() {
+		Vec3d at = new Vec3d(site.x(), war.map.height(w, site) + 14, site.z());
+		String s = attacker == Faction.FORSAKEN ? "forsaken_horn" : "air_raid";
+		for (ServerPlayerEntity p : audience()) {
+			Net.sound(p, s, at, 14F, 1F);
+			p.sendMessage(Text.literal(War.title(attacker) + " are attacking " + site.name() + ".").formatted(Formatting.RED), false);
+			p.sendMessage(Text.literal("Fight, leave, or get into a cellar.").formatted(Formatting.GRAY), false);
+		}
+	}
+
+	void joined(SoldierEntity s) {
+		mine.add(s.getUuid());
+		total++;
+	}
+
+	void died(SoldierEntity s) {
+		if (mine.remove(s.getUuid())) return;
+		quiet = 0;
+	}
+
+	/** Ground on their side of town that is loaded and dry. */
+	private Vec3d edge(double extra) {
+		Random r = w.getRandom();
+		for (int i = 0; i < 20; i++) {
+			double a = from + (r.nextDouble() - 0.5) * 1.1, d = site.size().radius + extra + r.nextInt(14);
+			int x = (int) (site.x() + Math.cos(a) * d), z = (int) (site.z() + Math.sin(a) * d);
+			if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
+			int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+			if (!w.getFluidState(new net.minecraft.util.math.BlockPos(x, y - 1, z)).isEmpty()) continue;
+			return new Vec3d(x + 0.5, y, z + 0.5);
+		}
+		return null;
+	}
+
+	private void wave(int n) {
+		Vec3d at = edge(16);
+		if (at == null) {
+			quiet += 60;
+			return;
+		}
+		List<Role> roster = SoldierEntity.WarRoster.valueOf(site.size().name()).roles;
+		SoldierEntity leader = null;
+		for (int i = 0; i < n && left > 0; i++) {
+			var spot = Mc.standNear(w, at.add(w.getRandom().nextInt(9) - 4, 0, w.getRandom().nextInt(9) - 4), 2F);
+			if (spot.isEmpty()) continue;
+			SoldierEntity s = SoldierEntity.spawn(w, spot.get(), attacker, roster.get((joined + i) % roster.size()), site.id());
+			if (s == null) continue;
+			s.attacker = true;
+			if (leader == null) leader = s;
+			s.leader = leader;
+			s.orders = points.get(Math.min(points.size() - 1, i % 3 == 0 ? points.size() - 1 : 0));
+			mine.add(s.getUuid());
+			left--;
+			joined++;
+		}
+	}
+
+	private void vehicle() {
+		Random r = w.getRandom();
+		Vec3d hall = points.get(points.size() - 1);
+		int k = r.nextInt(10);
+		boolean tanks = attacker == Faction.COLLECTORS || attacker == Faction.NINTH_DIVISION || attacker == Faction.IRONMOUTH_UNION || attacker == Faction.HOLLOW_CROWN || attacker == Faction.VESPER_INSTITUTE;
+		boolean air = attacker == Faction.COLLECTORS || attacker == Faction.NINTH_DIVISION || attacker == Faction.FREE_CAMPS || attacker == Faction.GLASS_EYE || attacker == Faction.VESPER_INSTITUTE || attacker == Faction.SALT_REPUBLIC;
+		if (attacker == Faction.FORSAKEN || attacker == Faction.HEARTHLESS || attacker == Faction.ALDER_RANGERS) return;
+		if (air && k < 4 && w.getEntitiesByClass(VehicleEntity.class, new net.minecraft.util.math.Box(site.x() - 120, -64, site.z() - 120, site.x() + 120, 320, site.z() + 120), v -> v.kind() == VehicleEntity.Kind.HELICOPTER).size() < 2) {
+			boolean plane = attacker != Faction.COLLECTORS && r.nextBoolean();
+			double d = plane ? 110 : 80;
+			Vec3d at = new Vec3d(site.x() + Math.cos(from) * d, war.map.height(w, site) + (plane ? 44 : 26), site.z() + Math.sin(from) * d);
+			float yaw = (float) Math.toDegrees(Math.atan2(-(site.x() - at.x), site.z() - at.z));
+			ready(VehicleEntity.spawn(w, at, plane ? VehicleEntity.Kind.PLANE : VehicleEntity.Kind.HELICOPTER, attacker, yaw), hall);
+			return;
+		}
+		Vec3d at = edge(20);
+		if (at == null) return;
+		ready(VehicleEntity.spawn(w, at.add(0, 0.5, 0), tanks && k < 8 ? VehicleEntity.Kind.TANK : VehicleEntity.Kind.GUN_TRUCK, attacker, (float) Math.toDegrees(from) + 90), hall);
+	}
+
+	private void ready(VehicleEntity v, Vec3d to) {
+		if (v == null) return;
+		v.attacker = true;
+		v.site = site.id();
+		v.orders = to;
+	}
+
+	/** The town answers with what it has. */
+	private void answer() {
+		if (war.town(site).sabotaged || defender == Faction.FORSAKEN || defender == Faction.HEARTHLESS || defender == Faction.ALDER_RANGERS) return;
+		TownPlan.Lot yard = TownPlan.of(site).first(TownPlan.Kind.YARD);
+		int y = war.map.height(w, site);
+		if (yard != null) {
+			VehicleEntity v = VehicleEntity.spawn(w, new Vec3d(yard.cx() + 0.5, y + 0.3, yard.cz() - 4), defender == Faction.PALE_ROAD || defender == Faction.FREE_CAMPS ? VehicleEntity.Kind.GUN_TRUCK : VehicleEntity.Kind.TANK, defender, 0);
+			if (v != null) {
+				v.site = site.id();
+				v.orders = points.get(0);
+			}
+		}
+		if (site.size() == Size.BIG) {
+			VehicleEntity g = VehicleEntity.spawn(w, new Vec3d(site.x() - 7.5, y + 0.1, site.z() + 8.5), VehicleEntity.Kind.ANTI_AIR, defender, 0);
+			if (g != null) war.garrisonAdd(site, g);
+		}
+	}
+
+	void tick() {
+		if (over) return;
+		age++;
+		Random r = w.getRandom();
+		if (age < SHELLING) {
+			if (age > 80 && age % 45 == 0 && attacker != Faction.FORSAKEN && attacker != Faction.HEARTHLESS && attacker != Faction.ALDER_RANGERS && site.size() != Size.VILLAGE) war.bombard(site, null);
+			if (age == SHELLING - 200) answer();
+			return;
+		}
+		if (age % 20 != 0) return;
+		int alive = 0;
+		for (var it = mine.iterator(); it.hasNext(); ) {
+			if (w.getEntity(it.next()) instanceof SoldierEntity s && s.isAlive()) {
+				if (s.stance() != SoldierEntity.SURRENDER) alive++;
+			} else it.remove();
+		}
+		int most = Math.max(4, DnConfig.get().war.armySize);
+		if (left > 0 && alive < most * 0.75 && age % 100 == 0) wave(Math.min(8, most - alive));
+		if (vehicles > 0 && age > SHELLING + 300 && age % 700 == 0) {
+			vehicles--;
+			vehicle();
+		}
+		List<LivingEntity> all = War.combatants(w);
+		int defenders = 0;
+		for (LivingEntity e : all) if (e instanceof SoldierEntity s && s.role().fights && s.site == site.id() && !s.attacker && s.stance() != SoldierEntity.DOWN && s.stance() != SoldierEntity.SURRENDER) defenders++;
+		int lost = 0;
+		for (int i = 0; i < held.length; i++) {
+			int a = 0, d = 0;
+			for (LivingEntity e : all) {
+				if (e.squaredDistanceTo(points.get(i)) > 13 * 13) continue;
+				if (e instanceof SoldierEntity s && s.role().fights && s.stance() != SoldierEntity.DOWN && s.stance() != SoldierEntity.SURRENDER) {
+					if (s.attacker) a++;
+					else if (s.faction() == defender) d++;
+				} else if (e instanceof ServerPlayerEntity p) {
+					String f = war.person(p).faction;
+					if (attacker.id.equals(f)) a++;
+					else if (!war.owner(site).hostileToStrangers() || defender.id.equals(f)) d++;
+					(attacker.id.equals(f) ? helpedAttack : helpedDefend).add(p.getUuid());
+				}
+			}
+			double was = held[i];
+			held[i] = Math.max(0, Math.min(1, held[i] + (a > d ? 1 / 14.0 : d > a ? -1 / 10.0 : 0)));
+			if (was < 1 && held[i] >= 1) {
+				tell(names.get(i) + " lost.", Formatting.RED);
+				for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s) s.orders = points.get(Math.min(points.size() - 1, i + 1));
+			} else if (was >= 1 && held[i] < 1) tell(names.get(i) + " taken back.", Formatting.GREEN);
+			if (held[i] >= 1) lost++;
+		}
+		if (age % 60 == 0) {
+			StringBuilder b = new StringBuilder();
+			for (int i = 0; i < held.length; i++) b.append(names.get(i)).append(held[i] >= 1 ? ": lost   " : held[i] > 0 ? ": " + (int) (held[i] * 100) + "%   " : ": held   ");
+			for (ServerPlayerEntity p : audience()) p.sendMessage(Text.literal(b.append(defenders).append(" against ").append(alive + left).toString()).formatted(Formatting.GOLD), true);
+		}
+		// those who have run out of orders press on to the middle
+		if (age % 200 == 0) for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s && s.orders == null && s.getTarget() == null) s.orders = points.get(r.nextInt(points.size())).add(r.nextInt(9) - 4, 0, r.nextInt(9) - 4);
+		if (audience().isEmpty()) quiet += 20;
+		if (alive == 0 && left > 0) quiet += 20;
+		boolean won = lost == held.length || defenders == 0 && age > SHELLING + 400 && alive > 0;
+		boolean broken = alive + left <= total * 0.14 && age > SHELLING + 200;
+		if (won) end(true);
+		else if (broken) end(false);
+		else if (age > LIMIT || quiet > 600) end(alive + left > defenders * 1.3);
+	}
+
+	private void tell(String s, Formatting f) {
+		for (ServerPlayerEntity p : audience()) p.sendMessage(Text.literal(s).formatted(f), false);
+	}
+
+	public void end(boolean won) {
+		if (over) return;
+		over = true;
+		war.battles.remove(site.id());
+		boolean fell = war.resolve(site, attacker, won, true);
+		for (VehicleEntity v : w.getEntitiesByClass(VehicleEntity.class, new net.minecraft.util.math.Box(site.x() - 200, -64, site.z() - 200, site.x() + 200, 400, site.z() + 200), v -> v.site == site.id() && v.kind() != VehicleEntity.Kind.PARKED)) Roads.later(200, v::discard);
+		for (ServerPlayerEntity p : audience()) {
+			Net.sound(p, won ? "battle_lost" : "battle_won", p.getEyePos(), 1F, 1F);
+			p.sendMessage(Text.literal(fell ? site.name() + " has fallen to " + War.title(attacker) + "." : won ? War.title(attacker) + " won, but the town still stands. One more loss and it is gone." : site.name() + " held.").formatted(won ? Formatting.RED : Formatting.GREEN), false);
+			boolean helped = (won ? helpedAttack : helpedDefend).contains(p.getUuid());
+			Faction side = won ? attacker : defender;
+			if (helped && !war.angryTo(side, p)) {
+				war.standing(p, side, 15);
+				p.sendMessage(Text.literal(War.title(side) + " will remember that you were there.").formatted(Formatting.GRAY), false);
+			}
+			p.sendMessage(Text.literal("The field is open for about five minutes before they secure it.").formatted(Formatting.GRAY), false);
+			if (fell) com.doctornowhere.survival.Scenes.fallen(p, site, attacker, war.map.height(w, site));
+		}
+		for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s) {
+			if (won) {
+				s.attacker = false;
+				s.orders = null;
+				s.post = Mc.pos(s);
+				if (fell) war.garrisonAdd(site, s);
+				else Roads.later(20 * 60, s::discard);
+			} else {
+				s.setTarget(null);
+				double a = from;
+				s.orders = new Vec3d(site.x() + Math.cos(a) * (site.size().radius + 70), s.getY(), site.z() + Math.sin(a) * (site.size().radius + 70));
+				Roads.later(20 * 50, s::discard);
+			}
+		}
+		if (fell) for (LivingEntity e : War.combatants(w)) if (e instanceof SoldierEntity s && s.site == site.id() && s.faction() == defender && s.isAlive()) {
+			if (s.role().fights && w.getRandom().nextInt(3) == 0) {
+				s.stance(SoldierEntity.SURRENDER);
+				Roads.later(20 * 240, s::discard);
+			} else {
+				s.orders = new Vec3d(site.x() - Math.cos(from) * (site.size().radius + 60), s.getY(), site.z() - Math.sin(from) * (site.size().radius + 60));
+				Roads.later(20 * 45, s::discard);
+			}
+		}
+		Roads.wounded(war, site, defender, attacker);
+	}
+}

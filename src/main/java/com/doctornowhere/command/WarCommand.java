@@ -1,0 +1,197 @@
+package com.doctornowhere.command;
+
+import com.doctornowhere.entity.CorpseEntity;
+import com.doctornowhere.entity.SoldierEntity;
+import com.doctornowhere.entity.VehicleEntity;
+import com.doctornowhere.survival.Cult;
+import com.doctornowhere.survival.Injuries;
+import com.doctornowhere.survival.Opening;
+import com.doctornowhere.survival.Scenes;
+import com.doctornowhere.util.Mc;
+import com.doctornowhere.war.Battle;
+import com.doctornowhere.war.Dawn;
+import com.doctornowhere.war.Faction;
+import com.doctornowhere.war.Nests;
+import com.doctornowhere.war.Paint;
+import com.doctornowhere.war.Roads;
+import com.doctornowhere.war.Sky;
+import com.doctornowhere.war.War;
+import com.doctornowhere.war.WarMap;
+import com.doctornowhere.war.WarSave;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.command.CommandSource;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.TeleportTarget;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
+
+import static net.minecraft.server.command.CommandManager.argument;
+import static net.minecraft.server.command.CommandManager.literal;
+
+/** /dn war: for trying things out without waiting for them. */
+final class WarCommand {
+	private WarCommand() {}
+
+	private static final List<String> DO = List.of("status", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down");
+
+	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
+		return literal("war").requires(op)
+				.then(literal("do").then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(DO, b)).executes(c -> run(c.getSource(), StringArgumentType.getString(c, "what")))))
+				.then(literal("goto").then(argument("size", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(List.of("village", "city", "big"), b)).executes(c -> go(c.getSource(), StringArgumentType.getString(c, "size"), null))
+						.then(argument("faction", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Faction.ALL).map(f -> f.id), b)).executes(c -> go(c.getSource(), StringArgumentType.getString(c, "size"), Faction.byId(StringArgumentType.getString(c, "faction")))))))
+				.then(literal("soldier").then(argument("faction", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Faction.ALL).map(f -> f.id), b))
+						.then(argument("role", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(SoldierEntity.Role.values()).map(r -> r.name().toLowerCase(java.util.Locale.ROOT)), b)).executes(c -> soldier(c.getSource(), StringArgumentType.getString(c, "faction"), StringArgumentType.getString(c, "role"))))))
+				.then(literal("vehicle").then(argument("kind", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(VehicleEntity.Kind.values()).map(r -> r.name().toLowerCase(java.util.Locale.ROOT)), b)).executes(c -> vehicle(c.getSource(), StringArgumentType.getString(c, "kind")))))
+				.then(literal("sky").then(argument("weather", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(List.of("auto", "clear", "ash", "black", "fog", "snow"), b)).executes(c -> {
+					Sky.force(StringArgumentType.getString(c, "weather"));
+					return 1;
+				})))
+				.then(literal("sanity").then(argument("amount", IntegerArgumentType.integer(0, 100)).executes(c -> {
+					War.get().person(c.getSource().getPlayerOrThrow()).sanity = IntegerArgumentType.getInteger(c, "amount");
+					return 1;
+				})))
+				.then(literal("draw").executes(c -> {
+					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+					BlockPos b = p.getBlockPos();
+					int x0 = (b.getX() & ~15) - 48, z0 = (b.getZ() & ~15) - 48;
+					com.doctornowhere.world.gen.WarFeature.draw(new Paint(Mc.world(p), x0, z0, x0 + 111, z0 + 111), Mc.world(p), x0, z0, x0 + 111, z0 + 111);
+					return 1;
+				}));
+	}
+
+	private static int ok(ServerCommandSource s, String t) {
+		s.sendFeedback(() -> Text.literal(t), true);
+		return 1;
+	}
+
+	private static int soldier(ServerCommandSource s, String f, String r) throws CommandSyntaxException {
+		ServerPlayerEntity p = s.getPlayerOrThrow();
+		Vec3d at = Mc.standNear(p.getEntityWorld(), Mc.around(p, 0, 4), 2F).orElse(Mc.pos(p));
+		SoldierEntity e = SoldierEntity.spawn(Mc.world(p), at, Faction.byId(f), SoldierEntity.Role.valueOf(r.toUpperCase(java.util.Locale.ROOT)), -1);
+		return e == null ? 0 : 1;
+	}
+
+	private static int vehicle(ServerCommandSource s, String k) throws CommandSyntaxException {
+		ServerPlayerEntity p = s.getPlayerOrThrow();
+		VehicleEntity.Kind kind = VehicleEntity.Kind.valueOf(k.toUpperCase(java.util.Locale.ROOT));
+		Vec3d at = Mc.around(p, 0, 9).add(0, kind == VehicleEntity.Kind.HELICOPTER || kind == VehicleEntity.Kind.PLANE ? 14 : 0.5, 0);
+		VehicleEntity v = VehicleEntity.spawn(Mc.world(p), at, kind, Faction.NINTH_DIVISION, p.getYaw() + 90);
+		if (v != null) v.orders = Mc.around(p, 0, 40);
+		return v == null ? 0 : 1;
+	}
+
+	/** Takes you to the nearest town of a size, and optionally of a side. */
+	private static int go(ServerCommandSource s, String size, Faction f) throws CommandSyntaxException {
+		ServerPlayerEntity p = s.getPlayerOrThrow();
+		War war = War.get();
+		WarMap.Size z = size.equals("big") ? WarMap.Size.BIG : size.equals("city") ? WarMap.Size.CITY : WarMap.Size.VILLAGE;
+		WarMap.Site best = null;
+		for (WarMap.Site t : war.map.sites) if (t.size() == z && (f == null || t.home() == f) && (best == null || t.distance(p.getX(), p.getZ()) < best.distance(p.getX(), p.getZ()))) best = t;
+		if (best == null) {
+			s.sendError(Text.literal("There is no such town in this world."));
+			return 0;
+		}
+		war.world.getChunk(best.x() >> 4, best.z() >> 4);
+		p.teleportTo(new TeleportTarget(war.world, new Vec3d(best.x() + 8.5, war.map.height(war.world, best), best.z() + 8.5), Vec3d.ZERO, 0F, 0F, TeleportTarget.NO_OP));
+		return ok(s, best.name() + ", " + War.title(war.owner(best)) + ", at " + best.x() + " " + best.z() + ".");
+	}
+
+	private static int run(ServerCommandSource s, String what) throws CommandSyntaxException {
+		ServerPlayerEntity p = s.getPlayerOrThrow();
+		War war = War.get();
+		WarSave.Person me = war.person(p);
+		WarMap.Site here = war.siteAt(p);
+		switch (what) {
+			case "status" -> {
+				WarMap.Site n = war.map.nearest(p.getX(), p.getZ());
+				return ok(s, "Day " + war.day() + ", nearest " + n.name() + " (" + (int) n.distance(p.getX(), p.getZ()) + " blocks, " + War.title(war.owner(n)) + ", strength " + (int) war.town(n).strength + "). Sanity " + (int) me.sanity + ", hunted " + (int) Nests.pressureOf(p) + ". Truce on day " + war.save.truceDay + ", moon on day " + war.save.moonDay + ", winter on day " + war.save.winterDay + ". Battles now: " + war.battles.size()
+						+ ". Soldiers here: " + war.world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(120), e -> true).size() + ", bodies " + war.world.getEntitiesByClass(CorpseEntity.class, p.getBoundingBox().expand(120), e -> true).size() + ".");
+			}
+			case "battle" -> {
+				if (here == null) return 0;
+				Battle b = war.startBattle(here, null);
+				return ok(s, War.title(b.attacker) + " are attacking " + here.name() + ".");
+			}
+			case "win", "lose" -> {
+				Battle b = here == null ? null : war.battles.get(here.id());
+				if (b == null) return 0;
+				b.end(what.equals("lose"));
+			}
+			case "truce" -> {
+				war.save.truceDay = war.day();
+				Scenes.bells(p);
+			}
+			case "moon" -> {
+				war.save.moonDay = war.day();
+				Scenes.eye(p);
+			}
+			case "winter" -> war.save.winterDay = war.day();
+			case "capture" -> Cult.take(p);
+			case "nest" -> {
+				WarSave.Nest n = new WarSave.Nest();
+				n.id = war.save.nests.size() + 1;
+				Vec3d at = Mc.around(p, 0, 26);
+				n.x = (int) at.x;
+				n.z = (int) at.z;
+				n.age = 8;
+				n.stage = 3;
+				war.save.nests.add(n);
+			}
+			case "convoy" -> Roads.convoy(war, Mc.standNear(war.world, Mc.around(p, 0, 24), 3F).orElse(Mc.around(p, 0, 24)));
+			case "refugees" -> Roads.refugees(war, Mc.around(p, 0, 12), false);
+			case "deserters" -> Roads.deserters(war, Mc.around(p, 0, 16), p);
+			case "hitchhiker" -> SoldierEntity.spawn(war.world, Mc.standNear(war.world, Mc.around(p, 0, 6), 2F).orElse(Mc.pos(p)), Faction.PALE_ROAD, SoldierEntity.Role.HITCHHIKER, -1);
+			case "opening" -> {
+				me.scenes.remove("opening");
+				war.save.begun = false;
+				war.world.setTimeOfDay(1000);
+				Opening.force(p);
+			}
+			case "dawn" -> Dawn.show(war);
+			case "crash" -> {
+				VehicleEntity v = VehicleEntity.spawn(war.world, Mc.around(p, 0, 26).add(0, 24, 0), VehicleEntity.Kind.HELICOPTER, Faction.COLLECTORS, 0);
+				if (v != null) v.hurt(9999, null);
+			}
+			case "overrun" -> {
+				if (here == null) return 0;
+				war.overrun(here);
+			}
+			case "hurt" -> {
+				me.bleeding = me.brokenArm = me.brokenLeg = me.deepWound = true;
+				me.bullets = 1;
+			}
+			case "bullet" -> {
+				me.bullets = 1;
+				Injuries.pliers(p, p);
+			}
+			case "heal" -> Injuries.cure(p);
+			case "marks" -> me.doorMarks = 3;
+			case "hunt" -> {
+				return Nests.hunt(p, war, 2);
+			}
+			case "discover" -> {
+				for (WarMap.Site t : war.map.sites) if (t.distance(p.getX(), p.getZ()) < 2600) {
+					me.heard.add(t.id());
+					if (t.distance(p.getX(), p.getZ()) < 1600) me.seen.add(t.id());
+				}
+			}
+			case "bigcity" -> {
+				if (here != null) Scenes.bigCity(p, here, war.map.height(war.world, here));
+			}
+			case "down" -> p.damage(Mc.world(p), com.doctornowhere.war.Ballistics.source(Mc.world(p), com.doctornowhere.war.Ballistics.SHELL, null), 100F);
+			default -> {
+				return 0;
+			}
+		}
+		return 1;
+	}
+}

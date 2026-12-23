@@ -312,8 +312,118 @@ def the_mourner():
         a=.95+(2*math.pi-1.9)*i/19;x,z=math.sin(a),-math.cos(a);L=g.uniform(.3,.52);s.path('head',[(.1*x,2.12,.02+.1*z),(.15*x,1.85,.03+.15*z),(.2*x,1.9-L,.06+.23*z)],[.03,.026,.006],mat='bone',k=.045)
     for i in range(5): x=(i-2)*.042;s.path('head',[(x,2.16,-.09),(x*1.25,2.05,-.152),(x*1.4,1.97-.09*(i%2),-.16)],[.008,.006,.002],mat='bone',k=.012)
     return s
+def the_usher():
+    s=Body((.008,5,.016,9,.2)); humanoid(s,1.45,2.0,2.42,2.58,(.23,2.3,0),(.33,1.78,.05),(.2,1.42,-.24),.1,(.11,.78,-.03),(.1,.06,0))
+    s.path('chest',[(0,1.42,0),(0,1.75,.02),(0,2.24,.03)],[.12,.1,.17],mat='cloth',k=.12,sx=1.2,sz=.8)
+    s.path('chest',[(0,2.3,-.115),(0,1.95,-.13),(0,1.62,-.105)],[.075,.055,.035],mat='bone',k=.03,sx=.9) # shirt front
+    s.path('chest',[(-.055,2.33,-.15),(0,2.325,-.17),(.055,2.33,-.15)],[.026,.012,.026],mat='blood',op=2) # a red bow tie
+    for i in range(3): s.add('chest',(0,2.18-.14*i,-.19),(0,2.18-.14*i,-.195),.011,mat='claw',op=2)
+    for k in(1,-1): # tails
+        s.path('body',[(k*.07,1.45,.08),(k*.1,1.0,.13),(k*.09,.5,.16)],[.09,.075,.02],mat='cloth',k=.07,sz=.5)
+    s.both('arm',(.05,2.32,.01),(.23,2.3,0),.09,.07,mat='cloth',k=.08);s.both('arm',(.23,2.3,0),(.33,1.78,.05),.062,.048,mat='cloth',k=.05);s.both('fore',(.33,1.78,.05),(.2,1.42,-.24),.048,.036,mat='cloth',k=.04)
+    s.both('hand',(.2,1.42,-.24),(.16,1.36,-.31),.03,.03,mat='bone',k=.03)
+    for i in range(4): s.both('hand',(.16+.013*(i-1.5),1.36,-.31),(.1+.012*(i-1.5),1.27-.01*i,-.38),.012,.008,mat='bone',k=.015)
+    s.both('leg',(.09,1.45,0),(.11,.78,-.03),.08,.056,mat='cloth',k=.07);s.both('shin',(.11,.78,-.03),(.1,.1,0),.055,.04,mat='cloth',k=.04);s.both('shin',(.1,.045,.04),(.1,.035,-.17),.042,.032,mat='dark',k=.04)
+    s.path('neck',[(0,2.26,.02),(0,2.5,0)],[.075,.052],k=.06)
+    s.path('head',[(0,2.55,-.02),(0,2.74,-.01),(0,2.92,.01)],[.082,.112,.108],k=.1,sx=.92) # no eyes, no nose
+    s.path('head',[(-.075,2.63,-.095),(-.04,2.6,-.125),(.04,2.6,-.125),(.075,2.63,-.095)],[.006,.012,.012,.006],mat='gum',op=1,k=.012)
+    for i in range(11): q=(i-5)/5;s.add('head',(q*.06,2.615+.012*q*q,-.112+.02*q*q),(q*.06,2.592+.012*q*q,-.114+.02*q*q),.0055,.004,mat='tooth',op=2)
+    s.path('head',[(0,2.95,.03),(-.03,2.96,.06)],[.105,.1],mat='dark',k=.03)
+    return s
+def dog(s,bone,c,yaw,r,open_=.5,seed=0):
+    """One dog's head, pushing out of the rest."""
+    a=yaw;f=np.array([math.sin(a),0,-math.cos(a)]);u=np.array([math.cos(a),0,math.sin(a)]);v=np.array([0,1.,0]);C=np.array(c);P=lambda p,q,w:tuple(C+u*p*r+v*q*r+f*w*r)
+    s.path(bone,[P(0,-.2,-1.2),P(0,.1,-.2),P(0,.25,.35)],[r*.75,r*.62,r*.55],k=r*.7)
+    s.path(bone,[P(0,.22,.6),P(0,.1,1.5)],[r*.36,r*.22],k=r*.3);s.path(bone,[P(0,-.25,.5),P(0,-.35-open_,1.25)],[r*.26,r*.13],k=r*.25)
+    for k in(1,-1):
+        s.path(bone,[P(k*.42,.55,.1),P(k*.62,1.05,-.15)],[r*.2,r*.04],k=r*.14);s.add(bone,P(k*.3,.42,.62),P(k*.28,.4,.5),r*.13,r*.11,mat='dark',op=1,k=r*.1);s.add(bone,P(k*.29,.4,.5),P(k*.29,.4,.5),r*.075,mat='glow',op=2)
+        for i in range(5): w=.75+.16*i;s.add(bone,P(k*.17,.0-.02*i,w),P(k*.15,-.24-.03*(i%2),w+.02),r*.045,r*.008,mat='tooth',op=2);s.add(bone,P(k*.12,-.28-open_*(w-.5),w),P(k*.11,-.08-open_*(w-.5),w),r*.04,r*.007,mat='tooth',op=2)
+    s.add(bone,P(0,.17,1.62),P(0,.13,1.66),r*.09,mat='dark',op=2);s.path(bone,[P(0,-.2,.7),P(0,-.32-open_*.6,1.3)],[r*.13,r*.05],mat='gum',k=.01)
+def the_kennel():
+    s=Body((.016,9,.024,18,.6)); s.bone('body',None,0,1.0,.45).bone('chest','body',0,1.02,-.05).bone('neck','chest',0,1.1,-.4).bone('head','neck',0,1.15,-.62).bone('head2','chest',.3,1.15,-.35).bone('head3','chest',-.32,.95,-.3).bone('head4','body',.24,1.25,.35)
+    s.pair('arm','chest',.24,.95,-.3);s.pair('fore',None,.3,.5,-.24,pl='arm');s.pair('leg','body',.22,.95,.5);s.pair('shin',None,.3,.55,.62,pl='leg');s.pair('mid','body',.3,.9,.1);s.pair('midb',None,.44,.48,.12,pl='mid')
+    s.path('body',[(0,1.0,.62),(.02,1.05,.25)],[.22,.24],k=.16);s.path('chest',[(.02,1.05,.25),(-.03,1.03,-.1),(0,1.08,-.35)],[.24,.28,.2],k=.16);s.ribs('chest',0,.98,1.02,2,.0,.0,r=.001)
+    for i in range(6):
+        z=-.25+.11*i
+        for k in(1,-1): s.path('chest' if i<4 else 'body',[(k*.29*math.sin(a),1.02+.27*math.cos(a),z+.04*math.sin(a)) for a in np.linspace(.3,2.4,6)],[.017]*6,k=.035)
+    dog(s,'head',(0,1.2,-.72),0,.2,.7);dog(s,'head2',(.33,1.18,-.5),.65,.165,.35);dog(s,'head3',(-.36,.98,-.42),-.8,.17,.5);dog(s,'head4',(.24,1.36,.3),1.7,.14,.2);dog(s,'chest',(-.2,1.32,.05),-1.4,.13,.15)
+    s.path('neck',[(0,1.08,-.32),(0,1.18,-.6)],[.17,.14],k=.12)
+    for b,b2,a,m,e in(('arm','fore',(.2,.98,-.3),(.3,.5,-.24),(.29,.06,-.34)),('mid','midb',(.24,.92,.1),(.44,.48,.12),(.42,.06,.02)),('leg','shin',(.18,.98,.52),(.3,.55,.62),(.27,.06,.5))):
+        s.both(b,a,m,.095,.05,k=.08);s.both(b2,m,e,.046,.028,k=.04)
+        for i in range(3): s.both(b2,(e[0],.05,e[2]),(e[0]+.04*(i-1),.015,e[2]-.11),.022,.012,k=.02);s.both(b2,(e[0]+.04*(i-1),.02,e[2]-.1),(e[0]+.045*(i-1),.008,e[2]-.15),.009,.002,mat='claw',op=2)
+    s.path('body',[(0,1.05,.8),(.05,1.2,1.0),(.02,1.32,1.22)],[.05,.035,.008],k=.05);s.path('body',[(-.1,1.0,.8),(-.2,.9,1.05),(-.22,.7,1.15)],[.045,.03,.006],k=.05)
+    for i in range(3): s.path('chest',[(-.3+.02*i,1.12-.1*i,-.2),(-.34,1.0-.1*i,-.1)],[.014,.014],mat='cloth',op=2) # what is left of a collar
+    g=np.random.default_rng(4)
+    for i in range(34): a=g.uniform(-1.3,1.3);z=g.uniform(-.35,.7);c=(.27*math.sin(a),1.05+.26*math.cos(a),z);s.add('chest' if z<.25 else 'body',c,(c[0]*1.18,c[1]+.05*math.cos(a),z+.09),.012,.002,mat='shell',k=.02)
+    return s
+def the_understudy():
+    s=Body((.006,5,.01,10,.3)); humanoid(s,.92,1.32,1.6,1.7,(.19,1.5,0),(.27,1.17,.03),(.3,.86,-.05),.09,(.1,.5,-.02),(.1,.05,0))
+    s.path('chest',[(0,.92,0),(0,1.12,.01),(0,1.44,.02)],[.125,.12,.155],mat='cloth',k=.12,sx=1.18,sz=.78)
+    s.both('arm',(.04,1.5,.01),(.19,1.5,0),.075,.062,mat='cloth',k=.07);s.both('arm',(.19,1.5,0),(.27,1.17,.03),.056,.046,mat='cloth',k=.04);s.both('fore',(.27,1.17,.03),(.3,.86,-.05),.036,.027,k=.03)
+    s.hand('hand',.3,.86,-.05,.15,r=.011,n=5,spread=.018,claw='skin')
+    s.both('leg',(.085,.9,0),(.1,.5,-.02),.082,.058,mat='shell',k=.07);s.both('shin',(.1,.5,-.02),(.1,.1,0),.056,.045,mat='shell',k=.04);s.both('shin',(.1,.045,.03),(.1,.035,-.14),.042,.034,mat='dark',k=.03)
+    s.path('neck',[(0,1.48,.02),(0,1.64,0)],[.06,.05],k=.04)
+    s.path('head',[(0,1.64,-.035),(0,1.74,-.01),(0,1.84,.01)],[.074,.1,.102],k=.09)
+    # a face done from memory: everything there, nothing quite where it goes
+    for k,y,q in((1,1.755,.021),(-1,1.738,.026)): s.add('head',(k*.042,y,-.118),(k*.04,y,-.088),.024,.022,mat='dark',op=1,k=.022);s.add('head',(k*.041,y,-.092),(k*.041,y,-.092),q*.72,mat='glow',op=2)
+    s.path('head',[(.006,1.74,-.1),(.012,1.695,-.128)],[.016,.018],k=.03)
+    s.path('head',[(-.052,1.655,-.092),(-.02,1.645,-.112),(.03,1.652,-.11),(.062,1.675,-.088)],[.007,.011,.012,.007],mat='gum',op=1,k=.012)
+    for i in range(9): q=(i-4)/4;s.add('head',(q*.045+.004,1.66+.01*q,-.1+.014*q*q),(q*.045+.004,1.643+.01*q,-.101+.014*q*q),.0052,.004,mat='tooth',op=2)
+    s.path('head',[(0,1.86,.03),(0,1.84,.07)],[.104,.092],mat='bark',k=.03)
+    for y in(1.05,1.2,1.35): s.add('chest',(-.004,y,-.125),(.004,y,-.127),.009,mat='bone',op=2)
+    for k in(1,-1): s.path('head',[(k*.098,1.76,.0),(k*.104,1.72,.0)],[.02,.014],k=.02) # the ears are on backwards
+    for i in range(6): a=.3+i*.42;s.add('neck',(.052*math.sin(a),1.605+.003*(i%2),-.052*math.cos(a)),(.056*math.sin(a),1.625,-.056*math.cos(a)),.005,.005,mat='dark',op=2) # where the head goes on
+    return s
+def the_widow_machine():
+    s=Body((.006,6,.007,20,.4)); s.bone('body',None,0,.9,0).bone('chest','body',0,1.35,.1).bone('neck','chest',0,1.7,.1).bone('head','neck',0,1.95,-.02).bone('gun','chest',0,1.45,-.55)
+    s.pair('arm','chest',.5,1.35,-.2);s.pair('fore',None,1.15,1.55,-.45,pl='arm');s.pair('hand',None,1.3,.6,-1.0,pl='fore');s.pair('leg','body',.75,.6,.6);s.pair('shin',None,1.3,.85,.95,pl='leg')
+    s.path('body',[(0,.74,1.05),(0,.78,.2),(0,.7,-.95)],[.34,.36,.24],mat='shell',k=.1,sx=2.1) # the hull
+    for i in range(4): s.add('body',(-.6+.4*i,.98-.02*(i%2),-.62),(-.45+.4*i,.98,-.6),.05,.05,mat='claw',op=2)
+    for k in(1,-1):
+        s.path('body',[(k*.82,.62,1.2),(k*.82,.68,0),(k*.82,.55,-1.2)],[.2,.2,.18],mat='claw',k=.06,sx=.7)
+        for i in range(7): z=1.05-.35*i;s.add('body',(k*.95,.3,z),(k*1.0,.3,z),.17,.17,mat='claw',k=.03);s.add('body',(k*1.06,.3,z),(k*1.08,.3,z),.06,.05,mat='bone',op=2)
+        for i in range(15): z=1.3-.19*i;s.add('body',(k*.72,.885,z),(k*1.06,.885,z),.045,.045,mat='dark',op=2);s.add('body',(k*.72,.08,z),(k*1.06,.08,z),.045,.045,mat='dark',op=2)
+    s.path('chest',[(0,1.2,.45),(0,1.24,-.2)],[.34,.3],mat='shell',k=.12,sx=1.75)
+    s.path('gun',[(0,1.3,-.5),(.03,1.33,-1.3),(.1,1.22,-2.0)],[.1,.07,.06],mat='claw',k=.04);s.add('gun',(.1,1.22,-2.0),(.11,1.2,-2.12),.085,.09,mat='claw',op=2);s.add('gun',(.11,1.2,-2.05),(.12,1.18,-2.2),.045,mat='dark',op=1,k=.01)
+    s.path('chest',[(.27*math.sin(q),1.5,.12+.25*math.cos(q)) for q in np.linspace(0,6.28,10)],[.055]*10,mat='claw',k=.02);s.add('chest',(.42,1.56,.42),(.5,1.86,.5),.19,.19,mat='claw',op=2,sz=.2) # the hatch they welded
+    # her
+    s.path('neck',[(0,1.4,.12),(0,1.62,.1),(0,1.8,.02)],[.2,.13,.075],k=.1);s.ribs('neck',0,1.5,1.72,3,.15,.12,r=.016,z=.08)
+    s.path('head',[(0,1.82,-.04),(0,1.98,-.04),(0,2.12,.02)],[.085,.125,.12],k=.09)
+    for k in(1,-1): s.add('head',(k*.05,2.0,-.175),(k*.048,1.99,-.12),.04,.034,mat='dark',op=1,k=.04);s.add('head',(k*.048,1.99,-.125),(k*.048,1.99,-.125),.017,mat='glow',op=2)
+    s.path('head',[(0,1.88,-.15),(0,1.72,-.12)],[.045,.04],mat='gum',op=1,k=.03)
+    for i in range(9): q=(i-4)/4;s.add('head',(q*.04,1.925-.01*q*q,-.14),(q*.038,1.895-.01*q*q,-.145),.0075,.004,mat='tooth',op=2)
+    g=np.random.default_rng(8)
+    for i in range(18): a=.8+(2*math.pi-1.6)*i/17;x,z=math.sin(a),-math.cos(a);s.path('head',[(.1*x,2.14,.02+.1*z),(.16*x,1.92,.03+.16*z),(.2*x,1.62-.2*g.random(),.05+.2*z)],[.024,.018,.004],mat='dark',k=.03)
+    # everyone else who was inside, coming out of the ports
+    s.both('arm',(.3,1.3,-.1),(.5,1.35,-.2),.12,.085,k=.08);s.both('arm',(.5,1.35,-.2),(1.15,1.55,-.45),.075,.055,k=.05);s.both('fore',(1.15,1.55,-.45),(1.3,.6,-1.0),.055,.036,k=.04);s.hand('hand',1.3,.6,-1.0,.5,r=.024,spread=.05)
+    s.both('leg',(.55,.75,.6),(.75,.62,.6),.1,.08,k=.06);s.both('leg',(.75,.62,.6),(1.3,.85,.95),.07,.05,k=.05);s.both('shin',(1.3,.85,.95),(1.42,.06,1.1),.05,.03,k=.04)
+    for i in range(4): s.both('shin',(1.42,.05,1.1),(1.42+.06*(i-1.5),.015,.95),.018,.006,k=.02)
+    for k,z in((1,-.95),(-1,-.9),(1,.9)): s.path('body',[(k*.35,.8,z),(k*.42,1.02,z-.22),(k*.36,.92,z-.42)],[.045,.034,.02],k=.03);[s.add('body',(k*.36,.92,z-.42),(k*.36+.03*(j-1),.86,z-.54),.012,.004,k=.01) for j in range(3)]
+    return s
+def the_quiet():
+    s=Body((.008,4,.014,8,.2)); humanoid(s,1.3,1.8,2.2,2.36,(.21,2.05,0),(.34,1.55,.04),(.3,1.02,-.08),.09,(.1,.68,0),(.1,.05,0))
+    s.path('chest',[(0,1.3,0),(0,1.62,.02),(0,2.02,.03)],[.12,.1,.15],mat='cloth',k=.12,sx=1.15,sz=.85)
+    for i in range(16): # felt, all the way down
+        a=2*math.pi*i/16;s.add('body',(.12*math.sin(a),1.5,.11*math.cos(a)),((.24+.035*(i%2))*math.sin(a),.015,(.22+.035*(i%2))*math.cos(a)),.06,.05,mat='cloth',k=.12)
+    s.add('body',(0,1.4,0),(0,.12,0),.14,.2,mat='cloth',k=.14)
+    s.both('arm',(.04,2.05,.02),(.21,2.05,0),.085,.066,mat='cloth',k=.08);s.both('arm',(.21,2.05,0),(.34,1.55,.04),.06,.046,mat='cloth',k=.05);s.both('fore',(.34,1.55,.04),(.3,1.02,-.08),.044,.03,mat='cloth',k=.04);s.hand('hand',.3,1.02,-.08,.36,r=.014,n=4,spread=.026,mat='bone')
+    s.path('neck',[(0,2.0,.03),(0,2.26,0)],[.075,.05],k=.05)
+    s.path('head',[(0,2.3,-.02),(0,2.5,0),(0,2.72,.01)],[.085,.125,.1],mat='bone',k=.1)
+    for k in(1,-1): # ears sewn flat, eyes shut the same way
+        for j in range(4): s.add('head',(k*.098,2.42+.035*j,-.04),(k*.112,2.435+.035*j,.03),.0055,.0055,mat='dark',op=2)
+        s.path('head',[(k*.03,2.52,-.118),(k*.075,2.525,-.098)],[.006,.006],mat='dark',op=1,k=.008)
+        for j in range(4): x=.034+.012*j;s.add('head',(k*x,2.535,-.12+.012*j),(k*x,2.505,-.121+.012*j),.0035,.0035,mat='dark',op=2)
+    s.path('head',[(-.045,2.375,-.092),(0,2.37,-.106),(.045,2.375,-.092)],[.007,.008,.007],mat='gum',op=1,k=.01)
+    for i in range(7): x=-.04+.0133*i;s.add('head',(x+.005,2.395,-.104),(x-.005,2.35,-.104),.004,.004,mat='dark',op=2)
+    s.path('head',[(0,2.76,.02),(0,2.66,.1),(0,2.3,.13)],[.1,.105,.12],mat='cloth',k=.05,sx=1.15);s.path('head',[(-.13,2.5,.05),(0,2.8,.0),(.13,2.5,.05)],[.03,.03,.03],mat='cloth',k=.06)
+    return s
 SPEC=dict(the_stitcher=(the_stitcher,1.06,dict(skin=(176,160,140),cloth=(84,70,58),bone=(188,184,176),blood=(98,20,20),gum=(80,14,18),glow=(255,255,255))),
  the_mourner=(the_mourner,1.05,dict(skin=(170,166,160),cloth=(30,28,32),bone=(128,124,122),gum=(66,12,16),glow=(255,255,255))),
+ the_usher=(the_usher,1.0,dict(skin=(196,186,172),cloth=(24,20,26),bone=(206,200,188),blood=(120,14,20),gum=(70,10,14),glow=(255,255,255))),
+ the_kennel=(the_kennel,1.18,dict(skin=(122,88,74),shell=(40,30,24),cloth=(110,24,20),gum=(120,20,26),glow=(255,255,255))),
+ the_understudy=(the_understudy,1.0,dict(skin=(206,164,138),cloth=(70,92,120),shell=(52,50,62),bark=(54,36,24),bone=(220,214,200),gum=(110,34,36),glow=(255,255,255))),
+ the_widow_machine=(the_widow_machine,1.15,dict(skin=(166,150,136),shell=(74,78,52),claw=(44,42,38),bone=(120,104,84),gum=(80,12,16),glow=(255,255,255))),
+ the_quiet=(the_quiet,1.0,dict(skin=(190,184,176),cloth=(66,64,70),bone=(210,206,198),gum=(60,20,24),glow=(255,255,255))),
  pale_witness=(pale_witness,1.05,dict(skin=(205,196,182),cloth=(142,134,118),blood=(96,14,16),gum=(74,10,14),glow=(255,60,40))),
  hollow_swarm=(hollow_swarm,1.0,dict(shell=(52,46,28),bone=(112,100,66),gum=(66,18,16),glow=(255,190,60),claw=(24,18,12))),
  the_remnant=(the_remnant,1.0,dict(skin=(58,54,58),cloth=(36,34,40),bone=(120,112,108),glow=(235,235,255),gum=(70,48,50))),
@@ -357,7 +467,7 @@ def paint(name,pal,X,M,G,AO,c,big,mid,fine,is_,gore):
     stain=np.clip(fbm(X+11,2.7,5)*2-(.4 if gore else .75),0,1)[:,None]*(1 if gore else .3)
     c=np.where(is_('cloth'),c*(1-stain*np.array([.35,.8,.82])),c)
     if name in('pale_witness','the_tenant','the_maw','the_choir','the_stitcher'): c=np.where(is_('bone','skin'),c*(1-.6*stain*np.array([.4,1,1])),c)
-    if gore and name not in('daystar','skybound','the_mourner'):
+    if gore and name not in('daystar','skybound','the_mourner','the_usher','the_understudy','the_quiet'):
         soft=is_('skin','cloth','bone','shell')
         # open wounds: raw edge, wet dark middle, and what runs out of them
         q=fbm(X*np.array([1,.62,1])+21,4.3,3);wound=np.clip((q-.36)*7,0,1)[:,None];edge=np.exp(-((q-.36)/.045)**2)[:,None];fib=(.75+.35*np.sin(X[:,1]*260+fine*5))[:,None]

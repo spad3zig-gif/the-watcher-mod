@@ -51,9 +51,15 @@ public class CityFeature extends Feature<DefaultFeatureConfig> {
 	}
 
 	public static boolean isCity(long seed, int x, int z) {
+		if (town(seed, x, z)) return true;
 		if (!DnConfig.get().structures.cities) return false;
 		City c = cityAt(seed, x, z);
 		return c != null && Math.hypot(x - c.x, z - c.z) < c.radius + 24;
+	}
+
+	/** Land the war has already built on. */
+	static boolean town(long seed, int x, int z) {
+		return DnConfig.get().structures.towns && com.doctornowhere.war.WarMap.of(seed).near(x, z, 44) != null;
 	}
 
 	@Override
@@ -64,7 +70,7 @@ public class CityFeature extends Feature<DefaultFeatureConfig> {
 		City c = cityAt(ctx.getWorld().getSeed(), x0 + 8, z0 + 8);
 		if (c == null) return false;
 		double d = Math.hypot(x0 + 8 - c.x, z0 + 8 - c.z);
-		if (d > c.radius) return false;
+		if (d > c.radius || town(ctx.getWorld().getSeed(), x0 + 8, z0 + 8)) return false;
 		return block(ctx.getWorld(), x0, z0, ctx.getRandom(), 1 - d / c.radius);
 	}
 

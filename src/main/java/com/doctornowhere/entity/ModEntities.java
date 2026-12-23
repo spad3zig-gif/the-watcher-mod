@@ -26,6 +26,17 @@ public final class ModEntities {
 	public static EntityType<ForsakenEntity> FORSAKEN;
 	public static EntityType<CollectorEntity> COLLECTOR;
 
+	public static EntityType<SoldierEntity> SOLDIER;
+	public static EntityType<CorpseEntity> CORPSE;
+	public static EntityType<GibEntity> GIB;
+	public static EntityType<ShellEntity> SHELL;
+	public static EntityType<VehicleEntity> VEHICLE;
+
+	private static <T extends net.minecraft.entity.Entity> EntityType<T> thing(String id, EntityType.Builder<T> builder) {
+		RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, DoctorNowhereMod.id(id));
+		return Registry.register(Registries.ENTITY_TYPE, key, builder.build(key));
+	}
+
 	private ModEntities() {}
 
 	private static <T extends MobEntity> EntityType<T> people(String id, EntityType.Builder<T> builder, int color) {
@@ -42,6 +53,13 @@ public final class ModEntities {
 	}
 
 	public static void register() {
+		// Soldiers and what is left of them are put back by the war, so they are never saved.
+		SOLDIER = thing("soldier", EntityType.Builder.<SoldierEntity>create(SoldierEntity::new, SpawnGroup.MISC).dimensions(0.6F, 1.88F).eyeHeight(1.66F).maxTrackingRange(8).trackingTickInterval(2).disableSaving());
+		CORPSE = thing("corpse", EntityType.Builder.<CorpseEntity>create(CorpseEntity::new, SpawnGroup.MISC).dimensions(1.2F, 0.4F).maxTrackingRange(5).trackingTickInterval(4).disableSaving());
+		GIB = thing("gib", EntityType.Builder.<GibEntity>create(GibEntity::new, SpawnGroup.MISC).dimensions(0.3F, 0.25F).maxTrackingRange(4).trackingTickInterval(4).disableSaving());
+		SHELL = thing("shell", EntityType.Builder.<ShellEntity>create(ShellEntity::new, SpawnGroup.MISC).dimensions(0.3F, 0.3F).maxTrackingRange(12).trackingTickInterval(1).disableSaving());
+		VEHICLE = thing("vehicle", EntityType.Builder.<VehicleEntity>create(VehicleEntity::new, SpawnGroup.MISC).dimensions(3F, 2.5F).maxTrackingRange(14).trackingTickInterval(2));
+		FabricDefaultAttributeRegistry.register(SOLDIER, MobEntity.createMobAttributes().add(EntityAttributes.MOVEMENT_SPEED, 0.27).add(EntityAttributes.MAX_HEALTH, 40).add(EntityAttributes.FOLLOW_RANGE, 40).add(EntityAttributes.STEP_HEIGHT, 1.0));
 		for (Creature c : Creature.values()) {
 			RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, DoctorNowhereMod.id(c.id));
 			EntityType.EntityFactory<WatcherEntity> factory = (type, world) -> new WatcherEntity(type, world, c);

@@ -46,6 +46,31 @@ public final class Voices {
 		return l == null ? 0 : l.ticks;
 	}
 
+	/** Every line of a kind, such as "radio.news" or, with an ending for the speaker's voice, "people_glass_eye.hi". */
+	private static final Map<String, java.util.List<String>> KINDS = new java.util.HashMap<>();
+	private static final Map<String, java.util.Deque<String>> WAITING = new java.util.HashMap<>();
+
+	public static java.util.List<String> all(String kind, String ending) {
+		return KINDS.computeIfAbsent(kind + "|" + ending, k -> {
+			java.util.List<String> l = new java.util.ArrayList<>();
+			for (int i = 1; LINES.containsKey(kind + i + ending); i++) l.add(kind + i + ending);
+			return l;
+		});
+	}
+
+	/** The next one of a kind. None comes round again until all the others have been heard. */
+	public static String next(String kind, String ending, net.minecraft.util.math.random.Random r) {
+		java.util.List<String> l = all(kind, ending);
+		if (l.isEmpty()) return null;
+		java.util.Deque<String> q = WAITING.computeIfAbsent(kind + "|" + ending, k -> new java.util.ArrayDeque<>());
+		if (q.isEmpty()) {
+			java.util.List<String> m = new java.util.ArrayList<>(l);
+			java.util.Collections.shuffle(m, new java.util.Random(r.nextLong()));
+			q.addAll(m);
+		}
+		return q.poll();
+	}
+
 	/** One player hears a line from a point in the world. */
 	public static void play(ServerPlayerEntity p, String key, Vec3d at, float volume) {
 		Line l = LINES.get(key);
@@ -58,6 +83,8 @@ public final class Voices {
 	private static MutableText subtitle(String key, String text) {
 		if (key.startsWith("forsaken.")) return Text.literal("\"" + text + "\"").formatted(Formatting.DARK_RED, Formatting.ITALIC);
 		if (key.startsWith("collector.")) return Text.literal("[" + text + "]").formatted(Formatting.RED);
+		if (key.startsWith("radio.") || key.startsWith("phone.") || key.startsWith("tape.")) return Text.literal("[" + text + "]").formatted(Formatting.GOLD);
+		if (key.startsWith("people_")) return Text.literal("\"" + text + "\"").formatted(Formatting.WHITE, Formatting.ITALIC);
 		if (key.startsWith("broadcast.")) return Text.literal(text.toUpperCase(Locale.ROOT)).formatted(Formatting.YELLOW);
 		return Text.literal("\"" + text + "\"").formatted(Formatting.GRAY, Formatting.ITALIC);
 	}

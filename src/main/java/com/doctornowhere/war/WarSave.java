@@ -1,0 +1,125 @@
+package com.doctornowhere.war;
+
+import com.doctornowhere.DoctorNowhereMod;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+
+/** The state of the war in one world, next to level.dat as doctor_nowhere_war.json. */
+public final class WarSave {
+	private static final Gson GSON = new GsonBuilder().create();
+
+	public static final class Town {
+		public int owner;
+		/** Who has been winning here, and how many times running. */
+		public int streakBy = -1, streak;
+		/** Soldiers left, out of 100, and food and ammunition. */
+		public double strength = 100, supply = 100;
+		public boolean overrun, sabotaged;
+		public long fell = -100;
+	}
+
+	public static final class Side {
+		public String name;
+		public int color;
+		public long returns = -1;
+		public int rebirths;
+		public int destroyedBy = -1;
+	}
+
+	public static final class Nest {
+		public int id, x, y = Integer.MIN_VALUE, z, stage = 1, drawn;
+		public double age;
+		/** Day before which nothing grows here again. */
+		public long quietUntil = -1;
+		public boolean alive = true;
+	}
+
+	public static final class Task {
+		public String kind, text;
+		public int site, target = -1, need = 1, done;
+		public int x, z;
+		public long day;
+	}
+
+	public static final class Person {
+		/** Faction id, or null. */
+		public String faction;
+		public long joined, deserterUntil;
+		public Map<String, Integer> standing = new HashMap<>();
+		public Map<String, Long> wanted = new HashMap<>();
+		public Set<Integer> seen = new TreeSet<>(), heard = new TreeSet<>();
+		public Set<String> scenes = new TreeSet<>();
+		public Set<Integer> notes = new TreeSet<>();
+		public int home = -1, warnings;
+		public Task task;
+		public long taskDay = -1;
+		public int pointAt = -1;
+		// body and mind
+		public double sanity = 100;
+		public double aloneSeconds;
+		public boolean bleeding, deepWound, brokenLeg, brokenArm, ribs, splintLeg, splintArm;
+		public int bullets, concussion, painkillers;
+		public List<String> marks = new ArrayList<>();
+		// the cult
+		public boolean captive;
+		public int captiveNights, doorMarks;
+		public long captiveSince;
+		public List<String> kept = new ArrayList<>();
+		public boolean opened;
+		public String look = "";
+		/** Distance from home of the thing with no label. */
+		public double markDistance = 4800, markAngle = -1;
+		/** Habits the monsters have noticed: hiding, sniping, height, doors, light, running. */
+		public double[] habits = new double[6];
+	}
+
+	public Map<Integer, Town> towns = new HashMap<>();
+	public Side[] sides = new Side[0];
+	public List<Nest> nests = new ArrayList<>();
+	public Map<String, Person> people = new HashMap<>();
+	public List<String> news = new ArrayList<>();
+	public Map<Integer, Integer> yesterday = new HashMap<>();
+	public long day = -1, truceDay = -1, winterDay = -1, moonDay = -1, marketDay = -1;
+	public int market = -1;
+	public boolean begun, waiting;
+
+	public Person person(UUID id) {
+		return people.computeIfAbsent(id.toString(), k -> new Person());
+	}
+
+	public static WarSave load(Path file) {
+		if (Files.exists(file)) try {
+			WarSave s = GSON.fromJson(Files.readString(file), WarSave.class);
+			if (s != null && s.towns != null && s.people != null) return s;
+		} catch (IOException | JsonParseException e) {
+			DoctorNowhereMod.LOGGER.error("Could not read {}; the war starts over and the old file is kept as .broken", file, e);
+			try {
+				Files.move(file, file.resolveSibling(file.getFileName() + ".broken"), StandardCopyOption.REPLACE_EXISTING);
+			} catch (IOException ignored) { }
+		}
+		return new WarSave();
+	}
+
+	public void write(Path file) {
+		try {
+			Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+			Files.writeString(tmp, GSON.toJson(this));
+			Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+		} catch (IOException e) {
+			DoctorNowhereMod.LOGGER.error("Could not save the war to {}", file, e);
+		}
+	}
+}

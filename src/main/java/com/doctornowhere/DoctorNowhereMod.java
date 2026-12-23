@@ -33,14 +33,50 @@ public final class DoctorNowhereMod implements ModInitializer {
 		com.doctornowhere.world.gen.ModFeatures.register();
 		com.doctornowhere.event.Finishers.register();
 		com.doctornowhere.world.Factions.register();
+		com.doctornowhere.survival.Survival.register(); // before the dream: whoever is carried off has not died
 		com.doctornowhere.dream.DreamWorld.register();
+		net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.CHUNK_GENERATOR, id("cult"), com.doctornowhere.dream.CultChunkGenerator.CODEC);
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> DnCommand.register(dispatcher));
 		ServerLifecycleEvents.SERVER_STARTED.register(HorrorDirector::start);
+		ServerLifecycleEvents.SERVER_STARTED.register(com.doctornowhere.war.War::start);
+		ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> {
+			if (com.doctornowhere.war.War.get() != null) com.doctornowhere.war.War.get().write();
+		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			com.doctornowhere.war.War.stop();
+			com.doctornowhere.war.Roads.clear();
+			com.doctornowhere.war.Nests.clear();
+			com.doctornowhere.survival.Survival.clear();
+			com.doctornowhere.survival.Life.clear();
+			com.doctornowhere.survival.Cult.clear();
+			com.doctornowhere.survival.Opening.clear();
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			com.doctornowhere.util.Guard.run("the war", () -> com.doctornowhere.war.War.tick(server));
+			com.doctornowhere.util.Guard.run("the roads", () -> com.doctornowhere.war.Roads.tick(server));
+			com.doctornowhere.util.Guard.run("survival", () -> com.doctornowhere.survival.Survival.tick(server));
+		});
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> com.doctornowhere.util.Guard.run("the opening", () -> com.doctornowhere.survival.Opening.joined(handler.player))));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			com.doctornowhere.survival.Opening.left(handler.player);
+			com.doctornowhere.survival.Survival.forget(handler.player);
+		});
+		net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> {
+			if (entity instanceof net.minecraft.server.network.ServerPlayerEntity p) com.doctornowhere.war.Roads.later(5, () -> com.doctornowhere.survival.Life.woke(p));
+		});
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (entity instanceof net.minecraft.server.network.ServerPlayerEntity p && source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FALL)) com.doctornowhere.survival.Injuries.fell(p, taken);
+		});
 		ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> HorrorDirector.get().save());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> HorrorDirector.get().shutdown());
 		ServerTickEvents.END_SERVER_TICK.register(server -> com.doctornowhere.util.Guard.run("horror director", () -> HorrorDirector.get().tick(server)));
 		net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents.START_SLEEPING.register((entity, pos) -> {
-			if (entity instanceof net.minecraft.server.network.ServerPlayerEntity p) HorrorDirector.get().onSleep(p);
+			if (entity instanceof net.minecraft.server.network.ServerPlayerEntity p) {
+				HorrorDirector.get().onSleep(p);
+				com.doctornowhere.war.Roads.later(60, () -> {
+					if (p.isSleeping()) com.doctornowhere.survival.Life.slept(p);
+				});
+			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> HorrorDirector.get().onDisconnect(handler.player));
 		ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> HorrorDirector.get().heard(sender, message.getSignedContent()));

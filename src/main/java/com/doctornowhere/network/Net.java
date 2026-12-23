@@ -37,7 +37,19 @@ public final class Net {
 		}
 	}
 
+	/** Anything with a shape: a map, a conversation, a scene. The text is JSON. */
+	public record DataPayload(String kind, String json) implements CustomPayload {
+		public static final CustomPayload.Id<DataPayload> ID = new CustomPayload.Id<>(DoctorNowhereMod.id("data"));
+		public static final PacketCodec<RegistryByteBuf, DataPayload> CODEC = PacketCodec.tuple(PacketCodecs.STRING, DataPayload::kind, PacketCodecs.string(262144), DataPayload::json, DataPayload::new);
+
+		@Override
+		public CustomPayload.Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
 	public static void registerPayloads() {
+		PayloadTypeRegistry.playS2C().register(DataPayload.ID, DataPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(SoundPayload.ID, SoundPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(EffectPayload.ID, EffectPayload.CODEC);
 	}
@@ -45,6 +57,10 @@ public final class Net {
 	/** @param sound a key from the mod's sounds.json, or a full id such as minecraft:block.chest.open */
 	public static void sound(ServerPlayerEntity p, String sound, Vec3d at, float volume, float pitch) {
 		if (ServerPlayNetworking.canSend(p, SoundPayload.ID)) ServerPlayNetworking.send(p, new SoundPayload(sound, at.x, at.y, at.z, volume, pitch));
+	}
+
+	public static void data(ServerPlayerEntity p, String kind, String json) {
+		if (ServerPlayNetworking.canSend(p, DataPayload.ID)) ServerPlayNetworking.send(p, new DataPayload(kind, json));
 	}
 
 	/** effect: static, vignette, burn, blood, dark, silence, clear, scare_&lt;face&gt;, desk_&lt;trick&gt; */

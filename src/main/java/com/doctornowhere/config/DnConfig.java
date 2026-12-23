@@ -32,6 +32,9 @@ public final class DnConfig {
 	public Factions factions = new Factions();
 	public Structures structures = new Structures();
 	public Performance performance = new Performance();
+	public War war = new War();
+	public Survival survival = new Survival();
+	public Graphics graphics = new Graphics();
 
 	public static final class Progression {
 		/** 0.25 extremely slow, 0.5 slow, 1 default, 1.5 faster, 2 aggressive, 3 very aggressive, 5 extremely fast. */
@@ -87,6 +90,60 @@ public final class DnConfig {
 		public boolean abandonedVillages = true;
 		public boolean cities = true;
 		public boolean collectorOutposts = true;
+		/** Faction towns, the roads between them and the tunnels underneath. */
+		public boolean towns = true;
+	}
+
+	/** The fifteen factions. The host decides; towns only appear in land nobody has explored. */
+	public static final class War {
+		public boolean enabled = true;
+		/** Towns are attacked while somebody is in them. */
+		public boolean battles = true;
+		public double battleFrequency = 1.0;
+		/** Soldiers on each side: 8 for a laptop, 20 for an ordinary PC, 30 for a strong one. */
+		public int armySize = 20;
+		/** story, normal or nightmare. */
+		public String difficulty = "normal";
+		/** Shells, tanks and fire destroy blocks, your base included. */
+		public boolean blockDamage = true;
+		public boolean fireSpreads = true;
+		/** How much players hurt each other. */
+		public double playerDamage = 0.5;
+		public boolean monstersOutsideTowns = true;
+		public boolean nests = true;
+	}
+
+	/** What happens to a body and a mind out there. */
+	public static final class Survival {
+		public boolean injuries = true;
+		public boolean sanity = true;
+		/** The Forsaken take people instead of killing them. */
+		public boolean cultCaptures = true;
+		public boolean takenFromBed = true;
+		public boolean townTasks = true;
+		public boolean opening = true;
+		public boolean cutscenes = true;
+		public boolean dawnMap = true;
+	}
+
+	/** Applied on each player's own client. low, medium, high or ultra. */
+	public static final class Graphics {
+		public String preset = "medium";
+		public boolean chosen = false;
+		/** Full detail on people and monsters up to this far, in blocks. */
+		public int detailDistance = 32;
+		public boolean muzzleLight = true;
+		public boolean screenShake = true;
+		public boolean weather = true;
+		public double particles = 1.0;
+
+		public void apply(String p) {
+			preset = p;
+			chosen = true;
+			detailDistance = p.equals("low") ? 16 : p.equals("medium") ? 32 : p.equals("high") ? 64 : 160;
+			muzzleLight = !p.equals("low");
+			particles = p.equals("low") ? 0.25 : p.equals("medium") ? 0.7 : p.equals("high") ? 1.0 : 1.6;
+		}
 	}
 
 	public static final class Performance {
@@ -232,6 +289,15 @@ public final class DnConfig {
 		if (factions == null) factions = new Factions();
 		if (structures == null) structures = new Structures();
 		if (performance == null) performance = new Performance();
+		if (war == null) war = new War();
+		war.armySize = (int) clamp(war.armySize, 4, 60);
+		war.battleFrequency = clamp(war.battleFrequency, 0.1, 10);
+		war.playerDamage = clamp(war.playerDamage, 0, 1);
+		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
+		if (survival == null) survival = new Survival();
+		if (graphics == null) graphics = new Graphics();
+		graphics.detailDistance = (int) clamp(graphics.detailDistance, 8, 256);
+		graphics.particles = clamp(graphics.particles, 0, 3);
 		factions.minutesBetweenRaids = (int) clamp(factions.minutesBetweenRaids, 1, 600);
 		factions.maxRaiders = (int) clamp(factions.maxRaiders, 1, 24);
 		if (multiplayer == null) multiplayer = new Multiplayer();

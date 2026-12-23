@@ -15,7 +15,17 @@ public enum Creature {
 	/** Four arms, needles for fingers. Throws a thread and reels you in. */
 	THE_STITCHER("the_stitcher", "Stitcher", 0.9F, 3.1F, 0.27, "stitcher"),
 	/** Weeps with its face covered. Leave it alone. */
-	THE_MOURNER("the_mourner", "Mourner", 0.8F, 2.3F, 0.36, "mourner");
+	THE_MOURNER("the_mourner", "Mourner", 0.8F, 2.3F, 0.36, "mourner"),
+	/** Holds doors open. Where they go is up to him. */
+	THE_USHER("the_usher", "Usher", 0.7F, 3.0F, 0.28, "usher"),
+	/** Several dogs that have become one. Follows blood. */
+	THE_KENNEL("the_kennel", "Kennel", 1.7F, 1.7F, 0.44, "kennel"),
+	/** Copies you from a distance, a little better every time. */
+	THE_UNDERSTUDY("the_understudy", "Understudy", 0.6F, 1.95F, 0.33, "tenant"),
+	/** A burned-out tank with its crew still in it. */
+	THE_WIDOW_MACHINE("the_widow_machine", "Widow Machine", 3.0F, 2.6F, 0.21, "widow"),
+	/** Makes no sound, and takes yours. */
+	THE_QUIET("the_quiet", "Quiet", 0.7F, 2.9F, 0.34, "beat");
 
 	public final String id;
 	public final String displayName;
@@ -46,6 +56,11 @@ public enum Creature {
 			case THE_TENANT -> 2.2F;
 			case THE_STITCHER -> 2.9F;
 			case THE_MOURNER -> 2.05F;
+			case THE_USHER -> 2.7F;
+			case THE_KENNEL -> 1.3F;
+			case THE_UNDERSTUDY -> 1.72F;
+			case THE_WIDOW_MACHINE -> 2.2F;
+			case THE_QUIET -> 2.5F;
 		};
 	}
 
@@ -59,6 +74,11 @@ public enum Creature {
 			case THE_MAW -> 180;
 			case THE_CHOIR -> 270;
 			case SKYBOUND -> 360;
+			case THE_USHER -> 160;
+			case THE_KENNEL -> 190;
+			case THE_UNDERSTUDY -> 120;
+			case THE_WIDOW_MACHINE -> 480;
+			case THE_QUIET -> 140;
 		};
 	}
 

@@ -19,6 +19,8 @@ public final class ModFeatures {
 
 	public static final Feature<DefaultFeatureConfig> OUTPOST = new OutpostFeature();
 
+	public static final Feature<DefaultFeatureConfig> WAR = new WarFeature();
+
 	private ModFeatures() {}
 
 	public static void register() {
@@ -26,6 +28,9 @@ public final class ModFeatures {
 		add("abandoned_village", RUIN);
 		add("abandoned_city", CITY);
 		add("collector_outpost", OUTPOST);
+		// last of all, so that no tree grows through a roof
+		Registry.register(Registries.FEATURE, DoctorNowhereMod.id("war_land"), WAR);
+		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.TOP_LAYER_MODIFICATION, RegistryKey.of(RegistryKeys.PLACED_FEATURE, DoctorNowhereMod.id("war_land")));
 	}
 
 	private static void add(String id, Feature<DefaultFeatureConfig> f) {

@@ -1,0 +1,577 @@
+package com.doctornowhere.entity;
+
+import com.doctornowhere.config.DnConfig;
+import com.doctornowhere.item.GunItem;
+import com.doctornowhere.item.ModItems;
+import com.doctornowhere.network.Net;
+import com.doctornowhere.util.Mc;
+import com.doctornowhere.war.Ballistics;
+import com.doctornowhere.war.Blast;
+import com.doctornowhere.war.Faction;
+import com.doctornowhere.war.War;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityPose;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MovementType;
+import net.minecraft.entity.PositionInterpolator;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.World;
+
+/** Tanks, helicopters, planes, trucks, warships, and guns bolted to the ground. Only a truck and a fixed gun take a player. */
+public class VehicleEntity extends Entity {
+	public enum Kind {
+		TANK(600, 3.2F, 2.5F, 0.12), HELICOPTER(300, 3.4F, 2.8F, 0.55), PLANE(200, 3.6F, 1.6F, 1.7), GUN_TRUCK(150, 2.4F, 2.4F, 0.24), WARSHIP(800, 6F, 4F, 0.06),
+		TRUCK(120, 2.4F, 2.2F, 0.42), GUN_NEST(80, 1.2F, 1.4F, 0), MORTAR(80, 1.2F, 1.1F, 0), ANTI_AIR(140, 1.6F, 1.8F, 0), TRAIN(9999, 2.8F, 2.8F, 0.6), PARKED(200, 3.2F, 2.4F, 0);
+
+		public final float health, width, height;
+		public final double speed;
+
+		Kind(float health, float width, float height, double speed) {
+			this.health = health;
+			this.width = width;
+			this.height = height;
+			this.speed = speed;
+		}
+	}
+
+	private static final TrackedData<Integer> KIND = DataTracker.registerData(VehicleEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Integer> FACTION = DataTracker.registerData(VehicleEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Float> TURRET = DataTracker.registerData(VehicleEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<Float> BARREL = DataTracker.registerData(VehicleEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<Float> HEALTH = DataTracker.registerData(VehicleEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<Boolean> FALLING = DataTracker.registerData(VehicleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
+	private final PositionInterpolator interpolator = new PositionInterpolator(this, 4);
+	public Vec3d orders;
+	public int site = -1;
+	public boolean attacker;
+	private int reload, burst, bombs = 6, fuel = 1200, stuck;
+	private double circle, steer;
+	private LivingEntity target;
+	private Vec3d pivot;
+	/** For drawing: rotor and wheel angles. */
+	public float spin, lastSpin;
+
+	public VehicleEntity(EntityType<?> type, World world) {
+		super(type, world);
+	}
+
+	@Override
+	protected void initDataTracker(DataTracker.Builder b) {
+		b.add(KIND, 0);
+		b.add(FACTION, 0);
+		b.add(TURRET, 0F);
+		b.add(BARREL, 0F);
+		b.add(HEALTH, 100F);
+		b.add(FALLING, false);
+	}
+
+	public Kind kind() {
+		return Kind.values()[Math.floorMod(dataTracker.get(KIND), Kind.values().length)];
+	}
+
+	public Faction faction() {
+		return Faction.ALL[Math.floorMod(dataTracker.get(FACTION), Faction.ALL.length)];
+	}
+
+	public float turret() {
+		return dataTracker.get(TURRET);
+	}
+
+	public float barrel() {
+		return dataTracker.get(BARREL);
+	}
+
+	public float health() {
+		return dataTracker.get(HEALTH);
+	}
+
+	public boolean falling() {
+		return dataTracker.get(FALLING);
+	}
+
+	@Override
+	public void onTrackedDataSet(TrackedData<?> data) {
+		super.onTrackedDataSet(data);
+		if (KIND.equals(data)) calculateDimensions();
+	}
+
+	@Override
+	public EntityDimensions getDimensions(EntityPose pose) {
+		Kind k = kind();
+		return EntityDimensions.fixed(k.width, k.height);
+	}
+
+	@Override
+	public PositionInterpolator getInterpolator() {
+		return interpolator;
+	}
+
+	public static VehicleEntity spawn(ServerWorld w, Vec3d at, Kind k, Faction f, float yaw) {
+		VehicleEntity v = ModEntities.VEHICLE.create(w, net.minecraft.entity.SpawnReason.EVENT);
+		if (v == null) return null;
+		v.dataTracker.set(KIND, k.ordinal());
+		v.dataTracker.set(FACTION, f.ordinal());
+		v.dataTracker.set(HEALTH, k.health);
+		v.dataTracker.set(TURRET, yaw);
+		v.calculateDimensions();
+		v.refreshPositionAndAngles(at.x, at.y, at.z, yaw, 0);
+		w.spawnEntity(v);
+		return v;
+	}
+
+	// ---------------------------------------------------------------- riding
+
+	private boolean seats() {
+		Kind k = kind();
+		return k == Kind.TRUCK || k == Kind.GUN_NEST || k == Kind.MORTAR || k == Kind.ANTI_AIR || k == Kind.TRAIN;
+	}
+
+	@Override
+	protected boolean canAddPassenger(Entity passenger) {
+		return getPassengerList().size() < (kind() == Kind.TRUCK ? 4 : kind() == Kind.TRAIN ? 6 : 1);
+	}
+
+	@Override
+	protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scale) {
+		int i = Math.max(0, getPassengerList().indexOf(passenger));
+		Vec3d seat = switch (kind()) {
+			case TRUCK -> new Vec3d(i % 2 == 0 ? 0.45 : -0.45, i < 2 ? 0.55 : 0.75, i < 2 ? 0.55 : -1.1);
+			case TRAIN -> new Vec3d(i % 2 == 0 ? 0.6 : -0.6, 0.4, -2 + i);
+			case GUN_NEST, ANTI_AIR -> new Vec3d(0, 0.1, -0.9);
+			default -> new Vec3d(0, 0.1, -0.8);
+		};
+		return seat.rotateY((float) Math.toRadians(-getYaw()));
+	}
+
+	@Override
+	public ActionResult interact(PlayerEntity player, Hand hand) {
+		if (!(player instanceof ServerPlayerEntity p)) return ActionResult.SUCCESS;
+		ItemStack s = p.getStackInHand(hand);
+		if (kind() == Kind.PARKED || kind() == Kind.TANK) {
+			if (s.isOf(ModItems.CHARGE)) return War.plant(this, p, s) ? ActionResult.SUCCESS : ActionResult.PASS;
+			return ActionResult.PASS;
+		}
+		if (kind() == Kind.TRUCK && s.isOf(ModItems.FUEL)) {
+			fuel += 2400;
+			s.decrement(1);
+			p.sendMessage(Text.literal("Fuel: " + fuel / 24 + "%"), true);
+			return ActionResult.SUCCESS;
+		}
+		if (kind() == Kind.TRUCK && p.isSneaking() && getPassengerList().isEmpty()) {
+			ItemStack key = new ItemStack(ModItems.TRUCK_KEY);
+			com.doctornowhere.item.Attach.put(key, "fuel", fuel);
+			if (!p.giveItemStack(key)) p.dropItem(key, false);
+			discard();
+			return ActionResult.SUCCESS;
+		}
+		if (seats() && canAddPassenger(p) && !p.isSneaking()) {
+			p.startRiding(this);
+			p.sendMessage(Text.literal(switch (kind()) {
+				case TRUCK -> "Drive with your movement keys. Fuel: " + fuel / 24 + "%";
+				case TRAIN -> "The doors close behind you.";
+				default -> "Hold jump to fire. Crouch to let go.";
+			}), true);
+			return ActionResult.SUCCESS;
+		}
+		return ActionResult.PASS;
+	}
+
+	public void fuel(int f) {
+		fuel = f;
+	}
+
+	// ---------------------------------------------------------------- ticking
+
+	@Override
+	public void tick() {
+		super.tick();
+		lastSpin = spin;
+		if (getEntityWorld().isClient()) {
+			interpolator.tick();
+			double moved = Math.hypot(getX() - lastX, getZ() - lastZ);
+			spin += kind() == Kind.HELICOPTER || kind() == Kind.PLANE ? 47 : (float) (moved * 60);
+			return;
+		}
+		ServerWorld w = (ServerWorld) getEntityWorld();
+		if (falling()) {
+			crash(w);
+			return;
+		}
+		if (health() < kind().health * 0.4F && age % 4 == 0) w.spawnParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + kind().height, getZ(), 2, 0.4, 0.2, 0.4, 0.02);
+		engine(w);
+		if (kind() != Kind.TRUCK && kind() != Kind.TRAIN && age % 20 == 0) look(w);
+		if (reload > 0) reload--;
+		switch (kind()) {
+			case TANK, GUN_TRUCK -> ground(w);
+			case HELICOPTER -> helicopter(w);
+			case PLANE -> plane(w);
+			case WARSHIP -> ship(w);
+			case TRUCK -> truck();
+			case GUN_NEST, MORTAR, ANTI_AIR -> manned(w);
+			case TRAIN -> War.trainTick(this);
+			case PARKED -> settle();
+		}
+		if (kind() != Kind.TRUCK && kind() != Kind.GUN_NEST && kind() != Kind.MORTAR && kind() != Kind.ANTI_AIR && kind() != Kind.PARKED && kind() != Kind.TRAIN && age > 20 * 60 * 12) discard();
+	}
+
+	private void engine(ServerWorld w) {
+		String s = switch (kind()) {
+			case TANK, WARSHIP -> "engine_tank";
+			case HELICOPTER -> "engine_heli";
+			case PLANE -> "engine_plane";
+			case GUN_TRUCK -> "engine_truck";
+			case TRUCK -> hasPassengers() ? "engine_truck" : null;
+			case TRAIN -> "engine_train";
+			default -> null;
+		};
+		int every = kind() == Kind.PLANE ? 40 : 30;
+		if (s == null || age % every != 1) return;
+		float v = kind() == Kind.HELICOPTER || kind() == Kind.PLANE || kind() == Kind.TRAIN ? 6F : 3F;
+		for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(this) < 130 * 130) Net.sound(p, s, Mc.pos(this).add(0, 1, 0), v, 1F);
+	}
+
+	/** Who to shoot at. */
+	private void look(ServerWorld w) {
+		if (target != null && (!target.isAlive() || !enemy(target))) target = null;
+		double reach = kind() == Kind.WARSHIP ? 120 : 60;
+		LivingEntity best = null;
+		double least = reach * reach;
+		for (LivingEntity e : War.combatants(w)) {
+			if (!enemy(e)) continue;
+			double d = squaredDistanceTo(e);
+			if (d < least && (kind() == Kind.HELICOPTER || kind() == Kind.WARSHIP || clear(w, e))) {
+				least = d;
+				best = e;
+			}
+		}
+		if (best != null) target = best;
+	}
+
+	private boolean clear(ServerWorld w, LivingEntity e) {
+		return w.raycast(new net.minecraft.world.RaycastContext(gunAt(), e.getEyePos(), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, this)).getType() == net.minecraft.util.hit.HitResult.Type.MISS;
+	}
+
+	private boolean enemy(LivingEntity e) {
+		if (e instanceof SoldierEntity s) return s.stance() != SoldierEntity.SURRENDER && s.role().fights && War.sidesEnemies(faction(), attacker, site, s);
+		if (e instanceof ServerPlayerEntity p) return War.angryVehicle(this, p);
+		return e instanceof WatcherEntity x && x.isHunting() && faction() != Faction.FORSAKEN;
+	}
+
+	private Vec3d gunAt() {
+		return Mc.pos(this).add(0, kind().height * 0.85, 0);
+	}
+
+	/** Swings the gun round. @return whether it is on target */
+	private boolean aim(LivingEntity t, float speed) {
+		Vec3d d = t.getEyePos().add(0, -0.4, 0).subtract(gunAt());
+		float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+		float off = MathHelper.wrapDegrees(yaw - turret());
+		dataTracker.set(TURRET, turret() + MathHelper.clamp(off, -speed, speed));
+		dataTracker.set(BARREL, barrel() + MathHelper.clamp(pitch - barrel(), -speed, speed));
+		return Math.abs(off) < 4;
+	}
+
+	private void machineGun(ServerWorld w, LivingEntity t, double spread) {
+		SoldierEntity ghost = War.gunner(w, faction(), this);
+		if (ghost == null) return;
+		Vec3d g = gunAt();
+		Ballistics.shoot(w, ghost, g, t.getEyePos().add(0, -0.4, 0).subtract(g).normalize(), GunItem.Kind.MACHINE_GUN, spread, 0.8F, false);
+	}
+
+	private void ground(ServerWorld w) {
+		if (target != null) {
+			boolean on = aim(target, kind() == Kind.TANK ? 3 : 7);
+			double d = distanceTo(target);
+			if (on && kind() == Kind.TANK && reload <= 0 && d > 7) {
+				reload = 110 + random.nextInt(50);
+				Vec3d dir = getRotationVector(barrel(), turret()), from = gunAt().add(dir.multiply(3.4));
+				double off = target instanceof ServerPlayerEntity ? 0.035 : 0.02;
+				ShellEntity.launch(w, this, from, dir.add(random.nextGaussian() * off, 0.02 + random.nextGaussian() * off, random.nextGaussian() * off).normalize().multiply(2.6), ShellEntity.Kind.TANK);
+				w.spawnParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y, from.z, 14, 0.2, 0.2, 0.2, 0.05);
+				for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(this) < 200 * 200) Net.sound(p, "cannon", from, 10F, 1F);
+			} else if (on && age % 4 == 0 && d < 42 && (burst = (burst + 1) % 26) < 8) machineGun(w, target, 0.045);
+		}
+		Vec3d to = orders;
+		if (target != null && distanceTo(target) < 22) to = null; // close enough: stop and shoot
+		drive(w, to, kind().speed);
+	}
+
+	private void drive(ServerWorld w, Vec3d to, double speed) {
+		double fwd = 0;
+		if (to != null && Math.hypot(to.x - getX(), to.z - getZ()) > 5) {
+			float want = (float) Math.toDegrees(Math.atan2(-(to.x - getX()), to.z - getZ())) + (stuck > 0 ? 70 : 0);
+			float off = MathHelper.wrapDegrees(want - getYaw());
+			setYaw(getYaw() + MathHelper.clamp(off, -3.5F, 3.5F));
+			fwd = Math.abs(off) < 50 ? speed : speed * 0.25;
+		} else if (to != null) orders = null;
+		if (stuck > 0) stuck--;
+		push(w, fwd);
+	}
+
+	private void settle() {
+		setVelocity(0, isOnGround() ? -0.05 : getVelocity().y - 0.06, 0);
+		move(MovementType.SELF, getVelocity());
+	}
+
+	private void push(ServerWorld w, double fwd) {
+		double r = Math.toRadians(getYaw());
+		Vec3d v = new Vec3d(-Math.sin(r) * fwd, isOnGround() ? -0.05 : Math.max(-1.5, getVelocity().y - 0.08), Math.cos(r) * fwd);
+		setVelocity(v);
+		move(MovementType.SELF, v);
+		if (Math.abs(fwd) < 0.01) return;
+		if (horizontalCollision) {
+			boolean broke = false;
+			if (DnConfig.get().war.blockDamage && kind() == Kind.TANK) { // through fences, trees and thin walls
+				Vec3d f = Mc.pos(this).add(-Math.sin(r) * 2.2, 0, Math.cos(r) * 2.2);
+				for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(f.add(-1.4, 0.1, -1.4)), BlockPos.ofFloored(f.add(1.4, 2.4, 1.4)))) {
+					BlockState s = w.getBlockState(p);
+					float h = s.getHardness(w, p);
+					if (!s.isAir() && h >= 0 && h < 4) {
+						w.breakBlock(p, false, this);
+						broke = true;
+					}
+				}
+			}
+			if (!broke) stuck = 30;
+		}
+		if (kind() == Kind.TANK || kind() == Kind.GUN_TRUCK || kind() == Kind.TRUCK && Math.abs(fwd) > 0.2) for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(0.2, 0, 0.2), e -> e.isAlive() && !isConnectedThroughVehicle(e))) {
+			if (e instanceof SoldierEntity s && (kind() == Kind.TRUCK ? s.role() == SoldierEntity.Role.HITCHHIKER : !War.sidesEnemies(faction(), attacker, site, s))) continue;
+			e.damage(w, Ballistics.source(w, Ballistics.MAULED, getFirstPassenger() instanceof LivingEntity l ? l : this), kind() == Kind.TANK ? 18 : (float) (Math.abs(fwd) * 26));
+		}
+	}
+
+	private void helicopter(ServerWorld w) {
+		if (pivot == null) pivot = orders == null ? Mc.pos(this) : orders;
+		if (target != null) pivot = pivot.lerp(Mc.pos(target), 0.02);
+		circle += 0.022;
+		double r = 20;
+		int top = w.getTopY(Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(getX()), (int) Math.floor(getZ()));
+		Vec3d want = new Vec3d(pivot.x + Math.cos(circle) * r, Math.max(top + 13, pivot.y + 15), pivot.z + Math.sin(circle) * r), d = want.subtract(Mc.pos(this));
+		double len = d.length();
+		Vec3d v = d.multiply(Math.min(1, kind().speed / Math.max(0.01, len)));
+		setVelocity(getVelocity().lerp(v, 0.12));
+		move(MovementType.SELF, getVelocity());
+		if (getVelocity().horizontalLengthSquared() > 0.002) setYaw(MathHelper.lerpAngleDegrees(0.15F, getYaw(), (float) Math.toDegrees(Math.atan2(-getVelocity().x, getVelocity().z))));
+		if (target != null) {
+			aim(target, 9);
+			if (age % 3 == 0 && (burst = (burst + 1) % 40) < 14 && clear(w, target)) machineGun(w, target, 0.05);
+		}
+		if (attacker && len < 14 && bombs == 6) { // men on ropes
+			bombs = 0;
+			for (int i = 0; i < 4; i++) {
+				Vec3d g = new Vec3d(getX() + random.nextInt(7) - 3, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) getX(), (int) getZ()), getZ() + random.nextInt(7) - 3);
+				var spot = Mc.standNear(w, g, 2F);
+				if (spot.isPresent()) War.reinforce(w, spot.get(), this);
+			}
+		}
+		if (age > 20 * 160) {
+			pivot = pivot.add(6, 0.6, 3);
+			if (age > 20 * 200) discard();
+		}
+	}
+
+	private void plane(ServerWorld w) {
+		double r = Math.toRadians(getYaw());
+		Vec3d v = new Vec3d(-Math.sin(r) * kind().speed, 0, Math.cos(r) * kind().speed);
+		setPosition(getX() + v.x, getY(), getZ() + v.z);
+		setVelocity(v);
+		if (orders != null && bombs > 0 && Math.hypot(orders.x - getX(), orders.z - getZ()) < 34 && age % 5 == 0) {
+			bombs--;
+			ShellEntity.launch(w, this, Mc.pos(this).add(random.nextInt(5) - 2, -1.5, random.nextInt(5) - 2), v.multiply(0.5), ShellEntity.Kind.BOMB);
+		}
+		if (age > 20 * 14 || !w.isChunkLoaded(getBlockX() >> 4, getBlockZ() >> 4)) discard();
+	}
+
+	private void ship(ServerWorld w) {
+		setVelocity(Vec3d.ZERO);
+		if (target != null && reload <= 0) {
+			aim(target, 4);
+			reload = 90 + random.nextInt(60);
+			Vec3d g = gunAt(), at = Mc.pos(target).add(random.nextGaussian() * 6, 0, random.nextGaussian() * 6);
+			ShellEntity.lob(w, this, g, at, ShellEntity.Kind.MORTAR, (int) Math.max(30, distanceTo(target) * 0.8));
+			for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(this) < 260 * 260) Net.sound(p, "cannon", g, 14F, 0.8F);
+		}
+	}
+
+	private void truck() {
+		double fwd = 0;
+		if (getFirstPassenger() instanceof ServerPlayerEntity p && fuel > 0) {
+			var in = p.getPlayerInput();
+			steer = MathHelper.lerp(0.12, steer, in.forward() ? kind().speed * (in.sprint() ? 1.35 : 1) : in.backward() ? -kind().speed * 0.4 : 0);
+			if (Math.abs(steer) > 0.02) setYaw(getYaw() + (in.left() ? -3.2F : in.right() ? 3.2F : 0) * (steer > 0 ? 1 : -1));
+			if (Math.abs(steer) > 0.05 && --fuel == 0) p.sendMessage(Text.literal("Out of fuel."), true);
+			if (fuel % 400 == 0 && fuel > 0 && Math.abs(steer) > 0.05) p.sendMessage(Text.literal("Fuel: " + fuel / 24 + "%"), true);
+			fwd = steer;
+		} else steer *= 0.9;
+		push((ServerWorld) getEntityWorld(), Math.abs(fwd) < 0.01 ? steer : fwd);
+	}
+
+	private void manned(ServerWorld w) {
+		setVelocity(Vec3d.ZERO);
+		if (!(getFirstPassenger() instanceof ServerPlayerEntity p)) {
+			if (getFirstPassenger() instanceof SoldierEntity && target != null) {
+				boolean on = aim(target, 8);
+				if (on && kind() == Kind.GUN_NEST && age % 3 == 0 && (burst = (burst + 1) % 40) < 16) machineGun(w, target, 0.035);
+				if (kind() == Kind.MORTAR && reload <= 0 && distanceTo(target) > 14) {
+					reload = 100;
+					ShellEntity.lob(w, this, gunAt(), Mc.pos(target).add(random.nextGaussian() * 4, 0, random.nextGaussian() * 4), ShellEntity.Kind.MORTAR, 50);
+				}
+			}
+			if (!hasPassengers() && kind() == Kind.GUN_NEST && age > 100 && getCommandTags().contains("block")) discard(); // folds back into the block
+			if (kind() == Kind.ANTI_AIR) for (VehicleEntity v : w.getEntitiesByClass(VehicleEntity.class, getBoundingBox().expand(90), v -> (v.kind() == Kind.HELICOPTER || v.kind() == Kind.PLANE) && v.attacker != attacker)) if (age % 6 == 0) {
+				tracer(w, v.getBoundingBox().getCenter());
+				if (random.nextInt(4) == 0) v.hurt(9, null);
+				break;
+			}
+			return;
+		}
+		dataTracker.set(TURRET, p.getYaw());
+		dataTracker.set(BARREL, p.getPitch());
+		setYaw(p.getYaw());
+		if (!p.getPlayerInput().jump()) return;
+		Vec3d dir = p.getRotationVec(1F), g = gunAt().add(dir.multiply(1.2));
+		if (kind() == Kind.MORTAR) {
+			if (reload > 0) return;
+			reload = 60;
+			double reach = 20 + (90 - Math.abs(p.getPitch() + 45)) * 0.7;
+			Vec3d flat = dir.multiply(1, 0, 1).normalize();
+			ShellEntity.lob(w, this, g, Mc.pos(this).add(flat.multiply(reach)), ShellEntity.Kind.MORTAR, 55);
+			for (ServerPlayerEntity o : w.getPlayers()) if (o.squaredDistanceTo(this) < 120 * 120) Net.sound(o, "gun_rocket", g, 5F, 0.8F);
+		} else if (age % 2 == 0) {
+			Ballistics.shoot(w, p, g, dir, GunItem.Kind.MACHINE_GUN, 0.018, kind() == Kind.ANTI_AIR ? 1.5F : 1F, false);
+			Net.effect(p, "recoil_smg", 1);
+		}
+	}
+
+	private void tracer(ServerWorld w, Vec3d to) {
+		Vec3d g = gunAt();
+		double len = g.distanceTo(to);
+		for (double d = 2; d < len; d += 4) {
+			Vec3d q = g.lerp(to, d / len);
+			w.spawnParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+		}
+		for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(this) < 120 * 120) Net.sound(p, "gun_mg", g, 4F, 0.8F);
+	}
+
+	// ---------------------------------------------------------------- damage
+
+	public void shot(LivingEntity by, GunItem.Kind gun, float amount) {
+		float share = switch (kind()) {
+			case TANK, WARSHIP, TRAIN -> 0F; // bullets ring off it
+			case PARKED -> 0.05F;
+			case HELICOPTER, PLANE -> gun == GunItem.Kind.MACHINE_GUN || gun.is(GunItem.Trait.HEAVY_PIERCE) ? 0.6F : 0.2F;
+			default -> 0.5F;
+		};
+		if (share == 0) {
+			((ServerWorld) getEntityWorld()).spawnParticles(ParticleTypes.CRIT, getX(), getY() + 1.4, getZ(), 4, 0.9, 0.5, 0.9, 0.1);
+			return;
+		}
+		hurt(amount * share, by);
+	}
+
+	public void hurt(float amount, Entity by) {
+		if (isRemoved() || falling() || kind() == Kind.TRAIN) return;
+		float h = health() - amount;
+		dataTracker.set(HEALTH, Math.max(0, h));
+		if (by instanceof ServerPlayerEntity p) War.crimeVehicle(this, p);
+		if (h > 0 || !(getEntityWorld() instanceof ServerWorld w)) return;
+		if (kind() == Kind.HELICOPTER || kind() == Kind.PLANE) {
+			dataTracker.set(FALLING, true);
+			return;
+		}
+		removeAllPassengers();
+		Vec3d at = Mc.pos(this).add(0, 1, 0);
+		Kind k = kind();
+		Faction f = faction();
+		discard();
+		if (k == Kind.GUN_NEST || k == Kind.MORTAR || k == Kind.ANTI_AIR) return;
+		Blast.at(w, null, at, k == Kind.TANK || k == Kind.PARKED ? 3.5F : 2.5F, false, true);
+		War.wreck(w, at, k, f);
+	}
+
+	private void crash(ServerWorld w) {
+		setVelocity(getVelocity().multiply(0.99).add(0, -0.035, 0));
+		setYaw(getYaw() + 14);
+		setPosition(getX() + getVelocity().x, getY() + getVelocity().y, getZ() + getVelocity().z);
+		w.spawnParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 6, 0.6, 0.6, 0.6, 0.05);
+		w.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 1, getZ(), 3, 0.5, 0.5, 0.5, 0.02);
+		if (!w.getBlockState(getBlockPos()).isAir() || getY() < w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ()) || age > 20 * 60 * 14) {
+			Vec3d at = Mc.pos(this);
+			Kind k = kind();
+			Faction f = faction();
+			discard();
+			Blast.at(w, null, at, 4F, true, true);
+			War.crashSite(w, at, k, f);
+		}
+	}
+
+	@Override
+	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		if (source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_EXPLOSION)) hurt(kind() == Kind.TANK || kind() == Kind.WARSHIP ? amount * 2.2F : amount * 1.6F, source.getAttacker());
+		else if (source.getAttacker() instanceof PlayerEntity && kind() != Kind.TANK && kind() != Kind.WARSHIP && kind() != Kind.PARKED) hurt(amount * 0.3F, source.getAttacker());
+		return true;
+	}
+
+	@Override
+	public boolean canHit() {
+		return !isRemoved();
+	}
+
+	@Override
+	public boolean isCollidable(Entity e) {
+		return kind() == Kind.PARKED || kind() == Kind.TRAIN;
+	}
+
+	@Override
+	public float getStepHeight() {
+		return 1.3F;
+	}
+
+	@Override
+	public boolean shouldRender(double distance) {
+		return distance < 220 * 220;
+	}
+
+	@Override
+	protected void readCustomData(ReadView view) {
+		dataTracker.set(KIND, view.getInt("kind", Kind.TRUCK.ordinal()));
+		dataTracker.set(FACTION, view.getInt("faction", 0));
+		dataTracker.set(HEALTH, view.getFloat("health", 100));
+		fuel = view.getInt("fuel", 0);
+	}
+
+	@Override
+	protected void writeCustomData(WriteView view) {
+		view.putInt("kind", kind().ordinal());
+		view.putInt("faction", faction().ordinal());
+		view.putFloat("health", health());
+		view.putInt("fuel", fuel);
+	}
+
+	/** Only a player's own truck is worth keeping. */
+	@Override
+	public boolean shouldSave() {
+		return super.shouldSave() && kind() == Kind.TRUCK;
+	}
+}

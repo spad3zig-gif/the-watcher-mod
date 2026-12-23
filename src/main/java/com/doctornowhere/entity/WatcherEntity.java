@@ -229,6 +229,11 @@ public class WatcherEntity extends PathAwareEntity {
 			return;
 		}
 		if (attackCooldown > 0) attackCooldown--;
+		if (mode == Mode.HUNT && attackCooldown == 0 && age % 5 == 0) for (SoldierEntity s : world.getEntitiesByClass(SoldierEntity.class, getBoundingBox().expand(1.6), s -> s.isAlive() && s.faction() != com.doctornowhere.war.Faction.FORSAKEN)) {
+			attackCooldown = 18;
+			com.doctornowhere.war.Ballistics.maul(world, s, this, 26);
+			break;
+		}
 		if (speakCooldown > 0) speakCooldown--;
 		if (speakTimer > 0 && --speakTimer == 0) dataTracker.set(SPEAKING, false);
 		double distance = distanceTo(target);
@@ -255,7 +260,10 @@ public class WatcherEntity extends PathAwareEntity {
 			if (mode != Mode.GLIMPSE && distance < 14) sound(target, "drone", 0.45F);
 		}
 		if (mode != Mode.GLIMPSE && mode != Mode.PEER && mode != Mode.RUSH && age > 50 && canSpeak() && random.nextInt(mode == Mode.HUNT ? 110 : 260) == 0) {
-			Voices.speak(this, target, mode == Mode.HUNT ? "hunt" + (1 + random.nextInt(2)) : "idle" + (1 + random.nextInt(4)));
+			{
+			String key = Voices.next(creature.id + (mode == Mode.HUNT ? ".hunt" : ".idle"), "", random);
+			if (key != null) Voices.speak(this, target, key.substring(creature.id.length() + 1));
+		}
 		}
 
 		if (mode == Mode.GLIMPSE) {
@@ -286,6 +294,11 @@ public class WatcherEntity extends PathAwareEntity {
 			case THE_TENANT -> tenant(world, target, distance, seen);
 			case THE_STITCHER -> stitcher(world, target, distance);
 			case THE_MOURNER -> mourner(target, distance);
+			case THE_USHER -> usher(world, target, distance);
+			case THE_KENNEL -> kennel(target, distance);
+			case THE_UNDERSTUDY -> understudy(target, distance, seen);
+			case THE_WIDOW_MACHINE -> widow(target, distance);
+			case THE_QUIET -> quiet(target, distance);
 		}
 	}
 
@@ -337,6 +350,9 @@ public class WatcherEntity extends PathAwareEntity {
 	private void scare(ServerPlayerEntity target) {
 		String face = switch (creature) {
 			case THE_MAW, THE_CHOIR, THE_TENANT, THE_STITCHER, THE_MOURNER -> creature.id;
+			case THE_KENNEL -> "the_maw";
+			case THE_WIDOW_MACHINE -> "the_mourner";
+			case THE_UNDERSTUDY -> "the_tenant";
 			default -> "pale_witness";
 		};
 		Net.effect(target, "scare_" + face, 18);
@@ -538,7 +554,95 @@ public class WatcherEntity extends PathAwareEntity {
 		Net.effect(target, "static", 30);
 	}
 
+	/** Stands with one hand out. Walk up to him and you have gone through. */
+	private void usher(ServerWorld world, ServerPlayerEntity target, double distance) {
+		lookAt(target);
+		if (distance > 9 && age % 10 == 0) getNavigation().startMovingTo(target, 0.8);
+		else if (distance <= 9) getNavigation().stop();
+		if (distance > 2.6 || age < 40) return;
+		Voices.speak(this, target, "hunt2");
+		Net.effect(target, "dark", 30);
+		sound(target, "creak", 1.4F);
+		if (random.nextInt(3) == 0 && !com.doctornowhere.dream.DreamWorld.isIn(target)) {
+			com.doctornowhere.dream.DreamWorld.enterRift(target, world.getRegistryKey().getValue().toString(), Mc.pos(target));
+		} else for (int i = 0; i < 24; i++) { // out of another door, somewhere else
+			Vec3d at = Mc.around(target, random.nextInt(360), 34 + random.nextInt(40));
+			if (!world.isChunkLoaded((int) at.x >> 4, (int) at.z >> 4)) continue;
+			int top = world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
+			var spot = Mc.standNear(world, new Vec3d(at.x, top, at.z), 2F);
+			if (spot.isEmpty()) continue;
+			target.networkHandler.requestTeleport(spot.get().x, spot.get().y, spot.get().z, random.nextInt(360), 0);
+			Net.effect(target, "wake", 40);
+			break;
+		}
+		com.doctornowhere.survival.Survival.sanity(target, -6);
+		vanish();
+	}
+
+	/** Smells blood. Without any it only circles. */
+	private void kennel(ServerPlayerEntity target, double distance) {
+		boolean blood = com.doctornowhere.war.War.get() != null && com.doctornowhere.war.War.get().person(target).bleeding;
+		if (blood || distance < 7 || age > 20 * 25) {
+			toHunt();
+			return;
+		}
+		lookAt(target);
+		if (age % 12 == 0) {
+			double a = Math.atan2(getZ() - target.getZ(), getX() - target.getX()) + 0.5;
+			getNavigation().startMovingTo(target.getX() + Math.cos(a) * 13, target.getY(), target.getZ() + Math.sin(a) * 13, 1.0);
+		}
+		if (age % 70 == 0) sound(target, "kennel", 0.8F);
+	}
+
+	private Vec3d lastTarget;
+
+	/** Does what you do. Steps when you step, stops when you stop, and is a little nearer each time. */
+	private void understudy(ServerPlayerEntity target, double distance, boolean seen) {
+		Vec3d now = Mc.pos(target);
+		if (lastTarget != null && now.squaredDistanceTo(lastTarget) > 0.0004) {
+			Vec3d step = now.subtract(lastTarget).multiply(1, 0, 1), to = now.subtract(Mc.pos(this)).multiply(1, 0, 1).normalize();
+			Vec3d mirror = new Vec3d(-step.x, 0, step.z).multiply(0.7).add(to.multiply(step.length() * 0.45));
+			getNavigation().stop();
+			move(net.minecraft.entity.MovementType.SELF, mirror.add(0, -0.05, 0));
+			applyYaw(180 - target.getYaw());
+		} else lookAt(target);
+		if (target.isSneaking() != isSneaking()) setSneaking(target.isSneaking());
+		lastTarget = now;
+		if (distance < 5 || age > 20 * 45 && !seen) toHunt();
+	}
+
+	private void widow(ServerPlayerEntity target, double distance) {
+		lookAt(target);
+		if (age % 90 == 20) sound(target, "widow", 1.4F);
+		if (distance < 24) toHunt();
+		else if (age % 20 == 0) getNavigation().startMovingTo(target, 0.7);
+	}
+
+	/** You notice because your own footsteps have stopped. */
+	private void quiet(ServerPlayerEntity target, double distance) {
+		hush(target, distance);
+		lookAt(target);
+		if (age % 12 == 0 && distance > 4) getNavigation().startMovingTo(target, 0.75);
+		if (distance < 5) toHunt();
+	}
+
+	private void hush(ServerPlayerEntity target, double distance) {
+		if (distance < 26 && age % 10 == 0) Net.effect(target, "hush", 24);
+	}
+
+	private void toHunt() {
+		mode = Mode.HUNT;
+		life = Math.max(life, 20 * 40);
+		dataTracker.set(HUNTING, true);
+	}
+
 	private void hunt(ServerWorld world, ServerPlayerEntity target, double distance) {
+		if (creature == Creature.THE_USHER) {
+			usher(world, target, distance);
+			return;
+		}
+		if (creature == Creature.THE_QUIET) hush(target, distance);
+		com.doctornowhere.war.Nests.adapt(this, target);
 		if (aggression(target) <= 0) {
 			leave(target, "vanish");
 			return;
@@ -553,15 +657,15 @@ public class WatcherEntity extends PathAwareEntity {
 		}
 		lookAt(target);
 		if (creature == Creature.THE_MAW && age % 9 == 0) com.doctornowhere.event.Gore.track(world, target, getBlockPos());
-		if (age % 6 == 0) getNavigation().startMovingTo(target, creature == Creature.THE_MAW ? 1.45 : creature == Creature.THE_MOURNER ? 1.4 : 1.25);
-		if (age % 60 == 10) sound(target, creature.sound, 1.0F);
+		if (age % 6 == 0) getNavigation().startMovingTo(target, creature == Creature.THE_MAW || creature == Creature.THE_KENNEL ? 1.45 : creature == Creature.THE_MOURNER ? 1.4 : 1.25);
+		if (age % 60 == 10 && creature != Creature.THE_QUIET) sound(target, creature.sound, 1.0F);
 		if (creature == Creature.THE_MAW && isOnGround() && distance > 3.5 && distance < 8 && attackCooldown == 0 && random.nextInt(12) == 0) {
 			Vec3d jump = Mc.pos(target).subtract(Mc.pos(this)).multiply(1, 0, 1).normalize().multiply(0.95);
 			setVelocity(jump.x, 0.42, jump.z);
 			velocityDirty = true;
 			sound(target, "maw", 1.0F);
 		}
-		strike(world, target, distance, 4, creature == Creature.THE_MAW ? 4 : 2);
+		strike(world, target, distance, creature == Creature.THE_WIDOW_MACHINE ? 8 : creature == Creature.THE_KENNEL ? 5 : 4, getCommandTags().contains("unseen") ? 99 : creature == Creature.THE_MAW || creature == Creature.THE_KENNEL ? 5 : 3);
 	}
 
 	/** @return true on the tick it lands a hit. It leaves once it has had enough. */
@@ -569,7 +673,13 @@ public class WatcherEntity extends PathAwareEntity {
 		double aggression = aggression(target);
 		if (aggression <= 0 || attackCooldown > 0 || distance > 2.2 + getWidth() / 2) return false;
 		attackCooldown = 24;
-		if (!target.damage(world, getDamageSources().mobAttack(this), (float) (damage * aggression))) return false;
+		// two or three of these and somebody without armor is dead
+		double hard = switch (DnConfig.get().war.difficulty) {
+			case "story" -> 1.1;
+			case "nightmare" -> 2.9;
+			default -> 2.0;
+		};
+		if (!com.doctornowhere.war.Ballistics.maul(world, target, this, (float) (damage * aggression * hard))) return false;
 		if (com.doctornowhere.event.Finishers.isFinishing(target)) return true;
 		sound(target, "sting", 1.0F);
 		sound(target, "gore", 1.0F);
@@ -630,11 +740,21 @@ public class WatcherEntity extends PathAwareEntity {
 	 */
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		if (source.getAttacker() instanceof SoldierEntity || source.getAttacker() instanceof VehicleEntity) { // the war can wear it down too
+			if (vanishTimer >= 0 || mode == Mode.PEER) return false;
+			if (getHealth() - amount <= 0) {
+				com.doctornowhere.event.Gore.burst(world, this, 90);
+				vanish();
+				return true;
+			}
+			return super.damage(world, source, amount);
+		}
 		if (!(source.getAttacker() instanceof ServerPlayerEntity p)) return source.getAttacker() == null && super.damage(world, source, amount);
 		if (vanishTimer >= 0 || mode == Mode.PEER) return false; // gone, or on the far side of the glass
 		if (getHealth() - amount <= 0) {
 			com.doctornowhere.event.Gore.burst(world, this, 90);
 			sound(p, creature.sound, 1.3F);
+			com.doctornowhere.survival.Life.hunted(p);
 			leave(p, "vanish");
 			return true;
 		}

@@ -110,6 +110,9 @@ public final class DnCommand {
 					c.getSource().sendFeedback(() -> Text.literal(d.safe ? "Safe mode on. Nothing will happen to you." : "Safe mode off."), false);
 					return 1;
 				}))
+				// What a player picks in a conversation. Everything is checked again on this side.
+				.then(literal("act").then(argument("choice", StringArgumentType.greedyString()).executes(c -> com.doctornowhere.survival.Acts.act(c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "choice")) ? 1 : 0)))
+				.then(WarCommand.tree(op))
 				// A real moderation command. Nothing else in the mod calls it.
 				.then(literal("kick").requires(admin).then(argument("player", EntityArgumentType.player()).executes(c -> {
 					ServerPlayerEntity target = EntityArgumentType.getPlayer(c, "player");
