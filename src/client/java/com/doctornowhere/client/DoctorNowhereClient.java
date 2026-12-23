@@ -39,12 +39,21 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.COLLECTOR, ctx -> new com.doctornowhere.client.render.PersonRenderer<>(ctx, "collector"));
 		EntityRendererRegistry.register(ModEntities.FORSAKEN, com.doctornowhere.client.render.ForsakenRenderer::new);
 
+		EntityRendererRegistry.register(ModEntities.SOLDIER, com.doctornowhere.client.render.SoldierRenderer::new);
+		EntityRendererRegistry.register(ModEntities.CORPSE, com.doctornowhere.client.render.RemainsRenderer.Corpse::new);
+		EntityRendererRegistry.register(ModEntities.GIB, com.doctornowhere.client.render.RemainsRenderer.Gib::new);
+		EntityRendererRegistry.register(ModEntities.VEHICLE, com.doctornowhere.client.render.MachineRenderer.Vehicle::new);
+		EntityRendererRegistry.register(ModEntities.SHELL, com.doctornowhere.client.render.MachineRenderer.Shell::new);
+
+		BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.TUNNEL_HATCH, ModBlocks.TOWN_BOARD, ModBlocks.GUN_NEST, ModBlocks.CULT_DOOR, ModBlocks.PAYPHONE, ModBlocks.BARBED_WIRE, ModBlocks.LANDMINE, ModBlocks.BEAR_TRAP, ModBlocks.GENERATOR, ModBlocks.FLOODLIGHT, ModBlocks.ALARM_BELL, ModBlocks.BOARDS, ModBlocks.SANDBAGS, ModBlocks.NEST_FLESH, ModBlocks.NEST_HEART);
 		BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.BLOOD, ModBlocks.BLOOD_WALL, ModBlocks.REMAINS, ModBlocks.HANGING, ModBlocks.PRINT, ModBlocks.RIFT);
 		HudElementRegistry.addLast(DoctorNowhereMod.id("overlay"), (context, counter) -> ScreenEffects.render(context));
 		ClientPlayNetworking.registerGlobalReceiver(Net.EffectPayload.ID, (payload, context) -> context.client().execute(() -> ScreenEffects.start(payload.effect(), payload.ticks())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));
+		ClientPlayNetworking.registerGlobalReceiver(Net.DataPayload.ID, (payload, context) -> context.client().execute(() -> com.doctornowhere.util.Guard.run("a message from the war", () -> com.doctornowhere.client.world.ClientWar.data(payload.kind(), payload.json()))));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			ScreenEffects.reset();
+			com.doctornowhere.client.world.ClientWar.reset();
 			Desktop.clear();
 		}));
 
@@ -52,7 +61,11 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		stopKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.stop_outside", GLFW.GLFW_KEY_END, KeyBinding.Category.MISC));
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Desktop.clear());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (!client.isPaused()) ScreenEffects.tick();
+			if (!client.isPaused()) {
+				ScreenEffects.tick();
+				com.doctornowhere.client.world.ClientWar.tick(client);
+			}
+			if (client.player != null && client.player.age > 30 && client.currentScreen == null && !DnConfig.get().graphics.chosen) client.setScreen(new com.doctornowhere.client.screen.PresetScreen());
 			Desktop.tick(client);
 			while (stopKey.wasPressed()) {
 				Desktop.stopForGood();

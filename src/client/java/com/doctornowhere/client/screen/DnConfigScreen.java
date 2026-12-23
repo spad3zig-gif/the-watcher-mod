@@ -95,6 +95,34 @@ public class DnConfigScreen extends Screen {
 				toggle("Rifts in the world", () -> c.dream.rifts, v -> c.dream.rifts = v),
 				number("Rift frequency", RATES, "x", () -> c.dream.riftFrequency, v -> c.dream.riftFrequency = v),
 				number("Darkness", new double[]{0, 0.5, 1, 1.5, 2}, "x", () -> c.environment.darkness, v -> c.environment.darkness = v))));
+		pages.add(new Page("The war", List.of(
+				toggle("The war", () -> c.war.enabled, v -> c.war.enabled = v),
+				choice("Difficulty", new String[]{"story", "normal", "nightmare"}, () -> c.war.difficulty, v -> c.war.difficulty = v),
+				number("Soldiers per side", new double[]{8, 20, 30}, "", () -> c.war.armySize, v -> c.war.armySize = (int) v),
+				toggle("Battles", () -> c.war.battles, v -> c.war.battles = v),
+				number("How often", RATES, "x", () -> c.war.battleFrequency, v -> c.war.battleFrequency = v),
+				toggle("Shells destroy blocks", () -> c.war.blockDamage, v -> c.war.blockDamage = v),
+				toggle("Fire spreads", () -> c.war.fireSpreads, v -> c.war.fireSpreads = v),
+				number("Players hurt each other", new double[]{0, 0.25, 0.5, 1}, "x", () -> c.war.playerDamage, v -> c.war.playerDamage = v),
+				toggle("Monsters outside towns", () -> c.war.monstersOutsideTowns, v -> c.war.monstersOutsideTowns = v),
+				toggle("Nests", () -> c.war.nests, v -> c.war.nests = v),
+				toggle("Towns and roads (new chunks)", () -> c.structures.towns, v -> c.structures.towns = v))));
+		pages.add(new Page("Surviving", List.of(
+				toggle("Injuries", () -> c.survival.injuries, v -> c.survival.injuries = v),
+				toggle("Sanity", () -> c.survival.sanity, v -> c.survival.sanity = v),
+				toggle("The cult takes people", () -> c.survival.cultCaptures, v -> c.survival.cultCaptures = v),
+				toggle("Taken from your own bed", () -> c.survival.takenFromBed, v -> c.survival.takenFromBed = v),
+				toggle("Work for your town", () -> c.survival.townTasks, v -> c.survival.townTasks = v),
+				toggle("The opening", () -> c.survival.opening, v -> c.survival.opening = v),
+				toggle("Cutscenes", () -> c.survival.cutscenes, v -> c.survival.cutscenes = v),
+				toggle("Map at dawn", () -> c.survival.dawnMap, v -> c.survival.dawnMap = v))));
+		pages.add(new Page("Graphics", List.of(
+				choice("Preset", new String[]{"low", "medium", "high", "ultra"}, () -> c.graphics.preset, v -> c.graphics.apply(v)),
+				number("Full detail up to", new double[]{16, 32, 64, 160}, " blocks", () -> c.graphics.detailDistance, v -> c.graphics.detailDistance = (int) v),
+				number("Particles", new double[]{0.25, 0.7, 1, 1.6}, "x", () -> c.graphics.particles, v -> c.graphics.particles = v),
+				toggle("Gun flashes light things up", () -> c.graphics.muzzleLight, v -> c.graphics.muzzleLight = v),
+				toggle("Screen shake", () -> c.graphics.screenShake, v -> c.graphics.screenShake = v),
+				toggle("Ash and snow in the air", () -> c.graphics.weather, v -> c.graphics.weather = v))));
 		pages.add(new Page("Accessibility", List.of(
 				toggle("Disable visual distortion", () -> c.accessibility.disableVisualDistortion, v -> c.accessibility.disableVisualDistortion = v),
 				toggle("Disable flashing", () -> c.accessibility.disableFlashing, v -> c.accessibility.disableFlashing = v),
@@ -140,6 +168,10 @@ public class DnConfigScreen extends Screen {
 		return new Row(() -> name + ": " + (get.getAsBoolean() ? "On" : "Off"), () -> set.accept(!get.getAsBoolean()));
 	}
 
+	private static Row choice(String name, String[] all, Supplier<String> get, Consumer<String> set) {
+		return new Row(() -> name + ": " + get.get().substring(0, 1).toUpperCase(Locale.ROOT) + get.get().substring(1), () -> set.accept(all[(java.util.Arrays.asList(all).indexOf(get.get()) + 1) % all.length]));
+	}
+
 	private static Row number(String name, double[] steps, String unit, DoubleSupplier get, DoubleConsumer set) {
 		return new Row(() -> {
 			double v = get.getAsDouble();
@@ -182,7 +214,7 @@ public class DnConfigScreen extends Screen {
 		context.drawCenteredTextWithShadow(textRenderer, title.getString() + " - " + heading, width / 2, 10, 0xFFFFFFFF);
 		if (heading.equals("Outside the game")) context.drawCenteredTextWithShadow(textRenderer, "Never touches your files or other programs. Press End in game to stop it all.", width / 2, height - 42, 0xFFBBBBBB);
 		boolean remote = client != null && client.world != null && !client.isInSingleplayer();
-		if (remote) context.drawCenteredTextWithShadow(textRenderer, "On this server only the Outside the game and Accessibility pages affect you.", width / 2, 24, 0xFFFFAA55);
+		if (remote) context.drawCenteredTextWithShadow(textRenderer, "On this server only the Outside the game, Graphics and Accessibility pages affect you.", width / 2, 24, 0xFFFFAA55);
 	}
 
 	@Override

@@ -29,6 +29,8 @@ public final class ScreenEffects {
 	private static long noiseSeed;
 	private static int ticks;
 	private static float gloom, gloomWant;
+	/** While this runs nothing around you makes a sound. */
+	private static int hush;
 
 	private ScreenEffects() {}
 
@@ -40,7 +42,15 @@ public final class ScreenEffects {
 		if (id.startsWith("recoil_")) {
 			var pl = MinecraftClient.getInstance().player;
 			if (pl != null) {
-				float kick = id.endsWith("sniper") ? 9F : id.endsWith("rifle") ? 4F : id.endsWith("shotgun") ? 7F : 3F;
+				float kick = switch (id.substring(7)) {
+					case "sniper", "long_glass" -> 9F;
+					case "shotgun", "sawn_off", "lance_gun", "rocket_launcher", "gas_launcher" -> 7F;
+					case "rifle", "marksman", "harpoon", "flare_rifle" -> 4F;
+					case "machine_gun" -> 1.5F;
+					case "smg", "whisper" -> 1.1F;
+					case "flamethrower" -> 0.2F;
+					default -> 3F;
+				} * (length <= 1 ? 0.6F : 1F); // a grip takes some of it
 				pl.setPitch(Math.max(-90F, pl.getPitch() - kick));
 				pl.setYaw(pl.getYaw() + (NOISE.nextFloat() - 0.5F) * kick * 0.4F);
 			}
@@ -71,6 +81,22 @@ public final class ScreenEffects {
 			case "blood" -> {
 				if (!DnConfig.get().accessibility.lessGore) ACTIVE.put(id, new Effect(Math.min(400, Math.max(1, length))));
 			}
+			case "shake" -> {
+				if (DnConfig.get().graphics.screenShake && !DnConfig.get().accessibility.disableVisualDistortion) ACTIVE.put(id, new Effect(Math.min(80, Math.max(4, length))));
+			}
+			case "shellshock" -> {
+				ACTIVE.put(id, new Effect(Math.min(300, Math.max(30, length))));
+				com.doctornowhere.client.world.ClientWar.sound("ringing", 1F, Math.min(0.8F, length / 260F));
+			}
+			case "down" -> ACTIVE.put(id, new Effect(Math.max(20, length)));
+			case "up" -> ACTIVE.remove("down");
+			case "taken", "blackout", "figure" -> ACTIVE.put(id, new Effect(Math.min(400, Math.max(4, length))));
+			case "hush" -> hush = Math.max(hush, Math.min(60, length));
+			case "surgery" -> {
+				MinecraftClient mc = MinecraftClient.getInstance();
+				if (length > 0) mc.setScreen(new com.doctornowhere.client.screen.SurgeryScreen());
+				else if (mc.currentScreen instanceof com.doctornowhere.client.screen.SurgeryScreen) mc.setScreen(null);
+			}
 			case "wake", "dark" -> ACTIVE.put(id, new Effect(Math.min(200, Math.max(1, length))));
 			case "static", "vignette", "near", "burn" -> {
 				if (!DnConfig.get().accessibility.disableVisualDistortion) {
@@ -96,10 +122,23 @@ public final class ScreenEffects {
 	public static void reset() {
 		clear();
 		gloom = gloomWant = 0;
+		hush = 0;
+	}
+
+	public static boolean hushed() {
+		return hush > 0;
 	}
 
 	public static void tick() {
 		ticks++;
+		if (hush > 0) hush--;
+		Effect shake = ACTIVE.get("shake"), shock = ACTIVE.get("shellshock");
+		var pl = MinecraftClient.getInstance().player;
+		if (pl != null && (shake != null || shock != null) && DnConfig.get().graphics.screenShake) {
+			float k = (shake == null ? 0 : 1.6F * (1 - shake.age / (float) shake.length)) + (shock == null ? 0 : 0.35F * (1 - shock.age / (float) shock.length));
+			pl.setYaw(pl.getYaw() + (NOISE.nextFloat() - 0.5F) * k);
+			pl.setPitch(Math.max(-90, Math.min(90, pl.getPitch() + (NOISE.nextFloat() - 0.5F) * k)));
+		}
 		gloom += ((DnConfig.get().accessibility.noExtraDarkness ? 0 : gloomWant) - gloom) * 0.03F;
 		// Static refreshes about 5 times a second, or holds one frozen pattern with flashing disabled.
 		if (ticks % 4 == 0 && !DnConfig.get().accessibility.disableFlashing) noiseSeed = NOISE.nextLong();
@@ -117,9 +156,11 @@ public final class ScreenEffects {
 			g.fill(0, 0, gw, gh, (int) (165 * k) << 24);
 			edges(g, gw, gh, 0x000000, (int) (235 * Math.min(1, k * 1.3F)));
 		}
+		Hud.render(g, ticks);
 		if (ACTIVE.isEmpty()) return;
 		int w = g.getScaledWindowWidth();
 		int h = g.getScaledWindowHeight();
+		war(g, mc, w, h);
 		Effect e = ACTIVE.get("vignette");
 		if (e != null) edges(g, w, h, 0x000000, (int) (190 * e.strength()));
 		e = ACTIVE.get("near");
@@ -165,6 +206,44 @@ public final class ScreenEffects {
 			g.fill(0, band, w, band + 26, (int) (38 * s) << 24 | 0xC8C8D0);
 		}
 	}
+
+	/** What a shell, a sack over the head and lying in the mud look like. */
+	private static void war(DrawContext g, MinecraftClient mc, int w, int h) {
+		Effect e = ACTIVE.get("shellshock");
+		if (e != null) {
+			float left = 1 - e.age / (float) e.length;
+			g.fill(0, 0, w, h, (int) (120 * left * left) << 24 | 0xB8B0A4);
+			edges(g, w, h, 0x141210, (int) (210 * left));
+		}
+		e = ACTIVE.get("down");
+		if (e != null) {
+			float gone = e.age / (float) e.length, beat = Math.max(0, sinI(ticks * (0.16F + 0.12F * gone)));
+			edges(g, w, h, DnConfig.get().accessibility.lessGore ? 0x140C0C : 0x3A0000, (int) (150 + 80 * gone));
+			g.fill(0, 0, w, h, (int) (60 + 120 * gone * gone + 26 * beat) << 24 | 0x0A0202);
+			int len = 90;
+			g.fill(w / 2 - len / 2, h / 2 + 26, w / 2 + len / 2, h / 2 + 28, 0x50FFFFFF);
+			g.fill(w / 2 - len / 2, h / 2 + 26, w / 2 - len / 2 + (int) (len * (1 - gone)), h / 2 + 28, 0xD0A02018);
+			g.drawCenteredTextWithShadow(mc.textRenderer, "You are down", w / 2, h / 2 + 12, 0xD0D8C8C0);
+		}
+		e = ACTIVE.get("taken");
+		if (e != null) { // cloth over your eyes, and light moving past outside it
+			float in = Math.min(1, e.age / 6F);
+			g.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, SACK, 0, (int) (6 * sinI(ticks * 0.5F)) - 6, 0F, 0F, w, h + 12, w, h + 12, (int) (252 * in) << 24 | 0xFFFFFF);
+			float pass = sinI(ticks * 0.09F) * sinI(ticks * 0.031F + 1);
+			if (pass > 0.2F) g.fillGradient(0, 0, w, h, (int) (60 * pass) << 24 | 0xC89850, 0x00C89850);
+			float end = Math.max(0, 1 - (e.length - e.age) / 30F);
+			g.fill(0, 0, w, h, (int) (255 * end) << 24);
+		}
+		e = ACTIVE.get("figure");
+		if (e != null && !DnConfig.get().accessibility.disableJumpscares) { // at the edge of what you can see, and only there
+			int fh = (int) (h * 0.62F), fw = fh / 2, x = e.length % 2 == 0 ? (int) (w * 0.04F) : (int) (w * 0.96F) - fw;
+			g.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, FIGURE, x, h - fh - (int) (h * 0.12F), 0F, 0F, fw, fh, fw, fh, (int) (170 * e.strength()) << 24 | 0xFFFFFF);
+		}
+		e = ACTIVE.get("blackout"); // at once, and back slowly
+		if (e != null) g.fill(0, 0, w, h, (int) (255 * Math.min(1, (e.length - e.age) / (e.length * 0.5F))) << 24);
+	}
+
+	private static final net.minecraft.util.Identifier SACK = com.doctornowhere.DoctorNowhereMod.id("textures/gui/sack.png"), FIGURE = com.doctornowhere.DoctorNowhereMod.id("textures/gui/figure.png");
 
 	/**
 	 * Being killed. Nothing is shown of the body: only what it would look like from inside, as shapes. The screen shakes,
@@ -282,7 +361,7 @@ public final class ScreenEffects {
 		}
 	}
 
-	private static void edges(DrawContext g, int w, int h, int rgb, int alpha) {
+	static void edges(DrawContext g, int w, int h, int rgb, int alpha) {
 		int solid = alpha << 24 | rgb;
 		g.fillGradient(0, 0, w, h / 3, solid, rgb);
 		g.fillGradient(0, h - h / 3, w, h, rgb, solid);

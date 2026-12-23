@@ -121,6 +121,63 @@ public final class CreaturePoser {
 				m.turn("fore_r", a[3], -a[4], -a[5]);
 				m.move("body", 0, hunt * 0.05F * sin(t * 0.8F), 0);
 			}
+			case THE_USHER -> { // one hand always out, showing you the way
+				m.turn("body", 0, 0, 0.02F * sin(t * 0.03F));
+				m.turn("head", 0, 0, 0.22F + 0.05F * sin(t * 0.05F));
+				m.turn("chest", -0.06F - 0.05F * sin(t * 0.04F), 0, 0);
+				m.turn("arm_l", 0.55F, 0, 0.75F + 0.04F * sin(t * 0.06F));
+				m.turn("fore_l", 0.55F, 0, 0.35F);
+				m.turn("arm_r", 0.12F + 0.02F * sin(t * 0.05F), 0, 0.04F);
+				fingers(m, t, 0.06F);
+				stride(m, walk * 0.5F, amount * 0.3F, 0);
+			}
+			case THE_KENNEL -> {
+				float run = walk * 1.5F;
+				m.move("body", 0, 0.05F * amount * Math.abs(sin(run)), 0);
+				m.turn("body", 0.04F * sin(run) * amount, 0, 0.02F * sin(t * 0.09F));
+				m.turn("neck", 0.12F * sin(t * 0.13F) + hunt * 0.1F, 0.12F * sin(t * 0.07F), 0);
+				// none of the others agree with it
+				for (int i = 2; i <= 4; i++) {
+					float snap = (int) (t / 5 + i * 3) % 9 == 0 ? 0.35F * sin(t * 1.9F) : 0;
+					m.turn("head" + i, 0.22F * sin(t * (0.11F + i * 0.02F) + i) + snap + talk * 0.3F, 0.25F * sin(t * 0.08F + i * 2), 0.15F * sin(t * 0.1F + i));
+				}
+				int k = 0;
+				for (String leg : new String[]{"arm", "mid", "leg"}) for (int side = -1; side <= 1; side += 2, k++) {
+					String n = side > 0 ? "_l" : "_r";
+					float a = run + (k % 2 == 0 ? 0 : MathHelper.PI) + k * 0.35F;
+					m.turn(leg + n, sin(a) * 0.7F * amount, 0, 0);
+					m.turn((leg.equals("arm") ? "fore" : leg.equals("mid") ? "midb" : "shin") + n, Math.max(0, MathHelper.cos(a)) * (leg.equals("arm") ? 0.7F : -0.7F) * amount, 0, 0);
+				}
+			}
+			case THE_UNDERSTUDY -> { // a person walking, as somebody would describe it
+				float hitch = (int) (t / 4) % 27 == 0 ? 0.25F * sin(t * 2.4F) : 0;
+				m.turn("head", 0, 0, 0.10F + hitch + hunt * 0.45F);
+				m.turn("chest", -0.08F * hunt, 0, 0);
+				arms(m, hunt * 1.35F + 0.05F, 0.03F + hunt * 0.12F, 0.05F, t, 0.01F);
+				fingers(m, t, 0.04F + hunt * 0.3F);
+				stride(m, walk * 0.75F, amount * 0.85F, 0.85F);
+				if (s.sneaking) m.turn("body", -0.45F, 0, 0);
+			}
+			case THE_WIDOW_MACHINE -> {
+				float shake = amount * 0.012F * sin(t * 2.3F);
+				m.turn("body", shake, 0, shake * 0.7F);
+				m.turn("chest", 0, yaw * 0.6F + 0.05F * sin(t * 0.03F), 0);
+				m.turn("neck", -0.12F * hunt + 0.05F * sin(t * 0.06F), 0, 0.06F * sin(t * 0.05F));
+				m.turn("head", talk * 0.25F, 0, 0.15F * sin(t * 0.045F) + ((int) (t / 6) % 21 == 0 ? 0.3F * sin(t * 2F) : 0));
+				m.turn("gun", 0.10F * sin(t * 0.04F) + pitch * 0.5F, 0, 0);
+				for (int side = -1; side <= 1; side += 2) { // they pull it along
+					String n = side > 0 ? "_l" : "_r";
+					float a = walk * 0.9F + (side > 0 ? 0 : MathHelper.PI);
+					m.turn("arm" + n, sin(a) * 0.4F * amount + hunt * 0.25F, side * 0.15F * MathHelper.cos(a) * amount, side * (0.1F * Math.max(0, MathHelper.cos(a)) * amount + 0.03F * sin(t * 0.07F)));
+					m.turn("fore" + n, -Math.max(0, MathHelper.cos(a)) * 0.35F * amount, 0, 0);
+					m.turn("leg" + n, -sin(a) * 0.3F * amount, 0, 0);
+				}
+			}
+			case THE_QUIET -> { // almost nothing about it moves
+				m.turn("head", 0, 0, 0.05F * sin(t * 0.02F));
+				arms(m, hunt * 1.25F, 0.03F + hunt * 0.1F, hunt * 0.25F, t, 0.008F);
+				m.move("body", 0, 0.01F * sin(t * 0.04F), 0);
+			}
 			case THE_TENANT -> {
 				float twitch = (int) (t / 5) % 19 == 0 ? 0.3F * sin(t * 2.2F) : 0;
 				m.turn("head", 0, twitch * 0.5F, 0.12F * sin(t * 0.06F) + twitch);

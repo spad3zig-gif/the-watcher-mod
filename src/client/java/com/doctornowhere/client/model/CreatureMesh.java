@@ -24,6 +24,7 @@ public final class CreatureMesh {
 	private final byte[] weightOf;
 	private final int[] triangles;
 	private final int[] glowing;
+	private final int[] plain;
 	private final float[] rotation;
 	private final float[] offset;
 	private final Matrix4f[] pose;
@@ -51,12 +52,19 @@ public final class CreatureMesh {
 		int n = 0;
 		for (byte b : glow) n += b;
 		glowing = new int[n * 3];
+		plain = new int[triangles.length - glowing.length];
 		n = 0;
-		for (int i = 0; i < faces; i++) if (glow[i] != 0) for (int k = 0; k < 3; k++) glowing[n++] = triangles[i * 3 + k];
+		int m = 0;
+		for (int i = 0; i < faces; i++) for (int k = 0; k < 3; k++) if (glow[i] != 0) glowing[n++] = triangles[i * 3 + k];
+		else plain[m++] = triangles[i * 3 + k];
 	}
 
 	public static CreatureMesh load(Creature c) {
-		String path = "/assets/doctor_nowhere/meshes/" + c.id + ".bin";
+		return load(c.id);
+	}
+
+	public static CreatureMesh load(String name) {
+		String path = "/assets/doctor_nowhere/meshes/" + name + ".bin";
 		try (InputStream raw = CreatureMesh.class.getResourceAsStream(path)) {
 			if (raw == null) throw new IOException(path + " is missing from the jar");
 			return new CreatureMesh(new DataInputStream(new BufferedInputStream(raw)));
@@ -68,6 +76,30 @@ public final class CreatureMesh {
 	/** Only the Daystar's cracked skin does. Eyes are black on all of them. */
 	public boolean glows() {
 		return glowing.length > 0;
+	}
+
+	/** Takes the pose of another mesh with the same skeleton: a head follows its body. */
+	public void copy(CreatureMesh o) {
+		System.arraycopy(o.rotation, 0, rotation, 0, rotation.length);
+		System.arraycopy(o.offset, 0, offset, 0, offset.length);
+	}
+
+	/** The place of a bone after {@link #bend()}, for whatever it is holding. */
+	public Matrix4f at(String bone) {
+		Integer i = names.get(bone);
+		return i == null ? new Matrix4f() : new Matrix4f(pose[i]);
+	}
+
+	public float[] pivot(String bone) {
+		Integer i = names.get(bone);
+		return i == null ? new float[3] : new float[]{pivot[i * 3], pivot[i * 3 + 1], pivot[i * 3 + 2]};
+	}
+
+	/** Bits for {@link #draw(float[], int, long, MatrixStack.Entry, VertexConsumer, int, int, int)}. */
+	public long mask(String... bones) {
+		long m = 0;
+		for (String b : bones) if (names.containsKey(b)) m |= 1L << names.get(b);
+		return m;
 	}
 
 	public void rest() {
@@ -126,18 +158,24 @@ public final class CreatureMesh {
 	}
 
 	public void draw(float[] bent, boolean glowOnly, MatrixStack.Entry entry, VertexConsumer to, int color, int light) {
-		int[] t = glowOnly ? glowing : triangles;
+		draw(bent, glowOnly ? 2 : 0, 0, entry, to, color, light, OverlayTexture.DEFAULT_UV);
+	}
+
+	/** @param part 0 everything, 1 what is not marked, 2 only what is marked; @param hidden bones that are not there any more */
+	public void draw(float[] bent, int part, long hidden, MatrixStack.Entry entry, VertexConsumer to, int color, int light, int overlay) {
+		int[] t = part == 2 ? glowing : part == 1 ? plain : triangles;
 		for (int i = 0; i < t.length; i += 3) {
-			vertex(bent, t[i], entry, to, color, light);
-			vertex(bent, t[i + 1], entry, to, color, light);
-			vertex(bent, t[i + 2], entry, to, color, light);
-			vertex(bent, t[i + 2], entry, to, color, light); // the entity format draws quads, so close the triangle
+			if (hidden != 0 && (hidden >> (boneOf[t[i] * 4] & 63) & 1) != 0) continue;
+			vertex(bent, t[i], entry, to, color, light, overlay);
+			vertex(bent, t[i + 1], entry, to, color, light, overlay);
+			vertex(bent, t[i + 2], entry, to, color, light, overlay);
+			vertex(bent, t[i + 2], entry, to, color, light, overlay); // the entity format draws quads, so close the triangle
 		}
 	}
 
-	private void vertex(float[] b, int v, MatrixStack.Entry entry, VertexConsumer to, int color, int light) {
+	private void vertex(float[] b, int v, MatrixStack.Entry entry, VertexConsumer to, int color, int light, int overlay) {
 		int d = v * 6;
 		to.vertex(entry, b[d], b[d + 1], b[d + 2]).color(color).texture(vertices[v * 8 + 6], vertices[v * 8 + 7])
-				.overlay(OverlayTexture.DEFAULT_UV).light(light).normal(entry, b[d + 3], b[d + 4], b[d + 5]);
+				.overlay(overlay).light(light).normal(entry, b[d + 3], b[d + 4], b[d + 5]);
 	}
 }

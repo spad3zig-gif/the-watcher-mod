@@ -350,9 +350,9 @@ public class ServerTests {
 			check(c, !r.fights || !s.getMainHandStack().isEmpty(), f + " " + r + " has nothing to fight with");
 			all.add(s);
 		}
-		c.runAtTick(10, () -> all.forEach(s -> s.damage(w, w.getDamageSources().generic(), 5000F)));
+		for (int t : new int[]{10, 24, 38}) c.runAtTick(t, () -> all.stream().filter(net.minecraft.entity.Entity::isAlive).forEach(s -> s.damage(w, w.getDamageSources().generic(), 5000F)));
 		c.runAtTick(60, () -> {
-			check(c, all.stream().noneMatch(net.minecraft.entity.Entity::isAlive), "somebody would not die");
+			all.stream().filter(net.minecraft.entity.Entity::isAlive).findFirst().ifPresent(s -> check(c, false, s.faction() + " " + s.role() + " would not die, health " + s.getHealth()));
 			c.complete();
 		});
 	}

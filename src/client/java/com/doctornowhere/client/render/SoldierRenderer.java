@@ -1,0 +1,221 @@
+package com.doctornowhere.client.render;
+
+import com.doctornowhere.client.model.CreatureMesh;
+import com.doctornowhere.entity.SoldierEntity;
+import com.doctornowhere.item.GunItem;
+import net.minecraft.client.item.ItemModelManager;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.state.CameraRenderState;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemDisplayContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
+import org.joml.Matrix4f;
+
+import java.util.List;
+import java.util.Map;
+
+/** Soldiers and townspeople: a sculpted body and a sculpted head, bent the way whatever they are doing would bend them. */
+public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, SoldierRenderState, EntityModel<SoldierRenderState>> {
+	private static final String R = People.RIGHT, L = People.LEFT;
+	private final ItemModelManager items;
+
+	public SoldierRenderer(EntityRendererFactory.Context ctx) {
+		super(ctx, new EntityModel<SoldierRenderState>(new ModelPart(List.of(), Map.of())) { }, 0.45F);
+		items = ctx.getItemModelManager();
+	}
+
+	@Override
+	public SoldierRenderState createRenderState() {
+		return new SoldierRenderState();
+	}
+
+	@Override
+	public void updateRenderState(SoldierEntity e, SoldierRenderState s, float tick) {
+		super.updateRenderState(e, s, tick);
+		s.faction = e.faction();
+		s.role = e.role();
+		s.look = e.look();
+		s.limbs = e.limbs();
+		s.stance = e.stance();
+		s.offset = e.getId() * 37 % 200;
+		s.swing = e.getHandSwingProgress(tick);
+		ItemStack hand = e.getMainHandStack();
+		s.armed = !hand.isEmpty();
+		s.gun = hand.getItem() instanceof GunItem;
+		items.updateForLivingEntity(s.held, hand, s.gun ? ItemDisplayContext.NONE : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, e);
+	}
+
+	@Override
+	public void render(SoldierRenderState s, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
+		boolean far = People.far(s.squaredDistanceToCamera);
+		People.Part body = People.part(People.body(s.faction, s.role, s.look), far), head = People.part(People.head(s.faction, s.role, s.look), far);
+		pose(body.mesh, s);
+		matrices.push();
+		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - s.bodyYaw));
+		float size = 0.96F + (s.look * 7 % 9) * 0.01F;
+		matrices.scale(size, size, size);
+		if (s.stance == SoldierEntity.DOWN) {
+			matrices.translate(0, 0.13F, 0.9F);
+			matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(90));
+		} else if (s.stance == SoldierEntity.LYING) {
+			matrices.translate(0, 0.14F, -0.9F);
+			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
+		}
+		Matrix4f hand = People.draw(body, head, s.limbs, matrices, queue, s.light, getOverlay(s, 0F), 0xFFFFFFFF);
+		if (s.armed && !s.held.isEmpty() && (s.limbs & SoldierEntity.RIGHT_ARM) == 0 && s.stance != SoldierEntity.SURRENDER && s.stance != SoldierEntity.HELD) hold(s, body.mesh, hand, matrices, queue);
+		matrices.pop();
+	}
+
+	private static void hold(SoldierRenderState s, CreatureMesh m, Matrix4f hand, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+		float[] p = m.pivot("hand" + R);
+		matrices.push();
+		matrices.multiplyPositionMatrix(hand);
+		matrices.translate(p[0], p[1] - 0.085F, p[2] - 0.02F);
+		if (s.gun) {
+			matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(90)); // the barrel follows the forearm
+			matrices.translate(0, 0.07F, -0.04F);
+			matrices.scale(0.8F, 0.8F, 0.8F);
+		} else {
+			matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(90));
+			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
+			matrices.translate(0, 0.06F, 0.02F);
+			matrices.scale(0.85F, 0.85F, 0.85F);
+		}
+		s.held.render(matrices, queue, s.light, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, s.outlineColor);
+		matrices.pop();
+	}
+
+	private static float sin(float v) {
+		return MathHelper.sin(v);
+	}
+
+	static void pose(CreatureMesh m, SoldierRenderState s) {
+		m.rest();
+		float t = s.age + s.offset, walk = s.limbSwingAnimationProgress * 0.9F, amount = Math.min(1, s.limbSwingAmplitude);
+		float yaw = -s.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE, pitch = -s.pitch * MathHelper.RADIANS_PER_DEGREE;
+		float breath = sin(t * 0.07F);
+		m.turn("neck", pitch * 0.35F, yaw * 0.4F, 0);
+		m.turn("head", pitch * 0.5F, yaw * 0.5F, 0.02F * sin(t * 0.031F));
+		m.turn("chest", 0.012F * breath, 0, 0);
+		switch (s.stance) {
+			case SoldierEntity.DOWN -> { // on their front, dragging themselves along
+				float a = t * 0.09F;
+				m.turn("neck", 0.7F, 0, 0);
+				m.turn("arm" + R, 2.4F + 0.35F * sin(a), 0, 0.35F);
+				m.turn("arm" + L, 2.4F - 0.35F * sin(a), 0, -0.35F);
+				m.turn("fore" + R, 0.35F + 0.3F * sin(a + 1), 0, -0.3F);
+				m.turn("fore" + L, 0.35F - 0.3F * sin(a + 1), 0, 0.3F);
+				m.turn("leg" + R, 0.10F * sin(a), 0, 0.12F);
+				m.turn("leg" + L, -0.10F * sin(a), 0, -0.12F);
+			}
+			case SoldierEntity.LYING -> {
+				m.turn("arm" + R, 0.35F, 0, 0.12F);
+				m.turn("fore" + R, 1.25F, -0.5F, 0);
+				m.turn("arm" + L, 0.1F, 0, -0.25F);
+				m.turn("leg" + L, 0.12F, 0, -0.06F);
+				m.turn("shin" + L, -0.2F, 0, 0);
+				m.turn("chest", 0.03F * sin(t * 0.13F), 0, 0);
+			}
+			case SoldierEntity.SURRENDER -> { // on their knees, hands behind the head
+				m.move("body", 0, -0.44F, 0);
+				for (String n : new String[]{R, L}) {
+					int k = n.equals(R) ? 1 : -1;
+					m.turn("shin" + n, -1.55F, 0, 0);
+					m.turn("arm" + n, 0.25F, 0, k * 2.15F);
+					m.turn("fore" + n, 0.3F, 0, k * 1.9F);
+				}
+				m.turn("chest", -0.10F, 0, 0.03F * sin(t * 0.8F));
+				m.turn("neck", -0.3F, 0, 0);
+			}
+			case SoldierEntity.SITTING -> {
+				m.move("body", 0, -0.78F, 0);
+				for (String n : new String[]{R, L}) {
+					int k = n.equals(R) ? 1 : -1;
+					m.turn("leg" + n, 1.75F, 0, k * 0.12F);
+					m.turn("shin" + n, -1.0F, 0, 0);
+					m.turn("arm" + n, 0.75F + 0.02F * breath, 0, k * 0.1F);
+					m.turn("fore" + n, 0.75F, k * 0.4F, 0);
+				}
+				m.turn("chest", -0.28F, 0, 0);
+			}
+			case SoldierEntity.HELD -> { // two of them have your arms
+				m.turn("arm" + R, -0.35F, 0, 0.7F);
+				m.turn("arm" + L, -0.35F, 0, -0.7F);
+				m.turn("chest", -0.25F + 0.05F * sin(t * 0.3F), 0, 0.06F * sin(t * 0.37F));
+				m.turn("neck", -0.35F, 0, 0);
+			}
+			case SoldierEntity.SALUTE -> {
+				m.turn("arm" + R, 1.0F, 0, 0.95F);
+				m.turn("fore" + R, 1.7F, 0.5F, 0);
+			}
+			default -> {
+				if (s.sneaking) {
+					m.move("body", 0, -0.22F, 0);
+					m.turn("chest", -0.3F, 0, 0);
+					for (String n : new String[]{R, L}) {
+						m.turn("leg" + n, 0.85F, 0, 0);
+						m.turn("shin" + n, -1.25F, 0, 0);
+					}
+				}
+				boolean one = (s.limbs & (SoldierEntity.LEFT_LEG | SoldierEntity.RIGHT_LEG)) != 0;
+				for (int side = 0; side < 2; side++) {
+					String n = side == 0 ? R : L;
+					float p = walk + side * MathHelper.PI;
+					m.turn("leg" + n, MathHelper.cos(p) * amount * 0.75F, 0, (side == 0 ? 1 : -1) * 0.03F);
+					m.turn("shin" + n, -Math.max(0, -sin(p)) * amount * 1.05F - 0.03F, 0, 0);
+				}
+				if (one) m.turn("body", 0, 0, 0.12F * sin(walk));
+				m.move("body", 0, amount * 0.035F * Math.abs(sin(walk)) - amount * 0.02F, 0);
+				m.turn("chest", -0.10F * amount, 0, 0);
+				if (s.gun && s.stance == SoldierEntity.AIMING) {
+					m.turn("chest", 0, yaw * 0.4F, 0);
+					m.turn("arm" + R, 0.95F + pitch * 0.9F, 0, 0.32F);
+					m.turn("fore" + R, 0.62F, 0.28F, 0);
+					m.turn("arm" + L, 1.22F + pitch * 0.9F, -0.42F, 0);
+					m.turn("fore" + L, 0.42F, -0.25F, 0);
+					m.turn("head", 0, 0, -0.10F);
+				} else if (s.gun) { // carried low across the body
+					m.turn("arm" + R, 0.12F + 0.04F * breath + MathHelper.cos(walk) * amount * 0.12F, 0, 0.18F);
+					m.turn("fore" + R, 0.95F, 0.5F, 0);
+					m.turn("arm" + L, 0.45F - MathHelper.cos(walk) * amount * 0.12F, -0.2F, -0.05F);
+					m.turn("fore" + L, 0.95F, -0.65F, 0);
+				} else {
+					m.turn("arm" + R, -MathHelper.cos(walk) * amount * 0.6F, 0, 0.05F + 0.01F * breath);
+					m.turn("arm" + L, MathHelper.cos(walk) * amount * 0.6F, 0, -0.05F - 0.01F * breath);
+					m.turn("fore" + R, 0.12F + amount * 0.45F, 0, 0);
+					m.turn("fore" + L, 0.12F + amount * 0.45F, 0, 0);
+					if (s.armed && s.stance == SoldierEntity.AIMING) {
+						m.turn("arm" + R, 1.5F, 0, 0.1F);
+						m.turn("arm" + L, 0.9F, 0, 0);
+					}
+				}
+				if (s.role == SoldierEntity.Role.FAKE) { // nearly
+					m.turn("head", 0, 0, 0.22F * Math.max(0, sin(t * 0.021F)));
+					m.turn("arm" + L, 0, 0, -0.25F * Math.max(0, sin(t * 0.017F)));
+				}
+			}
+		}
+		if (s.swing > 0) {
+			float a = sin(MathHelper.sqrt(s.swing) * MathHelper.PI);
+			m.turn("arm" + R, 1.5F * a, 0.4F * a, 0);
+			m.turn("chest", -0.15F * a, 0.3F * a, 0);
+		}
+	}
+
+	@Override
+	public Identifier getTexture(SoldierRenderState s) {
+		return People.part(People.body(s.faction, s.role, s.look), true).texture;
+	}
+
+	@Override
+	protected boolean hasLabel(SoldierEntity entity, double squaredDistanceToCamera) {
+		return false;
+	}
+}

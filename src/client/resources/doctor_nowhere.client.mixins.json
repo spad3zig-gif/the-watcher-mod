@@ -3,7 +3,13 @@
   "package": "com.doctornowhere.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "ScopeMixin"
+    "ScopeMixin",
+    "CameraMixin",
+    "FogMixin",
+    "FogColorMixin",
+    "MoonMixin",
+    "HushMixin",
+    "GunPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 0
