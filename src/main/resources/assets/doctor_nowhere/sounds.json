@@ -2405,5 +2405,14 @@
     "attenuation_distance": 128
    }
   ]
+ },
+ "gun_sniper": {
+  "subtitle": "subtitles.doctor_nowhere.gun",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:gun_sniper",
+    "attenuation_distance": 128
+   }
+  ]
  }
 }
