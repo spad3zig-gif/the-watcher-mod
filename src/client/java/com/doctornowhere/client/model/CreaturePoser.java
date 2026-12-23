@@ -93,6 +93,29 @@ public final class CreaturePoser {
 					m.turn("limb" + i, -MathHelper.cos(angle) * lift * 0.4F + sway, 0, sin(angle) * lift * 0.4F);
 				}
 			}
+			case THE_STITCHER -> {
+				float sew = sin(t * 0.32F), reach = hunt;
+				m.turn("head", 0, 0, 0.14F * sin(t * 0.05F) + ((int) (t / 5) % 23 == 0 ? 0.35F * sin(t * 2.1F) : 0));
+				m.turn("chest", -0.10F - 0.12F * hunt, 0, 0.03F * sin(t * 0.04F));
+				arms(m, 0.35F + reach * 0.7F + talk * 0.3F, 0.05F, 0.35F, t, 0.05F);
+				// the upper pair never stops sewing
+				m.turn("armb_l", 0.45F + 0.22F * sew + reach * 0.5F, 0, -0.10F);
+				m.turn("armb_r", 0.45F - 0.22F * sew + reach * 0.5F, 0, 0.10F);
+				m.turn("foreb_l", 0.45F + 0.3F * sin(t * 0.32F + 1), 0, 0);
+				m.turn("foreb_r", 0.45F - 0.3F * sin(t * 0.32F + 1), 0, 0);
+				stride(m, walk * 0.8F, amount * 0.7F, 0.1F);
+			}
+			case THE_MOURNER -> {
+				// hands over its face, shoulders shaking, until it is not
+				float cry = (1 - hunt) * (0.05F * sin(t * 0.9F) * Math.max(0, sin(t * 0.08F)) + 0.02F * sin(t * 0.07F));
+				m.turn("chest", (1 - hunt) * -0.22F + cry, 0, 0);
+				m.turn("head", (1 - hunt) * -0.30F + hunt * 0.25F, 0, hunt * 0.25F * sin(t * 1.7F));
+				m.turn("arm_l", (1 - hunt) * 0.95F + hunt * 1.5F + cry, 0, (1 - hunt) * -0.18F + hunt * 0.25F);
+				m.turn("arm_r", (1 - hunt) * 0.95F + hunt * 1.5F + cry, 0, (1 - hunt) * 0.18F - hunt * 0.25F);
+				m.turn("fore_l", (1 - hunt) * 1.45F, 0, (1 - hunt) * -0.25F);
+				m.turn("fore_r", (1 - hunt) * 1.45F, 0, (1 - hunt) * 0.25F);
+				m.move("body", 0, hunt * 0.05F * sin(t * 0.8F), 0);
+			}
 			case THE_TENANT -> {
 				float twitch = (int) (t / 5) % 19 == 0 ? 0.3F * sin(t * 2.2F) : 0;
 				m.turn("head", 0, twitch * 0.5F, 0.12F * sin(t * 0.06F) + twitch);

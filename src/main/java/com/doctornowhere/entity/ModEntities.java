@@ -24,6 +24,7 @@ public final class ModEntities {
 	public static EntityType<SurvivorEntity> SURVIVOR;
 	public static EntityType<GuardEntity> GUARD;
 	public static EntityType<ForsakenEntity> FORSAKEN;
+	public static EntityType<CollectorEntity> COLLECTOR;
 
 	private ModEntities() {}
 
@@ -62,6 +63,9 @@ public final class ModEntities {
 		SURVIVOR = people("survivor", EntityType.Builder.<SurvivorEntity>create(SurvivorEntity::new, SpawnGroup.CREATURE).dimensions(0.6F, 1.95F).maxTrackingRange(10), 0);
 		GUARD = people("survivor_guard", EntityType.Builder.<GuardEntity>create(GuardEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).maxTrackingRange(10), 0);
 		FORSAKEN = people("forsaken", EntityType.Builder.<ForsakenEntity>create(ForsakenEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).maxTrackingRange(10), 0);
+		COLLECTOR = people("collector", EntityType.Builder.<CollectorEntity>create(CollectorEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).maxTrackingRange(10), 0);
+		FabricDefaultAttributeRegistry.register(COLLECTOR, net.minecraft.entity.mob.ZombieEntity.createZombieAttributes().add(EntityAttributes.MAX_HEALTH, 30).add(EntityAttributes.ATTACK_DAMAGE, 4)
+				.add(EntityAttributes.MOVEMENT_SPEED, 0.26).add(EntityAttributes.SPAWN_REINFORCEMENTS, 0).add(EntityAttributes.FOLLOW_RANGE, 44).add(EntityAttributes.ARMOR, 6));
 		FabricDefaultAttributeRegistry.register(SURVIVOR, MobEntity.createMobAttributes().add(EntityAttributes.MOVEMENT_SPEED, 0.5).add(EntityAttributes.MAX_HEALTH, 24).add(EntityAttributes.FOLLOW_RANGE, 48));
 		FabricDefaultAttributeRegistry.register(GUARD, net.minecraft.entity.mob.HostileEntity.createHostileAttributes().add(EntityAttributes.MOVEMENT_SPEED, 0.35).add(EntityAttributes.MAX_HEALTH, 28)
 				.add(EntityAttributes.FOLLOW_RANGE, 32).add(EntityAttributes.ATTACK_DAMAGE, 5));

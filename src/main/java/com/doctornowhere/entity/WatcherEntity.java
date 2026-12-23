@@ -104,6 +104,8 @@ public class WatcherEntity extends PathAwareEntity {
 		applyYaw(side.getOpposite().getPositiveHorizontalDegrees());
 	}
 
+	private static final net.minecraft.particle.DustParticleEffect THREAD = new net.minecraft.particle.DustParticleEffect(0xD8CFC0, 0.5F);
+	private int thread, threadCooldown;
 	private int feeding;
 
 	/** Busy with somebody: stays where it is and does nothing else until it is done. */
@@ -282,6 +284,8 @@ public class WatcherEntity extends PathAwareEntity {
 			case THE_MAW -> maw(target, distance);
 			case THE_CHOIR -> choir(world, target, distance);
 			case THE_TENANT -> tenant(world, target, distance, seen);
+			case THE_STITCHER -> stitcher(world, target, distance);
+			case THE_MOURNER -> mourner(target, distance);
 		}
 	}
 
@@ -332,7 +336,7 @@ public class WatcherEntity extends PathAwareEntity {
 
 	private void scare(ServerPlayerEntity target) {
 		String face = switch (creature) {
-			case THE_MAW, THE_CHOIR, THE_TENANT -> creature.id;
+			case THE_MAW, THE_CHOIR, THE_TENANT, THE_STITCHER, THE_MOURNER -> creature.id;
 			default -> "pale_witness";
 		};
 		Net.effect(target, "scare_" + face, 18);
@@ -472,9 +476,75 @@ public class WatcherEntity extends PathAwareEntity {
 		if (strike(world, target, distance, 6, 1)) target.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 50, 0, false, false));
 	}
 
+	/** Keeps its distance, throws a thread into you, and reels you in to where the needles are. */
+	private void stitcher(ServerWorld world, ServerPlayerEntity target, double distance) {
+		lookAt(target);
+		if (aggression(target) <= 0) {
+			if (distance < minDistance() + 1) leave(target, "stitcher");
+			else if (distance > 16 && age % 12 == 0) getNavigation().startMovingTo(target, 0.9);
+			else if (distance <= 16) getNavigation().stop();
+			return;
+		}
+		boolean line = Mc.clearLine(target, getEyePos());
+		if (thread > 0) {
+			// caught: pulled a little closer each time, until you break its line of sight or it runs out
+			getNavigation().stop();
+			if (!line || distance > 26) thread = 0;
+			else {
+				if (thread % 2 == 0) {
+					Vec3d a = Mc.pos(this).add(0, 1.6, 0), b = Mc.pos(target).add(0, 1.1, 0);
+					double step = DnConfig.get().performance.lowEnd ? 1.6 : 0.6;
+					for (double d = 0; d < a.distanceTo(b); d += step) {
+						Vec3d p = a.lerp(b, d / a.distanceTo(b));
+						world.spawnParticles(THREAD, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+					}
+				}
+				if (thread % 9 == 0 && distance > 2.5) {
+					Vec3d pull = Mc.pos(this).subtract(Mc.pos(target)).multiply(1, 0, 1).normalize().multiply(0.62);
+					target.setVelocity(pull.x, 0.18, pull.z);
+					target.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket(target));
+					sound(target, "crunch", 0.5F);
+				}
+				thread--;
+			}
+			if (thread == 0) threadCooldown = 110 + random.nextInt(60);
+		} else {
+			if (threadCooldown > 0) threadCooldown--;
+			if (line && distance > 5 && distance < 18 && threadCooldown <= 0 && age > 40) {
+				thread = 46;
+				sound(target, "stitcher", 1.2F);
+				Net.effect(target, "vignette", 50);
+			} else if (age % 8 == 0) getNavigation().startMovingTo(target, 1.05);
+		}
+		if (age % 90 == 20) sound(target, "stitcher", 0.8F);
+		if (strike(world, target, distance, 5, 3)) thread = 0;
+	}
+
+	/** Cries. Get close, keep staring or hit it, and it takes its hands away from its face. */
+	private void mourner(ServerPlayerEntity target, double distance) {
+		getNavigation().stop();
+		if (age % 110 == 15) sound(target, "mourner", 1.0F);
+		if (stared < 25) return;
+		if (stared == 60 && distance < 30) sound(target, "breath", 1.0F);
+		if (distance > 5.5 && stared < 130) return;
+		if (aggression(target) <= 0) {
+			leave(target, "mourner");
+			return;
+		}
+		mode = Mode.HUNT;
+		life = Math.max(life, 20 * 22);
+		dataTracker.set(HUNTING, true);
+		sound(target, "mourner_scream", 1.4F);
+		Net.effect(target, "static", 30);
+	}
+
 	private void hunt(ServerWorld world, ServerPlayerEntity target, double distance) {
 		if (aggression(target) <= 0) {
 			leave(target, "vanish");
+			return;
+		}
+		if (creature == Creature.THE_STITCHER) {
+			stitcher(world, target, distance);
 			return;
 		}
 		if (creature == Creature.THE_CHOIR) {
@@ -483,7 +553,7 @@ public class WatcherEntity extends PathAwareEntity {
 		}
 		lookAt(target);
 		if (creature == Creature.THE_MAW && age % 9 == 0) com.doctornowhere.event.Gore.track(world, target, getBlockPos());
-		if (age % 6 == 0) getNavigation().startMovingTo(target, creature == Creature.THE_MAW ? 1.45 : 1.25);
+		if (age % 6 == 0) getNavigation().startMovingTo(target, creature == Creature.THE_MAW ? 1.45 : creature == Creature.THE_MOURNER ? 1.4 : 1.25);
 		if (age % 60 == 10) sound(target, creature.sound, 1.0F);
 		if (creature == Creature.THE_MAW && isOnGround() && distance > 3.5 && distance < 8 && attackCooldown == 0 && random.nextInt(12) == 0) {
 			Vec3d jump = Mc.pos(target).subtract(Mc.pos(this)).multiply(1, 0, 1).normalize().multiply(0.95);

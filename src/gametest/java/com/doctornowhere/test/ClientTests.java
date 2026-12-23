@@ -305,6 +305,27 @@ public class ClientTests implements FabricClientGameTest {
 		context.getInput().holdKeyFor(o -> o.forwardKey, 40);
 		context.waitTicks(30);
 		check(!dreaming(game), "the way out of the second world did not wake the player");
+		// The third world: every wing of it, and the way out.
+		for (com.doctornowhere.dream.IntakeLayout.Wing t : com.doctornowhere.dream.IntakeLayout.Wing.values()) {
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				if (!DreamWorld.isIntake(p)) check(DreamWorld.enter(p, DreamWorld.INTAKE, null, null), "could not enter the Intake");
+				DreamWorld.placeIntake(p, s.getWorld(DreamWorld.INTAKE), t);
+			});
+			context.waitTicks(40);
+			game.getClientWorld().waitForChunksRender();
+			context.takeScreenshot("intake_" + t.name().toLowerCase(java.util.Locale.ROOT));
+		}
+		game.getServer().runOnServer(s -> player(s).damage(s.getWorld(DreamWorld.INTAKE), player(s).getDamageSources().generic(), 500));
+		context.waitTicks(30);
+		check(game.getServer().computeOnServer(s -> DreamWorld.isIntake(player(s)) && player(s).isAlive()), "dying in the Intake must start you over there");
+		game.getServer().runOnServer(s -> player(s).teleportTo(new net.minecraft.world.TeleportTarget(s.getWorld(DreamWorld.INTAKE), Vec3d.ofBottomCenter(DreamWorld.exit(player(s))).add(0, 0, -5), Vec3d.ZERO, 0F, 0F, net.minecraft.world.TeleportTarget.NO_OP)));
+		context.waitTicks(30);
+		game.getClientWorld().waitForChunksRender();
+		context.takeScreenshot("intake_way_out");
+		context.getInput().holdKeyFor(o -> o.forwardKey, 40);
+		context.waitTicks(30);
+		check(!dreaming(game), "the way out of the Intake did not wake the player");
 		// Safe mode always gets you out.
 		game.getServer().runOnServer(s -> DreamWorld.enter(player(s)));
 		context.waitTicks(20);
@@ -360,8 +381,8 @@ public class ClientTests implements FabricClientGameTest {
 	/** Builds each new structure on purpose, looks at it, and calls in a raid. */
 	private static void world(ClientGameTestContext context, TestSingleplayerContext game) {
 		commands(game, "time set noon", "gamemode creative");
-		String[] what = {"camp", "village", "city"};
-		int[] yaw = {0, 120, 240};
+		String[] what = {"camp", "village", "city", "outpost"};
+		int[] yaw = {0, 90, 180, 270};
 		for (int i = 0; i < what.length; i++) {
 			commands(game, "tp @s ~ ~ ~ " + yaw[i] + " 15", "dn build " + what[i]);
 			context.waitTicks(50);
@@ -374,7 +395,7 @@ public class ClientTests implements FabricClientGameTest {
 			check(!survivors.isEmpty(), "the camp has nobody in it");
 			check(survivors.get(0).getOffers().stream().anyMatch(o -> o.getSellItem().isOf(com.doctornowhere.item.ModItems.PISTOL)), "survivors should sell pistols");
 			check(!p.getEntityWorld().getEntitiesByClass(com.doctornowhere.entity.GuardEntity.class, p.getBoundingBox().expand(60), e -> true).isEmpty(), "the camp has no guards");
-			int came = com.doctornowhere.world.Factions.raid(p);
+			int came = com.doctornowhere.world.Factions.raid(p, com.doctornowhere.world.Factions.Side.FORSAKEN);
 			System.out.println("[watcher-test] raiders: " + came);
 			check(came > 0, "no Forsaken came to the raid");
 		});
@@ -384,7 +405,27 @@ public class ClientTests implements FabricClientGameTest {
 			ServerPlayerEntity p = player(s);
 			check(!p.getEntityWorld().getEntitiesByClass(com.doctornowhere.entity.ForsakenEntity.class, p.getBoundingBox().expand(80), e -> e.isAlive()).isEmpty(), "the raiders vanished");
 		});
-		commands(game, "kill @e[type=doctor_nowhere:forsaken]", "kill @e[type=doctor_nowhere:survivor_guard]", "kill @e[type=doctor_nowhere:survivor]");
+		commands(game, "kill @e[type=doctor_nowhere:forsaken]", "kill @e[type=doctor_nowhere:collector]");
+		context.waitTicks(20);
+		// People, face on.
+		commands(game, "tp @s ~200 ~ ~ 0 5", "summon doctor_nowhere:survivor ~-1.6 ~ ~3 {NoAI:1b,Rotation:[180f,0f]}", "summon doctor_nowhere:survivor_guard ~ ~ ~3 {NoAI:1b,Rotation:[180f,0f]}", "summon doctor_nowhere:collector ~1.6 ~ ~3 {NoAI:1b,Rotation:[180f,0f]}");
+		context.waitTicks(40);
+		context.takeScreenshot("people");
+		commands(game, "kill @e[type=doctor_nowhere:survivor]", "kill @e[type=doctor_nowhere:survivor_guard]", "kill @e[type=doctor_nowhere:collector]");
+		context.waitTicks(30);
+		// A Collector shoots a player who stands still in the open.
+		commands(game, "gamemode survival", "effect clear @s", "difficulty normal");
+		game.getServer().runOnServer(s -> player(s).setHealth(20));
+		commands(game, "summon doctor_nowhere:collector ~ ~ ~10");
+		float least = 20;
+		for (int i = 0; i < 24 && least >= 20; i++) {
+			context.waitTicks(20);
+			if (i == 1) context.takeScreenshot("collector_aims");
+			least = game.getServer().computeOnServer(s -> player(s).getHealth());
+		}
+		System.out.println("[watcher-test] health after a collector: " + least);
+		check(least < 20, "a Collector never hit a player standing in the open");
+		commands(game, "gamemode creative", "kill @e[type=doctor_nowhere:collector]", "kill @e[type=doctor_nowhere:forsaken]", "kill @e[type=doctor_nowhere:survivor_guard]", "kill @e[type=doctor_nowhere:survivor]");
 		context.waitTicks(20);
 	}
 
@@ -460,6 +501,7 @@ public class ClientTests implements FabricClientGameTest {
 		// Keep the test world predictable: structures and raids are tried on purpose further down.
 		DnConfig.get().structures.cities = false;
 		DnConfig.get().structures.survivorCamps = false;
+		DnConfig.get().structures.collectorOutposts = false;
 		DnConfig.get().structures.abandonedVillages = false;
 		DnConfig.get().factions.enabled = false;
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {

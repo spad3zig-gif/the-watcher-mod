@@ -201,6 +201,30 @@ public final class ScreenEffects {
 				}
 				if (!soft && a % 10 < 2) g.fill(0, 0, w, h, 0x55500000);
 			}
+			case "sew" -> { // thread after thread, pulled tight across your eyes
+				int n = Math.min(14, a / 3 + 1);
+				for (int i = 0; i < n; i++) {
+					int x = w * (i * 5 % 14 + 1) / 15, lean = (i % 2 == 0 ? 1 : -1) * w / 22;
+					for (int k = 0; k < h; k += low ? 8 : 4) {
+						int sx = x + lean * (2 * k - h) / h;
+						g.fill(sx - 1, k, sx + 2, k + (low ? 8 : 4), 0xF0100C0A);
+					}
+					g.fill(x - lean - 4, 0, x - lean + 5, 8, 0xE0500000);
+					g.fill(x + lean - 4, h - 8, x + lean + 5, h, 0xE0500000);
+				}
+				int shut = (int) (h * 0.5F * Math.pow(t, 2.2));
+				g.fill(0, 0, w, shut, 0xF0050303);
+				g.fill(0, h - shut, w, h, 0xF0050303);
+			}
+			case "drag" -> { // pulled down into the ground, hands coming up past you
+				int up = (int) (h * Math.pow(t, 1.4));
+				g.fill(0, h - up, w, h, 0xF0080605);
+				for (int i = 0; i < (low ? 5 : 9); i++) {
+					int x = w * (2 * i + 1) / (low ? 10 : 18), tall = (int) (h * (0.10 + 0.05 * sinI(a * 0.3F + i * 1.7F))), y = h - up - tall;
+					for (int f = -2; f <= 2; f++) g.fill(x + f * 5 - 1, y + Math.abs(f) * 5, x + f * 5 + 2, y + tall / 2 + 2, 0xF0080605);
+					g.fill(x - 11, y + tall / 2, x + 12, y + tall + 2, 0xF0080605);
+				}
+			}
 			case "slam" -> {
 				if (!soft && (a == 15 || a == 16 || a == 27 || a == 28 || a == 39 || a == 40)) g.fill(0, 0, w, h, 0x80D8D8D8);
 				int crack = Math.min(3, a / 13);
@@ -211,6 +235,10 @@ public final class ScreenEffects {
 		// the end: dark, then black
 		float out = Math.max(0, Math.min(1, (a - body * 0.7F) / (body * 0.3F + 14)));
 		if (out > 0) g.fill(0, 0, w, h, (int) (255 * out) << 24);
+	}
+
+	private static float sinI(float v) {
+		return (float) Math.sin(v);
 	}
 
 	/** Two rows of teeth closing from above and below. 0 open, 1 shut. */

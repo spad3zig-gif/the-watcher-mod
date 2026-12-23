@@ -44,6 +44,7 @@ public class SurvivorEntity extends WanderingTraderEntity {
 		goalSelector.add(0, new SwimGoal(this));
 		goalSelector.add(1, new StopFollowingCustomerGoal(this));
 		goalSelector.add(1, new FleeEntityGoal<>(this, ForsakenEntity.class, 10F, 0.55, 0.75));
+		goalSelector.add(1, new FleeEntityGoal<>(this, CollectorEntity.class, 12F, 0.55, 0.75));
 		goalSelector.add(1, new FleeEntityGoal<>(this, WatcherEntity.class, 14F, 0.55, 0.8));
 		goalSelector.add(1, new EscapeDangerGoal(this, 0.7));
 		goalSelector.add(1, new LookAtCustomerGoal(this));

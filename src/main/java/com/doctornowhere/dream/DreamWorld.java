@@ -31,18 +31,22 @@ public final class DreamWorld {
 	/** The other one: never the same twice. */
 	public static final RegistryKey<World> ELSEWHERE = RegistryKey.of(RegistryKeys.WORLD, DoctorNowhereMod.id("elsewhere"));
 
+	/** Where the Collectors take you. */
+	public static final RegistryKey<World> INTAKE = RegistryKey.of(RegistryKeys.WORLD, DoctorNowhereMod.id("intake"));
+
 	private DreamWorld() {}
 
 	public static void register() {
 		Registry.register(Registries.CHUNK_GENERATOR, DoctorNowhereMod.id("dream"), DreamChunkGenerator.CODEC);
 		Registry.register(Registries.CHUNK_GENERATOR, DoctorNowhereMod.id("elsewhere"), ElsewhereChunkGenerator.CODEC);
+		Registry.register(Registries.CHUNK_GENERATOR, DoctorNowhereMod.id("intake"), IntakeChunkGenerator.CODEC);
 		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
 			if (alive || isIn(player)) return;
 			UUID id = player.getUuid();
 			Death where = DEATHS.remove(id);
 			HorrorDirector.get().later(id, 2, () -> {
 				ServerPlayerEntity p = Mc.world(player).getServer().getPlayerManager().getPlayer(id);
-				if (p == null || !p.isAlive() || p.isSpectator() || !shouldDream(p) || !enter(p)) return;
+				if (p == null || !p.isAlive() || p.isSpectator() || !shouldDream(p) || !enter(p, where != null && where.collected && DnConfig.get().dream.intake ? INTAKE : null, null, null)) return;
 				// Friends who were close can go after them, for a little while.
 				if (where != null && DnConfig.get().multiplayer.followIntoDream) {
 					ServerWorld w = p.getEntityWorld().getServer().getWorld(where.world);
@@ -56,12 +60,12 @@ public final class DreamWorld {
 			return false;
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof ServerPlayerEntity p && !isIn(p)) DEATHS.put(p.getUuid(), new Death(p.getEntityWorld().getRegistryKey(), p.getBlockPos()));
+			if (entity instanceof ServerPlayerEntity p && !isIn(p)) DEATHS.put(p.getUuid(), new Death(p.getEntityWorld().getRegistryKey(), p.getBlockPos(), source.getAttacker() instanceof com.doctornowhere.entity.CollectorEntity));
 			if (entity instanceof ServerPlayerEntity p) leaveRemains(p);
 		});
 	}
 
-	private record Death(RegistryKey<World> world, BlockPos pos) {}
+	private record Death(RegistryKey<World> world, BlockPos pos, boolean collected) {}
 
 	private static final java.util.Map<UUID, Death> DEATHS = new java.util.HashMap<>();
 
@@ -96,11 +100,29 @@ public final class DreamWorld {
 
 	public static boolean isIn(ServerPlayerEntity p) {
 		var k = p.getEntityWorld().getRegistryKey();
-		return k.equals(KEY) || k.equals(ELSEWHERE);
+		return k.equals(KEY) || k.equals(ELSEWHERE) || k.equals(INTAKE);
 	}
 
 	public static boolean isElsewhere(ServerPlayerEntity p) {
 		return p.getEntityWorld().getRegistryKey().equals(ELSEWHERE);
+	}
+
+	public static boolean isIntake(ServerPlayerEntity p) {
+		return p.getEntityWorld().getRegistryKey().equals(INTAKE);
+	}
+
+	/** The nearest way out of whichever of the three this player is in. */
+	public static BlockPos exit(ServerPlayerEntity p) {
+		int x = p.getBlockX(), z = p.getBlockZ();
+		return isIntake(p) ? IntakeLayout.nearestExit(x, z) : isElsewhere(p) ? ElsewhereLayout.nearestExit(x, z) : DreamLayout.nearestExit(x, z);
+	}
+
+	/** Which of the three it is this time. */
+	private static RegistryKey<World> any(ServerPlayerEntity p) {
+		List<RegistryKey<World>> all = new java.util.ArrayList<>(List.of(KEY));
+		if (DnConfig.get().dream.elsewhere) all.add(ELSEWHERE);
+		if (DnConfig.get().dream.intake) all.add(INTAKE);
+		return all.get(p.getRandom().nextInt(all.size()));
 	}
 
 	private static boolean shouldDream(ServerPlayerEntity p) {
@@ -122,13 +144,14 @@ public final class DreamWorld {
 
 	/** Rifts open onto the houses on the hills and the other dreamcore places, never the flesh. */
 	public static boolean enterRift(ServerPlayerEntity p, String returnDimension, Vec3d returnTo) {
+		if (DnConfig.get().dream.intake && p.getRandom().nextInt(9) == 0) return enter(p, INTAKE, returnDimension, returnTo); // now and then, somewhere nobody meant to leave open
 		ElsewhereLayout.Theme[] good = {ElsewhereLayout.Theme.HOUSES, ElsewhereLayout.Theme.HOUSES, ElsewhereLayout.Theme.HOUSES, ElsewhereLayout.Theme.FIELD, ElsewhereLayout.Theme.POOLS,
 				ElsewhereLayout.Theme.PLAYGROUND, ElsewhereLayout.Theme.MALL, ElsewhereLayout.Theme.CLOUDS};
 		return enter(p, ELSEWHERE, returnDimension, returnTo, good[p.getRandom().nextInt(good.length)]);
 	}
 
 	public static boolean enter(ServerPlayerEntity p, RegistryKey<World> which, String returnDimension, Vec3d returnTo, ElsewhereLayout.Theme theme) {
-		if (which == null) which = DnConfig.get().dream.elsewhere && p.getRandom().nextBoolean() ? ELSEWHERE : KEY;
+		if (which == null) which = any(p);
 		ServerWorld dream = Mc.world(p).getServer().getWorld(which);
 		if (dream == null) {
 			DoctorNowhereMod.LOGGER.error("The dream dimension {} is missing, so {} was left where they were", which.getValue(), p.getGameProfile().name());
@@ -146,11 +169,12 @@ public final class DreamWorld {
 			d.returnY = returnTo.y;
 			d.returnZ = returnTo.z;
 		}
-		if (which == ELSEWHERE) placeElsewhere(p, dream, theme);
+		if (which == INTAKE) placeIntake(p, dream, null);
+		else if (which == ELSEWHERE) placeElsewhere(p, dream, theme);
 		else place(p, dream, null);
 		HorrorContext c = new HorrorContext(director, p, d);
 		c.effect("wake", 70);
-		c.recite(null, 50, List.of("dream.enter" + (1 + Math.min(2, d.dreams - 1) % 2)));
+		c.recite(null, 50, List.of(which == INTAKE ? "intake.enter" + (1 + p.getRandom().nextInt(2)) : "dream.enter" + (1 + Math.min(2, d.dreams - 1) % 2)));
 		return true;
 	}
 
@@ -191,6 +215,27 @@ public final class DreamWorld {
 		p.teleportTo(new TeleportTarget(world, new Vec3d(x + 0.5, ElsewhereLayout.FLOOR + 1, z + 0.5), Vec3d.ZERO, p.getRandom().nextInt(4) * 90F, 0F, TeleportTarget.NO_OP));
 	}
 
+	/** Somewhere new in the Intake. @param wing null for any */
+	public static void placeIntake(ServerPlayerEntity p, ServerWorld world, IntakeLayout.Wing wing) {
+		int x = 1, z = 1, bx = 0, bz = 0;
+		for (int i = 0; i < 6000; i++) {
+			if (i % 200 == 0) {
+				bx = (p.getRandom().nextInt(8000) - 4000) * IntakeLayout.REGION;
+				bz = (p.getRandom().nextInt(8000) - 4000) * IntakeLayout.REGION;
+			}
+			int tx = bx + p.getRandom().nextInt(IntakeLayout.REGION), tz = bz + p.getRandom().nextInt(IntakeLayout.REGION);
+			if (wing != null && IntakeLayout.wing(tx, tz) != wing || !IntakeLayout.standable(tx, tz)) continue;
+			double far = Math.sqrt(IntakeLayout.nearestExit(tx, tz).getSquaredDistance(tx, IntakeLayout.FLOOR + 1, tz));
+			if (far < 22) continue;
+			// most people come round in a cell
+			if (wing == null && i < 3000 && IntakeLayout.room(tx, tz) != IntakeLayout.Room.CELLS) continue;
+			x = tx;
+			z = tz;
+			break;
+		}
+		p.teleportTo(new TeleportTarget(world, new Vec3d(x + 0.5, IntakeLayout.FLOOR + 1, z + 0.5), Vec3d.ZERO, p.getRandom().nextInt(4) * 90F, 0F, TeleportTarget.NO_OP));
+	}
+
 	/** Dying in the dream only moves you. */
 	private static void startOver(ServerPlayerEntity p) {
 		heal(p);
@@ -202,7 +247,8 @@ public final class DreamWorld {
 		// Moving somebody in the middle of being hurt is asking for trouble, so wait a tick.
 		director.later(id, 1, () -> {
 			if (p.isRemoved() || !isIn(p)) return;
-			if (isElsewhere(p)) placeElsewhere(p, Mc.world(p), null);
+			if (isIntake(p)) placeIntake(p, Mc.world(p), null);
+			else if (isElsewhere(p)) placeElsewhere(p, Mc.world(p), null);
 			else place(p, Mc.world(p), null);
 			HorrorContext c = new HorrorContext(director, p, d);
 			c.effect("wake", 60);
@@ -263,13 +309,13 @@ public final class DreamWorld {
 		HorrorContext c = new HorrorContext(director, p, d);
 		// Something hums where the way out is. It is the only honest thing in here.
 		if (t % 9 == 0) {
-			BlockPos exit = isElsewhere(p) ? ElsewhereLayout.nearestExit(p.getBlockX(), p.getBlockZ()) : DreamLayout.nearestExit(p.getBlockX(), p.getBlockZ());
+			BlockPos exit = exit(p);
 			Vec3d to = Vec3d.ofCenter(exit).subtract(p.getEyePos());
 			double far = to.length();
 			c.sound("way_out", p.getEyePos().add(to.normalize().multiply(Math.min(far, 9))), Math.max(0.25, 1.1 - far / 110));
 		}
 		if (t % 6 == 0) c.sound("dream_hum", p.getEyePos(), 0.5);
-		if (t % 47 == 30) c.recite(c.behind(12), 1, List.of("dream.idle" + (1 + p.getRandom().nextInt(3))));
+		if (t % 47 == 30) c.recite(c.behind(12), 1, List.of((isIntake(p) ? "intake.idle" : "dream.idle") + (1 + p.getRandom().nextInt(3))));
 		if (t % 38 == 20) lampsDie(c);
 		int every = Math.max(28, 62 - d.dreamLoops * 6);
 		if (cfg.dream.creatures && t > 25 && t % every == 0) visit(c);
@@ -290,16 +336,25 @@ public final class DreamWorld {
 	private static void visit(HorrorContext c) {
 		ServerPlayerEntity p = c.player();
 		for (WatcherEntity w : c.director().watchers()) if (w.getEntityWorld() == p.getEntityWorld() && w.squaredDistanceTo(p) < 60 * 60) return;
-		Creature k = isElsewhere(p) ? switch (ElsewhereLayout.theme(p.getBlockX(), p.getBlockZ())) {
+		if (isIntake(p) && DnConfig.get().factions.collectors && c.random().nextInt(5) < 2) {
+			com.doctornowhere.world.Factions.guards(p);
+			return;
+		}
+		Creature k = isIntake(p) ? switch (IntakeLayout.wing(p.getBlockX(), p.getBlockZ())) {
+			case WHITE -> c.random().nextBoolean() ? Creature.THE_STITCHER : Creature.THE_TENANT;
+			case ALARM -> c.random().nextBoolean() ? Creature.THE_STITCHER : Creature.THE_MAW;
+			case DARK -> c.random().nextBoolean() ? Creature.THE_MOURNER : Creature.THE_TENANT;
+			case ROTTEN -> c.random().nextBoolean() ? Creature.THE_MOURNER : Creature.HOLLOW_SWARM;
+		} : isElsewhere(p) ? switch (ElsewhereLayout.theme(p.getBlockX(), p.getBlockZ())) {
 			case FIELD -> c.random().nextBoolean() ? Creature.PALE_WITNESS : Creature.SKYBOUND;
 			case HOUSES -> c.random().nextBoolean() ? Creature.THE_TENANT : Creature.THE_REMNANT;
 			case POOLS -> c.random().nextBoolean() ? Creature.THE_REMNANT : Creature.PALE_WITNESS;
 			case MALL -> c.random().nextBoolean() ? Creature.THE_TENANT : Creature.THE_CHOIR;
 			case PLAYGROUND -> c.random().nextBoolean() ? Creature.THE_REMNANT : Creature.THE_TENANT;
-			case WARD -> c.random().nextBoolean() ? Creature.PALE_WITNESS : Creature.THE_MAW;
+			case WARD -> c.random().nextBoolean() ? Creature.THE_STITCHER : Creature.THE_MAW;
 			case CLOUDS -> c.random().nextBoolean() ? Creature.DAYSTAR : Creature.PALE_WITNESS;
 			case TRUNKS -> c.random().nextBoolean() ? Creature.SKYBOUND : Creature.PALE_WITNESS;
-			case CHAPEL -> Creature.THE_CHOIR;
+			case CHAPEL -> c.random().nextBoolean() ? Creature.THE_CHOIR : Creature.THE_MOURNER;
 		} : switch (DreamLayout.zone(p.getBlockX(), p.getBlockZ(), true)) {
 			case HALLS -> c.random().nextInt(3) == 0 ? Creature.THE_REMNANT : c.random().nextBoolean() ? Creature.THE_TENANT : Creature.PALE_WITNESS;
 			case POOLS -> c.random().nextBoolean() ? Creature.PALE_WITNESS : Creature.THE_REMNANT;

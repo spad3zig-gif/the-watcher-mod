@@ -109,6 +109,10 @@ public class DnConfigScreen extends Screen {
 				toggle("Abandoned villages (new chunks)", () -> c.structures.abandonedVillages, v -> c.structures.abandonedVillages = v),
 				toggle("Abandoned cities (new chunks)", () -> c.structures.cities, v -> c.structures.cities = v),
 				toggle("Low-end mode (laptops)", () -> c.performance.lowEnd, v -> c.performance.lowEnd = v)));
+		pages.add(List.of(
+				toggle("The Collectors", () -> c.factions.collectors, v -> c.factions.collectors = v),
+				toggle("Collector outposts (new chunks)", () -> c.structures.collectorOutposts, v -> c.structures.collectorOutposts = v),
+				toggle("The Intake (third death world)", () -> c.dream.intake, v -> c.dream.intake = v)));
 		return pages;
 	}
 

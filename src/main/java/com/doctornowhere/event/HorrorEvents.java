@@ -38,7 +38,7 @@ public final class HorrorEvents {
 	public static final java.util.Set<String> GROUP = java.util.Set.of("behind_friend", "headcount", "left_behind", "everyone_hears");
 
 	private static final Map<Creature, String> SHORT = Map.of(Creature.PALE_WITNESS, "witness", Creature.HOLLOW_SWARM, "swarm", Creature.THE_REMNANT, "remnant", Creature.SKYBOUND, "skybound",
-			Creature.DAYSTAR, "daystar", Creature.THE_MAW, "maw", Creature.THE_CHOIR, "choir", Creature.THE_TENANT, "tenant");
+			Creature.DAYSTAR, "daystar", Creature.THE_MAW, "maw", Creature.THE_CHOIR, "choir", Creature.THE_TENANT, "tenant", Creature.THE_STITCHER, "stitcher", Creature.THE_MOURNER, "mourner");
 
 	private HorrorEvents() {}
 
@@ -70,6 +70,8 @@ public final class HorrorEvents {
 		chain("chain_maw", 2, Creature.THE_MAW, "footsteps_behind", "voice_maw", "sight_maw", "remains", "hunt_maw");
 		chain("chain_choir", 3, Creature.THE_CHOIR, "child_humming", "voice_choir", "sight_choir", "room_bleeds", "hunt_choir");
 		chain("chain_tenant", 2, Creature.THE_TENANT, "knocking", "voice_tenant", "wall_writing", "window_tenant", "hunt_tenant");
+		chain("chain_stitcher", 2, Creature.THE_STITCHER, "footsteps_behind", "voice_stitcher", "sight_stitcher", "remains", "hunt_stitcher");
+		chain("chain_mourner", 2, Creature.THE_MOURNER, "weeping", "voice_mourner", "sight_mourner", "room_changed", "hunt_mourner");
 	}
 
 	// ---- only heard ---------------------------------------------------------------------------------------------
@@ -320,6 +322,10 @@ public final class HorrorEvents {
 		add("sight_choir", Category.ENTITY, 2, 1.5, 1200, Creature.THE_CHOIR, x -> x.spawn(Creature.THE_CHOIR, 30, 46, 0, 60, Mode.GLIMPSE, 25, false) != null);
 		add("hunt_choir", Category.ENTITY, 3, 1.5, 2400, Creature.THE_CHOIR, x -> x.spawn(Creature.THE_CHOIR, 22, 32, 0, 100, Mode.WATCH, 75, true) != null);
 		add("hunt_tenant", Category.ENTITY, 2, 1.8, 1800, Creature.THE_TENANT, x -> x.spawn(Creature.THE_TENANT, 14, 24, 180, 70, Mode.WATCH, 80, false) != null);
+		add("sight_stitcher", Category.ENTITY, 1, 1.8, 900, Creature.THE_STITCHER, x -> x.spawn(Creature.THE_STITCHER, 24, 40, 0, 60, Mode.GLIMPSE, 25, false) != null);
+		add("hunt_stitcher", Category.ENTITY, 2, 1.8, 1800, Creature.THE_STITCHER, x -> x.spawn(Creature.THE_STITCHER, 14, 22, 180, 100, Mode.WATCH, 50, true) != null);
+		add("sight_mourner", Category.ENTITY, 1, 1.8, 900, Creature.THE_MOURNER, x -> x.spawn(Creature.THE_MOURNER, 18, 32, 0, 60, Mode.WATCH, 60, false) != null);
+		add("hunt_mourner", Category.ENTITY, 3, 1.4, 2400, Creature.THE_MOURNER, x -> x.spawn(Creature.THE_MOURNER, 18, 26, 0, 120, Mode.HUNT, 24, true) != null);
 		add("surrounded", Category.ENTITY, 4, 1, 3600, Creature.PALE_WITNESS, x -> {
 			int n = 0;
 			for (int i = 0; i < 5; i++) if (x.spawn(Creature.PALE_WITNESS, 17, 24, i * 72, 10, Mode.WATCH, 14, false) != null) n++;
@@ -385,6 +391,8 @@ public final class HorrorEvents {
 					case "skybound" -> s.playerName() + " counted one tree too many.";
 					case "the_maw" -> s.playerName() + " outran it. so it came here.";
 					case "the_choir" -> s.playerName() + " was asked to join. they said your name instead.";
+					case "the_stitcher" -> s.playerName() + " got away, but not all of the thread came out.";
+					case "the_mourner" -> s.playerName() + " made it stop crying. they should not have.";
 					case "the_tenant" -> s.playerName() + " has something living in their walls. it is not theirs.";
 					default -> s.playerName() + " looked straight at it. do not stand near them at noon.";
 				});
@@ -551,6 +559,16 @@ public final class HorrorEvents {
 		});
 		add("forsaken_chant", Category.AUDIO, 2, 1.2, 2400, null, x -> {
 			x.recite(x.behind(26), 10, List.of("forsaken.line" + (1 + x.random().nextInt(6))));
+			return true;
+		});
+		add("weeping", Category.AUDIO, 1, 1.8, 1200, null, x -> {
+			x.sound("mourner", x.behind(14), 0.9);
+			return true;
+		});
+		add("collection_notice", Category.AUDIO, 1, 1.4, 2100, null, x -> {
+			Vec3d far = Mc.around(x.player(), x.random().nextDouble() * 360, 40);
+			x.sound("collector_siren", far, 2.5);
+			x.recite(far, 60, List.of("collector.notice" + (1 + x.random().nextInt(4))));
 			return true;
 		});
 		add("curfew_broadcast", Category.AUDIO, 1, 1.1, 2400, null, x -> {

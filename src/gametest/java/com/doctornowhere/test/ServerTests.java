@@ -271,4 +271,39 @@ public class ServerTests {
 		}
 		c.complete();
 	}
+
+	/** Every place you could come round in the Intake must lead to a way out. */
+	@GameTest
+	public void intakeAlwaysHasAWayOut(TestContext c) {
+		java.util.Random r = new java.util.Random(5);
+		int checked = 0;
+		var rooms = java.util.EnumSet.noneOf(com.doctornowhere.dream.IntakeLayout.Room.class);
+		for (int k = 0; k < 16; k++) {
+			BlockPos e = com.doctornowhere.dream.IntakeLayout.nearestExit((r.nextInt(8000) - 4000) * 64 + 32, (r.nextInt(8000) - 4000) * 64 + 32);
+			check(c, com.doctornowhere.dream.IntakeLayout.at(e.getX(), e.getY(), e.getZ(), true).isOf(com.doctornowhere.block.ModBlocks.WAY_OUT), "no door at the way out");
+			int W = 90, n = 2 * W + 1;
+			boolean[] reached = new boolean[n * n];
+			java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+			q.add(new int[]{W, W});
+			reached[W * n + W] = true;
+			while (!q.isEmpty()) {
+				int[] a = q.poll();
+				for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+					int x = a[0] + d[0], z = a[1] + d[1];
+					if (x < 0 || z < 0 || x >= n || z >= n || reached[z * n + x] || !com.doctornowhere.dream.IntakeLayout.open(e.getX() - W + x, e.getZ() - W + z)) continue;
+					reached[z * n + x] = true;
+					q.add(new int[]{x, z});
+				}
+			}
+			for (int x = 30; x <= n - 30; x++) for (int z = 30; z <= n - 30; z++) {
+				int wx = e.getX() - W + x, wz = e.getZ() - W + z;
+				if (!com.doctornowhere.dream.IntakeLayout.standable(wx, wz)) continue;
+				checked++;
+				rooms.add(com.doctornowhere.dream.IntakeLayout.room(wx, wz));
+				check(c, reached[z * n + x], wx + " " + wz + " in " + com.doctornowhere.dream.IntakeLayout.room(wx, wz) + " cannot reach a way out");
+			}
+		}
+		check(c, checked > 50000 && rooms.size() == com.doctornowhere.dream.IntakeLayout.Room.values().length, "too few places: " + checked + " " + rooms);
+		c.complete();
+	}
 }

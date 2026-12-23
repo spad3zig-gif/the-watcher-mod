@@ -57,7 +57,7 @@ public class GunItem extends Item {
 		}
 
 		public float damageTo(Entity e) {
-			return e instanceof WatcherEntity ? monster : e instanceof ForsakenEntity ? forsaken : other;
+			return e instanceof WatcherEntity ? monster : e instanceof ForsakenEntity || e instanceof com.doctornowhere.entity.CollectorEntity ? forsaken : other;
 		}
 	}
 

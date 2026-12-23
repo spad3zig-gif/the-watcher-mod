@@ -2,8 +2,8 @@ package com.doctornowhere.world;
 
 import com.doctornowhere.config.DnConfig;
 import com.doctornowhere.dream.DreamWorld;
+import com.doctornowhere.entity.CollectorEntity;
 import com.doctornowhere.entity.ForsakenEntity;
-import com.doctornowhere.entity.GuardEntity;
 import com.doctornowhere.entity.ModEntities;
 import com.doctornowhere.entity.SurvivorEntity;
 import com.doctornowhere.entity.Voices;
@@ -32,8 +32,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The war going on around the player. The Forsaken raid whatever village or survivor camp the player is standing in;
- * out in the open the player only hears it, or comes across the two sides fighting.
+ * The war going on around the player: survivors, Forsaken and Collectors. The last two raid whatever village or survivor camp
+ * the player is standing in; out in the open the player hears it, comes across a fight, or is hunted by a Collector patrol.
  */
 public final class Factions {
 	private record Pending(long at, ServerWorld world, Vec3d pos, String sound, float volume) {}
@@ -69,7 +69,8 @@ public final class Factions {
 			double chance = home ? (cfg.raids ? 1 / 150.0 : 0) : (cfg.skirmishes ? 1 / 700.0 : 0);
 			if (w.isNight()) chance *= 2;
 			if (p.getRandom().nextDouble() >= chance) continue;
-			boolean done = home ? raid(p) > 0 : skirmish(p);
+			boolean hunted = cfg.collectors && HorrorDirector.get().data(p).corruption > 20 && p.getRandom().nextInt(4) == 0;
+			boolean done = home ? attack(p) > 0 : hunted ? patrol(p) > 0 : skirmish(p);
 			if (done) NEXT.put(p.getUuid(), now + 20L * 60 * Math.max(1, cfg.minutesBetweenRaids));
 		}
 	}
@@ -104,51 +105,112 @@ public final class Factions {
 		return e;
 	}
 
+	public enum Side { FORSAKEN, COLLECTORS }
+
+	private static int crowd(ServerWorld w, Vec3d at) {
+		return w.getEntitiesByClass(net.minecraft.entity.mob.ZombieEntity.class, new net.minecraft.util.math.Box(at.x - 80, at.y - 40, at.z - 80, at.x + 80, at.y + 40, at.z + 80), e -> e instanceof ForsakenEntity || e instanceof CollectorEntity).size();
+	}
+
+	private static MobEntity one(Side side, ServerWorld w, BlockPos at) {
+		return side == Side.COLLECTORS ? spawn(ModEntities.COLLECTOR, w, at) : spawn(ModEntities.FORSAKEN, w, at);
+	}
+
+	/** Either side may come; both do, now and then, and then they fight each other over you. */
+	private static int attack(ServerPlayerEntity p) {
+		boolean collectors = DnConfig.get().factions.collectors;
+		int r = p.getRandom().nextInt(10);
+		if (collectors && r == 0) return raid(p, Side.FORSAKEN) + raid(p, Side.COLLECTORS);
+		return raid(p, collectors && r < 5 ? Side.COLLECTORS : Side.FORSAKEN);
+	}
+
 	/** @return how many came */
-	public static int raid(ServerPlayerEntity p) {
+	public static int raid(ServerPlayerEntity p, Side side) {
 		ServerWorld w = Mc.world(p);
+		if (crowd(w, Mc.pos(p)) > 14) return 0; // enough of them about already
 		BlockPos at = ground(w, Mc.pos(p), 30, 46);
 		if (at == null) return 0;
 		int people = w.getPlayers(o -> o.squaredDistanceTo(p) < 64 * 64).size();
-		int n = Math.min(DnConfig.get().factions.maxRaiders, 3 + w.getRandom().nextInt(3) + Math.min(3, people - 1));
+		int n = side == Side.COLLECTORS ? 2 + w.getRandom().nextInt(2) + Math.min(3, people - 1) : 3 + w.getRandom().nextInt(3) + Math.min(3, people - 1);
+		n = Math.min(DnConfig.get().performance.lowEnd ? Math.min(4, DnConfig.get().factions.maxRaiders) : DnConfig.get().factions.maxRaiders, n);
 		int came = 0;
 		for (int i = 0; i < n; i++) {
 			BlockPos spot = ground(w, Vec3d.ofBottomCenter(at), 0, 4);
-			ForsakenEntity f = spawn(ModEntities.FORSAKEN, w, spot == null ? at : spot);
+			MobEntity f = one(side, w, spot == null ? at : spot);
 			if (f == null) continue;
 			came++;
-			MerchantEntity prey = w.getEntitiesByClass(MerchantEntity.class, f.getBoundingBox().expand(64, 16, 64), e -> e.isAlive()).stream()
+			MerchantEntity prey = w.getEntitiesByClass(MerchantEntity.class, f.getBoundingBox().expand(64, 16, 64), e -> e.isAlive() && !e.getCommandTags().contains(CollectorEntity.CAPTIVE)).stream()
 					.min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(f))).orElse(null);
-			f.setTarget(prey != null ? prey : p);
+			if (prey != null) f.setTarget(prey);
+			else if (!p.isCreative()) f.setTarget(p);
 		}
 		Vec3d from = Vec3d.ofBottomCenter(at);
+		String call = side == Side.COLLECTORS ? "collector_siren" : "forsaken_horn";
 		for (ServerPlayerEntity o : w.getPlayers(o -> o.squaredDistanceTo(from) < 128 * 128)) {
-			Net.sound(o, "forsaken_horn", from.add(0, 3, 0), 6F, 1F);
-			o.sendMessage(Text.translatable("doctor_nowhere.raid").formatted(Formatting.DARK_RED), true);
+			Net.sound(o, call, from.add(0, 3, 0), 6F, 1F);
+			o.sendMessage(Text.translatable(side == Side.COLLECTORS ? "doctor_nowhere.raid_collectors" : "doctor_nowhere.raid").formatted(Formatting.DARK_RED), true);
 		}
-		later(w, 50, from.add(0, 2, 0), "forsaken_horn", 6F);
-		ServerPlayerEntity first = p;
-		w.getServer().execute(() -> Voices.play(first, "forsaken.line" + (1 + w.getRandom().nextInt(6)), from.add(0, 2, 0), 3F));
+		later(w, 50, from.add(0, 2, 0), call, 6F);
+		String line = side == Side.COLLECTORS ? "collector.notice" + (1 + w.getRandom().nextInt(4)) : "forsaken.line" + (1 + w.getRandom().nextInt(6));
+		w.getServer().execute(() -> {
+			for (ServerPlayerEntity o : w.getPlayers(o -> o.squaredDistanceTo(from) < 96 * 96)) Voices.play(o, line, from.add(0, 2, 0), 3F);
+		});
 		return came;
 	}
 
-	/** Out in the open: the two sides fighting somewhere off in the distance, close enough to find. */
+	/** Out in the open: two or three sides fighting somewhere off in the distance, close enough to find. */
 	public static boolean skirmish(ServerPlayerEntity p) {
 		ServerWorld w = Mc.world(p);
+		if (crowd(w, Mc.pos(p)) > 14) return false;
 		BlockPos at = ground(w, Mc.pos(p), 48, 70);
 		if (at == null) return false;
 		Vec3d c = Vec3d.ofBottomCenter(at);
-		for (int i = 0; i < 3; i++) {
-			BlockPos s = ground(w, c.add(5, 0, 0), 0, 3);
-			if (s != null) spawn(ModEntities.FORSAKEN, w, s);
-		}
-		for (int i = 0; i < 2; i++) {
-			BlockPos s = ground(w, c.add(-5, 0, 0), 0, 3);
-			GuardEntity g = s == null ? null : spawn(ModEntities.GUARD, w, s);
-			if (g != null) g.setPersistent();
-		}
+		var r = w.getRandom();
+		boolean collectors = DnConfig.get().factions.collectors && r.nextInt(3) != 0;
+		boolean survivors = !collectors || r.nextBoolean();
+		boolean forsaken = !collectors || !survivors || r.nextInt(3) == 0;
+		int made = 0;
+		if (forsaken) for (int i = 0; i < 3; i++) if (squad(ModEntities.FORSAKEN, w, c.add(6, 0, 0))) made++;
+		if (collectors) for (int i = 0; i < 2; i++) if (squad(ModEntities.COLLECTOR, w, c.add(-3, 0, 6))) made++;
+		if (survivors) for (int i = 0; i < 2; i++) if (squad(ModEntities.GUARD, w, c.add(-6, 0, -4))) made++;
 		gunfire(w, c, 6, 20);
-		return true;
+		return made > 0;
+	}
+
+	private static boolean squad(EntityType<? extends MobEntity> type, ServerWorld w, Vec3d around) {
+		BlockPos s = ground(w, around, 0, 3);
+		return s != null && spawn(type, w, s) != null;
+	}
+
+	/** Collectors who have been told where you are. They come for you, on foot, from some way off. */
+	public static int patrol(ServerPlayerEntity p) {
+		ServerWorld w = Mc.world(p);
+		if (crowd(w, Mc.pos(p)) > 14) return 0;
+		BlockPos at = ground(w, Mc.pos(p), 40, 56);
+		if (at == null) return 0;
+		int came = 0;
+		for (int i = 0, n = 2 + w.getRandom().nextInt(2); i < n; i++) {
+			BlockPos s = ground(w, Vec3d.ofBottomCenter(at), 0, 4);
+			CollectorEntity e = spawn(ModEntities.COLLECTOR, w, s == null ? at : s);
+			if (e == null) continue;
+			came++;
+			if (!p.isCreative()) e.setTarget(p);
+		}
+		Vec3d from = Vec3d.ofBottomCenter(at).add(0, 2, 0);
+		Voices.play(p, "collector.notice" + (1 + w.getRandom().nextInt(4)), from, 4F);
+		return came;
+	}
+
+	/** One or two of them on their rounds in the Intake, out of sight round a corner. */
+	public static int guards(ServerPlayerEntity p) {
+		ServerWorld w = Mc.world(p);
+		if (crowd(w, Mc.pos(p)) >= 3) return 0;
+		int came = 0, n = 1 + w.getRandom().nextInt(2);
+		for (int i = 0; i < 60 && came < n; i++) {
+			var at = Mc.standNear(w, Mc.around(p, w.getRandom().nextDouble() * 360, 14 + w.getRandom().nextInt(14)), 2F);
+			if (at.isEmpty() || Math.abs(at.get().y - p.getY()) > 2 || Mc.clearLine(p, at.get().add(0, 1.5, 0))) continue;
+			if (spawn(ModEntities.COLLECTOR, w, BlockPos.ofFloored(at.get())) != null) came++;
+		}
+		return came;
 	}
 
 	/** Shots heard from somewhere else. */

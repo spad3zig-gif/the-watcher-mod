@@ -77,6 +77,8 @@ public final class DnConfig {
 		public boolean skirmishes = true;
 		public int minutesBetweenRaids = 15;
 		public int maxRaiders = 8;
+		/** The Collectors: armed, masked, hostile to everybody. */
+		public boolean collectors = true;
 	}
 
 	/** New worlds only: what generates as you explore. */
@@ -84,6 +86,7 @@ public final class DnConfig {
 		public boolean survivorCamps = true;
 		public boolean abandonedVillages = true;
 		public boolean cities = true;
+		public boolean collectorOutposts = true;
 	}
 
 	public static final class Performance {
@@ -106,6 +109,8 @@ public final class DnConfig {
 		public boolean creatures = true;
 		/** Dying can also send you to a second place, different every visit. */
 		public boolean elsewhere = true;
+		/** The Intake: where the Collectors take people. */
+		public boolean intake = true;
 		/** Tears that open in the world and take whoever walks in. */
 		public boolean rifts = true;
 		public double riftFrequency = 1.0;

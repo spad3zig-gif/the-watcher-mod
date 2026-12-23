@@ -31,7 +31,7 @@ import java.util.UUID;
  * Drive it off in that time (another player can) and you live.
  */
 public final class Finishers {
-	public enum Style { EAT, RIP, SLAM, STAB, BITE }
+	public enum Style { EAT, RIP, SLAM, STAB, BITE, SEW, DRAG }
 
 	public static final int LENGTH = 46;
 
@@ -62,6 +62,8 @@ public final class Finishers {
 			case SKYBOUND -> Style.SLAM;
 			case PALE_WITNESS, THE_TENANT -> Style.STAB;
 			case HOLLOW_SWARM, THE_REMNANT -> Style.BITE;
+			case THE_STITCHER -> Style.SEW;
+			case THE_MOURNER -> Style.DRAG;
 		};
 	}
 
@@ -121,20 +123,17 @@ public final class Finishers {
 			boolean low = DnConfig.get().performance.lowEnd;
 			switch (k.style) {
 				case SLAM -> {
-					if (k.age == 6 || k.age == 18 || k.age == 30) {
-						var r = p.getRandom();
-						p.setVelocity((r.nextDouble() - 0.5) * 1.4, 1.05, (r.nextDouble() - 0.5) * 1.4);
-						p.velocityDirty = true;
-					}
-					if (k.age == 12 || k.age == 24 || k.age == 36) {
-						p.setVelocity(0, -2.4, 0);
-						p.velocityDirty = true;
-					}
+					// lifted and thrown down three times; moved step by step, so the height is always what it looks like
+					int beat = (k.age - 6) % 12;
+					double up = k.age < 6 || k.age > 41 ? 0 : beat < 7 ? beat / 7.0 : Math.max(0, 1 - (beat - 6) / 3.0);
+					double room = 0;
+					while (room < 3 && world.getBlockState(net.minecraft.util.math.BlockPos.ofFloored(k.anchor.add(0, room + 2.1, 0))).getCollisionShape(world, net.minecraft.util.math.BlockPos.ofFloored(k.anchor.add(0, room + 2.1, 0))).isEmpty()) room += 0.5;
+					double side = Math.sin(k.age * 0.45) * 0.25;
+					hold(p, k.anchor.add(side, room * up, 0), mouth);
 					if (k.age == 15 || k.age == 27 || k.age == 39) {
 						for (ServerPlayerEntity o : audience(p)) Net.sound(o, "thud", Mc.pos(p), 1.4F, 0.7F + p.getRandom().nextFloat() * 0.2F);
 						Gore.burst(world, p, low ? 12 : 40);
 					}
-					if (k.age % 3 == 0) face(p, mouth, false);
 				}
 				case EAT -> {
 					// dragged in
@@ -151,11 +150,13 @@ public final class Finishers {
 				case STAB -> 10;
 				case RIP -> 9;
 				case EAT -> 8;
+				case SEW -> 6;
+				case DRAG -> 15;
 				case SLAM -> 1000;
 			};
 			if (k.age % beat == 4 && k.age < LENGTH - 6) {
 				Gore.burst(world, p, low ? 10 : 34);
-				String hit = k.style == Style.STAB ? "sting" : k.style == Style.EAT || k.style == Style.BITE ? "crunch" : "gore";
+				String hit = k.style == Style.STAB || k.style == Style.SEW ? "sting" : k.style == Style.EAT || k.style == Style.BITE ? "crunch" : "gore";
 				for (ServerPlayerEntity o : audience(p)) Net.sound(o, hit, Mc.pos(p).add(0, 1, 0), 1.1F, 0.8F + p.getRandom().nextFloat() * 0.3F);
 			}
 			if (k.age >= LENGTH) {
@@ -166,20 +167,15 @@ public final class Finishers {
 	}
 
 	private static void hold(ServerPlayerEntity p, Vec3d at, Vec3d lookAt) {
-		face(p, lookAt, true, at);
+		face(p, lookAt, at);
 	}
 
-	private static void face(ServerPlayerEntity p, Vec3d lookAt, boolean move) {
-		face(p, lookAt, move, Mc.pos(p));
-	}
-
-	private static void face(ServerPlayerEntity p, Vec3d lookAt, boolean move, Vec3d at) {
+	private static void face(ServerPlayerEntity p, Vec3d lookAt, Vec3d at) {
 		Vec3d eye = at.add(0, p.getStandingEyeHeight(), 0);
 		double dx = lookAt.x - eye.x, dy = lookAt.y - eye.y, dz = lookAt.z - eye.z;
 		float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90F;
 		float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-		if (move) p.networkHandler.requestTeleport(at.x, at.y, at.z, yaw, pitch);
-		else p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), yaw, pitch);
+		p.networkHandler.requestTeleport(at.x, at.y, at.z, yaw, pitch);
 	}
 
 	private static void finish(ServerPlayerEntity p, WatcherEntity w, ServerWorld world) {

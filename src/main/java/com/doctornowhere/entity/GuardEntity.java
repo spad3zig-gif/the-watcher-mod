@@ -27,6 +27,7 @@ public class GuardEntity extends PillagerEntity {
 		targetSelector.clear(g -> true);
 		targetSelector.add(1, new RevengeGoal(this, GuardEntity.class, SurvivorEntity.class).setGroupRevenge());
 		targetSelector.add(2, new ActiveTargetGoal<>(this, ForsakenEntity.class, true));
+		targetSelector.add(2, new ActiveTargetGoal<>(this, CollectorEntity.class, true));
 	}
 
 	@Override

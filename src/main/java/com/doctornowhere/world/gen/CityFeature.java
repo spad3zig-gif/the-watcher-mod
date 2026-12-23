@@ -167,6 +167,7 @@ public class CityFeature extends Feature<DefaultFeatureConfig> {
 			b.chest(x0 + 5, y0 + floor * 4, z0 + 5, Direction.SOUTH, List.of(new ItemStack(ModItems.ROUNDS, r.nextInt(8)), new ItemStack(Items.BREAD, r.nextInt(3)), new ItemStack(Items.PAPER, 1 + r.nextInt(4)),
 					new ItemStack(r.nextInt(12) == 0 ? ModItems.SHELLS : Items.ROTTEN_FLESH, 1 + r.nextInt(4))));
 		}
+		if (r.nextInt(16) == 0 && DnConfig.get().factions.collectors) b.spawn(ModEntities.COLLECTOR, x0 + 9.5, y0, z0 + 6.5);
 		if (r.nextInt(6) == 0) b.spawn(ModEntities.FORSAKEN, x0 + 7.5, y0, z0 + 7.5);
 		return true;
 	}

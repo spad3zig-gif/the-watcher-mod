@@ -34,8 +34,9 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		for (Creature c : Creature.values()) EntityRendererRegistry.register(ModEntities.type(c), ctx -> new CreatureRenderer(ctx, c));
-		EntityRendererRegistry.register(ModEntities.SURVIVOR, net.minecraft.client.render.entity.WanderingTraderEntityRenderer::new);
-		EntityRendererRegistry.register(ModEntities.GUARD, net.minecraft.client.render.entity.PillagerEntityRenderer::new);
+		EntityRendererRegistry.register(ModEntities.SURVIVOR, ctx -> new com.doctornowhere.client.render.PersonRenderer<>(ctx, "survivor"));
+		EntityRendererRegistry.register(ModEntities.GUARD, ctx -> new com.doctornowhere.client.render.PersonRenderer<>(ctx, "survivor_guard"));
+		EntityRendererRegistry.register(ModEntities.COLLECTOR, ctx -> new com.doctornowhere.client.render.PersonRenderer<>(ctx, "collector"));
 		EntityRendererRegistry.register(ModEntities.FORSAKEN, com.doctornowhere.client.render.ForsakenRenderer::new);
 
 		BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.BLOOD, ModBlocks.BLOOD_WALL, ModBlocks.REMAINS, ModBlocks.HANGING, ModBlocks.PRINT, ModBlocks.RIFT);

@@ -30,6 +30,7 @@ public class ForsakenEntity extends ZombieEntity {
 		super.initCustomGoals();
 		targetSelector.add(3, new ActiveTargetGoal<>(this, SurvivorEntity.class, false));
 		targetSelector.add(3, new ActiveTargetGoal<>(this, GuardEntity.class, true));
+		targetSelector.add(3, new ActiveTargetGoal<>(this, CollectorEntity.class, true));
 	}
 
 	@Override

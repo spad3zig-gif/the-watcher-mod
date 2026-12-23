@@ -25,13 +25,16 @@ public abstract class DimensionOptionsRegistryHolderMixin {
 	@Unique
 	private static final RegistryKey<DimensionOptions> ELSEWHERE = RegistryKey.of(RegistryKeys.DIMENSION, DoctorNowhereMod.id("elsewhere"));
 
+	@Unique
+	private static final RegistryKey<DimensionOptions> INTAKE = RegistryKey.of(RegistryKeys.DIMENSION, DoctorNowhereMod.id("intake"));
+
 	@Inject(method = "getLifecycle", at = @At("HEAD"), cancellable = true, require = 0)
 	private static void doctorNowhere$dreamIsStable(RegistryKey<DimensionOptions> key, DimensionOptions options, CallbackInfoReturnable<Lifecycle> cir) {
-		if (key.equals(DREAM) || key.equals(ELSEWHERE)) cir.setReturnValue(Lifecycle.stable());
+		if (key.equals(DREAM) || key.equals(ELSEWHERE) || key.equals(INTAKE)) cir.setReturnValue(Lifecycle.stable());
 	}
 
 	@ModifyExpressionValue(method = "toConfig", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I"), require = 0)
 	private int doctorNowhere$dontCountTheDream(int size, Registry<DimensionOptions> existing) {
-		return size - (existing.contains(DREAM) ? 1 : 0) - (existing.contains(ELSEWHERE) ? 1 : 0);
+		return size - (existing.contains(DREAM) ? 1 : 0) - (existing.contains(ELSEWHERE) ? 1 : 0) - (existing.contains(INTAKE) ? 1 : 0);
 	}
 }

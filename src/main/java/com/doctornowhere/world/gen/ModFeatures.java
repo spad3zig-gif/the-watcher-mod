@@ -17,12 +17,15 @@ public final class ModFeatures {
 	public static final Feature<DefaultFeatureConfig> RUIN = new RuinFeature();
 	public static final Feature<DefaultFeatureConfig> CITY = new CityFeature();
 
+	public static final Feature<DefaultFeatureConfig> OUTPOST = new OutpostFeature();
+
 	private ModFeatures() {}
 
 	public static void register() {
 		add("survivor_camp", CAMP);
 		add("abandoned_village", RUIN);
 		add("abandoned_city", CITY);
+		add("collector_outpost", OUTPOST);
 	}
 
 	private static void add(String id, Feature<DefaultFeatureConfig> f) {

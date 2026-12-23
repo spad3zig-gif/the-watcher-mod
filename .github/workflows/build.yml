@@ -24,6 +24,13 @@ jobs:
       - name: Server tests
         if: always() && steps.build.outcome == 'success'
         run: set -o pipefail; ./gradlew runGameTest 2>&1 | tee out/server-tests.log
+      - name: Publish the jar early, before the long test
+        if: always()
+        run: |
+          mkdir -p /tmp/early && cp out/*.log /tmp/early/ ; cp build/libs/*.jar /tmp/early/ 2>/dev/null || true
+          cd /tmp/early && git init -q && git checkout -q -b early && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Early ${{ github.sha }} (${{ job.status }})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" early
       - name: Client tests
         if: always() && steps.build.outcome == 'success'
         run: |

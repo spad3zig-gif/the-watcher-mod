@@ -79,5 +79,16 @@
   "subtitles.doctor_nowhere.gun_empty": "Gun clicks empty",
   "subtitles.doctor_nowhere.forsaken_horn": "A horn, far off",
   "subtitles.doctor_nowhere.thud": "Something slams down",
-  "subtitles.doctor_nowhere.crunch": "Crunching"
+  "subtitles.doctor_nowhere.crunch": "Crunching",
+  "entity.doctor_nowhere.the_stitcher": "Stitcher",
+  "item.doctor_nowhere.the_stitcher_spawn_egg": "Stitcher Spawn Egg",
+  "entity.doctor_nowhere.the_mourner": "Mourner",
+  "item.doctor_nowhere.the_mourner_spawn_egg": "Mourner Spawn Egg",
+  "entity.doctor_nowhere.collector": "Collector",
+  "item.doctor_nowhere.collector_spawn_egg": "Collector Spawn Egg",
+  "doctor_nowhere.raid_collectors": "A siren. The Collectors are here.",
+  "subtitles.doctor_nowhere.stitcher": "Needles click",
+  "subtitles.doctor_nowhere.mourner": "Someone is crying",
+  "subtitles.doctor_nowhere.mourner_scream": "A scream",
+  "subtitles.doctor_nowhere.collector_siren": "A siren, far off"
 }

@@ -60,8 +60,17 @@ public final class DnCommand {
 					c.getSource().sendError(Text.literal("doctor_nowhere.json is not valid JSON. Kept the previous settings; details are in the log."));
 					return 0;
 				}))
-				.then(literal("raid").requires(op).executes(c -> {
-					int n = com.doctornowhere.world.Factions.raid(c.getSource().getPlayerOrThrow());
+				.then(literal("patrol").requires(op).executes(c -> {
+					int n = com.doctornowhere.world.Factions.patrol(c.getSource().getPlayerOrThrow());
+					return n > 0 ? ok(c.getSource(), n + " Collectors are looking for you.") : 0;
+				}))
+				.then(literal("intake").requires(op).executes(c -> com.doctornowhere.dream.DreamWorld.enter(c.getSource().getPlayerOrThrow(), com.doctornowhere.dream.DreamWorld.INTAKE, null, null)
+						? ok(c.getSource(), "Taken to the Intake. /dn dream wakes you up.") : 0))
+				.then(literal("raid").requires(op).then(literal("collectors").executes(c -> {
+					int n = com.doctornowhere.world.Factions.raid(c.getSource().getPlayerOrThrow(), com.doctornowhere.world.Factions.Side.COLLECTORS);
+					return n > 0 ? ok(c.getSource(), n + " Collectors are coming.") : 0;
+				})).executes(c -> {
+					int n = com.doctornowhere.world.Factions.raid(c.getSource().getPlayerOrThrow(), com.doctornowhere.world.Factions.Side.FORSAKEN);
 					if (n == 0) {
 						c.getSource().sendError(Text.literal("Nowhere for them to come from."));
 						return 0;
@@ -69,7 +78,7 @@ public final class DnCommand {
 					return ok(c.getSource(), n + " Forsaken are coming.");
 				}))
 				.then(literal("skirmish").requires(op).executes(c -> com.doctornowhere.world.Factions.skirmish(c.getSource().getPlayerOrThrow()) ? ok(c.getSource(), "A fight has started somewhere nearby.") : 0))
-				.then(literal("build").requires(op).then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(java.util.List.of("camp", "village", "city"), b))
+				.then(literal("build").requires(op).then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(java.util.List.of("camp", "village", "city", "outpost"), b))
 						.executes(c -> build(c.getSource(), StringArgumentType.getString(c, "what")))))
 				.then(literal("dream").requires(op).executes(c -> {
 					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
@@ -179,6 +188,7 @@ public final class DnCommand {
 		boolean done = switch (what) {
 			case "camp" -> com.doctornowhere.world.gen.CampFeature.build(w, at, w.getRandom(), true);
 			case "village" -> com.doctornowhere.world.gen.RuinFeature.build(w, at, w.getRandom(), true);
+			case "outpost" -> com.doctornowhere.world.gen.OutpostFeature.build(w, at, w.getRandom(), true);
 			case "city" -> {
 				int cx = (ax >> 4) << 4, cz = (az >> 4) << 4;
 				for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) com.doctornowhere.world.gen.CityFeature.block(w, cx + i * 16, cz + j * 16, w.getRandom(), 0.8 - 0.2 * (Math.abs(i) + Math.abs(j)));
@@ -187,7 +197,7 @@ public final class DnCommand {
 			default -> false;
 		};
 		if (!done) {
-			s.sendError(Text.literal("Build camp, village or city."));
+			s.sendError(Text.literal("Build camp, village, city or outpost."));
 			return 0;
 		}
 		return ok(s, "Built a " + what + " at " + at.getX() + " " + at.getY() + " " + at.getZ() + ".");

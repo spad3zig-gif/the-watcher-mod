@@ -11,7 +11,11 @@ public enum Creature {
 	/** Slow, loud, and does not stop. */
 	THE_CHOIR("the_choir", "Choir", 1.5F, 2.9F, 0.21, "choir"),
 	/** Moves only while you are not looking, and then very fast. */
-	THE_TENANT("the_tenant", "Tenant", 0.8F, 2.6F, 0.46, "tenant");
+	THE_TENANT("the_tenant", "Tenant", 0.8F, 2.6F, 0.46, "tenant"),
+	/** Four arms, needles for fingers. Throws a thread and reels you in. */
+	THE_STITCHER("the_stitcher", "Stitcher", 0.9F, 3.1F, 0.27, "stitcher"),
+	/** Weeps with its face covered. Leave it alone. */
+	THE_MOURNER("the_mourner", "Mourner", 0.8F, 2.3F, 0.36, "mourner");
 
 	public final String id;
 	public final String displayName;
@@ -40,6 +44,8 @@ public enum Creature {
 			case DAYSTAR -> 3.0F;
 			case THE_CHOIR -> 2.7F;
 			case THE_TENANT -> 2.2F;
+			case THE_STITCHER -> 2.9F;
+			case THE_MOURNER -> 2.05F;
 		};
 	}
 
@@ -47,7 +53,9 @@ public enum Creature {
 	public float health() {
 		return switch (this) {
 			case HOLLOW_SWARM, THE_REMNANT -> 100;
+			case THE_MOURNER -> 130;
 			case PALE_WITNESS, DAYSTAR, THE_TENANT -> 150;
+			case THE_STITCHER -> 210;
 			case THE_MAW -> 180;
 			case THE_CHOIR -> 270;
 			case SKYBOUND -> 360;

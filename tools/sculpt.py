@@ -260,7 +260,59 @@ def the_tenant():
     g=np.random.default_rng(6)
     for i in range(26): a=g.uniform(0,6.28);x,z=.09*math.sin(a),-.25+.09*math.cos(a);s.path('head',[(x,1.93,z),(x*1.15,1.75,z),(x*1.2+.02*g.uniform(-1,1),1.62-.12*g.random(),z)],[.012,.008,.002],mat='dark',k=.02)
     return s
-SPEC=dict(pale_witness=(pale_witness,1.05,dict(skin=(205,196,182),cloth=(142,134,118),blood=(96,14,16),gum=(74,10,14),glow=(255,60,40))),
+def the_stitcher():
+    s=Body((.012,7,.018,13,.4)); humanoid(s,1.35,1.9,2.32,2.5,(.27,2.18,.02),(.62,1.74,.12),(.56,1.02,-.3),.11,(.17,.74,-.12),(.13,.05,.02))
+    s.pair('armb','chest',.21,1.9,.04);s.pair('foreb',None,.74,2.12,.2,pl='armb');s.pair('handb',None,.86,1.36,-.28,pl='foreb')
+    s.path('chest',[(0,1.3,0),(.02,1.66,.06),(0,2.12,.04)],[.12,.1,.17],k=.12,sx=1.2,sz=.85);s.ribs('chest',0,1.72,2.1,6,.175,.13,r=.014)
+    # a hide of other people's clothes, sewn on
+    for i in range(12):
+        a=2*math.pi*i/12;s.add('body',(.13*math.sin(a),1.52,.11*math.cos(a)),((.19+.03*(i%2))*math.sin(a),.92+.1*((i*5)%4),(.17+.03*(i%2))*math.cos(a)),.05,.016,mat='cloth',k=.09)
+    s.path('chest',[(-.2,2.2,.02),(-.05,1.9,-.15),(.13,1.55,-.12)],[.05,.045,.03],mat='cloth',k=.05)
+    for i in range(9): # the seam down its front
+        y=1.5+.075*i;s.add('chest',(-.05,y+.014*(i%2),-.165+.012*abs(i-4)),(.05,y+.03-.014*(i%2),-.165+.012*abs(i-4)),.0075,.0075,mat='dark',op=2)
+    s.both('arm',(.05,2.17,.02),(.27,2.18,.02),.085,.065,k=.08);s.both('arm',(.27,2.18,.02),(.62,1.74,.12),.05,.036,k=.05);s.both('fore',(.62,1.74,.12),(.56,1.02,-.3),.038,.024,k=.02)
+    s.both('armb',(.04,1.92,.04),(.21,1.9,.04),.07,.05,k=.07);s.both('armb',(.21,1.9,.04),(.74,2.12,.2),.044,.032,k=.04);s.both('foreb',(.74,2.12,.2),(.86,1.36,-.28),.034,.022,k=.02)
+    for b,x,y,z,L in(('hand',.56,1.02,-.3,.62),('handb',.86,1.36,-.28,.55)): # three needles each, no fingers
+        for i in range(3):
+            o=(i-1)*.034
+            s.both(b,(x,y,z+o),(x+o*.4,y-.1,z-.05+o*1.5),.02,.013,k=.02,mat='blood');s.both(b,(x+o*.4,y-.1,z-.05+o*1.5),(x+o*1.2,y-L,z-.26+o*2.6),.0125,.0025,mat='bone',op=2)
+    s.both('leg',(.11,1.34,0),(.17,.74,-.12),.078,.05,k=.06);s.both('shin',(.17,.74,-.12),(.13,.07,.03),.048,.028,k=.03);s.both('shin',(.13,.05,.05),(.13,.025,-.17),.03,.014,k=.04)
+    s.path('neck',[(0,2.15,.04),(0,2.36,.03),(0,2.52,-.03)],[.085,.055,.06],k=.07)
+    s.path('head',[(0,2.56,-.07),(0,2.72,-.05),(.012,2.92,.0)],[.1,.135,.125],k=.11)
+    for k in(1,-1):
+        s.add('head',(k*.062,2.755,-.19),(k*.06,2.75,-.13),.036,.034,mat='dark',op=1,k=.05)
+        for j in(-1,1): s.add('head',(k*.062-.032,2.755-j*.03,-.172),(k*.062+.032,2.755+j*.03,-.172),.005,.005,mat='cloth',op=2) # crossed out
+    s.path('head',[(-.085,2.61,-.155),(0,2.59,-.19),(.085,2.61,-.155)],[.013,.019,.013],mat='gum',op=1,k=.025)
+    for i in range(9):
+        q=(i-4)/4;z=-.186+.034*q*q;s.add('head',(q*.078+.007,2.565+.015*q*q,z),(q*.078-.007,2.63+.015*q*q,z),.0065,.0065,mat='dark',op=2)
+    g=np.random.default_rng(12)
+    for i in range(7): # loose thread
+        x=.8*g.uniform(-.1,.1);s.path('head',[(x,2.58,-.17),(x*1.3,2.44,-.2),(x*1.5+.02*g.uniform(-1,1),2.28-.1*g.random(),-.17)],[.005,.0045,.003],mat='dark',op=2)
+    return s
+def the_mourner():
+    s=Body((.01,5,.022,8,.2)); humanoid(s,1.05,1.5,1.82,1.95,(.2,1.68,0),(.31,1.27,.03),(.3,.84,-.05),.1,(.11,.55,-.02),(.11,.05,0))
+    s.path('chest',[(0,1.02,0),(0,1.35,.03),(0,1.66,.05)],[.14,.13,.15],mat='cloth',k=.13,sx=1.15,sz=.85)
+    for i in range(14): # a long dress that has dragged through something
+        a=2*math.pi*i/14;s.add('body',(.11*math.sin(a),1.22,.1*math.cos(a)),((.29+.05*(i%2))*math.sin(a),.02+.05*((i*3)%3),(.27+.05*(i%2))*math.cos(a)),.06,.045,mat='cloth',k=.13)
+    s.add('body',(0,1.1,0),(0,.15,0),.14,.24,mat='cloth',k=.14)
+    s.both('arm',(.04,1.67,.02),(.2,1.68,0),.08,.06,mat='cloth',k=.08);s.both('arm',(.2,1.68,0),(.31,1.27,.03),.056,.042,mat='cloth',k=.05);s.both('fore',(.31,1.27,.03),(.3,.84,-.05),.036,.024,k=.03);s.hand('hand',.3,.84,-.05,.3,r=.014,n=5,spread=.022)
+    s.path('neck',[(0,1.62,.04),(0,1.84,.01)],[.065,.05],k=.05)
+    s.path('head',[(0,1.86,-.05),(0,1.99,-.03),(0,2.1,.0)],[.075,.112,.105],k=.09)
+    # eyes cried out, and a mouth that never shut again
+    for k in(1,-1):
+        s.add('head',(k*.045,2.01,-.15),(k*.042,2.0,-.1),.036,.032,mat='dark',op=1,k=.04)
+        s.path('head',[(k*.047,1.975,-.128),(k*.052,1.92,-.12),(k*.048,1.86,-.105)],[.009,.007,.004],mat='dark',op=1,k=.012)
+    s.path('head',[(0,1.925,-.145),(0,1.83,-.13)],[.034,.03],mat='gum',op=1,k=.04);s.path('head',[(0,1.92,-.1),(0,1.84,-.095)],[.03,.026],mat='dark',op=1,k=.02)
+    # the veil, thin and torn, hung from the crown
+    s.path('head',[(0,2.13,.02),(0,2.03,.1),(0,1.8,.15)],[.112,.1,.085],mat='bone',k=.06,sx=1.12)
+    g=np.random.default_rng(3)
+    for i in range(20):
+        a=.95+(2*math.pi-1.9)*i/19;x,z=math.sin(a),-math.cos(a);L=g.uniform(.45,1.0);s.path('head',[(.1*x,2.12,.02+.1*z),(.15*x,1.85,.03+.15*z),(.19*x,1.9-L,.05+.2*z)],[.03,.026,.006],mat='bone',k=.045)
+    for i in range(5): x=(i-2)*.042;s.path('head',[(x,2.16,-.09),(x*1.25,2.05,-.152),(x*1.4,1.97-.09*(i%2),-.16)],[.008,.006,.002],mat='bone',k=.012)
+    return s
+SPEC=dict(the_stitcher=(the_stitcher,1.06,dict(skin=(176,160,140),cloth=(84,70,58),bone=(188,184,176),blood=(98,20,20),gum=(80,14,18),glow=(255,255,255))),
+ the_mourner=(the_mourner,1.05,dict(skin=(170,166,160),cloth=(30,28,32),bone=(128,124,122),gum=(66,12,16),glow=(255,255,255))),
+ pale_witness=(pale_witness,1.05,dict(skin=(205,196,182),cloth=(142,134,118),blood=(96,14,16),gum=(74,10,14),glow=(255,60,40))),
  hollow_swarm=(hollow_swarm,1.0,dict(shell=(52,46,28),bone=(112,100,66),gum=(66,18,16),glow=(255,190,60),claw=(24,18,12))),
  the_remnant=(the_remnant,1.0,dict(skin=(58,54,58),cloth=(36,34,40),bone=(120,112,108),glow=(235,235,255),gum=(70,48,50))),
  skybound=(skybound,2.05,dict(bark=(58,60,46),cloth=(54,72,40),glow=(214,255,170),claw=(30,28,22))),
@@ -302,8 +354,8 @@ def paint(name,pal,X,M,G,AO,c,big,mid,fine,is_,gore):
     if name!='daystar': c=np.where(is_('skin'),c*(1-.42*vein*np.array([.55,.9,.6]))*(1-sore*np.array([.12,.52,.5])),c)
     stain=np.clip(fbm(X+11,2.7,5)*2-(.4 if gore else .75),0,1)[:,None]*(1 if gore else .3)
     c=np.where(is_('cloth'),c*(1-stain*np.array([.35,.8,.82])),c)
-    if name in('pale_witness','the_tenant','the_maw','the_choir'): c=np.where(is_('bone','skin'),c*(1-.6*stain*np.array([.4,1,1])),c)
-    if gore and name not in('daystar','skybound'):
+    if name in('pale_witness','the_tenant','the_maw','the_choir','the_stitcher'): c=np.where(is_('bone','skin'),c*(1-.6*stain*np.array([.4,1,1])),c)
+    if gore and name not in('daystar','skybound','the_mourner'):
         soft=is_('skin','cloth','bone','shell')
         # open wounds: raw edge, wet dark middle, and what runs out of them
         q=fbm(X*np.array([1,.62,1])+21,4.3,3);wound=np.clip((q-.36)*7,0,1)[:,None];edge=np.exp(-((q-.36)/.045)**2)[:,None];fib=(.75+.35*np.sin(X[:,1]*260+fine*5))[:,None]

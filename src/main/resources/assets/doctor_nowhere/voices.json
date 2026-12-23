@@ -746,5 +746,185 @@
  "broadcast.line13": {
   "text": "If you hear singing, you are already too close.",
   "ticks": 88
+ },
+ "the_stitcher.idle1": {
+  "text": "Loose. You are coming loose.",
+  "ticks": 63
+ },
+ "the_stitcher.idle2": {
+  "text": "I have a pocket for you.",
+  "ticks": 52
+ },
+ "the_stitcher.idle3": {
+  "text": "Hold still. Holding still is the hard part.",
+  "ticks": 100
+ },
+ "the_stitcher.idle4": {
+  "text": "I keep the best pieces on the outside.",
+  "ticks": 77
+ },
+ "the_stitcher.hunt1": {
+  "text": "Come here. You are on the end of it.",
+  "ticks": 79
+ },
+ "the_stitcher.hunt2": {
+  "text": "Pull. Pull. Pull.",
+  "ticks": 57
+ },
+ "the_stitcher.who": {
+  "text": "I am mostly other people.",
+  "ticks": 50
+ },
+ "the_stitcher.why": {
+  "text": "You have such straight seams.",
+  "ticks": 58
+ },
+ "the_stitcher.where": {
+  "text": "Under the needle.",
+  "ticks": 32
+ },
+ "the_stitcher.leave": {
+  "text": "The thread goes with you.",
+  "ticks": 45
+ },
+ "the_stitcher.hello": {
+  "text": "Hello, spare parts.",
+  "ticks": 52
+ },
+ "the_stitcher.other": {
+  "text": "I sewed mine shut. It helped.",
+  "ticks": 77
+ },
+ "the_stitcher.window1": {
+  "text": "The glass is in the way of the needle.",
+  "ticks": 63
+ },
+ "the_stitcher.window2": {
+  "text": "I could close that window. And you.",
+  "ticks": 83
+ },
+ "the_mourner.idle1": {
+  "text": "I looked for you. I looked everywhere.",
+  "ticks": 136
+ },
+ "the_mourner.idle2": {
+  "text": "They told me you were dead. They told me.",
+  "ticks": 153
+ },
+ "the_mourner.idle3": {
+  "text": "Please do not look at my face.",
+  "ticks": 112
+ },
+ "the_mourner.idle4": {
+  "text": "It was such a small coffin.",
+  "ticks": 110
+ },
+ "the_mourner.hunt1": {
+  "text": "You are not him! You are not him!",
+  "ticks": 138
+ },
+ "the_mourner.hunt2": {
+  "text": "Give him back! Give him back!",
+  "ticks": 128
+ },
+ "the_mourner.who": {
+  "text": "I was somebody's mother.",
+  "ticks": 98
+ },
+ "the_mourner.why": {
+  "text": "Because nobody came to the funeral.",
+  "ticks": 123
+ },
+ "the_mourner.where": {
+  "text": "Next to the place they put you.",
+  "ticks": 114
+ },
+ "the_mourner.leave": {
+  "text": "Everyone leaves.",
+  "ticks": 79
+ },
+ "the_mourner.hello": {
+  "text": "You sound like him.",
+  "ticks": 90
+ },
+ "the_mourner.other": {
+  "text": "Shh. He is sleeping.",
+  "ticks": 116
+ },
+ "the_mourner.window1": {
+  "text": "I can see his room from here.",
+  "ticks": 121
+ },
+ "the_mourner.window2": {
+  "text": "You left his light on.",
+  "ticks": 101
+ },
+ "collector.line1": {
+  "text": "Sector clear. Nobody lived here.",
+  "ticks": 64
+ },
+ "collector.line2": {
+  "text": "Count them again. The number is wrong.",
+  "ticks": 65
+ },
+ "collector.line3": {
+  "text": "Masks stay on. It is in the breathing.",
+  "ticks": 62
+ },
+ "collector.line4": {
+  "text": "Do not use their names.",
+  "ticks": 38
+ },
+ "collector.hunt1": {
+  "text": "Subject in sight. Subject is running.",
+  "ticks": 65
+ },
+ "collector.hunt2": {
+  "text": "Stop. You are already on the list.",
+  "ticks": 53
+ },
+ "collector.hunt3": {
+  "text": "Alive, if possible. It does not need to be possible.",
+  "ticks": 86
+ },
+ "collector.hunt4": {
+  "text": "Hold the line on it. Fire.",
+  "ticks": 55
+ },
+ "collector.notice1": {
+  "text": "Residents. You are being collected for your own safety.",
+  "ticks": 84
+ },
+ "collector.notice2": {
+  "text": "Come outside with your hands empty. Leave the children asleep.",
+  "ticks": 95
+ },
+ "collector.notice3": {
+  "text": "This area does not exist. Neither do you. Please remain still.",
+  "ticks": 103
+ },
+ "collector.notice4": {
+  "text": "We counted everyone in this place last night. There is one too many.",
+  "ticks": 103
+ },
+ "intake.enter1": {
+  "text": "Subject has regained consciousness. Please return to your cell.",
+  "ticks": 166
+ },
+ "intake.enter2": {
+  "text": "Welcome to the intake. You have already signed the form.",
+  "ticks": 152
+ },
+ "intake.idle1": {
+  "text": "Would the person in the ceiling please come down.",
+  "ticks": 125
+ },
+ "intake.idle2": {
+  "text": "Surgery is running late. Your number will be called.",
+  "ticks": 145
+ },
+ "intake.idle3": {
+  "text": "All exits are decorative.",
+  "ticks": 92
  }
 }
