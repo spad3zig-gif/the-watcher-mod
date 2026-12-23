@@ -1,6 +1,6 @@
 package com.doctornowhere.client.screen;
 
-import com.doctornowhere.DoctorNowhereMod;
+import com.doctornowhere.client.world.ClientLand;
 import com.doctornowhere.client.world.ClientWar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -9,8 +9,6 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.input.KeyInput;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -20,8 +18,6 @@ import net.minecraft.util.math.MathHelper;
  * town to point the way. At dawn the same map shows what changed in the night before you get to touch it.
  */
 public class WarMapScreen extends Look {
-	private static final int LAND = 256;
-	private static final Identifier NOW = DoctorNowhereMod.id("war_map_now"), BEFORE = DoctorNowhereMod.id("war_map_before");
 	private static final int DAWN = 170;
 	private final JsonObject o;
 	private final JsonArray towns, roads, nests, sides;
@@ -50,54 +46,12 @@ public class WarMapScreen extends Look {
 		return owner < 0 || owner >= sides.size() ? 0x2A2A2A : sides.get(owner).getAsJsonObject().get("color").getAsInt();
 	}
 
-	/** Whose land it is, washed over the paper in each side's color, with a line where two of them meet. */
-	private void paint(Identifier id, String which) {
-		int n = towns.size();
-		double[] x = new double[n], z = new double[n];
-		int[] who = new int[n];
-		boolean[] known = new boolean[n];
-		for (int i = 0; i < n; i++) {
-			JsonObject t = towns.get(i).getAsJsonObject();
-			x[i] = t.get("x").getAsDouble();
-			z[i] = t.get("z").getAsDouble();
-			who[i] = t.has(which) ? t.get(which).getAsInt() : t.get("owner").getAsInt();
-			known[i] = true;
-		}
-		int[] near = new int[LAND * LAND];
-		double[] far = new double[LAND * LAND];
-		for (int j = 0; j < LAND; j++) for (int i = 0; i < LAND; i++) {
-			double wx = (i + 0.5) / LAND * half * 2 - half, wz = (j + 0.5) / LAND * half * 2 - half, best = Double.MAX_VALUE;
-			wx += 90 * MathHelper.sin((float) wz * 0.006F) + 40 * MathHelper.sin((float) wz * 0.019F + 2);
-			wz += 90 * MathHelper.sin((float) wx * 0.0055F + 1) + 40 * MathHelper.sin((float) wx * 0.021F);
-			int b = -1;
-			for (int k = 0; k < n; k++) {
-				double d = (wx - x[k]) * (wx - x[k]) + (wz - z[k]) * (wz - z[k]);
-				if (d < best) {
-					best = d;
-					b = k;
-				}
-			}
-			near[j * LAND + i] = b < 0 ? -3 : who[b];
-			far[j * LAND + i] = Math.sqrt(best);
-		}
-		NativeImage img = new NativeImage(LAND, LAND, true);
-		for (int j = 0; j < LAND; j++) for (int i = 0; i < LAND; i++) {
-			int w = near[j * LAND + i];
-			boolean edge = i > 0 && near[j * LAND + i - 1] != w || j > 0 && near[(j - 1) * LAND + i] != w;
-			double fade = MathHelper.clamp(1.15 - far[j * LAND + i] / 620, 0, 1);
-			int a = fade <= 0 ? 0 : (int) (edge ? 150 * fade : ((i + j) % 4 == 0 ? 104 : 74) * fade), c = w == -2 ? 0x141010 : color(w);
-			img.setColorArgb(i, j, a << 24 | (edge ? (c >> 17 & 127) << 16 | (c >> 9 & 127) << 8 | (c >> 1 & 127) : c));
-		}
-		MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(id::toString, img));
-	}
-
 	@Override
 	protected void init() {
 		if (!ready) {
 			ready = true;
-			paint(NOW, "owner");
+			ClientLand.draw(o);
 			if (dawn) {
-				paint(BEFORE, "was");
 				ClientWar.sound("minecraft:item.book.page_turn", 0.8F, 1F);
 			}
 			zoom = size() / 2600.0;
@@ -130,32 +84,34 @@ public class WarMapScreen extends Look {
 		}
 		sheet(g, PAPER, l - 6, t - 6, s + 12, s + 12);
 		g.enableScissor(l, t, l + s, t + s);
-		int x0 = sx(-half), z0 = sz(-half), w = (int) (half * 2 * zoom);
-		if (dawn && shown < 1) g.drawTexture(RenderPipelines.GUI_TEXTURED, BEFORE, x0, z0, 0F, 0F, w, w, w, w, (int) (255 * (1 - shown)) << 24 | 0xFFFFFF);
-		if (shown > 0) g.drawTexture(RenderPipelines.GUI_TEXTURED, NOW, x0, z0, 0F, 0F, w, w, w, w, (int) (255 * shown) << 24 | 0xFFFFFF);
-		for (var r : roads) {
+		grid(g, l, t, s);
+		if (ClientLand.ready) {
+			int x0 = sx(ClientLand.x0), z0 = sz(ClientLand.z0), w = sx(ClientLand.x0 + ClientLand.wide) - x0, h = sz(ClientLand.z0 + ClientLand.tall) - z0;
+			layer(g, zoom * MinecraftClient.getInstance().getWindow().getScaleFactor() < 0.17 ? ClientLand.FAR : ClientLand.NEAR, x0, z0, w, h, 1);
+			if (dawn && shown < 1) layer(g, ClientLand.BEFORE, x0, z0, w, h, 1 - shown);
+			if (shown > 0) layer(g, ClientLand.NOW, x0, z0, w, h, shown);
+		} else for (var r : roads) { // the drawing is still wet
 			JsonArray p = r.getAsJsonArray();
 			for (int i = 0; i + 3 < p.size(); i += 2) stroke(g, sx(p.get(i).getAsDouble()), sz(p.get(i + 1).getAsDouble()), sx(p.get(i + 2).getAsDouble()), sz(p.get(i + 3).getAsDouble()), 0x90503C28);
 		}
 		for (var n : nests) {
 			JsonArray a = n.getAsJsonArray();
-			int x = sx(a.get(0).getAsDouble()), y = sz(a.get(1).getAsDouble()), k = 2 + a.get(2).getAsInt();
-			for (int i = -k; i <= k; i++) {
-				g.fill(x + i, y + i, x + i + 1, y + i + 1, 0xFF5A0E0C);
-				g.fill(x + i, y - i, x + i + 1, y - i + 1, 0xFF5A0E0C);
+			int x = sx(a.get(0).getAsDouble()), y = sz(a.get(1).getAsDouble()), k = 3 + a.get(2).getAsInt();
+			for (int i = -k - 2; i <= k + 2; i++) { // a stain, and three cuts across it
+				int f = (int) Math.sqrt(Math.max(0, (k + 2.5) * (k + 2.5) - i * i)), q = f * (3 + (i * 7 + x & 1)) / 4;
+				g.fill(x - q, y + i, x + f, y + i + 1, 0x90350806);
 			}
+			for (int c = -1; c <= 1; c++) for (int i = -k; i <= k; i++) g.fill(x + c * 3 - i / 2, y + i, x + c * 3 - i / 2 + (Math.abs(i) < k - 1 ? 2 : 1), y + i + 1, 0xFF120505);
 		}
 		over = null;
 		for (var e : towns) {
 			JsonObject q = e.getAsJsonObject();
-			int x = sx(q.get("x").getAsDouble()), y = sz(q.get("z").getAsDouble()), k = 2 + q.get("size").getAsInt() * 2;
+			int x = sx(q.get("x").getAsDouble()), y = sz(q.get("z").getAsDouble()), k = 4 + q.get("size").getAsInt() * 3;
 			if (x < l - 20 || y < t - 20 || x > l + s + 20 || y > t + s + 20) continue;
 			int owner = q.get("owner").getAsInt(), was = q.has("was") ? q.get("was").getAsInt() : owner;
 			boolean changed = dawn && was != owner, seen = q.get("seen").getAsBoolean();
 			int c = 0xFF000000 | (owner == -2 ? 0x141010 : color(dawn && shown < 0.5F ? was : owner));
-			g.fill(x - k - 1, y - k - 1, x + k + 2, y + k + 2, INK);
-			g.fill(x - k, y - k, x + k + 1, y + k + 1, seen ? c : 0xFFC8B48C);
-			if (!seen) g.fill(x - k + 1, y - k + 1, x + k, y + k, c);
+			town(g, x, y, q.get("size").getAsInt(), c, seen, owner == -2);
 			if (q.get("battle").getAsBoolean() || changed && (age / 6 & 1) == 0) for (int i = 0; i < 4; i++) { // on fire
 				int fx = x - k + i * (2 * k + 1) / 4, fh = 3 + (int) (3 * Math.abs(MathHelper.sin(age * 0.5F + i * 2)));
 				g.fill(fx, y - k - 2 - fh, fx + 2, y - k - 1, i % 2 == 0 ? 0xFFD86A1E : 0xFFB02A12);
@@ -165,7 +121,9 @@ public class WarMapScreen extends Look {
 			if (on) over = q;
 			if (on || zoom > 0.16 || q.get("size").getAsInt() == 2 || changed) {
 				String name = q.get("name").getAsString();
-				g.drawText(textRenderer, name, x - textRenderer.getWidth(name) / 2, y + k + 4, on || changed ? RED : INK, false);
+				int nx = x - textRenderer.getWidth(name) / 2, ny = y + k + 3;
+				for (int d = 0; d < 4; d++) g.drawText(textRenderer, name, nx + (d == 0 ? 1 : d == 1 ? -1 : 0), ny + (d == 2 ? 1 : d == 3 ? -1 : 0), 0xB0D8C8A4, false); // cut out of the drawing so it can be read
+				g.drawText(textRenderer, name, nx, ny, on || changed ? RED : INK, false);
 			}
 		}
 		if (o.has("mx")) { // nobody drew this one
@@ -176,6 +134,8 @@ public class WarMapScreen extends Look {
 			}
 		}
 		arrow(g, sx(px), sz(pz), o.get("yaw").getAsFloat());
+		compass(g, l + s - 24, t + 26);
+		scale(g, l + 8, t + s - 12 - (dawn && age > 60 ? 52 : 0));
 		g.disableScissor();
 		side(g, l + s + 16, t);
 		if (dawn && o.has("news") && age > 60) {
@@ -223,6 +183,80 @@ public class WarMapScreen extends Look {
 		}
 	}
 
+	private static void layer(DrawContext g, Identifier id, int x, int y, int w, int h, float a) {
+		g.drawTexture(RenderPipelines.GUI_TEXTURED, id, x, y, 0F, 0F, w, h, w, h, (int) (255 * MathHelper.clamp(a, 0, 1)) << 24 | 0xFFFFFF);
+	}
+
+	/** Pencil lines a thousand blocks apart, under everything, so land nobody has seen still has a size. */
+	private void grid(DrawContext g, int l, int t, int s) {
+		for (int k = (int) (-half / 1000); k <= half / 1000; k++) {
+			int x = sx(k * 1000), y = sz(k * 1000);
+			if (x >= l && x < l + s) g.fill(x, t, x + 1, t + s, 0x24402C18);
+			if (y >= t && y < t + s) g.fill(l, y, l + s, y + 1, 0x24402C18);
+		}
+	}
+
+	/** Houses for a village, walls and a tower for a city, and more of everything for a big one, under the flag of whoever holds it. */
+	private static void town(DrawContext g, int x, int y, int size, int flag, boolean seen, boolean dead) {
+		int wall = dead ? 0xFF2C2420 : seen ? 0xFFD9CBA8 : 0xFFB6A684, dark = dead ? 0xFF1A1412 : seen ? 0xFFA08C68 : 0xFF8E7E60, roof = dead ? 0xFF120C0C : seen ? 0xFF7A3E2C : 0xFF6E5C48;
+		int[][] houses = switch (MathHelper.clamp(size, 0, 2)) { // where, how wide, how tall
+			case 0 -> new int[][]{{-4, -2, 4, 2}, {1, -1, 4, 2}, {-2, 2, 4, 2}};
+			case 1 -> new int[][]{{-6, -3, 4, 3}, {3, -3, 4, 3}, {-1, -4, 3, 6}, {-7, 2, 5, 3}, {-1, 3, 4, 2}, {4, 2, 4, 3}};
+			default -> new int[][]{{-9, -4, 4, 4}, {-4, -6, 4, 7}, {1, -5, 3, 5}, {5, -4, 5, 4}, {-10, 1, 5, 3}, {-4, 2, 4, 3}, {1, 1, 4, 5}, {6, 1, 5, 3}, {-7, 5, 5, 3}, {-1, 6, 4, 2}, {4, 5, 5, 3}};
+		};
+		if (size > 0) { // the wall around it
+			int w = size == 1 ? 9 : 13, h = size == 1 ? 7 : 10;
+			for (int i = -h; i <= h; i++) {
+				int f = (int) (w * Math.sqrt(1 - i * i / (double) (h * h + 4)));
+				g.fill(x - f, y + i, x + f + 1, y + i + 1, 0x70302418);
+				g.fill(x - f - 1, y + i, x - f + 1, y + i + 1, 0xE0261D16);
+				g.fill(x + f, y + i, x + f + 2, y + i + 1, 0xE0261D16);
+			}
+			g.fill(x - w / 3, y - h - 1, x + w / 3 + 1, y - h + 1, 0xE0261D16);
+			g.fill(x - w / 3, y + h, x + w / 3 + 1, y + h + 2, 0xE0261D16);
+		}
+		for (int[] q : houses) {
+			int a = x + q[0], b = y + q[1], w = q[2], h = q[3];
+			g.fill(a - 1, b - 3, a + w + 1, b + h + 1, INK);
+			g.fill(a, b, a + w, b + h, wall);
+			g.fill(a + w - 1, b, a + w, b + h, dark);
+			g.fill(a, b - 2, a + w, b, roof);
+			if (h > 3) g.fill(a + 1, b + 1, a + 2, b + 2, INK);
+		}
+		int top = y - (size == 0 ? 11 : size == 1 ? 15 : 18), pole = x + (size == 0 ? 0 : 1);
+		g.fill(pole, top, pole + 1, y - 3 - size, INK);
+		g.fill(pole + 1, top - 1, pole + 8, top + 5, INK);
+		g.fill(pole + 1, top, pole + 7, top + 4, flag);
+		g.fill(pole + 6, top + 1, pole + 7, top + 3, INK);
+	}
+
+	private void compass(DrawContext g, int x, int y) {
+		for (int i = 0; i <= 13; i++) {
+			int w = Math.max(0, 3 - i / 4);
+			g.fill(x - w, y - i, x + 1, y - i + 1, 0xE02A211A);
+			g.fill(x, y - i, x + w + 1, y - i + 1, 0xE07A1C16);
+			g.fill(x - w, y + i, x + 1, y + i + 1, 0xE06E5C48);
+			g.fill(x, y + i, x + w + 1, y + i + 1, 0xE02A211A);
+			if (i > 9) continue;
+			w = Math.max(0, 2 - i / 4);
+			g.fill(x - i, y - w, x - i + 1, y + w + 1, 0xE02A211A);
+			g.fill(x + i, y - w, x + i + 1, y + w + 1, 0xE06E5C48);
+		}
+		g.drawText(textRenderer, "N", x - 2, y - 23, INK, false);
+	}
+
+	private void scale(DrawContext g, int x, int y) {
+		int blocks = 100;
+		for (int b : new int[]{200, 500, 1000, 2000}) if (blocks * zoom < 45) blocks = b;
+		int w = (int) (blocks * zoom);
+		String text = blocks + " blocks";
+		g.fill(x - 3, y - 11, x + Math.max(w, textRenderer.getWidth(text)) + 4, y + 6, 0x90D8C8A4);
+		g.drawText(textRenderer, text, x, y - 9, INK, false);
+		g.fill(x, y, x + w + 1, y + 3, INK);
+		g.fill(x + w / 4, y + 1, x + w / 2, y + 2, 0xFFD8C8A4);
+		g.fill(x + w * 3 / 4, y + 1, x + w, y + 2, 0xFFD8C8A4);
+	}
+
 	private static void stroke(DrawContext g, int x1, int y1, int x2, int y2, int color) {
 		int n = Math.max(1, Math.min(400, Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1))));
 		for (int i = 0; i < n; i++) if ((i / 5 & 1) == 0) {
@@ -244,6 +278,7 @@ public class WarMapScreen extends Look {
 	@Override
 	public void tick() {
 		super.tick();
+		if (age % 20 == 5) ClientLand.draw(o);
 		if (dawn && age == 70) for (var e : towns) {
 			JsonObject t = e.getAsJsonObject();
 			if (!t.has("was") || t.get("was").getAsInt() == t.get("owner").getAsInt()) continue;
@@ -284,13 +319,5 @@ public class WarMapScreen extends Look {
 			return true;
 		}
 		return super.keyPressed(key);
-	}
-
-	@Override
-	public void removed() {
-		if (client == null) return;
-		client.getTextureManager().destroyTexture(NOW);
-		if (dawn) client.getTextureManager().destroyTexture(BEFORE);
-		ready = false;
 	}
 }

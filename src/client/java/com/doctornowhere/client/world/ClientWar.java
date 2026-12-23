@@ -65,6 +65,7 @@ public final class ClientWar {
 	}
 
 	public static void reset() {
+		ClientLand.clear();
 		lobby = null;
 		for (Faction f : Faction.ALL) COLORS[f.ordinal()] = f.color;
 		sanity = 100;
@@ -109,6 +110,7 @@ public final class ClientWar {
 				for (int i = 0; sides != null && i < Math.min(sides.size(), COLORS.length); i++) COLORS[i] = sides.get(i).getAsJsonObject().get("color").getAsInt();
 				if (kind.equals("map") || mc.currentScreen == null) mc.setScreen(new WarMapScreen(o, kind.equals("dawn")));
 			}
+			case "land" -> ClientLand.tile(o);
 			case "talk" -> mc.setScreen(new TalkScreen(o));
 			case "choice" -> mc.setScreen(new ChoiceScreen(o));
 			case "note" -> mc.setScreen(new NoteScreen(o));

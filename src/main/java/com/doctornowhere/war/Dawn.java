@@ -32,6 +32,11 @@ public final class Dawn {
 			o.addProperty("mx", (int) (hx + Math.cos(w.markAngle) * w.markDistance));
 			o.addProperty("mz", (int) (hz + Math.sin(w.markAngle) * w.markDistance));
 		}
+		if (w.walked != null) {
+			java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(w.walked.length * 8);
+			for (long l : w.walked) b.putLong(l);
+			o.addProperty("walked", java.util.Base64.getEncoder().encodeToString(b.array()));
+		}
 		JsonArray sides = new JsonArray();
 		for (Faction f : Faction.ALL) {
 			JsonObject s = new JsonObject();
@@ -73,8 +78,8 @@ public final class Dawn {
 		JsonArray roads = new JsonArray();
 		for (WarMap.Road r : war.map.roads) if ((w.seen.contains(r.a().id()) || w.heard.contains(r.a().id())) && (w.seen.contains(r.b().id()) || w.heard.contains(r.b().id()))) {
 			JsonArray line = new JsonArray();
-			for (int i = 0; i <= 4; i++) {
-				double[] q = r.at(i / 4.0);
+			for (int i = 0; i <= 14; i++) {
+				double[] q = r.at(i / 14.0);
 				line.add((int) q[0]);
 				line.add((int) q[1]);
 			}

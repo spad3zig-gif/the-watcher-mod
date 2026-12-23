@@ -63,6 +63,7 @@ public final class War {
 	private static final Map<ServerWorld, List<LivingEntity>> NEAR = new HashMap<>();
 	private static final Map<ServerWorld, Long> SPOKE = new HashMap<>();
 	private long nextFar;
+	public final Terrain land;
 
 	/** Everybody the war has put in one town while somebody is there to see it. */
 	private static final class Garrison {
@@ -76,6 +77,7 @@ public final class War {
 		this.server = server;
 		world = server.getOverworld();
 		map = WarMap.of(world.getSeed());
+		land = new Terrain(world, server.getSavePath(WorldSavePath.ROOT).resolve("doctor_nowhere_land.txt"));
 		file = server.getSavePath(WorldSavePath.ROOT).resolve("doctor_nowhere_war.json");
 		save = WarSave.load(file);
 		if (save.sides.length != Faction.ALL.length) {
@@ -110,6 +112,7 @@ public final class War {
 		for (Garrison g : current.garrisons.values()) current.dismiss(g);
 		Blast.allDark();
 		current.write();
+		current.land.close();
 		current = null;
 		NEAR.clear();
 		SPOKE.clear();
@@ -311,6 +314,7 @@ public final class War {
 		for (ServerPlayerEntity p : world.getPlayers()) {
 			if (p.isSpectator()) continue;
 			visit(p);
+			land.second(p, save.person(p.getUuid()), map);
 		}
 		// fill the towns people are in, empty the ones they left
 		for (ServerPlayerEntity p : world.getPlayers()) {

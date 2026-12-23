@@ -62,6 +62,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> com.doctornowhere.util.Guard.run("the opening", () -> com.doctornowhere.survival.Opening.joined(handler.player))));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			if (com.doctornowhere.war.War.get() != null) com.doctornowhere.war.War.get().land.forget(handler.player.getUuid());
 			com.doctornowhere.survival.Opening.left(handler.player);
 			com.doctornowhere.survival.Survival.forget(handler.player);
 		});

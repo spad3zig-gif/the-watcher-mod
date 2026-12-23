@@ -90,6 +90,8 @@ public final class WarSave {
 		public double markDistance = 4800, markAngle = -1;
 		/** Habits the monsters have noticed: hiding, sniping, height, doors, light, running. */
 		public double[] habits = new double[6];
+		/** Squares of ground this person has walked over, one bit each. */
+		public long[] walked = new long[Terrain.WALKS * Terrain.WALKS / 64];
 	}
 
 	public Map<Integer, Town> towns = new HashMap<>();
