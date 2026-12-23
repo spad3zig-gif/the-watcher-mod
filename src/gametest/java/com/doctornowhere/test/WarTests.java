@@ -1,0 +1,708 @@
+package com.doctornowhere.test;
+
+import com.doctornowhere.client.ScreenEffects;
+import com.doctornowhere.client.screen.LobbyScreen;
+import com.doctornowhere.client.screen.PresetScreen;
+import com.doctornowhere.client.screen.SceneScreen;
+import com.doctornowhere.client.screen.SurgeryScreen;
+import com.doctornowhere.client.screen.TalkScreen;
+import com.doctornowhere.client.screen.WarMapScreen;
+import com.doctornowhere.client.world.ClientWar;
+import com.doctornowhere.config.DnConfig;
+import com.doctornowhere.dream.CultLayout;
+import com.doctornowhere.entity.CorpseEntity;
+import com.doctornowhere.entity.Creature;
+import com.doctornowhere.entity.SoldierEntity;
+import com.doctornowhere.entity.VehicleEntity;
+import com.doctornowhere.entity.WatcherEntity;
+import com.doctornowhere.event.HorrorDirector;
+import com.doctornowhere.item.GunItem;
+import com.doctornowhere.item.ModItems;
+import com.doctornowhere.survival.Injuries;
+import com.doctornowhere.survival.Survival;
+import com.doctornowhere.util.Mc;
+import com.doctornowhere.war.Battle;
+import com.doctornowhere.war.Faction;
+import com.doctornowhere.war.Talk;
+import com.doctornowhere.war.War;
+import com.doctornowhere.war.WarMap;
+import com.doctornowhere.war.WarSave;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** The war, from the lobby to a battle, in an ordinary world. Every part is tried even when an earlier one fails, and all failures are listed at the end. */
+@SuppressWarnings("UnstableApiUsage")
+public class WarTests implements FabricClientGameTest {
+	private interface Part {
+		void run() throws Exception;
+	}
+
+	private ClientGameTestContext context;
+	private TestSingleplayerContext game;
+	private final List<String> failed = new ArrayList<>();
+	private long started;
+
+	private static void check(boolean ok, String what) {
+		if (!ok) throw new AssertionError(what);
+	}
+
+	private void part(String name, Part p) {
+		long t = System.currentTimeMillis();
+		try {
+			p.run();
+			System.out.println("[war-test] " + name + ": ok, " + (System.currentTimeMillis() - t) / 1000 + " s");
+		} catch (Throwable e) {
+			failed.add(name + ": " + e.getMessage());
+			System.out.println("[war-test] " + name + ": FAILED: " + e);
+			e.printStackTrace(System.out);
+			shot("failed_" + name.replace(' ', '_'));
+		}
+		try {
+			context.runOnClient(c -> {
+				SceneScreen.stop();
+				ScreenEffects.clear();
+				c.setScreen(null);
+			});
+			server(p2 -> {
+				Injuries.clear(p2);
+				p2.setHealth(20);
+				p2.clearStatusEffects();
+				p2.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+			});
+			context.waitTicks(3);
+		} catch (Throwable e) {
+			System.out.println("[war-test] could not tidy up after " + name + ": " + e);
+		}
+	}
+
+	private static ServerPlayerEntity player(net.minecraft.server.MinecraftServer s) {
+		return s.getPlayerManager().getPlayerList().get(0);
+	}
+
+	private void server(java.util.function.Consumer<ServerPlayerEntity> what) {
+		game.getServer().runOnServer(s -> what.accept(player(s)));
+	}
+
+	private <T> T ask(java.util.function.Function<ServerPlayerEntity, T> what) {
+		return game.getServer().computeOnServer(s -> what.apply(player(s)));
+	}
+
+	private void run(String... list) {
+		for (String c : list) game.getServer().runCommand("execute as @p at @s run " + c);
+	}
+
+	private void shot(String name) {
+		context.takeScreenshot("war_" + name);
+	}
+
+	private void look(double x, double y, double z, double tx, double ty, double tz) {
+		server(p -> {
+			double dx = tx - x, dy = ty - y - 1.62, dz = tz - z;
+			p.networkHandler.requestTeleport(x, y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+		});
+	}
+
+	private void settle(int ticks) {
+		context.waitTicks(ticks);
+		game.getClientWorld().waitForChunksRender();
+	}
+
+	private String state(String when) {
+		double ms = game.getServer().computeOnServer(s -> s.getAverageTickTime() * 1.0);
+		int fps = context.computeOnClient(c -> c.getCurrentFps());
+		int people = ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(140), e -> true).size());
+		int dead = ask(p -> Mc.world(p).getEntitiesByClass(CorpseEntity.class, p.getBoundingBox().expand(140), e -> true).size());
+		String out = String.format("%s: server %.1f ms a tick, %d frames a second, %d people, %d bodies", when, ms, fps, people, dead);
+		System.out.println("[war-test] " + out);
+		return out;
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext c0) {
+		if ("old".equals(System.getenv("WATCHER_ONLY"))) return;
+		context = c0;
+		started = System.currentTimeMillis();
+		context.runOnClient(c -> {
+			DnConfig.get().graphics.apply("medium");
+			DnConfig.get().progression.enableRandomEvents = false;
+			DnConfig.get().accessibility.noExtraDarkness = true;
+			c.options.getViewDistance().setValue(9);
+		});
+		TestWorldSave save;
+		int[] owner = new int[2];
+		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
+			w.setSeed("4242");
+			w.setCheatsEnabled(true);
+		}).create()) {
+			game = g;
+			save = g.getWorldSave();
+			part("lobby", this::lobby);
+			part("opening", this::opening);
+			run("gamerule spawn_mobs false", "gamerule advance_time false", "time set 5000", "weather clear", "gamemode creative");
+			part("villages and cities", this::towns);
+			part("talking and joining", this::joining);
+			part("map and dawn", this::maps);
+			part("faces", this::people);
+			part("machines", this::machines);
+			part("guns and armor", this::guns);
+			part("new monsters", this::monsters);
+			part("injuries", this::injuries);
+			part("going down", this::down);
+			part("sky", this::sky);
+			part("nest", this::nest);
+			part("road events", this::road);
+			part("battle", () -> battle(owner));
+			part("the cult", this::cult);
+			part("screens", this::screens);
+			g.getServer().runCommand("dn war do status");
+		}
+		try (TestSingleplayerContext g = save.open()) {
+			game = g;
+			g.getClientWorld().waitForChunksRender();
+			part("saved", () -> {
+				check(ask(p -> War.get().person(p).faction) != null, "membership was not saved");
+				if (owner[1] > 0) check(ask(p -> War.get().owner(War.get().map.byId(owner[0])) != null), "the town was not saved");
+				shot("after_reload");
+			});
+		}
+		System.out.println("[war-test] finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
+		DnConfig.load();
+		if (!failed.isEmpty()) throw new AssertionError("war: " + failed);
+	}
+
+	// ----------------------------------------------------------------
+
+	private void lobby() {
+		for (int i = 0; i < 60 && !context.computeOnClient(c -> c.currentScreen instanceof LobbyScreen); i++) context.waitTicks(5);
+		check(context.computeOnClient(c -> c.currentScreen instanceof LobbyScreen), "the lobby did not open");
+		context.waitTicks(5);
+		shot("lobby");
+		long t = ask(p -> Mc.world(p).getTimeOfDay());
+		context.waitTicks(40);
+		check(Math.abs(ask(p -> Mc.world(p).getTimeOfDay()) - t) <= 2, "time should stand still in the lobby");
+		server(p -> check(!p.damage(Mc.world(p), p.getDamageSources().generic(), 5), "nothing should hurt anybody in the lobby"));
+		context.clickScreenButton("Wait for friends");
+		context.waitTicks(15);
+		shot("lobby_waiting");
+		context.clickScreenButton("Begin without waiting");
+	}
+
+	private void opening() {
+		for (int i = 0; i < 80 && !context.computeOnClient(c -> SceneScreen.playing()); i++) context.waitTicks(5);
+		check(context.computeOnClient(c -> SceneScreen.playing()), "the opening did not play");
+		for (int i = 0; i < 4; i++) {
+			context.waitTicks(i == 0 ? 90 : 135);
+			shot("opening_" + i);
+		}
+		context.waitTicks(140);
+		shot("opening_awake");
+		check(!context.computeOnClient(c -> SceneScreen.playing()), "the opening did not end");
+		server(p -> {
+			WarSave.Person me = War.get().person(p);
+			Vec3d w = com.doctornowhere.survival.Opening.wreck(War.get());
+			System.out.println("[war-test] woke at " + p.getBlockPos().toShortString() + ", wreck " + BlockPos.ofFloored(w).toShortString() + ", bleeding " + me.bleeding + ", time " + Mc.world(p).getTimeOfDay());
+			check(p.squaredDistanceTo(w) < 30 * 30, "should wake at the wreck");
+			check(me.bleeding, "should be bleeding");
+			check(p.getInventory().count(ModItems.PISTOL) == 1 && p.getInventory().count(ModItems.WAR_MAP) == 1, "should have a pistol and a map");
+			p.networkHandler.requestTeleport(p.getX() + 14, p.getY() + 9, p.getZ() + 12, 130F, 30F);
+			p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+			p.getAbilities().flying = true;
+			p.sendAbilitiesUpdate();
+		});
+		settle(30);
+		shot("wreck_from_above");
+	}
+
+	private WarMap.Site go(String size, String side) {
+		run("dn war goto " + size + (side == null ? "" : " " + side));
+		settle(60);
+		server(p -> {
+			p.getAbilities().flying = true;
+			p.sendAbilitiesUpdate();
+		});
+		return ask(p -> War.get().siteAt(p));
+	}
+
+	private void towns() {
+		String[][] all = {{"village", "free_camps"}, {"city", "lantern_guard"}, {"big", null}, {"village", "hearthless"}, {"city", "vesper_institute"}, {"village", "drowned_fleet"}, {"city", "hollow_crown"}, {"village", "forsaken"}};
+		for (String[] a : all) {
+			WarMap.Site s = go(a[0], a[1]);
+			check(s != null, "not in a town after going to " + a[0] + " " + a[1]);
+			String n = a[0] + "_" + (a[1] == null ? "any" : a[1]);
+			int y = ask(p -> War.get().map.height(War.get().world, s)), r = s.size().radius;
+			look(s.x() + r + 10, y + r * 0.62, s.z() + r + 10, s.x(), y, s.z());
+			settle(70);
+			shot(n + "_above");
+			look(s.x() + 9, y + 1, s.z() + 13, s.x(), y + 2, s.z());
+			settle(20);
+			shot(n + "_street");
+			state(s.name() + " (" + n + ")");
+			int here = ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(110), e -> true).size());
+			check(here >= 3, "nobody lives in " + s.name() + ": " + here);
+		}
+	}
+
+	private void joining() {
+		WarMap.Site s = go("city", "free_camps");
+		check(s != null, "no city of the Free Camps");
+		context.waitTicks(60);
+		Integer id = ask(p -> {
+			SoldierEntity o = Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(120), e -> e.role() == SoldierEntity.Role.OFFICIAL).stream().findFirst().orElse(null);
+			if (o == null) return null;
+			p.networkHandler.requestTeleport(o.getX(), o.getY(), o.getZ() + 2, 180F, 5F);
+			Talk.interact(o, p);
+			return o.getId();
+		});
+		check(id != null, "no official in " + s.name());
+		context.waitTicks(30);
+		shot("official");
+		check(context.computeOnClient(c -> c.currentScreen instanceof TalkScreen), "talking opened nothing");
+		context.runOnClient(c -> {
+			c.setScreen(null);
+			ClientWar.act("join " + id);
+		});
+		context.waitTicks(60);
+		shot("oath");
+		check("free_camps".equals(ask(p -> War.get().person(p).faction)), "joining did not work: " + ask(p -> War.get().person(p).faction));
+		context.runOnClient(c -> SceneScreen.stop());
+		// work, and a trader
+		context.runOnClient(c -> ClientWar.act("work"));
+		context.waitTicks(10);
+		shot("task");
+		System.out.println("[war-test] task: " + ask(p -> War.get().person(p).task == null ? "none" : War.get().person(p).task.kind + ": " + War.get().person(p).task.text));
+		server(p -> {
+			SoldierEntity t = Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(120), e -> e.role() == SoldierEntity.Role.TRADER).stream().findFirst().orElse(null);
+			check(t != null, "no trader in the city");
+			System.out.println("[war-test] a trader has " + t.getOffers().size() + " offers");
+			check(t.getOffers().size() >= 4, "the trader has nothing to sell");
+			Talk.interact(t, p);
+		});
+		context.waitTicks(20);
+		shot("trader");
+	}
+
+	private void maps() {
+		run("dn war do discover");
+		server(p -> com.doctornowhere.survival.Life.open(p, "map"));
+		context.waitTicks(12);
+		check(context.computeOnClient(c -> c.currentScreen instanceof WarMapScreen), "the map did not open");
+		shot("map");
+		context.runOnClient(c -> c.setScreen(null));
+		server(p -> War.get().save.yesterday.replaceAll((k, v) -> k % 5 == 0 ? (v + 3) % 15 : v));
+		run("dn war do dawn");
+		context.waitTicks(28);
+		shot("dawn_0");
+		context.waitTicks(50);
+		shot("dawn_1");
+		context.waitTicks(80);
+		shot("dawn_2");
+	}
+
+	/** A flat stage in the sky, so that nothing gets in the way of the pictures. */
+	private BlockPos stage() {
+		run("fill ~-24 199 ~-14 ~24 199 ~14 smooth_stone", "fill ~-24 200 ~-14 ~24 214 ~14 air", "tp @s ~ 200 ~ 0 0", "kill @e[type=!player,distance=..60]");
+		context.waitTicks(10);
+		return ask(p -> p.getBlockPos());
+	}
+
+	private void people() {
+		BlockPos o = stage();
+		Vec3d v = Vec3d.ofBottomCenter(o);
+		server(p -> {
+			ServerWorld w = Mc.world(p);
+			for (int i = 0; i < 15; i++) {
+				SoldierEntity e = SoldierEntity.spawn(w, v.add((i % 8 - 3.5) * 1.5 + (i / 8) * 0.75, 0, 6 + (i / 8) * 2), Faction.ALL[i], SoldierEntity.Role.REGULAR, -1);
+				still(e, 180);
+			}
+		});
+		look(v.x, v.y, v.z, v.x, v.y + 1.1, v.z + 6);
+		context.waitTicks(15);
+		shot("soldiers");
+		look(v.x - 3, v.y, v.z + 3, v.x - 4, v.y + 1.4, v.z + 6);
+		context.waitTicks(10);
+		shot("soldiers_close");
+		run("kill @e[type=!player,distance=..60]");
+		context.waitTicks(5);
+		server(p -> {
+			ServerWorld w = Mc.world(p);
+			SoldierEntity.Role[] r = {SoldierEntity.Role.CIVILIAN, SoldierEntity.Role.CIVILIAN, SoldierEntity.Role.CIVILIAN, SoldierEntity.Role.TRADER, SoldierEntity.Role.OFFICIAL, SoldierEntity.Role.DOCTOR, SoldierEntity.Role.PRISONER, SoldierEntity.Role.OFFICER, SoldierEntity.Role.FAKE};
+			for (int i = 0; i < r.length; i++) still(SoldierEntity.spawn(w, v.add((i - 4) * 1.3, 0, 5), Faction.FREE_CAMPS, r[i], -1), 180);
+			int[] st = {SoldierEntity.AIMING, SoldierEntity.DOWN, SoldierEntity.SURRENDER, SoldierEntity.SITTING, SoldierEntity.LYING, SoldierEntity.SALUTE};
+			for (int i = 0; i < st.length; i++) {
+				SoldierEntity e = SoldierEntity.spawn(w, v.add((i - 2.5) * 2.2, 0, 8), Faction.NINTH_DIVISION, SoldierEntity.Role.REGULAR, -1);
+				still(e, 180);
+				e.stance(st[i]);
+			}
+		});
+		look(v.x, v.y + 1, v.z, v.x, v.y + 1, v.z + 6);
+		context.waitTicks(15);
+		shot("civilians_and_stances");
+		run("kill @e[type=!player,distance=..60]");
+		context.waitTicks(5);
+		server(p -> {
+			ServerWorld w = Mc.world(p);
+			for (int i = 0; i < 8; i++) {
+				SoldierEntity e = SoldierEntity.spawn(w, v.add((i - 3.5) * 1.8, 0, 5), Faction.ALL[(i * 2 + 1) % 15], SoldierEntity.Role.REGULAR, -1);
+				e.setAiDisabled(true);
+				for (int k = 0; k < 6 && e.isAlive(); k++) e.damage(w, w.getDamageSources().explosion(null, null), 60);
+			}
+		});
+		look(v.x, v.y + 1.5, v.z, v.x, v.y, v.z + 5);
+		context.waitTicks(40);
+		shot("bodies");
+		check(ask(p -> Mc.world(p).getEntitiesByClass(CorpseEntity.class, p.getBoundingBox().expand(40), e -> true).size()) > 3, "nobody left a body");
+	}
+
+	private static void still(SoldierEntity e, float yaw) {
+		if (e == null) return;
+		e.setAiDisabled(true);
+		e.refreshPositionAndAngles(e.getX(), e.getY(), e.getZ(), yaw, 0);
+		e.setBodyYaw(yaw);
+		e.setHeadYaw(yaw);
+	}
+
+	private void machines() {
+		BlockPos o = stage();
+		Vec3d v = Vec3d.ofBottomCenter(o);
+		VehicleEntity.Kind[][] rows = {{VehicleEntity.Kind.TANK, VehicleEntity.Kind.GUN_TRUCK, VehicleEntity.Kind.TRUCK}, {VehicleEntity.Kind.GUN_NEST, VehicleEntity.Kind.MORTAR, VehicleEntity.Kind.ANTI_AIR}, {VehicleEntity.Kind.HELICOPTER, VehicleEntity.Kind.PLANE}, {VehicleEntity.Kind.TRAIN}, {VehicleEntity.Kind.WARSHIP}};
+		for (int i = 0; i < rows.length; i++) {
+			int n = i;
+			server(p -> {
+				for (int k = 0; k < rows[n].length; k++) VehicleEntity.spawn(Mc.world(p), v.add((k - (rows[n].length - 1) / 2.0) * (n == 1 ? 3.4 : 6), n == 2 ? 2 : 0.05, n == 1 ? 5 : n == 4 ? 11 : 9), rows[n][k], new Faction[]{Faction.NINTH_DIVISION, Faction.COLLECTORS, Faction.SALT_REPUBLIC}[k], 150);
+			});
+			look(v.x, v.y + 1.4, v.z, v.x, v.y + 1.6, v.z + 9);
+			context.waitTicks(6);
+			shot("machines_" + i);
+			run("kill @e[type=!player,distance=..60]");
+			context.waitTicks(5);
+		}
+		// a truck you can drive
+		server(p -> {
+			VehicleEntity t = VehicleEntity.spawn(Mc.world(p), v.add(0, 0.1, 2), VehicleEntity.Kind.TRUCK, Faction.FREE_CAMPS, 0);
+			check(p.startRiding(t, true, true), "could not get into the truck");
+		});
+		context.waitTicks(10);
+		double z = ask(p -> p.getZ());
+		context.getInput().holdKeyFor(k -> k.forwardKey, 30);
+		context.waitTicks(4);
+		shot("driving");
+		double moved = Math.abs(ask(p -> p.getZ()) - z);
+		System.out.println("[war-test] the truck moved " + moved);
+		server(Entity::stopRiding);
+		check(moved > 2, "the truck does not drive: " + moved);
+		run("kill @e[type=!player,distance=..60]");
+	}
+
+	private void guns() {
+		BlockPos o = stage();
+		Vec3d v = Vec3d.ofBottomCenter(o);
+		look(v.x, v.y, v.z, v.x, v.y + 1.4, v.z + 10);
+		for (GunItem.Kind k : GunItem.Kind.values()) {
+			server(p -> p.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.gun(k))));
+			context.waitTicks(9);
+			if (k.ordinal() < 8 || k.ordinal() % 4 == 0) shot("gun_" + k.id);
+		}
+		server(p -> {
+			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.gun(GunItem.Kind.RIFLE)));
+			EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+			for (int i = 0; i < 4; i++) p.equipStack(slots[i], new ItemStack(ModItems.ARMOR[3][i]));
+			for (int t = 0; t < 4; t++) {
+				var a = new net.minecraft.entity.decoration.ArmorStandEntity(Mc.world(p), v.x + (t - 1.5) * 1.4, v.y, v.z + 3.4);
+				for (int i = 0; i < 4; i++) a.equipStack(slots[i], new ItemStack(ModItems.ARMOR[t][i]));
+				a.setYaw(180);
+				Mc.world(p).spawnEntity(a);
+			}
+		});
+		context.waitTicks(10);
+		shot("armor");
+		context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT));
+		context.waitTicks(5);
+		shot("player_with_gun");
+		context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+		run("kill @e[type=armor_stand]");
+		// what a rifle does to an unarmored chest and to a head
+		server(p -> {
+			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+			p.getInventory().clear();
+			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.gun(GunItem.Kind.RIFLE)));
+			p.getInventory().insertStack(new ItemStack(ModItems.ROUNDS, 32));
+			SoldierEntity e = SoldierEntity.spawn(Mc.world(p), v.add(0, 0, 8), Faction.HEARTHLESS, SoldierEntity.Role.MILITIA, -1);
+			still(e, 180);
+		});
+		context.waitTicks(8);
+		int shots = 0;
+		while (shots < 12 && ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(20), e -> e.isAlive() && e.stance() != SoldierEntity.DOWN).size()) > 0) {
+			shots++;
+			server(p -> {
+				SoldierEntity e = Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(20), x -> x.isAlive()).get(0);
+				p.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES, Mc.pos(e).add(0, 1.25, 0));
+				p.getMainHandStack().getItem().use(Mc.world(p), p, Hand.MAIN_HAND);
+			});
+			if (shots == 1) {
+				context.waitTicks(1);
+				shot("muzzle_flash");
+			}
+			context.waitTicks(18);
+		}
+		System.out.println("[war-test] a rifle took " + shots + " shots to the chest");
+		check(shots >= 1 && shots <= 4, "a rifle should need one to four shots: " + shots);
+		run("kill @e[type=!player,distance=..60]", "clear @s");
+	}
+
+	private void monsters() {
+		BlockPos o = stage();
+		Vec3d v = Vec3d.ofBottomCenter(o);
+		run("time set 5000");
+		for (Creature k : new Creature[]{Creature.THE_USHER, Creature.THE_KENNEL, Creature.THE_UNDERSTUDY, Creature.THE_WIDOW_MACHINE, Creature.THE_QUIET}) {
+			server(p -> {
+				HorrorDirector.get().stopAll();
+				WatcherEntity w = HorrorDirector.get().spawn(p, k, v.add(0, 0, k == Creature.THE_WIDOW_MACHINE ? 7 : 4), WatcherEntity.Mode.WATCH, 2000, false);
+				check(w != null, k.id + " did not spawn");
+				w.setAiDisabled(true);
+				w.hold();
+			});
+			look(v.x, v.y, v.z, v.x, v.y + 1.3, v.z + 5);
+			context.waitTicks(24);
+			shot("new_" + k.id);
+		}
+		// and that they really do something to a person who stands still
+		for (Creature k : new Creature[]{Creature.THE_KENNEL, Creature.THE_UNDERSTUDY, Creature.THE_WIDOW_MACHINE, Creature.THE_QUIET}) {
+			server(p -> {
+				HorrorDirector.get().stopAll();
+				p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+				p.setHealth(20);
+				p.networkHandler.requestTeleport(v.x, v.y, v.z, 0, 0);
+				check(HorrorDirector.get().spawn(p, k, v.add(0, 0, 10), WatcherEntity.Mode.HUNT, 900, true) != null, k.id + " would not hunt");
+			});
+			float least = 20;
+			for (int i = 0; i < 22 && least >= 20; i++) {
+				context.waitTicks(10);
+				least = ask(p -> p.isAlive() && !Survival.isDown(p) ? p.getHealth() : 0F);
+			}
+			System.out.println("[war-test] health after " + k.id + ": " + least);
+			check(least < 20, k.id + " never landed a hit");
+			server(p -> {
+				HorrorDirector.get().stopAll();
+				if (Survival.isDown(p)) Survival.up(p);
+				Injuries.clear(p);
+				p.setHealth(20);
+				p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+			});
+			context.waitTicks(25);
+		}
+	}
+
+	private void injuries() {
+		stage();
+		server(p -> p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL));
+		run("dn war do hurt", "dn war sanity 30");
+		context.waitTicks(30);
+		shot("hurt");
+		check(context.computeOnClient(c -> ClientWar.bleeding && ClientWar.leg && ClientWar.arm), "the screen does not know about the injuries");
+		server(p -> {
+			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.BANDAGE));
+			check(Injuries.treat(p, "bandage"), "a bandage did nothing");
+			check(!War.get().person(p).bleeding, "still bleeding after a bandage");
+		});
+		run("dn war do bullet");
+		context.waitTicks(15);
+		check(context.computeOnClient(c -> c.currentScreen instanceof SurgeryScreen), "surgery did not open");
+		shot("surgery");
+		server(Injuries::out);
+		check(ask(p -> War.get().person(p).bullets) == 1, "it must not come out at once");
+		context.waitTicks(200);
+		server(Injuries::out);
+		context.waitTicks(5);
+		check(ask(p -> War.get().person(p).bullets) == 0, "the bullet never came out");
+		run("dn war sanity 100", "dn war do heal");
+	}
+
+	private void down() {
+		stage();
+		server(p -> {
+			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+			p.setHealth(20);
+		});
+		run("dn war do down");
+		context.waitTicks(12);
+		check(ask(Survival::isDown), "should be down, not dead");
+		shot("down");
+		server(Survival::up);
+		context.waitTicks(5);
+		check(ask(p -> p.isAlive() && !Survival.isDown(p)), "should be up again");
+		run("dn war do heal");
+	}
+
+	private void sky() {
+		go("village", "pale_road");
+		WarMap.Site s = ask(p -> War.get().siteAt(p));
+		int y = ask(p -> War.get().map.height(War.get().world, s));
+		look(s.x() + 12, y + 1, s.z() + 14, s.x(), y + 4, s.z());
+		for (String w : new String[]{"ash", "black", "fog", "snow"}) {
+			run("dn war sky " + w);
+			context.waitTicks(130);
+			shot("sky_" + w);
+		}
+		run("dn war sky clear", "time set 18000", "dn war do moon");
+		context.waitTicks(100);
+		shot("moon_scene");
+		context.runOnClient(c -> SceneScreen.stop());
+		server(p -> p.networkHandler.requestTeleport(s.x() + 12, y + 1, s.z() + 14, 90F, -78F));
+		context.waitTicks(70);
+		shot("moon");
+		check(context.computeOnClient(c -> ClientWar.moon), "the moon should be open");
+		run("dn war sky auto", "time set 5000");
+	}
+
+	private void nest() {
+		run("tp @s ~400 ~ ~400");
+		settle(40);
+		server(p -> p.networkHandler.requestTeleport(p.getX(), Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) + 1, p.getZ(), 0F, 10F));
+		context.waitTicks(20);
+		run("dn war do nest");
+		context.waitTicks(160);
+		WarSave.Nest n = ask(p -> War.get().save.nests.isEmpty() ? null : War.get().save.nests.get(War.get().save.nests.size() - 1));
+		check(n != null && n.drawn > 0, "the nest was not built: " + (n == null ? "none" : "drawn " + n.drawn));
+		int top = ask(p -> Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, n.x, n.z));
+		look(n.x + 13, top + 6, n.z + 13, n.x, top - 2, n.z);
+		settle(30);
+		shot("nest");
+		check(ask(p -> {
+			for (BlockPos b : BlockPos.iterate(n.x - 20, n.y - 30, n.z - 20, n.x + 20, n.y + 14, n.z + 20)) if (Mc.world(p).getBlockState(b).isOf(com.doctornowhere.block.ModBlocks.NEST_HEART)) return true;
+			return false;
+		}), "a grown nest has no heart");
+	}
+
+	private void road() {
+		run("time set 5000");
+		for (String w : new String[]{"convoy", "refugees", "deserters", "hitchhiker"}) {
+			server(p -> p.networkHandler.requestTeleport(p.getX() + 40, Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockX() + 40, p.getBlockZ()) + 1, p.getZ(), p.getYaw(), 5F));
+			settle(30);
+			run("dn war do " + w);
+			context.waitTicks(40);
+			shot("road_" + w);
+			run("kill @e[type=doctor_nowhere:soldier,distance=..90]", "kill @e[type=doctor_nowhere:vehicle,distance=..90]");
+		}
+		run("dn war do crash");
+		context.waitTicks(80);
+		shot("crash");
+	}
+
+	private void battle(int[] owner) {
+		WarMap.Site s = go("village", "ninth_division");
+		check(s != null, "no village");
+		int y = ask(p -> War.get().map.height(War.get().world, s));
+		look(s.x() + 4, y + 16, s.z() + 34, s.x(), y + 2, s.z());
+		settle(60);
+		state("before the battle");
+		run("dn war do battle");
+		int most = 0;
+		for (int i = 0; i < 9; i++) {
+			context.waitTicks(140);
+			shot("battle_" + i);
+			state("battle " + i * 7 + " s");
+			most = Math.max(most, ask(p -> Mc.world(p).getEntitiesByClass(CorpseEntity.class, p.getBoundingBox().expand(140), e -> true).size()));
+			if (i == 3) look(s.x() + 10, y + 1, s.z() + 12, s.x() + 20, y + 2, s.z() + 26);
+			if (i == 5) look(s.x() - 12, y + 9, s.z() - 30, s.x(), y + 1, s.z());
+		}
+		check(most >= 3, "nobody died in a minute of battle: " + most);
+		boolean on = ask(p -> War.get().battles.containsKey(s.id()));
+		System.out.println("[war-test] still fighting after a minute: " + on);
+		if (on) {
+			run("dn war do win");
+			context.waitTicks(60);
+			shot("battle_over");
+		}
+		check(!ask(p -> War.get().battles.containsKey(s.id())), "the battle would not end");
+		owner[0] = s.id();
+		owner[1] = 1;
+		System.out.println("[war-test] " + s.name() + " belongs to " + ask(p -> War.title(War.get().owner(s))));
+	}
+
+	private void cult() {
+		go("village", "free_camps");
+		server(p -> {
+			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+			p.getInventory().clear();
+			p.getInventory().insertStack(new ItemStack(ModItems.PISTOL));
+		});
+		run("dn war do capture");
+		context.waitTicks(40);
+		shot("cult_taken");
+		for (int i = 0; i < 60 && !ask(p -> p.getEntityWorld().getRegistryKey().getValue().getPath().equals("cult")); i++) context.waitTicks(10);
+		check(ask(p -> p.getEntityWorld().getRegistryKey().getValue().getPath().equals("cult")), "never arrived");
+		settle(60);
+		shot("cult_table");
+		check(ask(p -> p.getInventory().count(ModItems.PISTOL)) == 0, "they let you keep the pistol");
+		for (int i = 0; i < 12; i++) {
+			context.waitTicks(100);
+			boolean asking = context.computeOnClient(c -> c.currentScreen instanceof com.doctornowhere.client.screen.ChoiceScreen);
+			if (i % 2 == 0 || asking) shot("cult_" + i + (asking ? "_choice" : ""));
+			if (asking) context.runOnClient(c -> {
+				c.setScreen(null);
+				ClientWar.act("resist");
+			});
+			if (ask(p -> War.get().person(p).captive && p.squaredDistanceTo(Vec3d.ofBottomCenter(CultLayout.TABLE)) > 100 && p.getZ() > 19)) break;
+		}
+		settle(40);
+		shot("cult_cell");
+		check(ask(p -> War.get().person(p).captive && p.isAlive()), "should be a living prisoner");
+		// out through the door at the far end
+		server(p -> {
+			BlockPos x = CultLayout.find('X', 0);
+			p.networkHandler.requestTeleport(x.getX() - 3.5, x.getY(), x.getZ() + 0.5, -90F, 0F);
+		});
+		settle(30);
+		shot("cult_way_out");
+		server(p -> p.networkHandler.requestTeleport(CultLayout.find('X', 0).getX() + 0.5, CultLayout.FLOOR, CultLayout.find('X', 0).getZ() + 0.5, -90F, 0F));
+		context.waitTicks(80);
+		check(ask(p -> p.getEntityWorld().getRegistryKey() == net.minecraft.world.World.OVERWORLD), "the way up did not lead home");
+		check(!ask(p -> War.get().person(p).captive), "still counted as a prisoner");
+		shot("cult_free");
+	}
+
+	private void screens() {
+		stage();
+		context.runOnClient(c -> c.setScreen(new PresetScreen()));
+		context.waitTicks(4);
+		shot("preset");
+		context.runOnClient(c -> c.setScreen(null));
+		server(p -> com.doctornowhere.war.Notes.read(p, new ItemStack(ModItems.NOTE)));
+		context.waitTicks(6);
+		shot("note");
+		context.runOnClient(c -> c.setScreen(new com.doctornowhere.client.screen.WalkieScreen()));
+		context.waitTicks(4);
+		shot("walkie");
+		context.runOnClient(c -> c.setScreen(null));
+		server(p -> {
+			ItemStack cam = new ItemStack(ModItems.CAMCORDER);
+			com.doctornowhere.item.Attach.put(cam, "battery", 180);
+			com.doctornowhere.item.Attach.put(cam, "on", 1);
+			p.setStackInHand(Hand.MAIN_HAND, cam);
+		});
+		context.waitTicks(30);
+		shot("camcorder");
+		for (String e : new String[]{"shellshock", "taken", "figure"}) {
+			context.runOnClient(c -> ScreenEffects.start(e, 120));
+			context.waitTicks(20);
+			shot("effect_" + e);
+			context.runOnClient(c -> ScreenEffects.clear());
+		}
+		run("clear @s", "dn war do truce");
+		context.waitTicks(60);
+		shot("truce");
+	}
+}

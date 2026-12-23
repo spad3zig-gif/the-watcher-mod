@@ -128,6 +128,7 @@ public class ServerTests {
 	@GameTest
 	public void everyoneHasAVoice(TestContext c) {
 		for (Creature k : Creature.values()) {
+			if (k == Creature.THE_QUIET) continue; // it never says anything
 			for (String line : new String[]{"window1", "window2", "idle1", "idle2", "idle3", "idle4", "hunt1", "hunt2", "who", "why", "where", "leave", "hello", "other"}) {
 				String key = k.id + "." + line;
 				check(c, Voices.exists(key) && Voices.ticks(key) > 5, "missing voice " + key);
@@ -345,6 +346,7 @@ public class ServerTests {
 		var at = c.getAbsolute(new net.minecraft.util.math.Vec3d(2, 2, 2));
 		java.util.List<com.doctornowhere.entity.SoldierEntity> all = new java.util.ArrayList<>();
 		for (com.doctornowhere.war.Faction f : com.doctornowhere.war.Faction.ALL) for (var r : com.doctornowhere.entity.SoldierEntity.Role.values()) {
+			if (r == com.doctornowhere.entity.SoldierEntity.Role.HITCHHIKER) continue; // cannot be killed, and that is the point
 			var s = com.doctornowhere.entity.SoldierEntity.spawn(w, at, f, r, -1);
 			check(c, s != null && s.faction() == f && s.role() == r, f + " " + r + " did not spawn");
 			check(c, !r.fights || !s.getMainHandStack().isEmpty(), f + " " + r + " has nothing to fight with");

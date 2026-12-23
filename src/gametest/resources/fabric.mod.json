@@ -5,8 +5,15 @@
   "name": "The Watcher tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["com.doctornowhere.test.ServerTests"],
-    "fabric-client-gametest": ["com.doctornowhere.test.ClientTests"]
+    "fabric-gametest": [
+      "com.doctornowhere.test.ServerTests"
+    ],
+    "fabric-client-gametest": [
+      "com.doctornowhere.test.WarTests",
+      "com.doctornowhere.test.ClientTests"
+    ]
   },
-  "depends": { "doctor_nowhere": "*" }
+  "depends": {
+    "doctor_nowhere": "*"
+  }
 }
