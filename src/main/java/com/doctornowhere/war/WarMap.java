@@ -195,6 +195,12 @@ public final class WarMap {
 	}
 
 	/** The level a town stands on: the middle of the ground around it, never under water. */
+	/** The ground at one spot as the generator made it, whether or not anybody has been there. */
+	public int surface(ServerWorld w, int x, int z) {
+		var cm = w.getChunkManager();
+		return cm.getChunkGenerator().getHeight(x, z, Heightmap.Type.WORLD_SURFACE_WG, w, cm.getNoiseConfig());
+	}
+
 	public int height(ServerWorld w, Site s) {
 		return heights.computeIfAbsent(s.id, k -> {
 			var cm = w.getChunkManager();

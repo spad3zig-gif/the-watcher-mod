@@ -94,6 +94,8 @@ public final class WarSave {
 	public Map<Integer, Integer> yesterday = new HashMap<>();
 	public long day = -1, truceDay = -1, winterDay = -1, moonDay = -1, marketDay = -1;
 	public int market = -1;
+	/** Places that have already been walked into for the first time. */
+	public Set<String> found = new TreeSet<>();
 	public boolean begun, waiting;
 
 	public Person person(UUID id) {

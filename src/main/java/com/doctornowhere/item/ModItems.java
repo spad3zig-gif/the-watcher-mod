@@ -89,11 +89,11 @@ public final class ModItems {
 		NOTE = item("note", UseItems.Paper::new, new Item.Settings().maxCount(1));
 		TAPE = item("tape", UseItems.Paper::new, new Item.Settings().maxCount(1));
 		BONE_PICK = item("bone_pick", Item::new, new Item.Settings().maxCount(4));
-		NEST_PIECE = item("nest_piece", Item::new, new Item.Settings().maxCount(1).fireproof());
+		NEST_PIECE = item("nest_piece", UseItems.NestPiece::new, new Item.Settings().maxCount(1).fireproof());
 		UNIFORM = item("uniform", UseItems.Uniform::new, new Item.Settings().maxCount(1));
 		CHARGE = item("charge", UseItems.Charge::new, new Item.Settings().maxCount(4));
 		MOLOTOV = item("molotov", UseItems.Molotov::new, new Item.Settings().maxCount(8));
-		COMBAT_KNIFE = item("combat_knife", Item::new, new Item.Settings().sword(ToolMaterial.IRON, 2F, -1.4F));
+		COMBAT_KNIFE = item("combat_knife", KnifeItem::new, new Item.Settings().sword(ToolMaterial.IRON, 2F, -1.4F));
 		CLEAVER = item("cleaver", Item::new, new Item.Settings().sword(ToolMaterial.DIAMOND, 6F, -2.8F));
 		HOOK_AXE = item("hook_axe", Item::new, new Item.Settings().axe(ToolMaterial.IRON, 7F, -2.9F));
 		TRUCK_KEY = item("truck", UseItems.Truck::new, new Item.Settings().maxCount(1));

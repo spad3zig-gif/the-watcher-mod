@@ -9,7 +9,8 @@
     "FogColorMixin",
     "MoonMixin",
     "HushMixin",
-    "GunPoseMixin"
+    "GunPoseMixin",
+    "NightVisionMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -279,6 +279,22 @@ public final class Survival {
 	}
 
 	/** What the client draws: a few numbers, only sent when they change. */
+	/** What the music should be, or nothing when something is about to happen. */
+	private static String mood(ServerPlayerEntity p, War war) {
+		String where = p.getEntityWorld().getRegistryKey().getValue().getPath();
+		if (where.equals("cult")) return w(p) ? "" : "cult";
+		if (p.getEntityWorld() != war.world || isDown(p)) return "";
+		var s = war.siteAt(p);
+		if (s != null && war.battles.containsKey(s.id())) return "battle";
+		if (w(p) || com.doctornowhere.war.Nests.pressureOf(p) > 82) return "";
+		return s != null && !war.town(s).overrun ? "safe" : "travel";
+	}
+
+	private static boolean w(ServerPlayerEntity p) {
+		for (var m : com.doctornowhere.event.HorrorDirector.get().watchers()) if (m.isAlive() && m.isHunting() && m.getEntityWorld() == p.getEntityWorld() && m.squaredDistanceTo(p) < 40 * 40) return true;
+		return false;
+	}
+
 	private static void hud(ServerPlayerEntity p, War war) {
 		WarSave.Person w = war.person(p);
 		boolean cam = UseItems.Camcorder.on(p);
@@ -291,7 +307,7 @@ public final class Survival {
 			if (battery <= 0) Attach.put(s, "on", 0);
 		}
 		String weather = p.getEntityWorld().getRegistryKey() == World.OVERWORLD ? com.doctornowhere.war.Sky.now(war) : "";
-		String s = String.format(Locale.ROOT, "{\"sanity\":%d,\"bleeding\":%b,\"wound\":%b,\"leg\":%b,\"arm\":%b,\"ribs\":%b,\"bullets\":%d,\"concussion\":%b,\"marks\":%d,\"cam\":%b,\"battery\":%d,\"sky\":\"%s\",\"moon\":%b,\"town\":%b,\"captive\":%b}",
+		String s = String.format(Locale.ROOT, "{\"mood\":\"" + mood(p, war) + "\",\"sanity\":%d,\"bleeding\":%b,\"wound\":%b,\"leg\":%b,\"arm\":%b,\"ribs\":%b,\"bullets\":%d,\"concussion\":%b,\"marks\":%d,\"cam\":%b,\"battery\":%d,\"sky\":\"%s\",\"moon\":%b,\"town\":%b,\"captive\":%b}",
 				(int) (w.sanity / 5) * 5, w.bleeding, w.deepWound, w.brokenLeg, w.brokenArm, w.ribs, w.bullets, w.concussion > 0, w.marks.size(), cam, battery, weather, com.doctornowhere.war.Sky.open(war), war.isInside(p), w.captive);
 		if (!s.equals(SENT.put(p.getUuid(), s))) Net.data(p, "body", s);
 	}

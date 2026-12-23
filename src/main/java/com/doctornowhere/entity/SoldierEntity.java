@@ -127,6 +127,29 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		return dataTracker.get(LIMBS);
 	}
 
+	/** Not a person any more: something the ground remembers. Cannot touch or be touched. */
+	public void shade() {
+		dataTracker.set(LOOK, look() | 64);
+		setAiDisabled(true);
+		setInvulnerable(true);
+		noClip = true;
+		setNoGravity(true);
+	}
+
+	public boolean isShade() {
+		return (look() & 64) != 0;
+	}
+
+	@Override
+	public boolean canHit() {
+		return !isShade() && super.canHit();
+	}
+
+	@Override
+	public boolean isPushable() {
+		return !isShade() && super.isPushable();
+	}
+
 	public int stance() {
 		return dataTracker.get(STANCE);
 	}

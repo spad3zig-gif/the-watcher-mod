@@ -279,4 +279,19 @@ public final class UseItems {
 	static boolean ready() {
 		return ModEntities.SOLDIER != null && War.get() != null;
 	}
+
+	/** Still beating. Pushed under a floor in somebody else's town, it brings everything that wants it back. */
+	public static class NestPiece extends Item {
+		public NestPiece(Settings settings) {
+			super(settings);
+		}
+
+		@Override
+		public net.minecraft.util.ActionResult useOnBlock(net.minecraft.item.ItemUsageContext c) {
+			if (!(c.getPlayer() instanceof net.minecraft.server.network.ServerPlayerEntity p) || com.doctornowhere.war.War.get() == null) return net.minecraft.util.ActionResult.SUCCESS;
+			if (!com.doctornowhere.war.Wilds.hide(com.doctornowhere.war.War.get(), p, c.getBlockPos())) return net.minecraft.util.ActionResult.PASS;
+			c.getStack().decrement(1);
+			return net.minecraft.util.ActionResult.SUCCESS;
+		}
+	}
 }

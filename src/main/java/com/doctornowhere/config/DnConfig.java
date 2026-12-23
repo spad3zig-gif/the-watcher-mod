@@ -124,6 +124,8 @@ public final class DnConfig {
 		public boolean opening = true;
 		public boolean cutscenes = true;
 		public boolean dawnMap = true;
+		/** Music that stops when something has found you. */
+		public boolean music = true;
 	}
 
 	/** Applied on each player's own client. low, medium, high or ultra. */

@@ -41,7 +41,8 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 		super.updateRenderState(e, s, tick);
 		s.faction = e.faction();
 		s.role = e.role();
-		s.look = e.look();
+		s.look = e.look() & 63;
+		s.shade = e.isShade();
 		s.limbs = e.limbs();
 		s.stance = e.stance();
 		s.offset = e.getId() * 37 % 200;
@@ -68,8 +69,8 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 			matrices.translate(0, 0.14F, -0.9F);
 			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
 		}
-		Matrix4f hand = People.draw(body, head, s.limbs, matrices, queue, s.light, getOverlay(s, 0F), 0xFFFFFFFF);
-		if (s.armed && !s.held.isEmpty() && (s.limbs & SoldierEntity.RIGHT_ARM) == 0 && s.stance != SoldierEntity.SURRENDER && s.stance != SoldierEntity.HELD) hold(s, body.mesh, hand, matrices, queue);
+		Matrix4f hand = People.draw(body, head, s.limbs, matrices, queue, s.light, getOverlay(s, 0F), s.shade ? 0x78101216 : 0xFFFFFFFF);
+		if (!s.shade && s.armed && !s.held.isEmpty() && (s.limbs & SoldierEntity.RIGHT_ARM) == 0 && s.stance != SoldierEntity.SURRENDER && s.stance != SoldierEntity.HELD) hold(s, body.mesh, hand, matrices, queue);
 		matrices.pop();
 	}
 

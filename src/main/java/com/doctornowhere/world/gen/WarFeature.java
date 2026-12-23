@@ -55,6 +55,8 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 			for (TownPlan.Lot l : TownPlan.of(s).all(TownPlan.Kind.TUNNEL)) shaft(p, l.cx(), y, l.cz());
 		}
 		wreck(p, map, x0, z0);
+		bunker(p, map, x0, z0, x1, z1);
+		if (s == null) woods(p, map, x0, z0);
 		return true;
 	}
 
@@ -115,6 +117,61 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 	private static String arrow(double a) {
 		String[] n = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
 		return n[Math.floorMod((int) Math.round(a / Math.PI * 4), 8)];
+	}
+
+	/** A trap, now and then, where the trees are thick. Set by the Rangers, and by other things. */
+	private static void woods(Paint p, WarMap map, int x0, int z0) {
+		long h = WarMap.mix(map.seed + 57, x0, z0);
+		if (Math.floorMod(h, 9) != 0) return;
+		int x = x0 + (int) Math.floorMod(h >>> 9, 14) + 1, z = z0 + (int) Math.floorMod(h >>> 17, 14) + 1, g = p.ground(x, z);
+		if (!p.get(x, g - 1, z).isOf(Blocks.GRASS_BLOCK) && !p.get(x, g - 1, z).isOf(Blocks.PODZOL)) return;
+		boolean trees = false;
+		for (int a = -6; a <= 6 && !trees; a += 2) for (int b = -6; b <= 6 && !trees; b += 2) if (p.in(x + a, z + b)) for (int y = 1; y < 5; y++) if (p.get(x + a, g + y, z + b).isIn(net.minecraft.registry.tag.BlockTags.LOGS)) trees = true;
+		if (trees && (p.get(x, g, z).isAir() || p.get(x, g, z).isReplaceable())) p.set(x, g, z, ModBlocks.BEAR_TRAP);
+	}
+
+	/** Two rooms under a hatch: beds, a generator that has run dry, a stove, and one way out. */
+	private static void bunker(Paint p, WarMap map, int x0, int z0, int x1, int z1) {
+		int c = com.doctornowhere.war.Wilds.BUNKERS;
+		BlockPos b = com.doctornowhere.war.Wilds.bunkerIn(map, Math.floorDiv(x0, c), Math.floorDiv(z0, c));
+		if (b == null || b.getX() + 9 < x0 || b.getX() - 9 > x1 || b.getZ() + 9 < z0 || b.getZ() - 9 > z1) return;
+		int bx = b.getX(), bz = b.getZ(), g = map.surface(p.w.toServerWorld(), bx - 6, bz - 5), y = g - 11;
+		if (g < 66) return; // it would be full of water
+		Random r = new Random(WarMap.mix(map.seed + 92, bx, bz));
+		for (int x = bx - 8; x <= bx + 8; x++) for (int z = bz - 7; z <= bz + 7; z++) for (int h = -1; h <= 4; h++) {
+			boolean shell = x == bx - 8 || x == bx + 8 || z == bz - 7 || z == bz + 7 || h == -1 || h == 4 || x == bx - 1 && !(z == bz && h < 2);
+			p.set(x, y + h, z, shell ? h == -1 ? Blocks.POLISHED_ANDESITE : Math.floorMod(WarMap.mix(7, x * 31 + h, z), 6) == 0 ? Blocks.STONE_BRICKS : Blocks.GRAY_CONCRETE : Blocks.AIR);
+		}
+		// the shaft, with a hatch on top and a low wall round it
+		for (int h = y; h <= g; h++) for (int a = -1; a <= 1; a++) for (int d = -1; d <= 1; d++) {
+			boolean mid = a == 0 && d == 0;
+			if (h >= y + 4 || mid) p.set(bx - 6 + a, h, bz - 5 + d, mid ? Blocks.AIR : h == g ? Blocks.STONE_BRICKS : Blocks.GRAY_CONCRETE);
+		}
+		for (int h = y; h <= g; h++) p.ladder(bx - 6, h, bz - 5, Direction.SOUTH);
+		p.set(bx - 6, g + 1, bz - 5, Blocks.IRON_TRAPDOOR.getDefaultState());
+		p.set(bx - 5, g + 1, bz - 6, Blocks.LEVER.getDefaultState().with(net.minecraft.state.property.Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.FLOOR));
+		p.set(bx - 7, g + 1, bz - 6, Blocks.SPRUCE_FENCE);
+		p.set(bx - 7, g + 2, bz - 6, Blocks.SPRUCE_FENCE);
+		p.door(bx - 1, y, bz, Blocks.IRON_DOOR, Direction.EAST);
+		p.set(bx - 2, y + 1, bz + 1, Blocks.LEVER.getDefaultState().with(net.minecraft.state.property.Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.WALL).with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.WEST));
+		p.set(bx, y + 1, bz + 1, Blocks.LEVER.getDefaultState().with(net.minecraft.state.property.Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.WALL).with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.EAST));
+		p.bed(bx + 6, y, bz - 5, Blocks.BROWN_BED, Direction.NORTH);
+		p.bed(bx + 4, y, bz - 5, Blocks.GRAY_BED, Direction.NORTH);
+		p.set(bx + 7, y, bz + 5, ModBlocks.GENERATOR.getDefaultState());
+		p.set(bx + 7, y, bz + 3, ModBlocks.FLOODLIGHT.getDefaultState());
+		p.set(bx - 3, y, bz + 6, ModBlocks.FLOODLIGHT.getDefaultState());
+		p.chest(bx + 1, y, bz + 6, Direction.NORTH, Loot.town(Loot.Kind.BUNKER, r), r);
+		p.set(bx + 3, y, bz + 6, Blocks.SMOKER);
+		p.set(bx + 4, y, bz + 6, Blocks.CRAFTING_TABLE);
+		p.set(bx + 5, y, bz + 6, Blocks.BARREL);
+		p.set(bx - 7, y, bz + 5, Blocks.WATER_CAULDRON.getDefaultState().with(net.minecraft.state.property.Properties.LEVEL_3, 3));
+		p.set(bx - 4, y, bz + 6, Blocks.BARREL);
+		p.set(bx - 5, y, bz + 6, Blocks.BARREL);
+		p.set(bx - 5, y + 1, bz + 6, Blocks.BARREL);
+		p.light(bx + 3, y + 3, bz, Blocks.LANTERN, true);
+		p.set(bx - 4, y, bz - 2, ModBlocks.blood(r.nextInt(4)));
+		p.set(bx + 2, y, bz - 3, ModBlocks.blood(r.nextInt(4)));
+		p.wallSign(bx + 7, y + 2, bz - 1, Direction.WEST, "Day " + (40 + r.nextInt(300)), "It learned", "the knock", "");
 	}
 
 	/** Lamps nobody lights, wrecks, telephones, checkpoints. */

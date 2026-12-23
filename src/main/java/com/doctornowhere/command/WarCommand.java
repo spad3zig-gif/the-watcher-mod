@@ -41,7 +41,7 @@ import static net.minecraft.server.command.CommandManager.literal;
 final class WarCommand {
 	private WarCommand() {}
 
-	private static final List<String> DO = List.of("status", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down");
+	private static final List<String> DO = List.of("status", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker");
 
 	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
 		return literal("war").requires(op)
@@ -155,6 +155,21 @@ final class WarCommand {
 				war.save.begun = false;
 				war.world.setTimeOfDay(1000);
 				Opening.force(p);
+			}
+			case "replay" -> {
+				return com.doctornowhere.war.Wilds.replay(war, p) ? 1 : 0;
+			}
+			case "bunker" -> {
+				BlockPos best = null;
+				int c = com.doctornowhere.war.Wilds.BUNKERS, cx = Math.floorDiv(p.getBlockX(), c), cz = Math.floorDiv(p.getBlockZ(), c);
+				for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) {
+					BlockPos b = com.doctornowhere.war.Wilds.bunkerIn(war.map, cx + i, cz + j);
+					if (b != null && war.map.surface(war.world, b.getX() - 6, b.getZ() - 5) >= 66 && (best == null || b.getSquaredDistance(p.getX(), 0, p.getZ()) < best.getSquaredDistance(p.getX(), 0, p.getZ()))) best = b;
+				}
+				if (best == null) return 0;
+				int g = war.map.surface(war.world, best.getX() - 6, best.getZ() - 5);
+				war.world.getChunk(best.getX() >> 4, best.getZ() >> 4);
+				p.teleportTo(new TeleportTarget(war.world, new Vec3d(best.getX() + 2.5, g - 11, best.getZ() + 0.5), Vec3d.ZERO, 90F, 0F, TeleportTarget.NO_OP));
 			}
 			case "dawn" -> Dawn.show(war);
 			case "crash" -> {

@@ -146,6 +146,14 @@ public final class Battle {
 		boolean tanks = attacker == Faction.COLLECTORS || attacker == Faction.NINTH_DIVISION || attacker == Faction.IRONMOUTH_UNION || attacker == Faction.HOLLOW_CROWN || attacker == Faction.VESPER_INSTITUTE;
 		boolean air = attacker == Faction.COLLECTORS || attacker == Faction.NINTH_DIVISION || attacker == Faction.FREE_CAMPS || attacker == Faction.GLASS_EYE || attacker == Faction.VESPER_INSTITUTE || attacker == Faction.SALT_REPUBLIC;
 		if (attacker == Faction.FORSAKEN || attacker == Faction.HEARTHLESS || attacker == Faction.ALDER_RANGERS) return;
+		if (attacker == Faction.DROWNED_FLEET && !shipped) {
+			shipped = true;
+			VehicleEntity ship = Wilds.ship(war, site, attacker);
+			if (ship != null) {
+				ready(ship, null);
+				return;
+			}
+		}
 		if (air && k < 4 && w.getEntitiesByClass(VehicleEntity.class, new net.minecraft.util.math.Box(site.x() - 120, -64, site.z() - 120, site.x() + 120, 320, site.z() + 120), v -> v.kind() == VehicleEntity.Kind.HELICOPTER).size() < 2) {
 			boolean plane = attacker != Faction.COLLECTORS && r.nextBoolean();
 			double d = plane ? 110 : 80;
@@ -166,8 +174,14 @@ public final class Battle {
 		v.orders = to;
 	}
 
+	private boolean shipped;
+
 	/** The town answers with what it has. */
 	private void answer() {
+		if (defender == Faction.DROWNED_FLEET) {
+			VehicleEntity ship = Wilds.ship(war, site, defender);
+			if (ship != null) ship.site = site.id();
+		}
 		if (war.town(site).sabotaged || defender == Faction.FORSAKEN || defender == Faction.HEARTHLESS || defender == Faction.ALDER_RANGERS) return;
 		TownPlan.Lot yard = TownPlan.of(site).first(TownPlan.Kind.YARD);
 		int y = war.map.height(w, site);

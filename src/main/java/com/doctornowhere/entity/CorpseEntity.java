@@ -80,6 +80,7 @@ public class CorpseEntity extends Entity {
 		c.dataTracker.set(LIMBS, s.limbs());
 		c.dataTracker.set(LOOK, s.look());
 		c.pockets.addAll(pockets);
+		c.quiet = s.getCommandTags().contains("quiet");
 		c.refreshPositionAndAngles(s.getX(), s.getY() + 0.1, s.getZ(), s.getYaw(), 0);
 		c.setVelocity(s.getVelocity().multiply(1.4));
 		w.spawnEntity(c);

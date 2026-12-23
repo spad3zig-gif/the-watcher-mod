@@ -46,6 +46,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.war.War.stop();
 			com.doctornowhere.war.Roads.clear();
 			com.doctornowhere.war.Nests.clear();
+			com.doctornowhere.war.Wilds.clear();
 			com.doctornowhere.survival.Survival.clear();
 			com.doctornowhere.survival.Life.clear();
 			com.doctornowhere.survival.Cult.clear();
@@ -61,6 +62,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.survival.Opening.left(handler.player);
 			com.doctornowhere.survival.Survival.forget(handler.player);
 		});
+		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> player instanceof net.minecraft.server.network.ServerPlayerEntity p && com.doctornowhere.item.KnifeItem.take(p, entity) ? net.minecraft.util.ActionResult.SUCCESS : net.minecraft.util.ActionResult.PASS);
 		net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> {
 			if (entity instanceof net.minecraft.server.network.ServerPlayerEntity p) com.doctornowhere.war.Roads.later(5, () -> com.doctornowhere.survival.Life.woke(p));
 		});

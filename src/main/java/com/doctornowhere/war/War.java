@@ -301,6 +301,7 @@ public final class War {
 			if (!w.save.waiting) w.second();
 			Noise.fade();
 		}
+		Wilds.tick(w);
 		if (!w.save.waiting) for (Battle b : List.copyOf(w.battles.values())) b.tick();
 	}
 
@@ -336,6 +337,7 @@ public final class War {
 		if (day() != save.day) newDay();
 		Roads.second(this);
 		Nests.second(this);
+		Wilds.second(this);
 		if (now % 1200 < 20) write();
 	}
 

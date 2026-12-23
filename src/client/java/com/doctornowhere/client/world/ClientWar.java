@@ -31,7 +31,7 @@ public final class ClientWar {
 
 	public static int sanity = 100, bullets, marks, battery;
 	public static boolean bleeding, wound, leg, arm, ribs, concussion, camera, moon, town, captive;
-	public static String sky = "clear";
+	public static String sky = "clear", mood = "";
 	/** Eases towards the weather, 0 to 1. */
 	public static float ash, black, fog, snow, eye;
 	public static String big = "", small = "";
@@ -52,6 +52,8 @@ public final class ClientWar {
 		bullets = marks = battery = 0;
 		bleeding = wound = leg = arm = ribs = concussion = camera = moon = town = captive = false;
 		sky = "clear";
+		mood = "";
+		Music.stop();
 		ash = black = fog = snow = eye = 0;
 		wordLength = 0;
 		pointName = null;
@@ -128,6 +130,7 @@ public final class ClientWar {
 				camera = o.get("cam").getAsBoolean();
 				battery = o.get("battery").getAsInt();
 				sky = o.get("sky").getAsString();
+				mood = o.get("mood").getAsString();
 				moon = o.get("moon").getAsBoolean();
 				town = o.get("town").getAsBoolean();
 				captive = o.get("captive").getAsBoolean();
@@ -153,6 +156,7 @@ public final class ClientWar {
 		if (shown && above && ash + black + snow > 0.05F) fall(mc, amount);
 		for (int i = FLASHES.size() - 1; i >= 0; i--) if (--FLASHES.get(i)[0] <= 0) flash(mc, FLASHES.remove(i));
 		SceneScreen.advance();
+		Music.tick(mc);
 	}
 
 	/** Ash, snow, and rain that is the wrong color, only where the sky can reach. */

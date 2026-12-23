@@ -115,7 +115,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Work for your town", () -> c.survival.townTasks, v -> c.survival.townTasks = v),
 				toggle("The opening", () -> c.survival.opening, v -> c.survival.opening = v),
 				toggle("Cutscenes", () -> c.survival.cutscenes, v -> c.survival.cutscenes = v),
-				toggle("Map at dawn", () -> c.survival.dawnMap, v -> c.survival.dawnMap = v))));
+				toggle("Map at dawn", () -> c.survival.dawnMap, v -> c.survival.dawnMap = v),
+				toggle("Music", () -> c.survival.music, v -> c.survival.music = v))));
 		pages.add(new Page("Graphics", List.of(
 				choice("Preset", new String[]{"low", "medium", "high", "ultra"}, () -> c.graphics.preset, v -> c.graphics.apply(v)),
 				number("Full detail up to", new double[]{16, 32, 64, 160}, " blocks", () -> c.graphics.detailDistance, v -> c.graphics.detailDistance = (int) v),

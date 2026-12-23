@@ -75,15 +75,19 @@ public final class People {
 		return h;
 	}
 
+	private static net.minecraft.client.render.RenderLayer layer(Identifier texture, int color) {
+		return color >>> 24 == 255 ? RenderLayers.entityCutoutNoCull(texture) : RenderLayers.entityTranslucent(texture);
+	}
+
 	/** Both halves of somebody, already posed (the pose is on the body). Returns where the right hand ended up. */
 	static Matrix4f draw(Part body, Part head, int limbs, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int color) {
 		head.mesh.copy(body.mesh);
 		float[] b = body.mesh.bend();
 		long hidden = hidden(body.mesh, limbs);
-		queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(body.texture), (entry, to) -> body.mesh.draw(b, 0, hidden, entry, to, color, light, overlay));
+		queue.submitCustom(matrices, layer(body.texture, color), (entry, to) -> body.mesh.draw(b, 0, hidden, entry, to, color, light, overlay));
 		if ((limbs & SoldierEntity.HEAD) == 0) {
 			float[] h = head.mesh.bend();
-			queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(head.texture), (entry, to) -> head.mesh.draw(h, 0, 0, entry, to, color, light, overlay));
+			queue.submitCustom(matrices, layer(head.texture, color), (entry, to) -> head.mesh.draw(h, 0, 0, entry, to, color, light, overlay));
 		}
 		if (limbs != 0) {
 			Matrix4f chest = body.mesh.at("chest"), hip = body.mesh.at("body"), neck = body.mesh.at("neck");
