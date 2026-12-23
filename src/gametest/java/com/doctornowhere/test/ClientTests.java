@@ -385,6 +385,7 @@ public class ClientTests implements FabricClientGameTest {
 		int[] yaw = {0, 90, 180, 270};
 		for (int i = 0; i < what.length; i++) {
 			if (what[i].equals("outpost")) {
+				game.getServer().runOnServer(s -> check(!player(s).getEntityWorld().getEntitiesByClass(com.doctornowhere.entity.GuardEntity.class, player(s).getBoundingBox().expand(60), e -> true).isEmpty(), "the camp has no guards"));
 				commands(game, "tp @s ~-160 ~ ~ 0 0");
 				context.waitTicks(40);
 			}
@@ -398,7 +399,6 @@ public class ClientTests implements FabricClientGameTest {
 			var survivors = p.getEntityWorld().getEntitiesByClass(com.doctornowhere.entity.SurvivorEntity.class, p.getBoundingBox().expand(60), e -> true);
 			check(!survivors.isEmpty(), "the camp has nobody in it");
 			check(survivors.get(0).getOffers().stream().anyMatch(o -> o.getSellItem().isOf(com.doctornowhere.item.ModItems.PISTOL)), "survivors should sell pistols");
-			check(!p.getEntityWorld().getEntitiesByClass(com.doctornowhere.entity.GuardEntity.class, p.getBoundingBox().expand(60), e -> true).isEmpty(), "the camp has no guards");
 			int came = com.doctornowhere.world.Factions.raid(p, com.doctornowhere.world.Factions.Side.FORSAKEN);
 			System.out.println("[watcher-test] raiders: " + came);
 			check(came > 0, "no Forsaken came to the raid");
@@ -650,6 +650,39 @@ public class ClientTests implements FabricClientGameTest {
 			context.setScreen(() -> new DnConfigScreen(null));
 			context.waitTicks(3);
 			context.takeScreenshot("config_screen");
+			// Every page, by number, then all the way round with the buttons people actually press.
+			int pages = context.computeOnClient(c -> ((DnConfigScreen) c.currentScreen).pageCount());
+			for (int i = 0; i < pages; i++) {
+				int n = i;
+				context.runOnClient(c -> ((DnConfigScreen) c.currentScreen).open(n));
+				context.waitTicks(3);
+				String title = context.computeOnClient(c -> ((DnConfigScreen) c.currentScreen).heading());
+				check(!title.isBlank(), "settings page " + n + " has no title");
+				if (i >= pages - 2) context.takeScreenshot("config_page_" + n);
+			}
+			context.runOnClient(c -> ((DnConfigScreen) c.currentScreen).open(0));
+			context.waitTicks(3);
+			for (String arrow : new String[]{"<", ">"}) {
+				for (int i = 0; i <= pages; i++) {
+					context.clickScreenButton(arrow);
+					context.waitTicks(2);
+				}
+			}
+			// and every setting on every page, clicked once and put back
+			context.runOnClient(c -> DnConfig.save());
+			for (int i = 0; i < pages; i++) {
+				int n = i;
+				context.runOnClient(c -> ((DnConfigScreen) c.currentScreen).open(n));
+				int buttons = context.computeOnClient(c -> c.currentScreen.children().size()) - 3;
+				for (int b = 0; b < buttons; b++) {
+					int k = b;
+					String label = context.computeOnClient(c -> ((net.minecraft.client.gui.widget.ButtonWidget) c.currentScreen.children().get(k)).getMessage().getString());
+					context.clickScreenButton(label);
+					context.waitTicks(1);
+				}
+			}
+			System.out.println("[watcher-test] settings pages: " + pages);
+			context.runOnClient(c -> DnConfig.load());
 			context.setScreen(() -> null);
 			for (String cmd : new String[]{"dn status", "dn reload"}) game.getServer().runCommand(cmd);
 			game.getServer().runOnServer(s -> HorrorDirector.get().data(player(s)).corruption = 37);

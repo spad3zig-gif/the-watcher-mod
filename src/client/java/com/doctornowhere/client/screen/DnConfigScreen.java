@@ -20,6 +20,9 @@ import java.util.function.Supplier;
 public class DnConfigScreen extends Screen {
 	private record Row(Supplier<String> label, Runnable click) {}
 
+	/** A page always comes with its title, so one can't be added without the other. */
+	private record Page(String title, List<Row> rows) {}
+
 	private static final double[] SPEEDS = {0.25, 0.5, 1, 1.5, 2, 3, 5};
 	private static final double[] RATES = {0, 0.5, 1, 1.5, 2, 3};
 	private final Screen parent;
@@ -30,10 +33,10 @@ public class DnConfigScreen extends Screen {
 		this.parent = parent;
 	}
 
-	private List<List<Row>> pages() {
+	private List<Page> pages() {
 		DnConfig c = DnConfig.get();
-		List<List<Row>> pages = new ArrayList<>();
-		pages.add(List.of(
+		List<Page> pages = new ArrayList<>();
+		pages.add(new Page("Pacing and events", List.of(
 				number("Slow-burn speed", SPEEDS, "x", () -> c.progression.slowBurnSpeed, v -> c.progression.slowBurnSpeed = v),
 				number("Corruption speed", RATES, "x", () -> c.progression.corruptionSpeed, v -> c.progression.corruptionSpeed = v),
 				number("Shortest event gap", new double[]{30, 60, 150, 300, 600}, "s", () -> c.progression.minimumEventDelaySeconds, v -> {
@@ -50,10 +53,10 @@ public class DnConfigScreen extends Screen {
 				toggle("Blood in the world", () -> c.environment.bloodLikeEffects, v -> c.environment.bloodLikeEffects = v),
 				toggle("Unexplained sounds", () -> c.environment.disturbingAudio, v -> c.environment.disturbingAudio = v),
 				toggle("Strange messages", () -> c.chat.enableStrangeMessages, v -> c.chat.enableStrangeMessages = v),
-				toggle("System-style messages", () -> c.chat.enableSystemStyleMessages, v -> c.chat.enableSystemStyleMessages = v)));
+				toggle("System-style messages", () -> c.chat.enableSystemStyleMessages, v -> c.chat.enableSystemStyleMessages = v))));
 		for (Creature k : Creature.values()) {
 			DnConfig.CreatureSettings s = c.creature(k);
-			pages.add(List.of(
+			pages.add(new Page(k.displayName, List.of(
 					toggle(k.displayName, () -> s.enabled, v -> s.enabled = v),
 					number("Frequency", RATES, "x", () -> s.spawnFrequency, v -> s.spawnFrequency = v),
 					number("Aggression", new double[]{0, 0.5, 1, 2, 3}, "x", () -> s.aggression, v -> s.aggression = v),
@@ -61,20 +64,20 @@ public class DnConfigScreen extends Screen {
 					number("Max per session", new double[]{0, 5, 10, 20, 40, 100}, "", () -> s.maxAppearancesPerSession, v -> s.maxAppearancesPerSession = (int) v),
 					toggle("Talks in chat", () -> s.chatCommunication, v -> s.chatCommunication = v),
 					toggle("Environmental events", () -> s.environmentalEvents, v -> s.environmentalEvents = v),
-					toggle("Major events", () -> s.majorEvents, v -> s.majorEvents = v)));
+					toggle("Major events", () -> s.majorEvents, v -> s.majorEvents = v))));
 		}
-		pages.add(List.of(
+		pages.add(new Page("Your home", List.of(
 				toggle("Learn where I live", () -> c.home.enabled, v -> c.home.enabled = v),
 				number("Home events", RATES, "x", () -> c.home.frequency, v -> c.home.frequency = v),
-				toggle("Interrupt my sleep", () -> c.home.interruptSleep, v -> c.home.interruptSleep = v)));
-		pages.add(List.of(
+				toggle("Interrupt my sleep", () -> c.home.interruptSleep, v -> c.home.interruptSleep = v))));
+		pages.add(new Page("Outside the game", List.of(
 				toggle("Scares outside the game", () -> c.outsideGame.enabled, v -> c.outsideGame.enabled = v),
 				number("How often", RATES, "x", () -> c.outsideGame.frequency, v -> c.outsideGame.frequency = v),
 				toggle("Figures on my desktop", () -> c.outsideGame.figures, v -> c.outsideGame.figures = v),
 				toggle("Notes on my desktop", () -> c.outsideGame.notes, v -> c.outsideGame.notes = v),
 				toggle("Faces on my desktop", () -> c.outsideGame.faces, v -> c.outsideGame.faces = v),
-				toggle("Mess with the game window", () -> c.outsideGame.moveGameWindow, v -> c.outsideGame.moveGameWindow = v)));
-		pages.add(List.of(
+				toggle("Mess with the game window", () -> c.outsideGame.moveGameWindow, v -> c.outsideGame.moveGameWindow = v))));
+		pages.add(new Page("Voices and friends", List.of(
 				toggle("Spoken voices", () -> c.voice.enableVoices, v -> c.voice.enableVoices = v),
 				toggle("Voice subtitles", () -> c.voice.subtitles, v -> c.voice.subtitles = v),
 				toggle("Answer my chat", () -> c.voice.replyToChat, v -> c.voice.replyToChat = v),
@@ -82,8 +85,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Players see the same scares", () -> c.multiplayer.sharedScares, v -> c.multiplayer.sharedScares = v),
 				number("Shared within", new double[]{16, 32, 48, 96, 256}, " blocks", () -> c.multiplayer.shareRadius, v -> c.multiplayer.shareRadius = (int) v),
 				toggle("Follow friends who die", () -> c.multiplayer.followIntoDream, v -> c.multiplayer.followIntoDream = v),
-				toggle("Worse when alone", () -> c.multiplayer.aloneIsWorse, v -> c.multiplayer.aloneIsWorse = v)));
-		pages.add(List.of(
+				toggle("Worse when alone", () -> c.multiplayer.aloneIsWorse, v -> c.multiplayer.aloneIsWorse = v))));
+		pages.add(new Page("The dream", List.of(
 				toggle("Dream after death", () -> c.dream.enabled, v -> c.dream.enabled = v),
 				number("Chance per death", new double[]{0.25, 0.5, 0.75, 1}, "", () -> c.dream.chance, v -> c.dream.chance = v),
 				number("Wake up after", new double[]{3, 5, 10, 20, 60}, " min", () -> c.dream.maximumMinutes, v -> c.dream.maximumMinutes = (int) v),
@@ -91,16 +94,16 @@ public class DnConfigScreen extends Screen {
 				toggle("Second death world", () -> c.dream.elsewhere, v -> c.dream.elsewhere = v),
 				toggle("Rifts in the world", () -> c.dream.rifts, v -> c.dream.rifts = v),
 				number("Rift frequency", RATES, "x", () -> c.dream.riftFrequency, v -> c.dream.riftFrequency = v),
-				number("Darkness", new double[]{0, 0.5, 1, 1.5, 2}, "x", () -> c.environment.darkness, v -> c.environment.darkness = v)));
-		pages.add(List.of(
+				number("Darkness", new double[]{0, 0.5, 1, 1.5, 2}, "x", () -> c.environment.darkness, v -> c.environment.darkness = v))));
+		pages.add(new Page("Accessibility", List.of(
 				toggle("Disable visual distortion", () -> c.accessibility.disableVisualDistortion, v -> c.accessibility.disableVisualDistortion = v),
 				toggle("Disable flashing", () -> c.accessibility.disableFlashing, v -> c.accessibility.disableFlashing = v),
 				toggle("Disable jumpscares", () -> c.accessibility.disableJumpscares, v -> c.accessibility.disableJumpscares = v),
 				toggle("No extra darkness (just me)", () -> c.accessibility.noExtraDarkness, v -> c.accessibility.noExtraDarkness = v),
 				toggle("Less gore (just me)", () -> c.accessibility.lessGore, v -> c.accessibility.lessGore = v),
 				toggle("Quieter horror sounds", () -> c.accessibility.reduceDisturbingAudio, v -> c.accessibility.reduceDisturbingAudio = v),
-				toggle("Fewer particles", () -> c.accessibility.reduceParticles, v -> c.accessibility.reduceParticles = v)));
-		pages.add(List.of(
+				toggle("Fewer particles", () -> c.accessibility.reduceParticles, v -> c.accessibility.reduceParticles = v))));
+		pages.add(new Page("Kills, factions and places", List.of(
 				toggle("Kill animations", () -> c.environment.killAnimations, v -> c.environment.killAnimations = v),
 				toggle("Forsaken and survivors", () -> c.factions.enabled, v -> c.factions.enabled = v),
 				toggle("Raids on villages and camps", () -> c.factions.raids, v -> c.factions.raids = v),
@@ -108,18 +111,29 @@ public class DnConfigScreen extends Screen {
 				toggle("Survivor camps (new chunks)", () -> c.structures.survivorCamps, v -> c.structures.survivorCamps = v),
 				toggle("Abandoned villages (new chunks)", () -> c.structures.abandonedVillages, v -> c.structures.abandonedVillages = v),
 				toggle("Abandoned cities (new chunks)", () -> c.structures.cities, v -> c.structures.cities = v),
-				toggle("Low-end mode (laptops)", () -> c.performance.lowEnd, v -> c.performance.lowEnd = v)));
-		pages.add(List.of(
+				toggle("Low-end mode (laptops)", () -> c.performance.lowEnd, v -> c.performance.lowEnd = v))));
+		pages.add(new Page("The Collectors", List.of(
 				toggle("The Collectors", () -> c.factions.collectors, v -> c.factions.collectors = v),
 				toggle("Collector outposts (new chunks)", () -> c.structures.collectorOutposts, v -> c.structures.collectorOutposts = v),
-				toggle("The Intake (third death world)", () -> c.dream.intake, v -> c.dream.intake = v)));
+				toggle("The Intake (third death world)", () -> c.dream.intake, v -> c.dream.intake = v))));
 		return pages;
 	}
 
-	private String heading() {
-		if (page == 0) return "Pacing and events";
-		Creature[] all = Creature.values();
-		return page <= all.length ? all[page - 1].displayName : new String[]{"Your home", "Outside the game", "Voices and friends", "The dream", "Accessibility"}[page - all.length - 1];
+	private String heading = "";
+
+	/** How many pages there are, and the title of the one showing. */
+	public int pageCount() {
+		return pages().size();
+	}
+
+	public String heading() {
+		return heading;
+	}
+
+	/** Turns to a page by number; anything out of range wraps round. */
+	public void open(int number) {
+		page = Math.floorMod(number, pageCount());
+		clearAndInit();
 	}
 
 	private static Row toggle(String name, BooleanSupplier get, Consumer<Boolean> set) {
@@ -143,8 +157,10 @@ public class DnConfigScreen extends Screen {
 
 	@Override
 	protected void init() {
-		List<List<Row>> pages = pages();
-		List<Row> rows = pages.get(page);
+		List<Page> pages = pages();
+		page = Math.floorMod(page, pages.size());
+		List<Row> rows = pages.get(page).rows;
+		heading = pages.get(page).title;
 		int w = Math.min(180, width / 2 - 12);
 		for (int i = 0; i < rows.size(); i++) {
 			Row r = rows.get(i);
@@ -155,21 +171,16 @@ public class DnConfigScreen extends Screen {
 			}).dimensions(x, 42 + (i / 2) * 22, w, 20).build());
 		}
 		int y = height - 26;
-		addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> turn(-1, pages.size())).dimensions(width / 2 - 104, y, 40, 20).build());
+		addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> open(page - 1)).dimensions(width / 2 - 104, y, 40, 20).build());
 		addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"), b -> close()).dimensions(width / 2 - 60, y, 120, 20).build());
-		addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> turn(1, pages.size())).dimensions(width / 2 + 64, y, 40, 20).build());
-	}
-
-	private void turn(int by, int count) {
-		page = Math.floorMod(page + by, count);
-		clearAndInit();
+		addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> open(page + 1)).dimensions(width / 2 + 64, y, 40, 20).build());
 	}
 
 	@Override
 	public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
 		super.render(context, mouseX, mouseY, deltaTicks);
-		context.drawCenteredTextWithShadow(textRenderer, title.getString() + " - " + heading(), width / 2, 10, 0xFFFFFFFF);
-		if (heading().equals("Outside the game")) context.drawCenteredTextWithShadow(textRenderer, "Never touches your files or other programs. Press End in game to stop it all.", width / 2, height - 42, 0xFFBBBBBB);
+		context.drawCenteredTextWithShadow(textRenderer, title.getString() + " - " + heading, width / 2, 10, 0xFFFFFFFF);
+		if (heading.equals("Outside the game")) context.drawCenteredTextWithShadow(textRenderer, "Never touches your files or other programs. Press End in game to stop it all.", width / 2, height - 42, 0xFFBBBBBB);
 		boolean remote = client != null && client.world != null && !client.isInSingleplayer();
 		if (remote) context.drawCenteredTextWithShadow(textRenderer, "On this server only the Outside the game and Accessibility pages affect you.", width / 2, 24, 0xFFFFAA55);
 	}
