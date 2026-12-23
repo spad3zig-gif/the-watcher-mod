@@ -152,7 +152,7 @@ public final class ClientWar {
 		double amount = DnConfig.get().graphics.particles * (DnConfig.get().accessibility.reduceParticles ? 0.3 : 1);
 		if (shown && above && ash + black + snow > 0.05F) fall(mc, amount);
 		for (int i = FLASHES.size() - 1; i >= 0; i--) if (--FLASHES.get(i)[0] <= 0) flash(mc, FLASHES.remove(i));
-		SceneScreen.tick();
+		SceneScreen.advance();
 	}
 
 	/** Ash, snow, and rain that is the wrong color, only where the sky can reach. */

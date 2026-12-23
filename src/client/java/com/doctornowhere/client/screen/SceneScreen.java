@@ -57,7 +57,7 @@ public class SceneScreen extends Screen {
 		if (mc.currentScreen instanceof SceneScreen) mc.setScreen(null);
 	}
 
-	public static void tick() {
+	public static void advance() {
 		if (keys == null) return;
 		for (Object[] s : sounds) if ((int) s[0] == time) ClientWar.sound((String) s[1], 1F, 0.9F);
 		if (++time > length || !(MinecraftClient.getInstance().currentScreen instanceof SceneScreen)) stop();
