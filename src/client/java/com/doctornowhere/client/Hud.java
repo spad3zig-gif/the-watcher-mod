@@ -35,6 +35,8 @@ public final class Hud {
 	}
 
 	private static void body(DrawContext g, int w, int h, int ticks) {
+		if (ScreenEffects.held()) return;
+		boolean any = false;
 		int x = w / 2 + 98, y = h - 20;
 		boolean[] has = {ClientWar.bleeding, ClientWar.wound, ClientWar.leg, ClientWar.arm, ClientWar.ribs, ClientWar.bullets > 0, ClientWar.concussion, ClientWar.sanity < 40, ClientWar.marks > 0};
 		for (int i = 0; i < has.length; i++) {
@@ -42,6 +44,15 @@ public final class Hud {
 			int bob = i == 0 || i == 5 ? (int) (1.5 * Math.sin(ticks * 0.3)) : 0;
 			g.drawTexture(RenderPipelines.GUI_TEXTURED, ICONS, x, y + bob, i * 16F, 0F, 16, 16, 144, 16, 0xFFFFFFFF);
 			x += 17;
+			any = true;
+		}
+		if (any && x < w - 18) { // and what to press to find out more
+			TextRenderer font = MinecraftClient.getInstance().textRenderer;
+			String key = DoctorNowhereClient.bodyKey.getBoundKeyLocalizedText().getString();
+			if (key.length() < 4) {
+				g.fill(x + 1, y + 2, x + 7 + font.getWidth(key), y + 14, 0x90100C0A);
+				g.drawText(font, key, x + 4, y + 4, 0xD0E8DCC4, false);
+			}
 		}
 	}
 

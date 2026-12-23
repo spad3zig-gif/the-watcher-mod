@@ -63,7 +63,10 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.util.Guard.run("the roads", () -> com.doctornowhere.war.Roads.tick(server));
 			com.doctornowhere.util.Guard.run("survival", () -> com.doctornowhere.survival.Survival.tick(server));
 		});
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> com.doctornowhere.util.Guard.run("the opening", () -> com.doctornowhere.survival.Opening.joined(handler.player))));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
+			com.doctornowhere.util.Guard.run("the opening", () -> com.doctornowhere.survival.Opening.joined(handler.player));
+			com.doctornowhere.util.Guard.run("the cult", () -> com.doctornowhere.survival.Cult.joined(handler.player));
+		}));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (com.doctornowhere.war.War.get() != null) com.doctornowhere.war.War.get().land.forget(handler.player.getUuid());
 			com.doctornowhere.war.Tracks.forget(handler.player.getUuid());

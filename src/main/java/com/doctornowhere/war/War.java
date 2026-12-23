@@ -200,6 +200,7 @@ public final class War {
 		if (current == null || s.site == -2) return false;
 		if (s.role() == Role.DESERTER) return s.attacker;
 		if (!s.role().fights || current.truce()) return false;
+		if (com.doctornowhere.survival.Cult.lockedUp(p)) return false; // they put you in there
 		return current.unwelcome(s.faction(), p, s.attacker, s.distanceTo(p) < 6 || s.role() == Role.OFFICER && s.distanceTo(p) < 16);
 	}
 

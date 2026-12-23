@@ -70,7 +70,7 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
 		}
 		Matrix4f hand = People.draw(body, head, s.limbs, matrices, queue, s.light, getOverlay(s, 0F), s.shade ? 0x78101216 : 0xFFFFFFFF);
-		if (!s.shade && s.armed && !s.held.isEmpty() && (s.limbs & SoldierEntity.RIGHT_ARM) == 0 && s.stance != SoldierEntity.SURRENDER && s.stance != SoldierEntity.HELD) hold(s, body.mesh, hand, matrices, queue);
+		if (!s.shade && s.armed && !s.held.isEmpty() && (s.limbs & SoldierEntity.RIGHT_ARM) == 0 && s.stance != SoldierEntity.SURRENDER && s.stance != SoldierEntity.HELD && s.stance != SoldierEntity.REACH && s.stance != SoldierEntity.WORSHIP) hold(s, body.mesh, hand, matrices, queue);
 		matrices.pop();
 	}
 
@@ -151,6 +151,27 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 				m.turn("arm" + L, -0.35F, 0, -0.7F);
 				m.turn("chest", -0.25F + 0.05F * sin(t * 0.3F), 0, 0.06F * sin(t * 0.37F));
 				m.turn("neck", -0.35F, 0, 0);
+			}
+			case SoldierEntity.REACH -> {
+				float a = 0.10F * sin(t * 0.05F);
+				m.turn("chest", -0.30F + 0.03F * breath, 0, 0);
+				m.turn("neck", 0.05F, 0, 0.12F * sin(t * 0.023F));
+				m.turn("arm" + R, 0.75F + a, 0.10F, 0.10F);
+				m.turn("fore" + R, 0.55F, 0.15F, 0);
+				m.turn("arm" + L, 0.75F - a, -0.10F, -0.10F);
+				m.turn("fore" + L, 0.55F, -0.15F, 0);
+			}
+			case SoldierEntity.WORSHIP -> {
+				float sway = 0.10F * sin(t * 0.045F);
+				m.move("body", 0, -0.23F, 0);
+				for (String n : new String[]{R, L}) {
+					int k = n.equals(R) ? 1 : -1;
+					m.turn("shin" + n, -1.55F, 0, 0);
+					m.turn("arm" + n, 2.45F + sway, 0, k * 0.28F);
+					m.turn("fore" + n, 0.25F, 0, 0);
+				}
+				m.turn("chest", 0.10F + sway * 0.5F, 0, 0);
+				m.turn("neck", 0.20F, 0, 0);
 			}
 			case SoldierEntity.SALUTE -> {
 				m.turn("arm" + R, 1.0F, 0, 0.95F);

@@ -44,7 +44,7 @@ public final class Rifts {
 	/** Opens one a little way in front of the player, somewhere they can see and reach. */
 	public boolean open(HorrorContext x) {
 		ServerPlayerEntity p = x.player();
-		if (DreamWorld.isIn(p) || open.containsKey(p.getUuid())) return false;
+		if (DreamWorld.isIn(p) || com.doctornowhere.survival.Cult.isIn(p) || open.containsKey(p.getUuid())) return false;
 		for (int i = 0; i < 40; i++) {
 			Vec3d aim = Mc.around(p, (x.random().nextDouble() - 0.5) * 60, 7 + x.random().nextInt(6));
 			var spot = Mc.standNear(x.world(), aim, 2.2F);

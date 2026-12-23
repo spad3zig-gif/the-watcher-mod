@@ -18,6 +18,7 @@ import com.doctornowhere.entity.WatcherEntity;
 import com.doctornowhere.event.HorrorDirector;
 import com.doctornowhere.item.GunItem;
 import com.doctornowhere.item.ModItems;
+import com.doctornowhere.survival.Cult;
 import com.doctornowhere.survival.Injuries;
 import com.doctornowhere.survival.Survival;
 import com.doctornowhere.util.Mc;
@@ -161,10 +162,8 @@ public class WarTests implements FabricClientGameTest {
 			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "time set 5000", "weather clear", "gamemode creative");
 			if ("new".equals(System.getenv("WATCHER_ONLY"))) {
 				part("going down", this::down);
-				part("ruins", this::ruins);
-				part("tracks", this::tracks);
-				part("convoys", this::convoys);
-				part("echo", this::echo);
+				part("injury screen", this::checkup);
+				part("the cult", this::cult);
 				System.out.println("[war-test] things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 				System.out.println("[war-test] only the new things: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
 				context.waitTicks(20);
@@ -179,6 +178,7 @@ public class WarTests implements FabricClientGameTest {
 			part("new monsters", this::monsters);
 			part("injuries", this::injuries);
 			part("going down", this::down);
+			part("injury screen", this::checkup);
 			part("sky", this::sky);
 			part("nest", this::nest);
 			part("the front", this::front);
@@ -296,6 +296,22 @@ public class WarTests implements FabricClientGameTest {
 			context.waitTicks(5);
 		}
 		check(ask(p -> !Survival.isDown(p) && p.isAlive()), "the friend could not pick you up");
+		int friend = game.getServer().computeOnServer(s -> {
+			ServerPlayerEntity p = player(s), f = other(s, "Friend");
+			p.giveItemStack(new ItemStack(ModItems.BANDAGE, 2));
+			WarSave.Person w = War.get().person(f);
+			w.bleeding = w.brokenLeg = true;
+			f.refreshPositionAndAngles(p.getX() + 1, p.getY(), p.getZ(), 90, 0);
+			return f.getId();
+		});
+		context.runOnClient(c -> ClientWar.act("check"));
+		context.waitTicks(10);
+		context.runOnClient(c -> ClientWar.act("treat bandage " + friend));
+		context.waitTicks(14);
+		shot("injuries_friend");
+		context.waitTicks(36);
+		game.getServer().runOnServer(s -> check(!War.get().person(other(s, "Friend")).bleeding, "a friend's bandage from the screen did nothing"));
+		context.runOnClient(c -> c.setScreen(null));
 		game.getServer().runOnServer(s -> {
 			for (String n : new String[]{"Friend", "Late"}) s.getPlayerManager().remove(other(s, n));
 			check(s.getPlayerManager().getPlayerList().size() == 1, "they should have left");
@@ -820,6 +836,7 @@ public class WarTests implements FabricClientGameTest {
 
 	private void down() {
 		stage();
+		context.waitTicks(40); // whoever has just been got up again cannot be hurt for a moment
 		server(p -> {
 			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
 			p.setHealth(20);
@@ -845,6 +862,54 @@ public class WarTests implements FabricClientGameTest {
 		context.waitTicks(5);
 		check(ask(p -> p.isAlive() && !Survival.isDown(p)), "should be up again");
 		run("dn war do heal");
+	}
+
+	/** The injury screen: what it says, and that using something from it does what using it by hand does. */
+	private void checkup() {
+		stage();
+		server(p -> {
+			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+			p.getInventory().clear();
+			p.setHealth(11);
+			p.giveItemStack(new ItemStack(ModItems.BANDAGE, 3));
+			p.giveItemStack(new ItemStack(ModItems.SPLINT, 2));
+			p.giveItemStack(new ItemStack(ModItems.PAINKILLERS, 2));
+			p.giveItemStack(new ItemStack(ModItems.PLIERS));
+			WarSave.Person w = War.get().person(p);
+			w.bleeding = w.deepWound = w.brokenLeg = w.brokenArm = w.ribs = true;
+			w.bullets = 1;
+			w.concussion = 20 * 60;
+			w.marks.add("pale_witness");
+		});
+		context.waitTicks(25);
+		shot("hurt_hud");
+		context.runOnClient(c -> ClientWar.act("check"));
+		context.waitTicks(12);
+		check(context.computeOnClient(c -> c.currentScreen instanceof com.doctornowhere.client.screen.InjuryScreen), "the injury screen did not open");
+		shot("injuries");
+		context.runOnClient(c -> ClientWar.act("treat bandage"));
+		context.waitTicks(14);
+		check(ask(p -> War.get().person(p).bleeding), "a bandage takes a moment");
+		shot("injuries_bandaging");
+		context.waitTicks(40);
+		check(ask(p -> !War.get().person(p).bleeding && p.getInventory().count(ModItems.BANDAGE) == 2), "the bandage did nothing");
+		for (int i = 0; i < 2; i++) {
+			context.runOnClient(c -> ClientWar.act("treat splint"));
+			context.waitTicks(75);
+		}
+		check(ask(p -> War.get().person(p).splintLeg && War.get().person(p).splintArm && p.getInventory().count(ModItems.SPLINT) == 0), "the splints did nothing");
+		shot("injuries_treated");
+		context.runOnClient(c -> ClientWar.act("treat splint"));
+		context.waitTicks(10);
+		check(ask(p -> !com.doctornowhere.survival.Checkup.busy(p)), "nothing left to splint with, or anything to splint");
+		context.runOnClient(c -> c.setScreen(null));
+		run("dn war do heal");
+		context.waitTicks(5);
+		context.runOnClient(c -> ClientWar.act("check"));
+		context.waitTicks(12);
+		shot("injuries_none");
+		context.runOnClient(c -> c.setScreen(null));
+		context.waitTicks(5);
 	}
 
 	private void sky() {
@@ -1138,6 +1203,17 @@ public class WarTests implements FabricClientGameTest {
 		check(ask(p -> p.getEntityWorld().getRegistryKey().getValue().getPath().equals("cult")), "never arrived");
 		settle(60);
 		shot("cult_table");
+		check(context.computeOnClient(c -> com.doctornowhere.client.ScreenEffects.held()), "should be tied down on the table");
+		friend("Second");
+		context.waitTicks(20);
+		game.getServer().runOnServer(srv -> Cult.take(other(srv, "Second")));
+		context.waitTicks(100);
+		game.getServer().runOnServer(srv -> {
+			ServerPlayerEntity f = other(srv, "Second");
+			System.out.println("[war-test] the second one is at " + f.getEntityWorld().getRegistryKey().getValue() + " " + f.getBlockPos().toShortString());
+			check(Cult.isIn(f) && Cult.inCell(f), "with the table taken, the second one should be waiting in a cell");
+			srv.getPlayerManager().remove(f);
+		});
 		check(ask(p -> p.getInventory().count(ModItems.PISTOL)) == 0, "they let you keep the pistol");
 		for (int i = 0; i < 12; i++) {
 			context.waitTicks(100);
@@ -1149,9 +1225,42 @@ public class WarTests implements FabricClientGameTest {
 			});
 			if (ask(p -> War.get().person(p).captive && p.squaredDistanceTo(Vec3d.ofBottomCenter(CultLayout.TABLE)) > 100 && p.getZ() > 19)) break;
 		}
+		// a friend who is caught while the table is taken waits in a cell of their own; they come for them afterwards
 		settle(40);
 		shot("cult_cell");
 		check(ask(p -> War.get().person(p).captive && p.isAlive()), "should be a living prisoner");
+		check(!context.computeOnClient(c -> com.doctornowhere.client.ScreenEffects.held()), "still tied down in the cell");
+		// left alone in there with the guards walking past: nothing should happen
+		for (int i = 0; i < 14; i++) {
+			context.waitTicks(40);
+			check(ask(p -> Cult.isIn(p) && Cult.inCell(p) && p.isAlive()), "did not stay in the cell: " + ask(p -> p.getEntityWorld().getRegistryKey().getValue() + " " + p.getBlockPos().toShortString()));
+		}
+		int guards = ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(90), e -> e.role().fights).size());
+		float health = ask(p -> p.getHealth());
+		System.out.println("[war-test] 28 seconds in the cell with " + guards + " guards about, health " + health);
+		check(guards > 0, "there should be guards");
+		check(ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(90), e -> e.getTarget() == p).isEmpty()), "a guard is after somebody who is locked up");
+		// dying in the cell, whatever of, is not a way to the bottom of the pit
+		server(p -> {
+			p.setHealth(2);
+			Survival.safeFor(p, 0);
+			War.get().person(p).bleeding = true;
+		});
+		context.waitTicks(110);
+		server(p -> p.damage(Mc.world(p), p.getDamageSources().starve(), 100F));
+		context.waitTicks(20);
+		check(ask(p -> Cult.isIn(p) && Cult.inCell(p) && p.isAlive() && War.get().person(p).captive), "dying in the cell should leave you in the cell: " + ask(p -> p.getEntityWorld().getRegistryKey().getValue().toString()));
+		// caught outside it: carried back once, and only then the pit
+		context.waitTicks(150);
+		server(p -> {
+			p.networkHandler.requestTeleport(CultLayout.HALL.getX() + 0.5, CultLayout.FLOOR, CultLayout.HALL.getZ() + 0.5, 0F, 0F);
+			SoldierEntity g = Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(90), e -> e.role().fights).get(0);
+			Survival.safeFor(p, 0);
+			p.damage(Mc.world(p), p.getDamageSources().mobAttack(g), 100F);
+		});
+		context.waitTicks(30);
+		check(ask(p -> Cult.isIn(p) && Cult.inCell(p) && p.isAlive()), "the first time they should carry you back");
+		shot("cult_carried_back");
 		// out through the door at the far end, with nobody looking
 		server(p -> {
 			p.setHealth(20);
