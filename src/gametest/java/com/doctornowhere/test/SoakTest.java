@@ -28,7 +28,7 @@ public class SoakTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (!"soak".equals(System.getenv("WATCHER_ONLY"))) return;
-		long started = System.currentTimeMillis(), minutes = 30;
+		long started = System.currentTimeMillis(), minutes = 36;
 		Random r = new Random(77);
 		context.runOnClient(c -> c.options.getViewDistance().setValue(6));
 		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
@@ -69,10 +69,11 @@ public class SoakTest implements FabricClientGameTest {
 					if (s.getPlayerManager().getPlayerList().isEmpty()) return;
 					ServerPlayerEntity p = s.getPlayerManager().getPlayerList().get(0);
 					if (!p.isAlive()) return;
-					if (turn % 3 == 0) {
-						p.setHealth(20);
-						p.getHungerManager().setFoodLevel(18);
-					}
+					// tougher than anybody has a right to be, so that it is out there and not in the dream all day
+					p.setHealth(20);
+					p.getHungerManager().setFoodLevel(18);
+					p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 1200, 2, false, false));
+					if (turn % 4 == 0) War.get().person(p).bleeding = false;
 					if (p.getInventory().count(ModItems.RIFLE) == 0) {
 						p.getInventory().setStack(0, new ItemStack(ModItems.RIFLE));
 						p.getInventory().setStack(1, new ItemStack(ModItems.ROUNDS, 64));
@@ -87,7 +88,7 @@ public class SoakTest implements FabricClientGameTest {
 					War.get().world.getChunk(x >> 4, z >> 4);
 					int y = War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
 					if (com.doctornowhere.dream.DreamWorld.isIn(p)) { // stays a while wherever it has been taken, then finds the way out
-						if (r.nextInt(2) == 0) com.doctornowhere.dream.DreamWorld.wake(p, "You are awake.");
+						com.doctornowhere.dream.DreamWorld.wake(p, "You are awake.");
 						return;
 					}
 					if (com.doctornowhere.survival.Cult.isIn(p)) {
