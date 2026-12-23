@@ -11,6 +11,7 @@ import com.doctornowhere.item.GunItem.Trait;
 import com.doctornowhere.item.ModItems;
 import com.doctornowhere.network.Net;
 import com.doctornowhere.survival.Injuries;
+import com.doctornowhere.util.Mc;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
