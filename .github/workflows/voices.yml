@@ -24,7 +24,7 @@ jobs:
           mkdir -p asr && curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-base-en-int8.tar.bz2 | tar xj -C asr
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -fsSLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done; ls -la
       - name: Record
-        run: python rec3.py ${{ matrix.shard }} 12 2> err.log || (tail -40 err.log; exit 1)
+        run: python rec3.py ${{ matrix.shard }} 12 'people_(glass_eye|alder_rangers)' 2> err.log || (tail -40 err.log; exit 1)
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "rec-${{ matrix.shard }}", path: "rec/\nrec_*.json", if-no-files-found: ignore }
@@ -38,4 +38,4 @@ jobs:
       - run: |
           cd all && ls | head; find . -name '*.ogg' | wc -l
           git init -q && git checkout -q -b r && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Voices ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:voices-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:voices-out2
