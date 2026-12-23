@@ -156,7 +156,7 @@ public final class Opening {
 	/** Where the overturned truck lies. */
 	public static Vec3d wreck(War war) {
 		BlockPos c = WarFeature.convoy(war.map);
-		war.world.getChunk(c.getX() >> 4, c.getZ() >> 4);
+		for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) war.world.getChunk((c.getX() - 6 >> 4) + i, (c.getZ() + 4 >> 4) + j);
 		int y = war.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, c.getX() - 6, c.getZ() + 4);
 		var s = Mc.standNear(war.world, new Vec3d(c.getX() - 6, y, c.getZ() + 4), 2F);
 		return s.orElse(new Vec3d(c.getX() - 5.5, y, c.getZ() + 4.5));

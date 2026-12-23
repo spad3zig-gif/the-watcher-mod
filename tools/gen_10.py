@@ -26,7 +26,7 @@ def sheet():
         if m=='glass': q+=np.clip(np.sin((np.arange(32)[:,None]+np.arange(32)[None])*.3),.6,1)[...,None]*60-36
         if m=='screen': q*=(.82+.18*(np.arange(32)%2))[:,None,None]
         a[y:y+32,x:x+32]=q
-    img(a,'item/parts.png');return a
+    img(a,'item/parts.png');img(a,'block/parts.png');return a
 SH=sheet()
 class M:
     def __init__(s): s.e=[]
@@ -262,7 +262,8 @@ B['floodlight']=flood(False);B['floodlight_on']=flood(True)
 m=B['alarm_bell']=M();m.b('dwood',7,0,7,9,12,9);m.b('dwood',3,11,7,13,12.4,9);m.up('brass',2.8,8,5,5,8);m.up('brass',2,8,5,8,9.6);m.up('brass',3.3,8,5,4.2,5);m.b('gun',7.6,9.6,4.6,8.4,11,8);m.b('black',7.5,3.4,4.5,8.5,5,5.5);m.b('tan',7.8,.6,4.8,8.2,3.6,5.2)
 m=B['boards']=M();[m.b('wood',-.4 if i%2 else .2,1+5*i,14+.2*i,16.2 if i%2 else 15.8,4.4+5*i,15.2+.2*i,('z',[4,-3,5][i]*0+(22.5 if 0 else 0),(8,3+5*i,15)) if 0 else None) for i in range(3)];m.b('dwood',2,0,15.2,4,16,16);m.b('dwood',12,0,15.2,14,16,16);m.b('wood',6.6,-1,13.4,9.4,17,14.2,('z',22.5,(8,8,14)));[m.b('steel',2.7+x,2.4+5*i,13.8+.2*i,3.3+x,3+5*i,14.1+.2*i) for i in range(3) for x in(0,10)]
 BD=dict(thirdperson_righthand=dict(rotation=[75,45,0],translation=[0,2.5,0],scale=[.375]*3),firstperson_righthand=dict(rotation=[0,45,0],scale=[.4]*3),ground=dict(translation=[0,3,0],scale=[.25]*3),fixed=dict(scale=[.5]*3),gui=dict(rotation=[30,205,0],scale=[.62]*3))
-for n,m in B.items(): js(f'models/block/{n}.json',m.json({**BD,'gui':dict(rotation=[28,205,0],translation=center(m,(28,205,0),.62 if n not in('landmine','bear_trap') else .8),scale=[.62 if n not in('landmine','bear_trap') else .8]*3)}))
+def on_blocks(j): j['textures']={k:v.replace('item/parts','block/parts') for k,v in j['textures'].items()};return j
+for n,m in B.items(): js(f'models/block/{n}.json',on_blocks(m.json({**BD,'gui':dict(rotation=[28,205,0],translation=center(m,(28,205,0),.62 if n not in('landmine','bear_trap') else .8),scale=[.62 if n not in('landmine','bear_trap') else .8]*3)})))
 cube=lambda t,**k:dict(parent='minecraft:block/cube_all',textures=dict(all='doctor_nowhere:block/'+t))
 for n in('sandbags','nest_flesh','nest_heart','cult_door'): js(f'models/block/{n}.json',cube(n))
 js('models/block/town_board.json',dict(parent='minecraft:block/orientable',textures=dict(top='doctor_nowhere:block/town_board_side',side='doctor_nowhere:block/town_board',front='doctor_nowhere:block/town_board',particle='doctor_nowhere:block/town_board_side')))

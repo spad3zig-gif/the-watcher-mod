@@ -74,8 +74,10 @@ public class WarTests implements FabricClientGameTest {
 			context.runOnClient(c -> {
 				SceneScreen.stop();
 				ScreenEffects.clear();
+				if (c.player != null && c.player.isDead()) c.player.requestRespawn();
 				c.setScreen(null);
 			});
+			context.waitTicks(5);
 			server(p2 -> {
 				Injuries.clear(p2);
 				p2.setHealth(20);
@@ -117,7 +119,7 @@ public class WarTests implements FabricClientGameTest {
 
 	private void settle(int ticks) {
 		context.waitTicks(ticks);
-		game.getClientWorld().waitForChunksRender();
+		for (int i = 0; i < 24 && !context.computeOnClient(c -> c.worldRenderer.isTerrainRenderComplete()); i++) context.waitTicks(10);
 	}
 
 	private String state(String when) {
@@ -139,7 +141,7 @@ public class WarTests implements FabricClientGameTest {
 			DnConfig.get().graphics.apply("medium");
 			DnConfig.get().progression.enableRandomEvents = false;
 			DnConfig.get().accessibility.noExtraDarkness = true;
-			c.options.getViewDistance().setValue(9);
+			c.options.getViewDistance().setValue(7);
 		});
 		TestWorldSave save;
 		int[] owner = new int[2];
