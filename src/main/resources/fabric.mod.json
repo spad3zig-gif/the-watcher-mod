@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "watcher_relations",
+  "version": "${version}",
+  "name": "The Watcher: Relations",
+  "description": "Lets admins decide how each faction of The Watcher treats each player. Only the host or the server needs it.",
+  "authors": ["Andres"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/watcher_relations/icon.png",
+  "environment": "*",
+  "entrypoints": { "main": ["com.watcherrelations.RelationsMod"] },
+  "mixins": ["watcher_relations.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "doctor_nowhere": ">=0.15.0"
+  }
+}
