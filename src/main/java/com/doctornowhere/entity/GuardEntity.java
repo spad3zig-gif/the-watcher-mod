@@ -28,6 +28,7 @@ public class GuardEntity extends PillagerEntity {
 		targetSelector.add(1, new RevengeGoal(this, GuardEntity.class, SurvivorEntity.class).setGroupRevenge());
 		targetSelector.add(2, new ActiveTargetGoal<>(this, ForsakenEntity.class, true));
 		targetSelector.add(2, new ActiveTargetGoal<>(this, CollectorEntity.class, true));
+		targetSelector.add(3, new ActiveTargetGoal<>(this, net.minecraft.entity.mob.HostileEntity.class, 10, true, false, (t, w) -> !(t instanceof GuardEntity) && !(t instanceof WatcherEntity) && !(t instanceof net.minecraft.entity.mob.EndermanEntity) && !(t instanceof net.minecraft.entity.mob.ZombifiedPiglinEntity)));
 	}
 
 	@Override

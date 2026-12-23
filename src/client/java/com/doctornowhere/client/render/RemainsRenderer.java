@@ -67,7 +67,7 @@ public final class RemainsRenderer {
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - s.yaw));
 			matrices.translate(0, 0.12F, back ? -0.9F : 0.9F);
 			matrices.multiply((back ? RotationAxis.POSITIVE_X : RotationAxis.NEGATIVE_X).rotationDegrees(90));
-			People.draw(body, head, s.limbs, matrices, queue, s.light, OverlayTexture.DEFAULT_UV, 0xFFD8D0CC);
+			People.draw(body, head, "blink", s.limbs, matrices, queue, s.light, OverlayTexture.DEFAULT_UV, 0xFFD8D0CC);
 			matrices.pop();
 			super.render(s, matrices, queue, camera);
 		}

@@ -163,7 +163,7 @@ public class WarTests implements FabricClientGameTest {
 			if ("new".equals(System.getenv("WATCHER_ONLY"))) {
 				part("going down", this::down);
 				part("injury screen", this::checkup);
-				part("the cult", this::cult);
+				part("feelings", this::feelings);
 				System.out.println("[war-test] things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 				System.out.println("[war-test] only the new things: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
 				context.waitTicks(20);
@@ -179,6 +179,7 @@ public class WarTests implements FabricClientGameTest {
 			part("injuries", this::injuries);
 			part("going down", this::down);
 			part("injury screen", this::checkup);
+			part("feelings", this::feelings);
 			part("sky", this::sky);
 			part("nest", this::nest);
 			part("the front", this::front);
@@ -865,6 +866,91 @@ public class WarTests implements FabricClientGameTest {
 		context.waitTicks(5);
 		check(ask(p -> p.isAlive() && !Survival.isDown(p)), "should be up again");
 		run("dn war do heal");
+	}
+
+	/** Faces that go with what is happening, and townspeople who will not have a zombie in the street. */
+	private void feelings() {
+		BlockPos o = stage();
+		Vec3d v = Vec3d.ofBottomCenter(o);
+		run("time set 5000");
+		server(p -> {
+			for (int i = 0; i < 14; i++) {
+				SoldierEntity e = SoldierEntity.spawn(Mc.world(p), v.add((i % 7 - 3) * 1.25, 0, 3.4 + i / 7 * 1.9), i < 7 ? Faction.FREE_CAMPS : Faction.NINTH_DIVISION, i < 7 ? SoldierEntity.Role.CIVILIAN : SoldierEntity.Role.MILITIA, -1);
+				e.post = null; // stay there
+				e.setYaw(180);
+				e.setBodyYaw(180);
+				e.setHeadYaw(180);
+				e.feel(i % 7, 20 * 60);
+			}
+		});
+		look(v.x, v.y + 0.4, v.z, v.x, v.y + 1.3, v.z + 4);
+		context.waitTicks(20);
+		shot("feelings");
+		List<Integer> shown = ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(20), e -> e.role() == SoldierEntity.Role.CIVILIAN).stream().map(SoldierEntity::feeling).sorted().toList());
+		System.out.println("[war-test] feelings on show: " + shown);
+		check(shown.size() == 7 && shown.stream().distinct().count() == 7, "each should show its own: " + shown);
+		run("kill @e[type=!player,distance=..60]");
+		context.waitTicks(5);
+		// a friend dies next to somebody
+		server(p -> {
+			ServerWorld w = Mc.world(p);
+			SoldierEntity a = SoldierEntity.spawn(w, v.add(-1, 0, 5), Faction.FREE_CAMPS, SoldierEntity.Role.CIVILIAN, -1), b = SoldierEntity.spawn(w, v.add(1, 0, 5), Faction.FREE_CAMPS, SoldierEntity.Role.CIVILIAN, -1);
+			a.post = b.post = null;
+			a.damage(w, w.getDamageSources().generic(), 500);
+		});
+		context.waitTicks(10);
+		check(feeling() == SoldierEntity.SAD, "should be grieving, not " + feeling());
+		server(p -> {
+			ServerWorld w = Mc.world(p);
+			SoldierEntity a = SoldierEntity.spawn(w, v.add(-1, 0, 5), Faction.FREE_CAMPS, SoldierEntity.Role.TRADER, -1);
+			a.damage(w, w.getDamageSources().playerAttack(p), 500);
+		});
+		context.waitTicks(10);
+		check(feeling() == SoldierEntity.ANGRY, "should be furious, not " + feeling());
+		run("kill @e[type=!player,distance=..60]");
+		context.waitTicks(5);
+		// something comes
+		server(p -> {
+			SoldierEntity.spawn(Mc.world(p), v.add(0, 0, 5), Faction.FREE_CAMPS, SoldierEntity.Role.CIVILIAN, -1).post = null;
+			HorrorDirector.get().spawn(p, com.doctornowhere.entity.Creature.THE_STITCHER, v.add(4, 0, 9), com.doctornowhere.entity.WatcherEntity.Mode.WATCH, 200, false).hold();
+		});
+		context.waitTicks(45);
+		check(feeling() == SoldierEntity.SCARED, "should be terrified, not " + feeling());
+		shot("feelings_scared");
+		server(p -> HorrorDirector.get().stopAll());
+		run("kill @e[type=!player,distance=..60]", "time set 18000");
+		context.waitTicks(5);
+		// ordinary mobs at night, in a town asleep
+		server(p -> {
+			ServerWorld w = Mc.world(p);
+			for (int i = 0; i < 3; i++) SoldierEntity.spawn(w, v.add(i * 2 - 2, 0, 4), Faction.FREE_CAMPS, i == 0 ? SoldierEntity.Role.DOCTOR : SoldierEntity.Role.CIVILIAN, -1);
+			for (int i = 0; i < 2; i++) {
+				var z = net.minecraft.entity.EntityType.ZOMBIE.create(w, net.minecraft.entity.SpawnReason.EVENT);
+				z.refreshPositionAndAngles(v.x + i * 3 - 1, v.y, v.z + 12, 180, 0);
+				w.spawnEntity(z);
+			}
+		});
+		boolean armed = false;
+		int left = 2;
+		for (int i = 0; i < 60 && left > 0; i++) {
+			context.waitTicks(10);
+			armed |= ask(p -> !Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(40), e -> !e.getMainHandStack().isEmpty()).isEmpty());
+			if (i == 6) shot("townspeople_and_zombies");
+			left = ask(p -> Mc.world(p).getEntitiesByClass(net.minecraft.entity.mob.ZombieEntity.class, p.getBoundingBox().expand(40), Entity::isAlive).size());
+		}
+		int people = ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(40), Entity::isAlive).size());
+		System.out.println("[war-test] townspeople against two zombies: " + left + " zombies left, " + people + " people, armed " + armed);
+		check(left == 0 && armed, "the townspeople did not deal with the zombies");
+		context.waitTicks(30);
+		check(ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(40), e -> !e.getMainHandStack().isEmpty()).isEmpty()), "they should put the shovels back");
+		run("kill @e[type=!player,distance=..60]", "time set 5000");
+	}
+
+	private int feeling() {
+		return ask(p -> {
+			var l = Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(20), Entity::isAlive);
+			return l.isEmpty() ? -1 : l.get(0).feeling();
+		});
 	}
 
 	/** The injury screen: what it says, and that using something from it does what using it by hand does. */

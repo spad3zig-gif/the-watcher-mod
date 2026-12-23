@@ -83,6 +83,9 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	private static final TrackedData<Integer> LIMBS = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> STANCE = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> LOOK = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Integer> FEELING = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	/** What somebody is going through, for anybody who looks at them or hears them. */
+	public static final int CALM = 0, HAPPY = 1, ANGRY = 2, SCARED = 3, HURT = 4, SAD = 5, TIRED = 6;
 
 	/** The town this one belongs to, or -1. */
 	public int site = -1;
@@ -100,6 +103,13 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	private boolean lastHeavy;
 	private int stunned, bleedOut, spoke, warned, nerve = 100, treat;
 	private PlayerEntity customer;
+	/** What the last thing that happened did to them, and for how long it lasts. */
+	private int felt;
+	private long feltUntil, talkUntil;
+	/** Something is close that nobody has a word for. */
+	private boolean dread;
+	/** Snatched up on the way out of the door, and put back afterwards. */
+	private boolean borrowed;
 	private TradeOfferList offers;
 	public boolean shotWarning;
 
@@ -115,6 +125,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		b.add(LIMBS, 0);
 		b.add(STANCE, NORMAL);
 		b.add(LOOK, 0);
+		b.add(FEELING, 0);
 	}
 
 	public Faction faction() {
@@ -154,6 +165,24 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	/** Which face, build and voice. Odd is a woman's voice. */
 	public int look() {
 		return dataTracker.get(LOOK);
+	}
+
+	public int feeling() {
+		return dataTracker.get(FEELING) & 7;
+	}
+
+	/** While their mouth is moving. */
+	public boolean talking() {
+		return (dataTracker.get(FEELING) & 8) != 0;
+	}
+
+	public void feel(int what, int ticks) {
+		long until = getEntityWorld().getTime() + ticks;
+		if (what == felt) feltUntil = Math.max(feltUntil, until);
+		else {
+			felt = what;
+			feltUntil = until;
+		}
 	}
 
 	public void stance(int s) {
@@ -259,13 +288,69 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		if (e instanceof SoldierEntity s) return War.enemies(this, s) && s.stance() != SURRENDER && (s.stance() != DOWN || s.role().fights && s.gun != null);
 		if (e instanceof ServerPlayerEntity p) return hates(p);
 		if (e instanceof WatcherEntity w) return faction() != Faction.FORSAKEN && w.isHunting();
+		if (e instanceof com.doctornowhere.entity.ForsakenEntity) return faction() != Faction.FORSAKEN;
+		if (e instanceof com.doctornowhere.entity.CollectorEntity) return faction() != Faction.COLLECTORS;
+		if (!role().fights && (squaredDistanceTo(e) > 24 * 24 || post != null && e.squaredDistanceTo(post) > 40 * 40)) return false; // far enough from home
 		return !friendly(e);
+	}
+
+	/** Ordinary people who will go out and deal with a zombie in the street, but not with an army. */
+	private boolean helps() {
+		boolean able = switch (role()) {
+			case CIVILIAN, OFFICIAL, DOCTOR, REFUGEE -> true;
+			case TRADER -> customer == null;
+			default -> false;
+		};
+		return able && !isAiDisabled() && stance() <= LYING && stance() != DOWN && stance() != SURRENDER && getHealth() > getMaxHealth() * 0.35F && !dread;
+	}
+
+	/** The nearest ordinary monster: what comes out at night anywhere, war or no war. */
+	private LivingEntity pest(ServerWorld w, double reach) {
+		LivingEntity best = null;
+		double least = reach * reach;
+		int looks = 0;
+		for (LivingEntity e : War.pests(w)) {
+			double d = squaredDistanceTo(e);
+			if (d >= least || !goodTarget(e)) continue;
+			if (gun == null && e instanceof net.minecraft.entity.mob.CreeperEntity) {
+				if (d < 49) { // not with a shovel
+					feel(SCARED, 60);
+					Vec3d away = Mc.pos(this).subtract(Mc.pos(e)).multiply(1, 0, 1).normalize().multiply(10);
+					if (stance() == SITTING || stance() == LYING) stance(NORMAL);
+					getNavigation().startMovingTo(getX() + away.x, getY(), getZ() + away.z, 1.3);
+				}
+				continue;
+			}
+			if (gun == null && (e instanceof net.minecraft.entity.mob.GhastEntity || e instanceof net.minecraft.entity.mob.VexEntity || e instanceof net.minecraft.entity.mob.PhantomEntity || e.getY() > getY() + 4)) continue; // out of reach
+			if (++looks > 4 || !canSee(e)) continue;
+			best = e;
+			least = d;
+		}
+		return best;
+	}
+
+	/** Whatever was leaning by the door. */
+	private void borrow() {
+		if (role().fights || !getMainHandStack().isEmpty() || (limbs() & RIGHT_ARM) != 0) return;
+		net.minecraft.item.Item[] all = {net.minecraft.item.Items.IRON_SHOVEL, net.minecraft.item.Items.STONE_AXE, net.minecraft.item.Items.IRON_HOE, ModItems.COMBAT_KNIFE, net.minecraft.item.Items.IRON_PICKAXE, net.minecraft.item.Items.IRON_AXE, net.minecraft.item.Items.WOODEN_SWORD};
+		equipStack(EquipmentSlot.MAINHAND, new ItemStack(faction() == Faction.HEARTHLESS ? ModItems.CLEAVER : all[look() % all.length]));
+		borrowed = true;
+	}
+
+	private void putBack() {
+		if (!borrowed) return;
+		borrowed = false;
+		equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 	}
 
 	private void seek(ServerWorld w) {
 		LivingEntity t = getTarget();
 		if (t != null && !goodTarget(t)) setTarget(t = null);
-		if (!role().fights || stunned > 0) return;
+		if (stunned > 0) return;
+		if (!role().fights) {
+			if (t == null && helps() && (t = pest(w, 16)) != null) setTarget(t);
+			return;
+		}
 		double reach = role() == Role.SNIPER ? 80 : 44;
 		LivingEntity best = t;
 		double least = t == null ? Double.MAX_VALUE : squaredDistanceTo(t) * 0.7;
@@ -279,6 +364,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 			best = e;
 			least = d;
 		}
+		if (best == null) best = pest(w, 24); // the war comes first
 		if (best != null && best != t) {
 			setTarget(best);
 			if (best instanceof ServerPlayerEntity) shotWarning = false;
@@ -294,6 +380,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		if (warned > 0) warned--;
 		if (stunned > 0 && --stunned == 0 && stance() == SITTING) stance(NORMAL);
 		if ((age + getId()) % 15 == 0) seek(w);
+		if ((age + getId()) % 5 == 0) feelings(w);
 		if (stance() == DOWN && role().fights) {
 			if ((age & 7) == 0) w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.REDSTONE_BLOCK.getDefaultState()), getX(), getY() + 0.2, getZ(), 2, 0.2, 0.05, 0.2, 0);
 			if (age % 120 == 0) say("hurt", 1F);
@@ -304,13 +391,19 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	}
 
 	private void crowdTalk(ServerWorld w) {
-		if (spoke > 0 || stance() == LYING) return;
-		boolean busy = getTarget() != null;
-		if (random.nextInt(busy ? 14 : 60) != 0) return;
-		PlayerEntity near = w.getClosestPlayer(this, busy ? 40 : 12);
+		if (spoke > 0 || stance() == LYING || stance() >= REACH) return;
+		int f = feeling();
+		boolean busy = getTarget() != null, crying = f == SAD && felt == SAD;
+		if (random.nextInt(dread ? 6 : busy ? 14 : crying ? 14 : stance() == SURRENDER ? 10 : 60) != 0) return;
+		PlayerEntity near = w.getClosestPlayer(this, busy || dread ? 40 : 12);
 		if (near == null || !War.voiceFree(w, this)) return;
 		if (role() == Role.WOUNDED || role() == Role.PRISONER || role() == Role.REFUGEE || role() == Role.DESERTER || role() == Role.FAKE || role() == Role.HITCHHIKER) say("line", 1F);
-		else if (busy) say("fight", 1.6F);
+		else if (stance() == SURRENDER) say("plead", 1.2F);
+		else if (dread && (!busy || random.nextInt(3) > 0)) say("scared", 1.6F);
+		else if (busy && !role().fights) say("hurt", 1F); // they are not soldiers, and it shows
+		else if (busy) say(getTarget() instanceof ServerPlayerEntity && random.nextBoolean() ? "angry" : "fight", 1.6F);
+		else if (crying) say("grief", 1F);
+		else if (f == HAPPY && felt == HAPPY && random.nextInt(3) == 0 && near.distanceTo(this) > 4) say("win", 1.2F);
 		else {
 			String cat = Talk.now(this, near.distanceTo(this) < 6 && near instanceof ServerPlayerEntity p ? p : null);
 			say(cat != null ? cat : w.isNight() ? "night" : random.nextInt(3) == 0 ? "hi" : random.nextBoolean() ? "rumor" : "idle", 1F);
@@ -320,7 +413,51 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	/** One of its lines, in its own voice, to everyone who could hear it. */
 	public void say(String cat, float volume) {
 		spoke = 160;
-		Talk.say(this, cat, volume);
+		int t = Talk.say(this, cat, volume);
+		talkUntil = getEntityWorld().getTime() + t;
+		switch (cat) { // the face goes with the voice
+			case "hurt" -> feel(HURT, t + 20);
+			case "scared", "plead" -> feel(SCARED, t + 60);
+			case "angry" -> feel(ANGRY, t + 120);
+			case "warn" -> feel(ANGRY, t + 40);
+			case "grief" -> feel(SAD, t + 300);
+			case "win" -> feel(HAPPY, t + 200);
+			case "known", "join" -> feel(HAPPY, t + 80);
+			case "hi", "trade" -> {
+				if (faction().attitude == Faction.Attitude.WELCOME && felt != SAD) feel(HAPPY, t + 30);
+			}
+			case "after", "ash", "cold" -> feel(TIRED, t + 60);
+			default -> { }
+		}
+	}
+
+	/** Four times a second: what shows. */
+	private void feelings(ServerWorld w) {
+		long now = w.getTime();
+		if ((age + getId()) % 20 == 0) {
+			dread = false;
+			if (faction() != Faction.FORSAKEN && role() != Role.FAKE && role() != Role.HITCHHIKER) for (LivingEntity e : War.combatants(w)) if (e instanceof WatcherEntity m) {
+				double d = squaredDistanceTo(m);
+				if (d < 22 * 22 && (d < 64 || canSee(m))) dread = true;
+			}
+		}
+		int f = now < feltUntil ? felt : CALM, s = stance();
+		War war = War.get();
+		if (now >= feltUntil) felt = CALM;
+		if (s == DOWN || role() == Role.WOUNDED) f = HURT;
+		else if (f == HURT) { } // for as long as it lasts, nothing else matters
+		else if (s == SURRENDER || dread) f = SCARED;
+		else if (getTarget() != null) f = f == SCARED || role().fights && nerve < 30 && faction() != Faction.FORSAKEN ? SCARED : ANGRY;
+		else if (f == CALM) {
+			if (role() == Role.PRISONER || role() == Role.REFUGEE) f = SAD;
+			else if (faction() == Faction.FORSAKEN || role() == Role.HITCHHIKER) f = HAPPY;
+			else if (war != null && w == war.world && site >= 0) {
+				if (war.battles.containsKey(site)) f = role().fights ? ANGRY : SCARED;
+				else if (role() != Role.TRADER && war.save.towns.containsKey(site) && war.day() - war.save.towns.get(site).fought <= 1 && war.save.towns.get(site).fought >= 0) f = TIRED;
+			}
+		}
+		int all = f | (now < talkUntil ? 8 : 0);
+		if (dataTracker.get(FEELING) != all) dataTracker.set(FEELING, all);
 	}
 
 	public void stun(int ticks) {
@@ -370,12 +507,21 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 			}
 			War.crime(this, p, false);
 			grudge(p, 120);
-			for (SoldierEntity o : world.getEntitiesByClass(SoldierEntity.class, getBoundingBox().expand(24), o -> o != this && !War.enemies(this, o))) if (o.canSee(this)) o.grudge(p, 90);
+			boolean told = false;
+			for (SoldierEntity o : world.getEntitiesByClass(SoldierEntity.class, getBoundingBox().expand(24), o -> o != this && !War.enemies(this, o))) if (o.canSee(this)) {
+				o.grudge(p, 90);
+				o.feel(ANGRY, 400);
+				if (!told && o.spoke <= 60 && !o.ownWords() && War.voiceFree(world, o)) {
+					told = true;
+					o.say("angry", 1.5F);
+				}
+			}
 		}
 		boolean gore = DnConfig.get().environment.bloodLikeEffects;
 		boolean blast = source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_EXPLOSION) || source.isOf(Ballistics.SHELL);
 		boolean ok = super.damage(world, source, amount);
 		if (!ok) return false;
+		feel(HURT, 30);
 		if (by instanceof LivingEntity l && isAlive() && goodTarget(l)) setTarget(l);
 		if (gore && blast && amount > 14) for (int limb : new int[]{RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG}) if (random.nextInt(3) == 0) lose(limb);
 		if (gore && source.isOf(Ballistics.BULLET) && (lastHeavy || lastAmount > 15 || !isAlive() && lastAmount > 9)) switch (lastPart) {
@@ -413,8 +559,23 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		heal(getMaxHealth() * 0.4F);
 	}
 
-	public void lostFriend(boolean officer) {
+	/** Roles that only ever say their own things. */
+	private boolean ownWords() {
+		return switch (role()) {
+			case WOUNDED, PRISONER, REFUGEE, DESERTER, FAKE, HITCHHIKER -> true;
+			default -> false;
+		};
+	}
+
+	/** @param by whoever did it, if anybody did */
+	public void lostFriend(SoldierEntity dead, Entity by) {
+		boolean officer = dead.role() == Role.OFFICER;
 		nerve -= officer ? 35 : 9;
+		if (stance() != DOWN && squaredDistanceTo(dead) < 12 * 12 && canSee(dead)) {
+			boolean murder = by instanceof ServerPlayerEntity;
+			feel(murder ? ANGRY : SAD, 20 * 40);
+			if (spoke <= 60 && !ownWords() && random.nextInt(3) == 0 && getEntityWorld() instanceof ServerWorld w && War.voiceFree(w, this)) say(murder ? "angry" : "grief", 1.4F);
+		}
 		if (nerve < 25 && stance() == NORMAL && role().fights && faction() != Faction.FORSAKEN && faction() != Faction.COLLECTORS && random.nextInt(4) == 0) {
 			stance(SURRENDER);
 			setTarget(null);
@@ -544,7 +705,17 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		}
 
 		@Override
+		public void start() {
+			if (role().fights) return;
+			if (stance() == SITTING || stance() == LYING || stance() == SALUTE) stance(NORMAL);
+			borrow();
+		}
+
+		@Override
 		public void stop() {
+			putBack();
+			LivingEntity t = getTarget();
+			if (!role().fights && isAlive() && (t == null || !t.isAlive()) && felt != SCARED) feel(HAPPY, 100);
 			aim = 0;
 			if (stance() == AIMING) stance(NORMAL);
 			setSprinting(false);
@@ -640,6 +811,13 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 				return;
 			}
 			if (stance() == DOWN) return;
+			if (!role().fights && getHealth() < getMaxHealth() * 0.35F) { // enough
+				feel(SCARED, 200);
+				setTarget(null);
+				Vec3d away = Mc.pos(SoldierEntity.this).subtract(Mc.pos(t)).multiply(1, 0, 1).normalize().multiply(14);
+				getNavigation().startMovingTo(getX() + away.x, getY(), getZ() + away.z, 1.35);
+				return;
+			}
 			if (--repath <= 0) {
 				repath = 8;
 				getNavigation().startMovingTo(t, 1.35);
@@ -648,7 +826,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 			if (d < 2.4 && aim <= 0 && canSee(t)) {
 				aim = 24;
 				swingHand(Hand.MAIN_HAND);
-				float hit = faction() == Faction.HEARTHLESS ? 11 : 9;
+				float hit = !role().fights ? 6 : faction() == Faction.HEARTHLESS ? 11 : 9;
 				if (t instanceof ServerPlayerEntity p && !p.isBlocking()) hit *= DnConfig.get().war.difficulty.equals("story") ? 0.5F : 1F;
 				Ballistics.maul(w, t, SoldierEntity.this, hit);
 			}
