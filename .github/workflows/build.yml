@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency: { group: build, cancel-in-progress: true }
 permissions:
   contents: write
 jobs:
@@ -38,7 +39,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick
           (for i in 1 2 3 4; do sleep $((i==1?70:12)); for p in $(pgrep java); do jstack $p >> out/threads.txt 2>/dev/null; done; done) &
-          (mkdir -p /tmp/live && cd /tmp/live && git init -q && git checkout -q -b live; while sleep 70; do cp $GITHUB_WORKSPACE/out/client-tests.log $GITHUB_WORKSPACE/out/threads.txt /tmp/live/ 2>/dev/null; find $GITHUB_WORKSPACE/build $GITHUB_WORKSPACE/run -name '*.png' -path '*screenshots*' -newer /tmp/live/.git/HEAD -exec cp {} /tmp/live/ \; 2>/dev/null; for p in $(pgrep java | tail -2); do jstack $p > /tmp/live/now_$p.txt 2>/dev/null; done; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -q --amend -m "live ${{ github.sha }}" 2>/dev/null || git -c user.name=ci -c user.email=ci@localhost commit -qm "live ${{ github.sha }}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live; done) >/dev/null 2>&1 &
+          (set +e; mkdir -p /tmp/live && cd /tmp/live && git init -q && git checkout -q -b live; while sleep 70; do cp $GITHUB_WORKSPACE/out/client-tests.log $GITHUB_WORKSPACE/out/threads.txt /tmp/live/ 2>/dev/null; find $GITHUB_WORKSPACE/build $GITHUB_WORKSPACE/run -name '*.png' -path '*screenshots*' -newer /tmp/live/.git/HEAD -exec cp {} /tmp/live/ \; 2>/dev/null; for p in $(pgrep java | tail -2); do jstack $p > /tmp/live/now_$p.txt 2>/dev/null; done; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -q --amend -m "live ${{ github.sha }}" 2>/dev/null || git -c user.name=ci -c user.email=ci@localhost commit -qm "live ${{ github.sha }}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live; done) >/dev/null 2>&1 &
           set -o pipefail; xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest 2>&1 | tee out/client-tests.log
       - name: Collect
         if: always()
