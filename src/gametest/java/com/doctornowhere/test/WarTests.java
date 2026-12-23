@@ -404,7 +404,7 @@ public class WarTests implements FabricClientGameTest {
 			pieces = context.computeOnClient(c -> com.doctornowhere.client.world.ClientLand.pieces());
 		}
 		double[] t = ask(p -> War.get().land.progress());
-		DoctorNowhereMod.LOGGER.info("MAP: {} pieces on the client, {} drawn on the server at {} ms each", pieces, (int) t[0], (int) t[1]);
+		com.doctornowhere.DoctorNowhereMod.LOGGER.info("MAP: {} pieces on the client, {} drawn on the server at {} ms each", pieces, (int) t[0], (int) t[1]);
 		server(p -> com.doctornowhere.survival.Life.open(p, "map"));
 		context.waitTicks(12);
 		drawn("map");
