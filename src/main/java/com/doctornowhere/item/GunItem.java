@@ -118,14 +118,14 @@ public class GunItem extends Item {
 			}
 			if (i == 0 || !low) {
 				double len = eye.distanceTo(at);
-				for (double d = 1.2; d < len; d += low ? 4 : 2) {
+				for (double d = 3; d < len; d += low ? 4 : 2) {
 					Vec3d p = eye.add(dir.multiply(d));
 					world.spawnParticles(ParticleTypes.SMOKE, p.x, p.y - 0.1, p.z, 1, 0, 0, 0, 0);
 				}
 			}
 		}
-		Vec3d muzzle = eye.add(look.multiply(0.9)).add(0, -0.15, 0);
-		world.spawnParticles(ParticleTypes.POOF, muzzle.x, muzzle.y, muzzle.z, low ? 2 : 6, 0.05, 0.05, 0.05, 0.02);
+		Vec3d muzzle = eye.add(look.multiply(1.6)).add(0, -0.2, 0);
+		world.spawnParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, low ? 1 : 3, 0.03, 0.03, 0.03, 0.01);
 		for (ServerPlayerEntity o : world.getPlayers()) {
 			if (o.squaredDistanceTo(shooter) < 96 * 96) Net.sound(o, "gun_" + kind.id, muzzle, kind == Kind.RIFLE ? 4F : 3F, 0.94F + shooter.getRandom().nextFloat() * 0.12F);
 		}

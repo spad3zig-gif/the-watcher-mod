@@ -83,6 +83,21 @@ public class ClientTests implements FabricClientGameTest {
 		commands(game, "time set midnight", "fill ~-5 ~-1 ~-5 ~5 ~4 ~5 air replace torch");
 		context.waitTicks(20);
 		tryRemaining(context, game, ran);
+		if (!ran.contains("every_door_opens")) {
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				BlockPos b = p.getBlockPos();
+				System.out.println("[watcher-test] doors missing? player at " + b + ": " + p.getEntityWorld().getBlockState(b.add(0, 0, 5)) + " / " + p.getEntityWorld().getBlockState(b.add(3, 0, 5)));
+			});
+			commands(game, "setblock ~ ~ ~5 air", "setblock ~ ~1 ~5 air", "setblock ~3 ~ ~5 air", "setblock ~3 ~1 ~5 air");
+			commands(game, "setblock ~ ~ ~5 oak_door[half=lower,open=false]", "setblock ~ ~1 ~5 oak_door[half=upper,open=false]", "setblock ~3 ~ ~5 oak_door[half=lower,open=false]", "setblock ~3 ~1 ~5 oak_door[half=upper,open=false]");
+			context.waitTicks(10);
+			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+			context.waitTicks(10);
+			event(game, ran, "every_door_opens");
+			context.waitTicks(20);
+			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+		}
 	}
 
 	private static boolean event(TestSingleplayerContext game, List<String> ran, String id) {
