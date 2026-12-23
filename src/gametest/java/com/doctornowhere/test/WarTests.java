@@ -515,9 +515,6 @@ public class WarTests implements FabricClientGameTest {
 		look(o.getX() - 14.5, 200, o.getZ() + 1.5, o.getX() - 14.5, 199, o.getZ() + 4.5);
 		context.waitTicks(20);
 		shot("tracks_snow");
-		look(o.getX() + 12.5, 200, o.getZ() + 1.5, o.getX() + 12.5, 199, o.getZ() + 4.5);
-		context.waitTicks(20);
-		shot("tracks_sand");
 		look(o.getX() + 1.5, 200, o.getZ() + 1.5, o.getX() + 1.5, 199, o.getZ() + 4.5);
 		context.waitTicks(20);
 		shot("tracks_close");
