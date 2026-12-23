@@ -83,6 +83,22 @@ public class ClientTests implements FabricClientGameTest {
 		commands(game, "time set midnight", "fill ~-5 ~-1 ~-5 ~5 ~4 ~5 air replace torch");
 		context.waitTicks(20);
 		tryRemaining(context, game, ran);
+		if (!ran.contains("remnant_in_room")) {
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				BlockPos b = p.getBlockPos();
+				var d = HorrorDirector.get().data(p);
+				System.out.println("[watcher-test] remnant_in_room had no chance. player " + b + ", rooms " + d.rooms + ", may appear " + HorrorDirector.get().mayAppear(p, Creature.THE_REMNANT));
+				d.rooms.clear();
+				d.rooms.add(new HorrorSave.Room("minecraft:overworld", b.getX() + 16, b.getY(), b.getZ()));
+				HorrorDirector.get().stopAll();
+			});
+			context.waitTicks(20);
+			event(game, ran, "remnant_in_room");
+			context.waitTicks(20);
+			game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+			context.waitTicks(20);
+		}
 		if (!ran.contains("every_door_opens")) {
 			game.getServer().runOnServer(s -> {
 				ServerPlayerEntity p = player(s);
