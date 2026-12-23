@@ -34,6 +34,15 @@ public final class ClientWar {
 	public static String sky = "clear", mood = "";
 	/** Eases towards the weather, 0 to 1. */
 	public static float ash, black, fog, snow, eye, smoke;
+
+	/** How far you can see in this weather, in blocks. More than 300 means the weather does not matter. */
+	public static float sight() {
+		return Math.min(Math.min(sight(fog, 17), sight(ash, 21)), Math.min(Math.min(sight(snow, 40), sight(black, 46)), sight(smoke, 92)));
+	}
+
+	private static float sight(float k, float blocks) {
+		return k < 0.01F ? 999 : blocks + (float) Math.pow(1 - k, 1.5) * 300;
+	}
 	private static int slow, looked;
 	private static boolean raining;
 	public static String big = "", small = "";
