@@ -11,6 +11,11 @@ public final class Guard {
 
 	private Guard() {}
 
+	/** Everything that went wrong since the game started. */
+	public static java.util.Set<String> failed() {
+		return java.util.Set.copyOf(LAST.keySet());
+	}
+
 	/** @return false if it failed */
 	public static boolean run(String what, Runnable r) {
 		try {

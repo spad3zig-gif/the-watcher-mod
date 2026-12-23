@@ -1,0 +1,125 @@
+package com.doctornowhere.test;
+
+import com.doctornowhere.client.screen.LobbyScreen;
+import com.doctornowhere.entity.CorpseEntity;
+import com.doctornowhere.entity.GibEntity;
+import com.doctornowhere.entity.SoldierEntity;
+import com.doctornowhere.entity.VehicleEntity;
+import com.doctornowhere.entity.WatcherEntity;
+import com.doctornowhere.item.ModItems;
+import com.doctornowhere.util.Guard;
+import com.doctornowhere.util.Mc;
+import com.doctornowhere.war.War;
+import com.doctornowhere.war.WarMap;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Heightmap;
+
+import java.util.Random;
+
+/** Nobody asks for anything here. Somebody walks about for days with everything switched on, dies now and then, and the log is read afterwards. */
+public class SoakTest implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		if (!"soak".equals(System.getenv("WATCHER_ONLY"))) return;
+		long started = System.currentTimeMillis(), minutes = 30;
+		Random r = new Random(77);
+		context.runOnClient(c -> c.options.getViewDistance().setValue(6));
+		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
+			w.setSeed("nobody asked");
+			w.setCheatsEnabled(true);
+		}).create()) {
+			for (int i = 0; i < 60 && !context.computeOnClient(c -> c.currentScreen instanceof LobbyScreen); i++) context.waitTicks(5);
+			context.tryClickScreenButton("Start now");
+			context.waitTicks(700);
+			g.getServer().runCommand("tick rate 60");
+			int deaths = 0, shots = 0, same = 0;
+			String last = "";
+			for (int n = 0; System.currentTimeMillis() - started < minutes * 60_000; n++) {
+				String screen = context.computeOnClient(c -> c.currentScreen == null ? "" : c.currentScreen.getClass().getSimpleName());
+				same = !screen.isEmpty() && screen.equals(last) ? same + 1 : 0;
+				last = screen;
+				if (context.computeOnClient(c -> c.player == null || c.player.isDead())) {
+					deaths++;
+					context.runOnClient(c -> {
+						if (c.player != null) c.player.requestRespawn();
+						c.setScreen(null);
+					});
+					context.waitTicks(60);
+				} else if (same >= 2) {
+					System.out.println("[soak] closing " + screen);
+					context.runOnClient(c -> c.setScreen(null));
+				}
+				final int turn = n;
+				final boolean go = n % 6 == 0;
+				g.getServer().runOnServer(s -> {
+					if (s.getPlayerManager().getPlayerList().isEmpty()) return;
+					ServerPlayerEntity p = s.getPlayerManager().getPlayerList().get(0);
+					if (!p.isAlive()) return;
+					if (turn % 3 == 0) {
+						p.setHealth(20);
+						p.getHungerManager().setFoodLevel(18);
+					}
+					if (p.getInventory().count(ModItems.RIFLE) == 0) {
+						p.getInventory().setStack(0, new ItemStack(ModItems.RIFLE));
+						p.getInventory().setStack(1, new ItemStack(ModItems.ROUNDS, 64));
+						p.getInventory().setStack(2, new ItemStack(ModItems.BANDAGE, 8));
+					}
+					if (!go || War.get() == null) return;
+					WarMap map = War.get().map;
+					WarMap.Site t = map.sites.get(r.nextInt(map.sites.size()));
+					double a = r.nextDouble() * Math.PI * 2, d = r.nextInt(3) == 0 ? 150 + r.nextInt(120) : r.nextInt(t.size().radius);
+					int x = (int) (t.x() + Math.cos(a) * d), z = (int) (t.z() + Math.sin(a) * d);
+					War.get().world.getChunk(x >> 4, z >> 4);
+					int y = War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+					boolean away = p.getEntityWorld() != War.get().world;
+					if (away && r.nextInt(3) != 0) return; // stay a while wherever it has been taken
+					p.teleportTo(new net.minecraft.world.TeleportTarget(War.get().world, new Vec3d(x + 0.5, y + 0.2, z + 0.5), Vec3d.ZERO, r.nextInt(360), 0, net.minecraft.world.TeleportTarget.NO_OP));
+				});
+				// walk about, shoot now and then, talk to whoever is there
+				if (screen.isEmpty()) {
+					float yaw = r.nextInt(360);
+					context.runOnClient(c -> {
+						if (c.player != null) c.player.setYaw(yaw);
+					});
+					context.getInput().holdKeyFor(o -> o.forwardKey, 60 + r.nextInt(120));
+					if (r.nextInt(3) == 0) context.getInput().holdKeyFor(o -> o.useKey, 10);
+					if (r.nextInt(4) == 0) g.getServer().runOnServer(s -> {
+						ServerPlayerEntity p = s.getPlayerManager().getPlayerList().get(0);
+						SoldierEntity e = p.getEntityWorld().getClosestEntity(SoldierEntity.class, net.minecraft.entity.ai.TargetPredicate.DEFAULT, p, p.getX(), p.getY(), p.getZ(), p.getBoundingBox().expand(12));
+						if (e != null) e.interact(p, Hand.MAIN_HAND);
+					});
+				}
+				context.waitTicks(200);
+				if (n % 6 == 5) {
+					String out = g.getServer().computeOnServer(s -> {
+						if (s.getPlayerManager().getPlayerList().isEmpty()) return "nobody is here";
+						ServerPlayerEntity p = s.getPlayerManager().getPlayerList().get(0);
+						int people = 0, bodies = 0, gibs = 0, cars = 0, monsters = 0, all = 0;
+						for (var w : s.getWorlds()) for (var e : w.iterateEntities()) {
+							all++;
+							if (e instanceof SoldierEntity) people++;
+							else if (e instanceof CorpseEntity) bodies++;
+							else if (e instanceof GibEntity) gibs++;
+							else if (e instanceof VehicleEntity) cars++;
+							else if (e instanceof WatcherEntity) monsters++;
+						}
+						Runtime rt = Runtime.getRuntime();
+						return String.format("day %.2f, %s at %s, health %.0f, %d people, %d bodies, %d parts, %d machines, %d monsters, %d things in all, battles %d, %.1f ms a tick, %d MB used", Mc.world(p).getTimeOfDay() / 24000.0,
+								p.getEntityWorld().getRegistryKey().getValue().getPath(), p.getBlockPos().toShortString(), p.getHealth(), people, bodies, gibs, cars, monsters, all, War.get() == null ? -1 : War.get().battles.size(), s.getAverageTickTime() * 1.0, (rt.totalMemory() - rt.freeMemory()) >> 20);
+					});
+					System.out.println("[soak] " + (System.currentTimeMillis() - started) / 60000 + " min: " + out + ", deaths " + deaths);
+				}
+				if (n % 9 == 4 && shots++ < 60) context.takeScreenshot("soak_" + shots);
+			}
+			System.gc();
+			System.out.println("[soak] done: " + deaths + " deaths, things that failed and were skipped: " + Guard.failed());
+		}
+		if (Guard.failed().size() > 0) throw new AssertionError("something failed along the way: " + Guard.failed());
+	}
+}
