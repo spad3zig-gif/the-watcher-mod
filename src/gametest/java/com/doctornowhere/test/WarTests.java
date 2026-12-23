@@ -413,7 +413,7 @@ public class WarTests implements FabricClientGameTest {
 		shot("map_start_close");
 		context.runOnClient(c -> c.setScreen(null));
 		run("dn war do discover");
-		for (int i = 0; i < 40 && pieces < 250; i++) {
+		for (int i = 0; i < 14 && pieces < 250; i++) {
 			context.waitTicks(100);
 			pieces = context.computeOnClient(c -> com.doctornowhere.client.world.ClientLand.pieces());
 		}
@@ -453,9 +453,9 @@ public class WarTests implements FabricClientGameTest {
 			int[] at = ask(p -> {
 				var map = War.get().map;
 				com.doctornowhere.war.Ruins.Ruin best = null;
-				for (int i = -11; i <= 11; i++) for (int j = -11; j <= 11; j++) {
-					var r = com.doctornowhere.war.Ruins.in(map, i, j);
-					if (r != null && r.kind() == k && map.surface(Mc.world(p), r.x(), r.z()) > Mc.world(p).getSeaLevel() && (best == null || Math.hypot(r.x(), r.z()) < Math.hypot(best.x(), best.z()))) best = r;
+				for (int i = -5; i <= 5; i++) for (int j = -5; j <= 5; j++) {
+					var r = com.doctornowhere.war.Ruins.in(Mc.world(p), map, i, j);
+					if (r != null && r.kind() == k && (best == null || Math.hypot(r.x(), r.z()) < Math.hypot(best.x(), best.z()))) best = r;
 				}
 				return best == null ? null : new int[]{best.x(), best.z(), map.surface(Mc.world(p), best.x(), best.z())};
 			});
@@ -464,7 +464,7 @@ public class WarTests implements FabricClientGameTest {
 				continue;
 			}
 			boolean inside = k == com.doctornowhere.war.Ruins.Kind.HOUSE || k == com.doctornowhere.war.Ruins.Kind.SHACK;
-			look(at[0] + 9, at[2] + 5, at[1] + 10, at[0], at[2] + 1, at[1]);
+			look(at[0] + 10, at[2] + 8, at[1] + 11, at[0], at[2] + 1, at[1]);
 			settle(50);
 			shot("ruin_" + k.id);
 			if (inside) {
@@ -483,7 +483,9 @@ public class WarTests implements FabricClientGameTest {
 		}
 		server(p -> com.doctornowhere.war.Notes.read(p, com.doctornowhere.war.Ruins.note(com.doctornowhere.war.Ruins.Kind.BUS)));
 		context.waitTicks(20);
+		boolean opened = context.computeOnClient(c -> c.currentScreen != null);
 		shot("ruin_note");
+		if (!opened) missing.append("the note did not open; ");
 		context.runOnClient(c -> c.setScreen(null));
 		check(missing.isEmpty(), missing.toString());
 	}
@@ -529,7 +531,10 @@ public class WarTests implements FabricClientGameTest {
 		});
 		for (int go = 0; go < 2; go++) {
 			boolean trouble = go == 1;
-			look(town[0] + 0.5, ask(p -> (double) Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, town[0], town[1])), town[1] + 0.5, town[0] + 5, 70, town[1]);
+			look(town[0] + 0.5, ask(p -> {
+				Mc.world(p).getChunk(town[0] >> 4, town[1] >> 4);
+				return (double) Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, town[0], town[1]);
+			}), town[1] + 0.5, town[0] + 5, 70, town[1]);
 			settle(60);
 			run(trouble ? "gamemode creative" : "gamemode survival");
 			String wrong = ask(p -> {
@@ -575,8 +580,10 @@ public class WarTests implements FabricClientGameTest {
 		float out = context.computeOnClient(c -> com.doctornowhere.client.world.Echo.room());
 		server(p -> com.doctornowhere.network.Net.sound(p, "gun_rifle", p.getEyePos().add(60, 0, 0), 3F, 1F));
 		context.waitTicks(50);
+		settle(20);
 		run("fill ~-10 199 ~-10 ~10 210 ~10 stone hollow", "tp @s ~ 200 ~");
-		context.waitTicks(80);
+		context.waitTicks(90);
+		shot("echo_hall");
 		float in = context.computeOnClient(c -> com.doctornowhere.client.world.Echo.room());
 		server(p -> com.doctornowhere.network.Net.sound(p, "gun_rifle", p.getEyePos().add(20, 0, 0), 3F, 1F));
 		context.waitTicks(20);

@@ -9,10 +9,7 @@
       "com.doctornowhere.test.ServerTests"
     ],
     "fabric-client-gametest": [
-      "com.doctornowhere.test.SoakTest",
-      "com.doctornowhere.test.LookTest",
-      "com.doctornowhere.test.WarTests",
-      "com.doctornowhere.test.ClientTests"
+      "com.doctornowhere.test.AllTests"
     ]
   },
   "depends": {

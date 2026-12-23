@@ -127,7 +127,7 @@ final class WarCommand {
 			}
 			case "ruin" -> {
 				Ruins.Ruin r = null;
-				for (int reach = 1; reach < 9 && r == null; reach++) r = Ruins.near(war.map, p.getX() + p.getRandom().nextInt(400 * reach) - 200 * reach, p.getZ() + p.getRandom().nextInt(400 * reach) - 200 * reach, 420);
+				for (int reach = 1; reach < 9 && r == null; reach++) r = Ruins.near(war.world, war.map, p.getX() + p.getRandom().nextInt(400 * reach) - 200 * reach, p.getZ() + p.getRandom().nextInt(400 * reach) - 200 * reach, 420);
 				if (r == null) return 0;
 				at(p, war, r.x() + 7, r.z() + 7);
 				return ok(s, r.kind().title + ", at " + r.x() + " " + r.z() + ".");

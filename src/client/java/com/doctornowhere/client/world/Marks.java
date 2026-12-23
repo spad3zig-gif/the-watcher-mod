@@ -97,7 +97,7 @@ public final class Marks {
 	private static void one(One m, MatrixStack.Entry e, VertexConsumer to, Vec3d eye, long now, double reach) {
 		float x = (float) (m.x - eye.x), y = (float) (m.y - eye.y), z = (float) (m.z - eye.z), d = MathHelper.sqrt(x * x + z * z);
 		float left = 1 - (float) (now - m.born) / com.doctornowhere.war.Tracks.LIFE, a = Math.min(1, left * 2.2F) * Math.min(1, (float) (reach - d) / 10F) * (0.25F + m.strength / 135F);
-		int c = (int) (255 * MathHelper.clamp(a, 0, 1)) << 24 | 0xFFFFFF;
+		int c = (int) (255 * MathHelper.clamp(a, 0, 1)) << 24 | (m.kind == 5 || m.kind == 6 ? 0xFFFFFF : m.strength == 90 ? 0x8E8478 : 0x18120E); // mud is dark, so prints in it shine a little
 		if (c >>> 24 < 6) return;
 		y += 0.012F + d * 0.0011F; // clear of the ground, more so from far away
 		float w = WIDE[m.kind], l = LONG[m.kind], u = m.kind / 8F;

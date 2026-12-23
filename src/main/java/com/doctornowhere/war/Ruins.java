@@ -16,6 +16,7 @@ import net.minecraft.block.PillarBlock;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -70,27 +71,50 @@ public final class Ruins {
 		NEXT.clear();
 	}
 
-	/** The one in this square of the world, if there is one. Every square decides for itself, from the seed. */
-	public static Ruin in(WarMap map, int cx, int cz) {
+	private static final Map<Long, java.util.Optional<Ruin>> KNOWN = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** The one in this square of the world, if there is one. Worked out once, from the seed, and only ever on flat, dry ground. */
+	public static Ruin in(ServerWorld w, WarMap map, int cx, int cz) {
+		return KNOWN.computeIfAbsent(WarMap.mix(map.seed, cx, cz), k -> java.util.Optional.ofNullable(place(w, map, cx, cz))).orElse(null);
+	}
+
+	private static Ruin place(ServerWorld w, WarMap map, int cx, int cz) {
 		long h = WarMap.mix(map.seed + 313, cx, cz);
-		if (Math.floorMod(h, 10) < 2) return null;
-		int x = cx * CELL + 60 + (int) Math.floorMod(h >>> 9, CELL - 120), z = cz * CELL + 60 + (int) Math.floorMod(h >>> 27, CELL - 120);
-		if (WarMap.wild(x, z) || map.near(x, z, 70) != null) return null;
+		if (Math.floorMod(h, 10) == 0) return null;
+		for (int go = 0; go < 9; go++) {
+			long g = WarMap.mix(h, go, 77);
+			int x = cx * CELL + 40 + (int) Math.floorMod(g >>> 9, CELL - 80), z = cz * CELL + 40 + (int) Math.floorMod(g >>> 27, CELL - 80);
+			if (free(map, x, z) && flat(w, map, x, z)) return new Ruin(x, z, Kind.values()[(int) Math.floorMod(cx * 3L + cz * 7L + map.seed % 10, 10)]); // neighbors are never the same
+		}
+		return null;
+	}
+
+	private static boolean free(WarMap map, int x, int z) {
+		if (WarMap.wild(x, z) || map.near(x, z, 70) != null) return false;
 		for (WarMap.Road r : map.roads) {
 			if (Math.min(r.a().distance(x, z), r.b().distance(x, z)) > r.length()) continue;
 			for (int i = 0; i <= 40; i++) {
 				double[] q = r.at(i / 40.0);
-				if (Math.hypot(q[0] - x, q[1] - z) < 22) return null;
+				if (Math.hypot(q[0] - x, q[1] - z) < 22) return false;
 			}
 		}
-		return new Ruin(x, z, Kind.values()[(int) Math.floorMod(cx * 3L + cz * 7L + map.seed % 10, 10)]); // neighbors are never the same
+		return true;
 	}
 
-	public static Ruin near(WarMap map, double x, double z, double reach) {
-		int cx = Math.floorDiv((int) x, CELL), cz = Math.floorDiv((int) z, CELL);
+	private static boolean flat(ServerWorld w, WarMap map, int x, int z) {
+		int sea = w.getSeaLevel(), c = map.surface(w, x, z);
+		if (c < sea + 1) return false;
+		for (int i = 0; i < 6; i++) {
+			int y = map.surface(w, x + (int) Math.round(Math.cos(i * Math.PI / 3) * 9), z + (int) Math.round(Math.sin(i * Math.PI / 3) * 9));
+			if (y < sea + 1 || Math.abs(y - c) > 2) return false;
+		}
+		return true;
+	}
+
+	public static Ruin near(ServerWorld w, WarMap map, double x, double z, double reach) {
 		Ruin best = null;
-		for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
-			Ruin r = in(map, cx + i, cz + j);
+		for (int i = (int) Math.floor((x - reach) / CELL); i <= (int) Math.floor((x + reach) / CELL); i++) for (int j = (int) Math.floor((z - reach) / CELL); j <= (int) Math.floor((z + reach) / CELL); j++) {
+			Ruin r = in(w, map, i, j);
 			if (r != null && Math.hypot(r.x - x, r.z - z) < reach && (best == null || Math.hypot(r.x - x, r.z - z) < Math.hypot(best.x - x, best.z - z))) best = r;
 		}
 		return best;
@@ -110,7 +134,7 @@ public final class Ruins {
 		long now = war.world.getTime();
 		for (ServerPlayerEntity p : war.world.getPlayers()) {
 			if (p.isSpectator() || !p.isAlive()) continue;
-			Ruin r = near(war.map, p.getX(), p.getZ(), 26);
+			Ruin r = near(war.world, war.map, p.getX(), p.getZ(), 26);
 			if (r == null) continue;
 			BlockPos radio = radio(war, r);
 			if (radio != null && now >= NEXT.getOrDefault(p.getUuid(), 0L)) {
@@ -160,10 +184,9 @@ public final class Ruins {
 	/** Draws whatever part of a ruin falls in this piece of the world. */
 	public static void draw(Paint p, WarMap map, int x0, int z0, int x1, int z1) {
 		for (int i = Math.floorDiv(x0 - 10, CELL); i <= Math.floorDiv(x1 + 10, CELL); i++) for (int j = Math.floorDiv(z0 - 10, CELL); j <= Math.floorDiv(z1 + 10, CELL); j++) {
-			Ruin r = in(map, i, j);
+			Ruin r = in(p.w.toServerWorld(), map, i, j);
 			if (r == null || r.x + 9 < x0 || r.x - 9 > x1 || r.z + 9 < z0 || r.z - 9 > z1) continue;
 			int g = map.surface(p.w.toServerWorld(), r.x, r.z);
-			if (g < p.w.toServerWorld().getSeaLevel() + 1) continue; // under water
 			build(p, r, g);
 		}
 	}
