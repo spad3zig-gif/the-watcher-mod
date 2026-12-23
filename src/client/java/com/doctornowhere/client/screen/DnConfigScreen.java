@@ -120,6 +120,12 @@ public class DnConfigScreen extends Screen {
 		pages.add(new Page("Graphics", List.of(
 				choice("Preset", new String[]{"low", "medium", "high", "ultra"}, () -> c.graphics.preset, v -> c.graphics.apply(v)),
 				number("Full detail up to", new double[]{16, 32, 64, 160}, " blocks", () -> c.graphics.detailDistance, v -> c.graphics.detailDistance = (int) v),
+				toggle("Horror shader", () -> c.graphics.shader, v -> c.graphics.shader = v),
+				toggle("Shadows in corners", () -> c.graphics.corners, v -> c.graphics.corners = v),
+				toggle("Glow", () -> c.graphics.glow, v -> c.graphics.glow = v),
+				toggle("Mist on the ground", () -> c.graphics.mist, v -> c.graphics.mist = v),
+				toggle("Light shafts", () -> c.graphics.shafts, v -> c.graphics.shafts = v),
+				toggle("Film grain", () -> c.graphics.grain, v -> c.graphics.grain = v),
 				number("Particles", new double[]{0.25, 0.7, 1, 1.6}, "x", () -> c.graphics.particles, v -> c.graphics.particles = v),
 				toggle("Gun flashes light things up", () -> c.graphics.muzzleLight, v -> c.graphics.muzzleLight = v),
 				toggle("Screen shake", () -> c.graphics.screenShake, v -> c.graphics.screenShake = v),

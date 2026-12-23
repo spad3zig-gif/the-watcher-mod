@@ -129,6 +129,11 @@ public final class ScreenEffects {
 		hush = 0;
 	}
 
+	/** How much darker than usual it is, 0 to 1. */
+	public static float gloom() {
+		return gloom;
+	}
+
 	public static boolean hushed() {
 		return hush > 0;
 	}
@@ -157,8 +162,11 @@ public final class ScreenEffects {
 			float lit = mc.world.getLightLevel(net.minecraft.util.math.BlockPos.ofFloored(mc.player.getEyePos())) / 15F;
 			float k = gloom * (0.3F + 0.7F * (1 - lit));
 			int gw = g.getScaledWindowWidth(), gh = g.getScaledWindowHeight();
-			g.fill(0, 0, gw, gh, (int) (165 * k) << 24);
-			edges(g, gw, gh, 0x000000, (int) (235 * Math.min(1, k * 1.3F)));
+			if (com.doctornowhere.client.render.Lens.darkens()) edges(g, gw, gh, 0x000000, (int) (70 * Math.min(1, k * 1.3F))); // the light itself is darker, so lamps stay bright
+			else {
+				g.fill(0, 0, gw, gh, (int) (165 * k) << 24);
+				edges(g, gw, gh, 0x000000, (int) (235 * Math.min(1, k * 1.3F)));
+			}
 		}
 		Hud.render(g, ticks);
 		if (ACTIVE.isEmpty()) return;

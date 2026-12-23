@@ -10,7 +10,10 @@
     "MoonMixin",
     "HushMixin",
     "GunPoseMixin",
-    "NightVisionMixin"
+    "NightVisionMixin",
+    "LightMixin",
+    "WorldLensMixin",
+    "FilmMixin"
   ],
   "injectors": {
     "defaultRequire": 0

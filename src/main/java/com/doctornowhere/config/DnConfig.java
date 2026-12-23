@@ -138,10 +138,23 @@ public final class DnConfig {
 		public boolean screenShake = true;
 		public boolean weather = true;
 		public double particles = 1.0;
+		/** The horror shader that is part of the mod, and its parts. The light itself is not a setting: the dark is the same for everybody. */
+		public boolean shader = true;
+		public boolean corners = false;
+		public boolean glow = true;
+		public boolean mist = true;
+		public boolean shafts = false;
+		public boolean grain = true;
+		/** Which version of these settings this file knows about. */
+		public int look = 0;
 
 		public void apply(String p) {
 			preset = p;
 			chosen = true;
+			look = 1;
+			shader = grain = true;
+			glow = mist = !p.equals("low");
+			corners = shafts = p.equals("high") || p.equals("ultra");
 			detailDistance = p.equals("low") ? 16 : p.equals("medium") ? 32 : p.equals("high") ? 64 : 160;
 			muzzleLight = !p.equals("low");
 			particles = p.equals("low") ? 0.25 : p.equals("medium") ? 0.7 : p.equals("high") ? 1.0 : 1.6;
@@ -298,6 +311,11 @@ public final class DnConfig {
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
 		if (survival == null) survival = new Survival();
 		if (graphics == null) graphics = new Graphics();
+		if (graphics.look < 1) { // settings from before the shader
+			boolean asked = graphics.chosen;
+			graphics.apply(graphics.preset);
+			graphics.chosen = asked;
+		}
 		graphics.detailDistance = (int) clamp(graphics.detailDistance, 8, 256);
 		graphics.particles = clamp(graphics.particles, 0, 3);
 		factions.minutesBetweenRaids = (int) clamp(factions.minutesBetweenRaids, 1, 600);
