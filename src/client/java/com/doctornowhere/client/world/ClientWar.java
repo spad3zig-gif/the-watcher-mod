@@ -57,7 +57,15 @@ public final class ClientWar {
 
 	private ClientWar() {}
 
+	private static JsonObject lobby;
+
+	/** What to show once somebody has picked how the game should look. */
+	public static net.minecraft.client.gui.screen.Screen afterChoice() {
+		return lobby == null ? null : new LobbyScreen(lobby);
+	}
+
 	public static void reset() {
+		lobby = null;
 		for (Faction f : Faction.ALL) COLORS[f.ordinal()] = f.color;
 		sanity = 100;
 		bullets = marks = battery = 0;
@@ -106,11 +114,13 @@ public final class ClientWar {
 			case "note" -> mc.setScreen(new NoteScreen(o));
 			case "walkie" -> mc.setScreen(new WalkieScreen());
 			case "lobby" -> {
+				lobby = o;
 				if (mc.currentScreen instanceof LobbyScreen l) l.update(o);
-				else if (mc.currentScreen == null || mc.currentScreen.getClass().getName().contains("LevelLoading")) mc.setScreen(new LobbyScreen(o));
+				else if (mc.currentScreen == null || mc.currentScreen.getClass().getName().contains("LevelLoading")) mc.setScreen(DnConfig.get().graphics.chosen ? new LobbyScreen(o) : new com.doctornowhere.client.screen.PresetScreen());
 			}
 			case "scene" -> SceneScreen.play(o);
 			case "close" -> {
+				lobby = null;
 				if (mc.currentScreen instanceof LobbyScreen || mc.currentScreen instanceof ChoiceScreen || mc.currentScreen instanceof TalkScreen) mc.setScreen(null);
 			}
 			case "words" -> {

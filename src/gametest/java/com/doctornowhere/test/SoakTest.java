@@ -1,6 +1,7 @@
 package com.doctornowhere.test;
 
 import com.doctornowhere.client.screen.LobbyScreen;
+import com.doctornowhere.client.screen.PresetScreen;
 import com.doctornowhere.entity.CorpseEntity;
 import com.doctornowhere.entity.GibEntity;
 import com.doctornowhere.entity.SoldierEntity;
@@ -34,8 +35,14 @@ public class SoakTest implements FabricClientGameTest {
 			w.setSeed("nobody asked");
 			w.setCheatsEnabled(true);
 		}).create()) {
-			for (int i = 0; i < 60 && !context.computeOnClient(c -> c.currentScreen instanceof LobbyScreen); i++) context.waitTicks(5);
-			context.tryClickScreenButton("Start now");
+			// exactly what somebody new sees: how should it look, then who is coming
+			for (int i = 0; i < 60 && !context.computeOnClient(c -> c.currentScreen instanceof PresetScreen); i++) context.waitTicks(5);
+			context.takeScreenshot("soak_first");
+			if (!context.computeOnClient(c -> c.currentScreen instanceof PresetScreen)) throw new AssertionError("it should ask how it should look first");
+			context.runOnClient(c -> c.currentScreen.close());
+			context.waitTicks(5);
+			if (!context.computeOnClient(c -> c.currentScreen instanceof LobbyScreen)) throw new AssertionError("and then who is coming");
+			context.clickScreenButton("Start now");
 			context.waitTicks(700);
 			g.getServer().runCommand("tick rate 60");
 			int deaths = 0, shots = 0, same = 0;

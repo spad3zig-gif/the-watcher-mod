@@ -24,7 +24,7 @@ public class PresetScreen extends Look {
 			line(x, y, w, a[1] + ": " + a[2], false, () -> {
 				DnConfig.get().graphics.apply(a[0]);
 				DnConfig.save();
-				if (client != null) client.setScreen(null);
+				if (client != null) client.setScreen(com.doctornowhere.client.world.ClientWar.afterChoice());
 			});
 			y += 20;
 		}
@@ -41,6 +41,6 @@ public class PresetScreen extends Look {
 	public void close() {
 		DnConfig.get().graphics.chosen = true;
 		DnConfig.save();
-		super.close();
+		if (client != null) client.setScreen(com.doctornowhere.client.world.ClientWar.afterChoice());
 	}
 }
