@@ -172,11 +172,16 @@ public final class Paint {
 
 	private void text(int x, int y, int z, String... lines) {
 		if (!(w.getBlockEntity(m.set(x, y, z)) instanceof SignBlockEntity s)) return;
-		for (boolean front : new boolean[]{true, false}) {
-			var t = s.getText(front);
-			for (int i = 0; i < Math.min(4, lines.length); i++) t = t.withMessage(i, Text.literal(lines[i]));
-			s.setText(t, front);
-		}
-		s.setWaxed(true);
+		// written as saved data: while a chunk is being made a sign does not yet know which world it is in
+		var t = s.getText(true);
+		for (int i = 0; i < Math.min(4, lines.length); i++) t = t.withMessage(i, Text.literal(lines[i]));
+		var ops = w.getRegistryManager().getOps(net.minecraft.nbt.NbtOps.INSTANCE);
+		net.minecraft.nbt.NbtCompound n = new net.minecraft.nbt.NbtCompound();
+		net.minecraft.block.entity.SignText.CODEC.encodeStart(ops, t).result().ifPresent(e -> {
+			n.put("front_text", e);
+			n.put("back_text", e.copy());
+		});
+		n.putBoolean("is_waxed", true);
+		s.read(net.minecraft.storage.NbtReadView.create(net.minecraft.util.ErrorReporter.EMPTY, w.getRegistryManager(), n));
 	}
 }
