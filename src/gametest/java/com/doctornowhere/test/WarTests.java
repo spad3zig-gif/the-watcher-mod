@@ -382,20 +382,55 @@ public class WarTests implements FabricClientGameTest {
 	}
 
 	private void maps() {
-		run("dn war do discover");
+		int pieces = 0; // the land around the start is surveyed first
+		for (int i = 0, last = -1; i < 60 && (pieces == 0 || pieces != last || i < 4); i++) {
+			last = pieces;
+			context.waitTicks(100);
+			pieces = context.computeOnClient(c -> com.doctornowhere.client.world.ClientLand.pieces());
+		}
+		check(pieces > 0, "no land arrived for the map");
 		server(p -> com.doctornowhere.survival.Life.open(p, "map"));
 		context.waitTicks(12);
 		check(context.computeOnClient(c -> c.currentScreen instanceof WarMapScreen), "the map did not open");
-		shot("map");
+		drawn("map_start");
+		context.runOnClient(c -> c.currentScreen.mouseScrolled(200, 100, 0, 1));
+		context.runOnClient(c -> c.currentScreen.mouseScrolled(200, 100, 0, 1));
+		context.waitTicks(5);
+		shot("map_start_close");
+		context.runOnClient(c -> c.setScreen(null));
+		run("dn war do discover");
+		for (int i = 0; i < 100 && pieces < 250; i++) {
+			context.waitTicks(100);
+			pieces = context.computeOnClient(c -> com.doctornowhere.client.world.ClientLand.pieces());
+		}
+		double[] t = ask(p -> War.get().land.progress());
+		DoctorNowhereMod.LOGGER.info("MAP: {} pieces on the client, {} drawn on the server at {} ms each", pieces, (int) t[0], (int) t[1]);
+		server(p -> com.doctornowhere.survival.Life.open(p, "map"));
+		context.waitTicks(12);
+		drawn("map");
+		for (int i = 0; i < 3; i++) context.runOnClient(c -> c.currentScreen.mouseScrolled(200, 100, 0, 1));
+		context.waitTicks(5);
+		shot("map_close");
+		for (int i = 0; i < 9; i++) context.runOnClient(c -> c.currentScreen.mouseScrolled(200, 100, 0, -1));
+		context.waitTicks(5);
+		shot("map_whole");
 		context.runOnClient(c -> c.setScreen(null));
 		server(p -> War.get().save.yesterday.replaceAll((k, v) -> k % 5 == 0 ? (v + 3) % 15 : v));
 		run("dn war do dawn");
-		context.waitTicks(28);
+		context.waitTicks(40);
 		shot("dawn_0");
-		context.waitTicks(50);
+		context.waitTicks(40);
 		shot("dawn_1");
 		context.waitTicks(80);
 		shot("dawn_2");
+	}
+
+	/** Waits for the drawing to be done, and takes a picture of it. */
+	private void drawn(String name) {
+		for (int i = 0; i < 40 && !context.computeOnClient(c -> com.doctornowhere.client.world.ClientLand.ready); i++) context.waitTicks(10);
+		check(context.computeOnClient(c -> com.doctornowhere.client.world.ClientLand.ready), "the map was never drawn");
+		context.waitTicks(60);
+		shot(name);
 	}
 
 	/** A flat stage in the sky, so that nothing gets in the way of the pictures. */
