@@ -29,6 +29,9 @@ public final class DnConfig {
 	public Home home = new Home();
 	public OutsideGame outsideGame = new OutsideGame();
 	public Accessibility accessibility = new Accessibility();
+	public Factions factions = new Factions();
+	public Structures structures = new Structures();
+	public Performance performance = new Performance();
 
 	public static final class Progression {
 		/** 0.25 extremely slow, 0.5 slow, 1 default, 1.5 faster, 2 aggressive, 3 very aggressive, 5 extremely fast. */
@@ -61,6 +64,31 @@ public final class DnConfig {
 		public boolean disturbingAudio = true;
 		/** How much darker everything gets as it goes on. 0 is off. */
 		public double darkness = 1.0;
+		/** A creature that kills you takes its time about it: about two seconds. */
+		public boolean killAnimations = true;
+	}
+
+	/** The Forsaken against the survivors, with the player in the middle. */
+	public static final class Factions {
+		public boolean enabled = true;
+		/** The Forsaken come for the village or camp you are in. */
+		public boolean raids = true;
+		/** Fights you hear, or stumble on, out in the open. */
+		public boolean skirmishes = true;
+		public int minutesBetweenRaids = 15;
+		public int maxRaiders = 8;
+	}
+
+	/** New worlds only: what generates as you explore. */
+	public static final class Structures {
+		public boolean survivorCamps = true;
+		public boolean abandonedVillages = true;
+		public boolean cities = true;
+	}
+
+	public static final class Performance {
+		/** For laptops and older machines: fewer particles, lighter screen effects. */
+		public boolean lowEnd = false;
 	}
 
 	public static final class Chat {
@@ -196,6 +224,11 @@ public final class DnConfig {
 		dream.riftFrequency = clamp(dream.riftFrequency, 0, 10);
 		environment.darkness = clamp(environment.darkness, 0, 3);
 		dream.maximumMinutes = (int) clamp(dream.maximumMinutes, 1, 120);
+		if (factions == null) factions = new Factions();
+		if (structures == null) structures = new Structures();
+		if (performance == null) performance = new Performance();
+		factions.minutesBetweenRaids = (int) clamp(factions.minutesBetweenRaids, 1, 600);
+		factions.maxRaiders = (int) clamp(factions.maxRaiders, 1, 24);
 		if (multiplayer == null) multiplayer = new Multiplayer();
 		multiplayer.shareRadius = (int) clamp(multiplayer.shareRadius, 4, 256);
 		if (home == null) home = new Home();

@@ -256,4 +256,19 @@ public class ServerTests {
 		}
 		c.complete();
 	}
+
+	@GameTest
+	public void citiesAreRareButRealAndGunsBeatSwords(TestContext c) {
+		int n = 0;
+		for (int i = 0; i < 20; i++) for (int j = 0; j < 20; j++) if (com.doctornowhere.world.gen.CityFeature.cityAt(12345L, i * com.doctornowhere.world.gen.CityFeature.CELL + 10, j * com.doctornowhere.world.gen.CityFeature.CELL + 10) != null) n++;
+		check(c, n > 60 && n < 200, "cities in 400 cells: " + n);
+		var a = com.doctornowhere.world.gen.CityFeature.cityAt(99L, 5000, 5000);
+		var b = com.doctornowhere.world.gen.CityFeature.cityAt(99L, 5000, 5000);
+		check(c, java.util.Objects.equals(a, b), "the same seed must give the same city");
+		for (com.doctornowhere.item.GunItem.Kind k : com.doctornowhere.item.GunItem.Kind.values()) {
+			check(c, k.monster * k.pellets > 14, k.id + " should hit creatures far harder than a sword");
+			check(c, k.other <= 9, k.id + " should be no better than a sword against anything else");
+		}
+		c.complete();
+	}
 }

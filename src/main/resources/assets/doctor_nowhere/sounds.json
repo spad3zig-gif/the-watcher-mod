@@ -1726,5 +1726,239 @@
     "attenuation_distance": 28
    }
   ]
+ },
+ "voice.survivor.radio1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_radio1",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.survivor.radio2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_radio2",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.survivor.radio3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_radio3",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.survivor.radio4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_radio4",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.survivor.radio5": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_radio5",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.survivor.radio6": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_radio6",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.survivor.trade1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_trade1",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.survivor.trade2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_trade2",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.survivor.trade3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_trade3",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.survivor.trade4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/survivor_trade4",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.forsaken.line1": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/forsaken_line1",
+    "stream": false,
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "voice.forsaken.line2": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/forsaken_line2",
+    "stream": false,
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "voice.forsaken.line3": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/forsaken_line3",
+    "stream": false,
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "voice.forsaken.line4": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/forsaken_line4",
+    "stream": false,
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "voice.forsaken.line5": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/forsaken_line5",
+    "stream": false,
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "voice.forsaken.line6": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/forsaken_line6",
+    "stream": false,
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "voice.broadcast.line10": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line10",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.broadcast.line11": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line11",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.broadcast.line12": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line12",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "voice.broadcast.line13": {
+  "sounds": [
+   {
+    "name": "doctor_nowhere:voice/broadcast_line13",
+    "stream": false,
+    "attenuation_distance": 48
+   }
+  ]
+ },
+ "gun_pistol": {
+  "subtitle": "subtitles.doctor_nowhere.gun",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:gun_pistol",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun_shotgun": {
+  "subtitle": "subtitles.doctor_nowhere.gun",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:gun_shotgun",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun_rifle": {
+  "subtitle": "subtitles.doctor_nowhere.gun",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:gun_rifle",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "gun_empty": {
+  "subtitle": "subtitles.doctor_nowhere.gun_empty",
+  "sounds": [
+   "doctor_nowhere:gun_empty"
+  ]
+ },
+ "forsaken_horn": {
+  "subtitle": "subtitles.doctor_nowhere.forsaken_horn",
+  "sounds": [
+   {
+    "name": "doctor_nowhere:forsaken_horn",
+    "attenuation_distance": 128
+   }
+  ]
+ },
+ "thud": {
+  "subtitle": "subtitles.doctor_nowhere.thud",
+  "sounds": [
+   "doctor_nowhere:thud"
+  ]
+ },
+ "crunch": {
+  "subtitle": "subtitles.doctor_nowhere.crunch",
+  "sounds": [
+   "doctor_nowhere:crunch"
+  ]
  }
 }

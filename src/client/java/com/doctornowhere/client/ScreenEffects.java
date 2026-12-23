@@ -37,6 +37,20 @@ public final class ScreenEffects {
 			gloomWant = Math.max(0, Math.min(100, length)) / 100F;
 			return;
 		}
+		if (id.startsWith("recoil_")) {
+			var pl = MinecraftClient.getInstance().player;
+			if (pl != null) {
+				float kick = id.endsWith("rifle") ? 5F : id.endsWith("shotgun") ? 7F : 3F;
+				pl.setPitch(Math.max(-90F, pl.getPitch() - kick));
+				pl.setYaw(pl.getYaw() + (NOISE.nextFloat() - 0.5F) * kick * 0.4F);
+			}
+			return;
+		}
+		if (id.startsWith("kill_")) {
+			ACTIVE.keySet().removeIf(k -> k.startsWith("kill_"));
+			ACTIVE.put(id, new Effect(Math.max(10, Math.min(80, length)) + 14));
+			return;
+		}
 		if (id.startsWith("desk_")) {
 			Desktop.start(id);
 			return;
@@ -135,18 +149,93 @@ public final class ScreenEffects {
 			int fw = (int) (w * grow), fh = (int) (h * grow), jx = soft ? 0 : NOISE.nextInt(7) - 3, jy = soft ? 0 : NOISE.nextInt(7) - 3;
 			g.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, com.doctornowhere.DoctorNowhereMod.id("textures/gui/" + s.getKey() + ".png"), (w - fw) / 2 + jx, (h - fh) / 2 + jy, 0F, 0F, fw, fh, fw, fh, (int) (255 * Math.max(0, a)) << 24 | 0xFFFFFF);
 		}
+		for (Map.Entry<String, Effect> s : ACTIVE.entrySet()) if (s.getKey().startsWith("kill_")) kill(g, w, h, s.getKey().substring(5), s.getValue());
 		e = ACTIVE.get("wake"); // eyes opening: starts black, never flashes
 		if (e != null) g.fill(0, 0, w, h, (int) (255 * Math.max(0, Math.min(1, (e.length - e.age) / (e.length * 0.6F)))) << 24);
 		e = ACTIVE.get("static");
 		if (e != null) {
 			Random r = new Random(noiseSeed);
 			float s = e.strength();
-			for (int i = 0; i < 150; i++) {
+			for (int i = 0, n = DnConfig.get().performance.lowEnd ? 40 : 150; i < n; i++) {
 				int x = r.nextInt(w), y = r.nextInt(h), grey = 60 + r.nextInt(130);
 				g.fill(x, y, x + 2 + r.nextInt(22), y + 1 + r.nextInt(2), (int) (s * (30 + r.nextInt(70))) << 24 | grey << 16 | grey << 8 | grey);
 			}
 			int band = (int) ((ticks * 1.5) % (h + 30)) - 30;
 			g.fill(0, band, w, band + 26, (int) (38 * s) << 24 | 0xC8C8D0);
+		}
+	}
+
+	/**
+	 * Being killed. Nothing is shown of the body: only what it would look like from inside, as shapes. The screen shakes,
+	 * goes red at the edges and ends in black, which the death screen then replaces.
+	 */
+	private static void kill(DrawContext g, int w, int h, String style, Effect e) {
+		boolean soft = DnConfig.get().accessibility.disableFlashing || DnConfig.get().accessibility.disableJumpscares;
+		boolean low = DnConfig.get().performance.lowEnd;
+		int body = e.length - 14, a = e.age;
+		float t = Math.min(1, a / (float) body);
+		var mc = MinecraftClient.getInstance();
+		if (!soft && mc.player != null && a < body && a % 2 == 0) {
+			float shake = style.equals("slam") ? 2.4F : style.equals("eat") ? 1.2F : 0.8F;
+			mc.player.setYaw(mc.player.getYaw() + (NOISE.nextFloat() - 0.5F) * shake);
+			mc.player.setPitch(Math.max(-90, Math.min(90, mc.player.getPitch() + (NOISE.nextFloat() - 0.5F) * shake)));
+		}
+		int red = DnConfig.get().accessibility.lessGore ? 0x200000 : 0x6A0000;
+		edges(g, w, h, red, (int) (120 + 110 * t));
+		switch (style) {
+			case "eat" -> jaws(g, w, h, Math.min(1F, (float) Math.pow(t, 1.6) * 1.08F), low);
+			case "bite" -> {
+				float snap = (float) Math.abs(Math.sin(a * Math.PI / 7)) * 0.55F + t * 0.45F;
+				jaws(g, w, h, Math.min(1F, snap), low);
+			}
+			case "rip" -> {
+				int cuts = Math.min(4, a / 9 + 1);
+				for (int i = 0; i < cuts; i++) slash(g, w, h, 0.15F + 0.22F * i, i % 2 == 0, Math.min(1, (a - i * 9) / 4F));
+			}
+			case "stab" -> {
+				int stabs = Math.min(4, a / 10 + 1);
+				for (int i = 0; i < stabs; i++) {
+					int cx = w / 2 + (int) ((i % 2 == 0 ? -1 : 1) * w * 0.06 * i), cy = h / 2 + (int) (h * 0.05 * i);
+					int len = (int) (h * 0.22);
+					for (int k = 0; k < len; k += 2) g.fill(cx - 2 + k / 12, cy - len / 2 + k, cx + 2 + k / 12, cy - len / 2 + k + 2, 0xE0100000);
+				}
+				if (!soft && a % 10 < 2) g.fill(0, 0, w, h, 0x55500000);
+			}
+			case "slam" -> {
+				if (!soft && (a == 15 || a == 16 || a == 27 || a == 28 || a == 39 || a == 40)) g.fill(0, 0, w, h, 0x80D8D8D8);
+				int crack = Math.min(3, a / 13);
+				for (int i = 0; i < crack; i++) slash(g, w, h, 0.25F + 0.25F * i, i == 1, 1);
+			}
+			default -> { }
+		}
+		// the end: dark, then black
+		float out = Math.max(0, Math.min(1, (a - body * 0.7F) / (body * 0.3F + 14)));
+		if (out > 0) g.fill(0, 0, w, h, (int) (255 * out) << 24);
+	}
+
+	/** Two rows of teeth closing from above and below. 0 open, 1 shut. */
+	private static void jaws(DrawContext g, int w, int h, float shut, boolean low) {
+		int gap = (int) (h / 2F * shut);
+		g.fill(0, 0, w, gap, 0xF0080303);
+		g.fill(0, h - gap, w, h, 0xF0080303);
+		int teeth = low ? 9 : 16, tw = w / teeth, th = (int) (h * 0.09F);
+		for (int i = 0; i < teeth; i++) {
+			int x = i * tw;
+			for (int k = 0; k < th; k += low ? 4 : 2) {
+				int inset = (int) (tw / 2F * k / th);
+				g.fill(x + inset, gap + k, x + tw - inset, gap + k + (low ? 4 : 2), 0xF0C8C0B0);
+				g.fill(x + tw / 2 + inset - tw / 2, h - gap - k - (low ? 4 : 2), x + tw - inset, h - gap - k, 0xF0C8C0B0);
+			}
+		}
+	}
+
+	/** A dark stroke across the screen. */
+	private static void slash(DrawContext g, int w, int h, float where, boolean down, float grow) {
+		int steps = (int) (60 * grow);
+		for (int i = 0; i < steps; i++) {
+			float f = i / 60F;
+			int x = (int) (w * (0.1F + 0.8F * f)), y = (int) (h * (where + (down ? 0.35F : -0.35F) * (f - 0.5F)) + h * 0.2F);
+			g.fill(x - 3, y - 3, x + w / 60 + 3, y + 3, 0xD0280000);
 		}
 	}
 

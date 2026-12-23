@@ -100,6 +100,15 @@ public class DnConfigScreen extends Screen {
 				toggle("Less gore (just me)", () -> c.accessibility.lessGore, v -> c.accessibility.lessGore = v),
 				toggle("Quieter horror sounds", () -> c.accessibility.reduceDisturbingAudio, v -> c.accessibility.reduceDisturbingAudio = v),
 				toggle("Fewer particles", () -> c.accessibility.reduceParticles, v -> c.accessibility.reduceParticles = v)));
+		pages.add(List.of(
+				toggle("Kill animations", () -> c.environment.killAnimations, v -> c.environment.killAnimations = v),
+				toggle("Forsaken and survivors", () -> c.factions.enabled, v -> c.factions.enabled = v),
+				toggle("Raids on villages and camps", () -> c.factions.raids, v -> c.factions.raids = v),
+				toggle("Fights out in the open", () -> c.factions.skirmishes, v -> c.factions.skirmishes = v),
+				toggle("Survivor camps (new chunks)", () -> c.structures.survivorCamps, v -> c.structures.survivorCamps = v),
+				toggle("Abandoned villages (new chunks)", () -> c.structures.abandonedVillages, v -> c.structures.abandonedVillages = v),
+				toggle("Abandoned cities (new chunks)", () -> c.structures.cities, v -> c.structures.cities = v),
+				toggle("Low-end mode (laptops)", () -> c.performance.lowEnd, v -> c.performance.lowEnd = v)));
 		return pages;
 	}
 

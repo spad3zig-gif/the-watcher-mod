@@ -117,6 +117,17 @@ public final class DreamWorld {
 	 * @param returnTo   where to put them back afterwards, instead of their spawn point; null after a death
 	 */
 	public static boolean enter(ServerPlayerEntity p, RegistryKey<World> which, String returnDimension, Vec3d returnTo) {
+		return enter(p, which, returnDimension, returnTo, null);
+	}
+
+	/** Rifts open onto the houses on the hills and the other dreamcore places, never the flesh. */
+	public static boolean enterRift(ServerPlayerEntity p, String returnDimension, Vec3d returnTo) {
+		ElsewhereLayout.Theme[] good = {ElsewhereLayout.Theme.HOUSES, ElsewhereLayout.Theme.HOUSES, ElsewhereLayout.Theme.HOUSES, ElsewhereLayout.Theme.FIELD, ElsewhereLayout.Theme.POOLS,
+				ElsewhereLayout.Theme.PLAYGROUND, ElsewhereLayout.Theme.MALL, ElsewhereLayout.Theme.CLOUDS};
+		return enter(p, ELSEWHERE, returnDimension, returnTo, good[p.getRandom().nextInt(good.length)]);
+	}
+
+	public static boolean enter(ServerPlayerEntity p, RegistryKey<World> which, String returnDimension, Vec3d returnTo, ElsewhereLayout.Theme theme) {
 		if (which == null) which = DnConfig.get().dream.elsewhere && p.getRandom().nextBoolean() ? ELSEWHERE : KEY;
 		ServerWorld dream = Mc.world(p).getServer().getWorld(which);
 		if (dream == null) {
@@ -135,7 +146,7 @@ public final class DreamWorld {
 			d.returnY = returnTo.y;
 			d.returnZ = returnTo.z;
 		}
-		if (which == ELSEWHERE) placeElsewhere(p, dream, null);
+		if (which == ELSEWHERE) placeElsewhere(p, dream, theme);
 		else place(p, dream, null);
 		HorrorContext c = new HorrorContext(director, p, d);
 		c.effect("wake", 70);

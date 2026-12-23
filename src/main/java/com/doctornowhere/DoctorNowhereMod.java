@@ -28,7 +28,11 @@ public final class DoctorNowhereMod implements ModInitializer {
 		DnConfig.load();
 		Net.registerPayloads();
 		com.doctornowhere.block.ModBlocks.register();
+		com.doctornowhere.item.ModItems.register();
 		ModEntities.register();
+		com.doctornowhere.world.gen.ModFeatures.register();
+		com.doctornowhere.event.Finishers.register();
+		com.doctornowhere.world.Factions.register();
 		com.doctornowhere.dream.DreamWorld.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> DnCommand.register(dispatcher));
 		ServerLifecycleEvents.SERVER_STARTED.register(HorrorDirector::start);

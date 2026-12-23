@@ -56,6 +56,7 @@ public final class Voices {
 	}
 
 	private static MutableText subtitle(String key, String text) {
+		if (key.startsWith("forsaken.")) return Text.literal("\"" + text + "\"").formatted(Formatting.DARK_RED, Formatting.ITALIC);
 		if (key.startsWith("broadcast.")) return Text.literal(text.toUpperCase(Locale.ROOT)).formatted(Formatting.YELLOW);
 		return Text.literal("\"" + text + "\"").formatted(Formatting.GRAY, Formatting.ITALIC);
 	}

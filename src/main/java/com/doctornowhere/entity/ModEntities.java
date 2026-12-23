@@ -21,7 +21,20 @@ import java.util.Map;
 public final class ModEntities {
 	private static final Map<Creature, EntityType<WatcherEntity>> TYPES = new EnumMap<>(Creature.class);
 
+	public static EntityType<SurvivorEntity> SURVIVOR;
+	public static EntityType<GuardEntity> GUARD;
+	public static EntityType<ForsakenEntity> FORSAKEN;
+
 	private ModEntities() {}
+
+	private static <T extends MobEntity> EntityType<T> people(String id, EntityType.Builder<T> builder, int color) {
+		RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, DoctorNowhereMod.id(id));
+		EntityType<T> type = Registry.register(Registries.ENTITY_TYPE, key, builder.build(key));
+		RegistryKey<Item> eggKey = RegistryKey.of(RegistryKeys.ITEM, DoctorNowhereMod.id(id + "_spawn_egg"));
+		Item egg = Registry.register(Registries.ITEM, eggKey, new SpawnEggItem(new Item.Settings().registryKey(eggKey).spawnEgg(type)));
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> entries.add(egg));
+		return type;
+	}
 
 	public static EntityType<WatcherEntity> type(Creature c) {
 		return TYPES.get(c);
@@ -46,5 +59,13 @@ public final class ModEntities {
 			Item egg = Registry.register(Registries.ITEM, eggKey, new SpawnEggItem(new Item.Settings().registryKey(eggKey).spawnEgg(type)));
 			ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> entries.add(egg));
 		}
+		SURVIVOR = people("survivor", EntityType.Builder.<SurvivorEntity>create(SurvivorEntity::new, SpawnGroup.CREATURE).dimensions(0.6F, 1.95F).maxTrackingRange(10), 0);
+		GUARD = people("survivor_guard", EntityType.Builder.<GuardEntity>create(GuardEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).maxTrackingRange(10), 0);
+		FORSAKEN = people("forsaken", EntityType.Builder.<ForsakenEntity>create(ForsakenEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).maxTrackingRange(10), 0);
+		FabricDefaultAttributeRegistry.register(SURVIVOR, MobEntity.createMobAttributes().add(EntityAttributes.MOVEMENT_SPEED, 0.5).add(EntityAttributes.MAX_HEALTH, 24).add(EntityAttributes.FOLLOW_RANGE, 48));
+		FabricDefaultAttributeRegistry.register(GUARD, net.minecraft.entity.mob.HostileEntity.createHostileAttributes().add(EntityAttributes.MOVEMENT_SPEED, 0.35).add(EntityAttributes.MAX_HEALTH, 28)
+				.add(EntityAttributes.FOLLOW_RANGE, 32).add(EntityAttributes.ATTACK_DAMAGE, 5));
+		FabricDefaultAttributeRegistry.register(FORSAKEN, net.minecraft.entity.mob.ZombieEntity.createZombieAttributes().add(EntityAttributes.MAX_HEALTH, 26).add(EntityAttributes.ATTACK_DAMAGE, 4.5)
+				.add(EntityAttributes.MOVEMENT_SPEED, 0.25).add(EntityAttributes.SPAWN_REINFORCEMENTS, 0).add(EntityAttributes.FOLLOW_RANGE, 40).add(EntityAttributes.ARMOR, 2));
 	}
 }

@@ -43,14 +43,14 @@ public enum Creature {
 		};
 	}
 
-	/** Hits it can take before it gives up on you. A diamond sword does 7. */
+	/** A diamond sword does 7, so even the smallest takes a long fight; a gun does far better. */
 	public float health() {
 		return switch (this) {
-			case HOLLOW_SWARM, THE_REMNANT -> 34;
-			case PALE_WITNESS, DAYSTAR, THE_TENANT -> 50;
-			case THE_MAW -> 60;
-			case THE_CHOIR -> 90;
-			case SKYBOUND -> 120;
+			case HOLLOW_SWARM, THE_REMNANT -> 100;
+			case PALE_WITNESS, DAYSTAR, THE_TENANT -> 150;
+			case THE_MAW -> 180;
+			case THE_CHOIR -> 270;
+			case SKYBOUND -> 360;
 		};
 	}
 

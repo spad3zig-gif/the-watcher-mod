@@ -60,6 +60,17 @@ public final class DnCommand {
 					c.getSource().sendError(Text.literal("doctor_nowhere.json is not valid JSON. Kept the previous settings; details are in the log."));
 					return 0;
 				}))
+				.then(literal("raid").requires(op).executes(c -> {
+					int n = com.doctornowhere.world.Factions.raid(c.getSource().getPlayerOrThrow());
+					if (n == 0) {
+						c.getSource().sendError(Text.literal("Nowhere for them to come from."));
+						return 0;
+					}
+					return ok(c.getSource(), n + " Forsaken are coming.");
+				}))
+				.then(literal("skirmish").requires(op).executes(c -> com.doctornowhere.world.Factions.skirmish(c.getSource().getPlayerOrThrow()) ? ok(c.getSource(), "A fight has started somewhere nearby.") : 0))
+				.then(literal("build").requires(op).then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(java.util.List.of("camp", "village", "city"), b))
+						.executes(c -> build(c.getSource(), StringArgumentType.getString(c, "what")))))
 				.then(literal("dream").requires(op).executes(c -> {
 					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
 					if (com.doctornowhere.dream.DreamWorld.isIn(p)) {
@@ -156,5 +167,29 @@ public final class DnCommand {
 		if (new HorrorContext(dir, p, dir.data(p)).spawn(c, distance, distance + 6, 0, 25, WatcherEntity.Mode.WATCH, 120, true) != null) return ok(s, "Spawned the " + c.displayName + ".");
 		s.sendError(Text.literal("No room in front of you, or that creature is disabled or you are in safe mode."));
 		return 0;
+	}
+
+	/** Builds a survivor camp, an abandoned village or a 3 by 3 chunk piece of city in front of you. */
+	private static int build(ServerCommandSource s, String what) throws CommandSyntaxException {
+		ServerPlayerEntity p = s.getPlayerOrThrow();
+		net.minecraft.server.world.ServerWorld w = (net.minecraft.server.world.ServerWorld) p.getEntityWorld();
+		net.minecraft.util.math.Vec3d f = p.getRotationVec(1F).multiply(1, 0, 1).normalize();
+		int ax = (int) Math.floor(p.getX() + f.x * 24), az = (int) Math.floor(p.getZ() + f.z * 24);
+		net.minecraft.util.math.BlockPos at = new net.minecraft.util.math.BlockPos(ax, w.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, ax, az), az);
+		boolean done = switch (what) {
+			case "camp" -> com.doctornowhere.world.gen.CampFeature.build(w, at, w.getRandom(), true);
+			case "village" -> com.doctornowhere.world.gen.RuinFeature.build(w, at, w.getRandom(), true);
+			case "city" -> {
+				int cx = (ax >> 4) << 4, cz = (az >> 4) << 4;
+				for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) com.doctornowhere.world.gen.CityFeature.block(w, cx + i * 16, cz + j * 16, w.getRandom(), 0.8 - 0.2 * (Math.abs(i) + Math.abs(j)));
+				yield true;
+			}
+			default -> false;
+		};
+		if (!done) {
+			s.sendError(Text.literal("Build camp, village or city."));
+			return 0;
+		}
+		return ok(s, "Built a " + what + " at " + at.getX() + " " + at.getY() + " " + at.getZ() + ".");
 	}
 }

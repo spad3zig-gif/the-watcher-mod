@@ -300,6 +300,122 @@ public class ClientTests implements FabricClientGameTest {
 		commands(game, "dn safe");
 	}
 
+	/** A pistol from a survivor: costs a round a shot, and puts a Maw down in a handful of shots where a sword takes many. */
+	private static void guns(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			HorrorDirector.get().stopAll();
+			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(com.doctornowhere.item.ModItems.PISTOL));
+			p.getInventory().insertStack(new net.minecraft.item.ItemStack(com.doctornowhere.item.ModItems.ROUNDS, 32));
+			WatcherEntity w = HorrorDirector.get().spawn(p, Creature.THE_MAW, new Vec3d(p.getX(), p.getY(), p.getZ() + 6), WatcherEntity.Mode.WATCH, 2000, false);
+			check(w != null, "no maw to shoot at");
+			w.hold();
+		});
+		context.waitTicks(30);
+		int shots = 0;
+		while (shots < 20 && !game.getServer().computeOnServer(s -> HorrorDirector.get().watchers().isEmpty() || HorrorDirector.get().watchers().get(0).isVanishing())) {
+			shots++;
+			int n = shots;
+			game.getServer().runOnServer(s -> {
+				ServerPlayerEntity p = player(s);
+				WatcherEntity w = HorrorDirector.get().watchers().get(0);
+				p.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES, com.doctornowhere.util.Mc.pos(w).add(0, w.getHeight() * 0.5, 0));
+				net.minecraft.util.ActionResult r = p.getMainHandStack().getItem().use(p.getEntityWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
+				check(r.isAccepted(), "the pistol would not fire (shot " + n + ")");
+			});
+			if (shots == 1) {
+				context.waitTicks(2);
+				context.takeScreenshot("gun_pistol");
+			}
+			context.waitTicks(12);
+		}
+		int fired = shots;
+		System.out.println("[watcher-test] the maw took " + fired + " pistol shots");
+		check(fired >= 4 && fired <= 12, "a pistol should take a few shots, not one and not many: " + fired);
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			int left = p.getInventory().count(com.doctornowhere.item.ModItems.ROUNDS);
+			check(p.isCreative() || left == 32 - fired, "each shot should use a round: " + left + " left after " + fired);
+			p.getInventory().clear();
+			HorrorDirector.get().stopAll();
+		});
+		context.waitTicks(20);
+	}
+
+	/** Builds each new structure on purpose, looks at it, and calls in a raid. */
+	private static void world(ClientGameTestContext context, TestSingleplayerContext game) {
+		commands(game, "time set noon", "gamemode creative");
+		String[] what = {"camp", "village", "city"};
+		int[] yaw = {0, 120, 240};
+		for (int i = 0; i < what.length; i++) {
+			commands(game, "tp @s ~ ~ ~ " + yaw[i] + " 15", "dn build " + what[i]);
+			context.waitTicks(50);
+			game.getClientWorld().waitForChunksRender();
+			context.takeScreenshot("built_" + what[i]);
+		}
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			var survivors = p.getEntityWorld().getEntitiesByClass(com.doctornowhere.entity.SurvivorEntity.class, p.getBoundingBox().expand(60), e -> true);
+			check(!survivors.isEmpty(), "the camp has nobody in it");
+			check(survivors.get(0).getOffers().stream().anyMatch(o -> o.getSellItem().isOf(com.doctornowhere.item.ModItems.PISTOL)), "survivors should sell pistols");
+			check(!p.getEntityWorld().getEntitiesByClass(com.doctornowhere.entity.GuardEntity.class, p.getBoundingBox().expand(60), e -> true).isEmpty(), "the camp has no guards");
+			int came = com.doctornowhere.world.Factions.raid(p);
+			System.out.println("[watcher-test] raiders: " + came);
+			check(came > 0, "no Forsaken came to the raid");
+		});
+		context.waitTicks(80);
+		context.takeScreenshot("raid");
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			check(!p.getEntityWorld().getEntitiesByClass(com.doctornowhere.entity.ForsakenEntity.class, p.getBoundingBox().expand(80), e -> e.isAlive()).isEmpty(), "the raiders vanished");
+		});
+		commands(game, "kill @e[type=doctor_nowhere:forsaken]", "kill @e[type=doctor_nowhere:survivor_guard]", "kill @e[type=doctor_nowhere:survivor]");
+		context.waitTicks(20);
+	}
+
+	/** A creature that kills you holds on for a moment, and lets go if it is driven off first. */
+	private static void kills(ClientGameTestContext context, TestSingleplayerContext game) {
+		commands(game, "gamemode survival", "effect clear @s", "tp @s ~ ~ ~ 0 0");
+		boolean dreams = DnConfig.get().dream.enabled;
+		DnConfig.get().dream.enabled = false;
+		// rescued
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			p.setHealth(20);
+			WatcherEntity w = HorrorDirector.get().spawn(p, Creature.THE_TENANT, new Vec3d(p.getX(), p.getY(), p.getZ() + 2), WatcherEntity.Mode.WATCH, 2000, false);
+			w.hold();
+			p.damage(com.doctornowhere.util.Mc.world(p), w.getDamageSources().mobAttack(w), 500F);
+			check(p.isAlive() && com.doctornowhere.event.Finishers.isFinishing(p), "a creature's kill should be held for its animation");
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("kill_stab");
+		game.getServer().runOnServer(s -> HorrorDirector.get().stopAll());
+		context.waitTicks(8);
+		game.getServer().runOnServer(s -> check(player(s).isAlive() && !com.doctornowhere.event.Finishers.isFinishing(player(s)), "driving it off in time should save you"));
+		context.waitTicks(30);
+		// not rescued
+		game.getServer().runOnServer(s -> {
+			ServerPlayerEntity p = player(s);
+			p.setHealth(20);
+			WatcherEntity w = HorrorDirector.get().spawn(p, Creature.THE_MAW, new Vec3d(p.getX(), p.getY(), p.getZ() + 2), WatcherEntity.Mode.WATCH, 2000, false);
+			w.hold();
+			p.damage(com.doctornowhere.util.Mc.world(p), w.getDamageSources().mobAttack(w), 500F);
+		});
+		context.waitTicks(22);
+		context.takeScreenshot("kill_eat");
+		context.waitTicks(50);
+		game.getServer().runOnServer(s -> check(!player(s).isAlive(), "after the animation the player should be dead"));
+		context.runOnClient(c -> c.player.requestRespawn());
+		context.waitTicks(60);
+		game.getServer().runOnServer(s -> {
+			HorrorDirector.get().stopAll();
+			check(player(s).isAlive(), "did not respawn");
+		});
+		DnConfig.get().dream.enabled = dreams;
+		commands(game, "gamemode creative");
+		context.waitTicks(20);
+	}
+
 	/** Hunting creatures must reach a survival player who is standing still, hurt them, and then leave. */
 	private static void hunted(ClientGameTestContext context, TestSingleplayerContext game) {
 		commands(game, "effect clear @s", "tp @s ~40 ~ ~ 180 0", "gamemode survival");
@@ -326,6 +442,11 @@ public class ClientTests implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		TestWorldSave save;
+		// Keep the test world predictable: structures and raids are tried on purpose further down.
+		DnConfig.get().structures.cities = false;
+		DnConfig.get().structures.survivorCamps = false;
+		DnConfig.get().structures.abandonedVillages = false;
+		DnConfig.get().factions.enabled = false;
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			save = game.getWorldSave();
 			game.getServer().runOnServer(s -> {
@@ -393,7 +514,7 @@ public class ClientTests implements FabricClientGameTest {
 				w.hold();
 			});
 			int swings = 0;
-			while (swings++ < 14 && !game.getServer().computeOnServer(s -> HorrorDirector.get().watchers().get(0).isVanishing())) {
+			while (swings++ < 40 && !game.getServer().computeOnServer(s -> HorrorDirector.get().watchers().get(0).isVanishing())) {
 				context.waitTicks(12);
 				game.getServer().runOnServer(s -> {
 					ServerPlayerEntity p = player(s);
@@ -401,7 +522,8 @@ public class ClientTests implements FabricClientGameTest {
 				});
 			}
 			System.out.println("[watcher-test] the tenant took " + swings + " hits");
-			check(swings > 3 && swings <= 14, "it should take several hits, and then be gone");
+			check(swings > 12 && swings <= 40, "it should take a long fight with a sword, and then be gone");
+			guns(context, game);
 			game.getServer().runOnServer(s -> player(s).changeGameMode(mode));
 			context.waitTicks(30);
 			// The world must be byte-for-byte what it was, whatever the player was shown.
@@ -444,6 +566,8 @@ public class ClientTests implements FabricClientGameTest {
 			hunted(context, game);
 			rift(context, game, ran);
 			dream(context, game);
+			world(context, game);
+			kills(context, game);
 
 			context.runOnClient(c -> ScreenEffects.start("static", 100));
 			context.waitTicks(20);

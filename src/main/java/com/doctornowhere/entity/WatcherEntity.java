@@ -104,6 +104,18 @@ public class WatcherEntity extends PathAwareEntity {
 		applyYaw(side.getOpposite().getPositiveHorizontalDegrees());
 	}
 
+	private int feeding;
+
+	/** Busy with somebody: stays where it is and does nothing else until it is done. */
+	public void feed(int ticks) {
+		feeding = ticks;
+		getNavigation().stop();
+	}
+
+	public boolean isFeeding() {
+		return feeding > 0;
+	}
+
 	/** Used by the automated tests: stand still and be looked at. */
 	public void hold() {
 		held = true;
@@ -198,6 +210,11 @@ public class WatcherEntity extends PathAwareEntity {
 	private void serverTick(ServerWorld world) {
 		if (vanishTimer >= 0) {
 			if (vanishTimer-- == 0) discard();
+			return;
+		}
+		if (feeding > 0) {
+			feeding--;
+			getNavigation().stop();
 			return;
 		}
 		if (--life <= 0 || !DnConfig.get().creature(creature).enabled) {
@@ -483,6 +500,7 @@ public class WatcherEntity extends PathAwareEntity {
 		if (aggression <= 0 || attackCooldown > 0 || distance > 2.2 + getWidth() / 2) return false;
 		attackCooldown = 24;
 		if (!target.damage(world, getDamageSources().mobAttack(this), (float) (damage * aggression))) return false;
+		if (com.doctornowhere.event.Finishers.isFinishing(target)) return true;
 		sound(target, "sting", 1.0F);
 		sound(target, "gore", 1.0F);
 		com.doctornowhere.event.Gore.burst(world, target, 130);

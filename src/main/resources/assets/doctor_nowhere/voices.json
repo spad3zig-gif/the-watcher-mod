@@ -666,5 +666,85 @@
  "the_tenant.window2": {
   "text": "Go back to sleep. I will watch the house.",
   "ticks": 71
+ },
+ "survivor.radio1": {
+  "text": "If anyone can hear this, the camp by the river is still standing. Bring ammunition. Do not bring anyone who stopped talking.",
+  "ticks": 221
+ },
+ "survivor.radio2": {
+  "text": "Day forty. We lost the night watch. He walked into the trees and waved at us.",
+  "ticks": 149
+ },
+ "survivor.radio3": {
+  "text": "Stay out of the empty villages. The lights are on, but nobody is home.",
+  "ticks": 130
+ },
+ "survivor.radio4": {
+  "text": "Forsaken to the north. They are singing again. Everybody inside.",
+  "ticks": 121
+ },
+ "survivor.radio5": {
+  "text": "If something knocks with your mother's voice, do not answer it.",
+  "ticks": 98
+ },
+ "survivor.radio6": {
+  "text": "This is the last camp still transmitting. Please. Anyone.",
+  "ticks": 111
+ },
+ "survivor.trade1": {
+  "text": "Keep it quiet. They can hear trading.",
+  "ticks": 76
+ },
+ "survivor.trade2": {
+  "text": "Emeralds. Not stories. Everybody has stories.",
+  "ticks": 94
+ },
+ "survivor.trade3": {
+  "text": "Aim for whatever is looking at you.",
+  "ticks": 62
+ },
+ "survivor.trade4": {
+  "text": "Rounds are hard to find. Make them count.",
+  "ticks": 84
+ },
+ "forsaken.line1": {
+  "text": "The village is ours. The village was always ours.",
+  "ticks": 153
+ },
+ "forsaken.line2": {
+  "text": "Open the doors. Open the doors.",
+  "ticks": 121
+ },
+ "forsaken.line3": {
+  "text": "We are the ones who stayed outside.",
+  "ticks": 119
+ },
+ "forsaken.line4": {
+  "text": "Give us the warm ones.",
+  "ticks": 89
+ },
+ "forsaken.line5": {
+  "text": "Nobody is coming. We came instead.",
+  "ticks": 132
+ },
+ "forsaken.line6": {
+  "text": "Sing with us, little survivor.",
+  "ticks": 111
+ },
+ "broadcast.line10": {
+  "text": "A curfew is now in effect. Anyone outside after dark will be counted.",
+  "ticks": 138
+ },
+ "broadcast.line11": {
+  "text": "Survivor camps are not safe. Survivor camps are not safe.",
+  "ticks": 129
+ },
+ "broadcast.line12": {
+  "text": "The cities are empty. Do not go to the cities.",
+  "ticks": 89
+ },
+ "broadcast.line13": {
+  "text": "If you hear singing, you are already too close.",
+  "ticks": 88
  }
 }

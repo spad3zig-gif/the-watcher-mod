@@ -23,6 +23,7 @@ public final class Gore {
 	/** A burst from something that has just been hit. */
 	public static void burst(ServerWorld world, Entity from, int amount) {
 		if (!DnConfig.get().environment.bloodLikeEffects) return;
+		if (DnConfig.get().performance.lowEnd) amount = Math.max(4, amount / 4);
 		world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.getDefaultState()), from.getX(), from.getY() + from.getHeight() * 0.6, from.getZ(), amount, 0.25, 0.35, 0.25, 0.15);
 		world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, ModBlocks.FLESH.getDefaultState()), from.getX(), from.getY() + from.getHeight() * 0.5, from.getZ(), amount / 2, 0.2, 0.3, 0.2, 0.1);
 	}

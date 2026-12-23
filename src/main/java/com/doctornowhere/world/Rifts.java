@@ -126,11 +126,11 @@ public final class Rifts {
 			if (now % 60 == 0) Net.sound(p, "dream_hum", c.add(0, 1, 0), 0.5F, 0.7F);
 			Box door = new Box(c.x - 0.6, c.y, c.z - 0.6, c.x + 0.6, c.y + 2, c.z + 0.6);
 			for (ServerPlayerEntity o : r.world.getPlayers()) {
-				if (o != p && o.isAlive() && !o.isSpectator() && o.getBoundingBox().intersects(door) && com.doctornowhere.config.DnConfig.get().multiplayer.sharedScares) DreamWorld.enter(o, null, r.world.getRegistryKey().getValue().toString(), c);
+				if (o != p && o.isAlive() && !o.isSpectator() && o.getBoundingBox().intersects(door) && com.doctornowhere.config.DnConfig.get().multiplayer.sharedScares) DreamWorld.enterRift(o, r.world.getRegistryKey().getValue().toString(), c);
 			}
 			if (p.getBoundingBox().intersects(door)) {
 				it.remove();
-				DreamWorld.enter(p, null, r.world.getRegistryKey().getValue().toString(), c);
+				DreamWorld.enterRift(p, r.world.getRegistryKey().getValue().toString(), c);
 			}
 		}
 	}

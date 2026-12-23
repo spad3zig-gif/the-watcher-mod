@@ -60,6 +60,7 @@ public final class HorrorEvents {
 		HomeEvents.register();
 		outside();
 		group();
+		war();
 		chain("chain_home", 1, null, "yard_watch", "window_tap", "circling_steps", "window_witness", "home_message", "house_goes_dark", "window_all");
 		chain("chain_witness", 2, Creature.PALE_WITNESS, "radio_static", "sight_witness", "voice_witness", "torches_out", "stalk_witness", "red_trail", "glimpse_behind");
 		chain("chain_swarm", 2, Creature.HOLLOW_SWARM, "insect_hum", "crops_wither", "voice_swarm", "sight_swarm", "cobwebs", "hunt_swarm");
@@ -529,6 +530,32 @@ public final class HorrorEvents {
 				x.effect("desk_face", 16);
 				x.sound("scare", x.player().getEyePos(), 0.8);
 			});
+			return true;
+		});
+	}
+
+	// ---- the war going on somewhere else ---------------------------------------------------------------------------
+
+	private static void war() {
+		add("distant_war", Category.AUDIO, 1, 1.6, 1500, null, x -> {
+			Vec3d far = Mc.around(x.player(), x.random().nextDouble() * 360, 60 + x.random().nextInt(30));
+			com.doctornowhere.world.Factions.gunfire(x.world(), far, 5 + x.random().nextInt(5), 10);
+			x.later(90, () -> x.sound("forsaken_horn", far, 3));
+			return true;
+		});
+		add("survivor_radio", Category.AUDIO, 1, 1.4, 1800, null, x -> {
+			x.effect("static", 60);
+			x.sound("radio", x.player().getEyePos(), 0.5);
+			x.recite(null, 20, List.of("survivor.radio" + (1 + x.random().nextInt(6))));
+			return true;
+		});
+		add("forsaken_chant", Category.AUDIO, 2, 1.2, 2400, null, x -> {
+			x.recite(x.behind(26), 10, List.of("forsaken.line" + (1 + x.random().nextInt(6))));
+			return true;
+		});
+		add("curfew_broadcast", Category.AUDIO, 1, 1.1, 2400, null, x -> {
+			x.effect("static", 40);
+			x.recite(null, 40, List.of("broadcast.line" + (10 + x.random().nextInt(4))));
 			return true;
 		});
 	}
