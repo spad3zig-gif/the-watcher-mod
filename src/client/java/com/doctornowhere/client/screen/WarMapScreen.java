@@ -13,6 +13,10 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 /**
  * The war on one sheet of paper: whose land is whose, the roads, what is burning. Drag to move, scroll to zoom, click a
  * town to point the way. At dawn the same map shows what changed in the night before you get to touch it.
@@ -26,6 +30,8 @@ public class WarMapScreen extends Look {
 	private double cx, cz, zoom;
 	private boolean ready;
 	private JsonObject over;
+
+	private record Name(String text, int x, int y, boolean red, int weight) {}
 
 	public WarMapScreen(JsonObject o, boolean dawn) {
 		super(Text.literal("War map"));
@@ -103,27 +109,45 @@ public class WarMapScreen extends Look {
 			for (int c = -1; c <= 1; c++) for (int i = -k; i <= k; i++) g.fill(x + c * 3 - i / 2, y + i, x + c * 3 - i / 2 + (Math.abs(i) < k - 1 ? 2 : 1), y + i + 1, 0xFF120505);
 		}
 		over = null;
-		for (var e : towns) {
-			JsonObject q = e.getAsJsonObject();
-			int x = sx(q.get("x").getAsDouble()), y = sz(q.get("z").getAsDouble()), k = 4 + q.get("size").getAsInt() * 3;
+		List<JsonObject> order = new ArrayList<>();
+		for (var e : towns) order.add(e.getAsJsonObject());
+		order.sort(Comparator.comparingInt(q -> q.get("size").getAsInt())); // the big ones on top
+		List<Name> names = new ArrayList<>();
+		int less = zoom < 0.034 ? 2 : zoom < 0.066 ? 1 : 0; // seen from further off, a town is a smaller mark
+		for (JsonObject q : order) {
+			int size = MathHelper.clamp(q.get("size").getAsInt(), 0, 2), mark = size - less, x = sx(q.get("x").getAsDouble()), y = sz(q.get("z").getAsDouble());
 			if (x < l - 20 || y < t - 20 || x > l + s + 20 || y > t + s + 20) continue;
 			int owner = q.get("owner").getAsInt(), was = q.has("was") ? q.get("was").getAsInt() : owner;
-			boolean changed = dawn && was != owner, seen = q.get("seen").getAsBoolean();
+			boolean changed = dawn && was != owner, seen = q.get("seen").getAsBoolean(), battle = q.get("battle").getAsBoolean(), pointed = q.get("id").getAsInt() == o.get("pointAt").getAsInt();
+			int k = mark < 0 ? 2 : 4 + mark * 3;
+			boolean on = Math.abs(mx - x) <= k + 3 && Math.abs(my - y) <= k + 3;
+			if (on) over = q;
+			if (mark < -1 && !changed && !battle && !pointed && !on) continue;
 			int c = 0xFF000000 | (owner == -2 ? 0x141010 : color(dawn && shown < 0.5F ? was : owner));
-			town(g, x, y, q.get("size").getAsInt(), c, seen, owner == -2);
-			if (q.get("battle").getAsBoolean() || changed && (age / 6 & 1) == 0) for (int i = 0; i < 4; i++) { // on fire
+			if (mark < 0) {
+				int r = size == 0 ? 1 : 2;
+				g.fill(x - r - 1, y - r, x + r + 2, y + r + 1, INK);
+				g.fill(x - r, y - r - 1, x + r + 1, y + r + 2, INK);
+				g.fill(x - r, y - r, x + r + 1, y + r + 1, c);
+			} else town(g, x, y, mark, c, seen, owner == -2);
+			if (battle || changed && (age / 6 & 1) == 0) for (int i = 0; i < 4; i++) { // on fire
 				int fx = x - k + i * (2 * k + 1) / 4, fh = 3 + (int) (3 * Math.abs(MathHelper.sin(age * 0.5F + i * 2)));
 				g.fill(fx, y - k - 2 - fh, fx + 2, y - k - 1, i % 2 == 0 ? 0xFFD86A1E : 0xFFB02A12);
 			}
-			if (q.get("id").getAsInt() == o.get("pointAt").getAsInt()) g.fill(x - k - 3, y + k + 3, x + k + 4, y + k + 4, RED);
-			boolean on = Math.abs(mx - x) <= k + 3 && Math.abs(my - y) <= k + 3;
-			if (on) over = q;
-			if (on || zoom > 0.16 || q.get("size").getAsInt() == 2 || changed) {
-				String name = q.get("name").getAsString();
-				int nx = x - textRenderer.getWidth(name) / 2, ny = y + k + 3;
-				for (int d = 0; d < 4; d++) g.drawText(textRenderer, name, nx + (d == 0 ? 1 : d == 1 ? -1 : 0), ny + (d == 2 ? 1 : d == 3 ? -1 : 0), 0xB0D8C8A4, false); // cut out of the drawing so it can be read
-				g.drawText(textRenderer, name, nx, ny, on || changed ? RED : INK, false);
-			}
+			if (pointed) g.fill(x - k - 3, y + k + 3, x + k + 4, y + k + 4, RED);
+			if (on || changed || pointed || size == 2 || zoom > (seen ? size == 1 ? 0.04 : 0.08 : 0.16)) names.add(new Name(q.get("name").getAsString(), x, y + k + 3, on || changed, on ? 9 : changed ? 8 : pointed ? 7 : size * 2 + (seen ? 1 : 0)));
+		}
+		names.sort(Comparator.comparingInt(n -> -n.weight));
+		List<int[]> taken = new ArrayList<>();
+		for (Name n : names) { // the ones that matter first, and none on top of another
+			int w = textRenderer.getWidth(n.text), nx = n.x - w / 2;
+			int[] box = {nx - 2, n.y - 1, nx + w + 2, n.y + 9};
+			boolean free = true;
+			for (int[] q : taken) if (box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]) free = false;
+			if (!free) continue;
+			taken.add(box);
+			for (int d = 0; d < 4; d++) g.drawText(textRenderer, n.text, nx + (d == 0 ? 1 : d == 1 ? -1 : 0), n.y + (d == 2 ? 1 : d == 3 ? -1 : 0), 0xB0D8C8A4, false); // cut out of the drawing so it can be read
+			g.drawText(textRenderer, n.text, nx, n.y, n.red ? RED : INK, false);
 		}
 		if (o.has("mx")) { // nobody drew this one
 			int x = sx(o.get("mx").getAsDouble()), y = sz(o.get("mz").getAsDouble());
