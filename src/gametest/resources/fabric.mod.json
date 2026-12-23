@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "watcher_battles_test",
+  "version": "1.0.0",
+  "name": "Big battles tests",
+  "environment": "*",
+  "entrypoints": { "fabric-client-gametest": ["com.watcherbattles.test.BattlesTests"] },
+  "depends": { "watcher_battles": "*" }
+}
