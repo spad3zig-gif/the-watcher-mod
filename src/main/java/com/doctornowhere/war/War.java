@@ -61,6 +61,7 @@ public final class War {
 	private final Map<UUID, Integer> inside = new HashMap<>();
 	private final Map<Integer, Long> nextBattle = new HashMap<>();
 	private static final Map<ServerWorld, List<LivingEntity>> NEAR = new HashMap<>();
+	private static final Map<ServerWorld, List<LivingEntity>> PESTS = new HashMap<>();
 	private static final Map<ServerWorld, Long> SPOKE = new HashMap<>();
 	private long nextFar;
 	public final Terrain land;
@@ -115,6 +116,7 @@ public final class War {
 		current.land.close();
 		current = null;
 		NEAR.clear();
+		PESTS.clear();
 		SPOKE.clear();
 	}
 
@@ -272,9 +274,20 @@ public final class War {
 		return NEAR.getOrDefault(w, List.of());
 	}
 
+	/** Zombies, skeletons, spiders and whatever else other mods let out at night. Refreshed once a second. */
+	public static List<LivingEntity> pests(ServerWorld w) {
+		return PESTS.getOrDefault(w, List.of());
+	}
+
+	private static boolean pest(net.minecraft.entity.mob.MobEntity e) {
+		if (!e.isAlive() || !(e instanceof net.minecraft.entity.mob.Monster) || e.isAiDisabled() || e.isInvulnerable()) return false;
+		if (e instanceof WatcherEntity || e instanceof com.doctornowhere.entity.GuardEntity) return false;
+		return e.getTarget() != null || !(e instanceof net.minecraft.entity.mob.EndermanEntity) && !(e instanceof net.minecraft.entity.mob.ZombifiedPiglinEntity); // those two only if they start it
+	}
+
 	public static boolean voiceFree(ServerWorld w, SoldierEntity s) {
 		long now = w.getTime();
-		if (Math.abs(now - SPOKE.getOrDefault(w, 0L)) < (s.getTarget() != null ? 34 : 110)) return false;
+		if (Math.abs(now - SPOKE.getOrDefault(w, 0L)) < (s.getTarget() != null || s.feeling() == SoldierEntity.SCARED ? 34 : 110)) return false;
 		SPOKE.put(w, now);
 		return true;
 	}
@@ -306,6 +319,7 @@ public final class War {
 					all.addAll(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(WatcherEntity.class), LivingEntity::isAlive));
 				}
 				NEAR.put(sw, all);
+				PESTS.put(sw, all.isEmpty() ? List.of() : new ArrayList<>(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(net.minecraft.entity.mob.MobEntity.class), War::pest)));
 			}
 			if (!w.save.waiting) w.second();
 			Noise.fade();
@@ -526,7 +540,7 @@ public final class War {
 		Battle b = current.battles.get(s.site);
 		if (b != null) b.died(s);
 		Nests.feed(current, s.getX(), s.getZ());
-		for (SoldierEntity o : current.world.getEntitiesByClass(SoldierEntity.class, s.getBoundingBox().expand(16), o -> o != s && o.faction() == s.faction())) o.lostFriend(s.role() == Role.OFFICER);
+		for (SoldierEntity o : current.world.getEntitiesByClass(SoldierEntity.class, s.getBoundingBox().expand(16), o -> o != s && o.faction() == s.faction())) o.lostFriend(s, by);
 	}
 
 	/** Somebody found a body. */

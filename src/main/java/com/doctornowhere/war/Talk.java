@@ -57,8 +57,9 @@ public final class Talk {
 		return l.isEmpty() ? null : l.get(s.getRandom().nextInt(l.size()));
 	}
 
-	public static void say(SoldierEntity s, String cat, float volume) {
-		if (!(s.getEntityWorld() instanceof ServerWorld w)) return;
+	/** @return how long it takes to say, in ticks */
+	public static int say(SoldierEntity s, String cat, float volume) {
+		if (!(s.getEntityWorld() instanceof ServerWorld w)) return 0;
 		String who = switch (s.role()) {
 			case PRISONER -> "prisoner.beg";
 			case REFUGEE -> "refugee.line";
@@ -70,9 +71,10 @@ public final class Talk {
 			default -> null;
 		};
 		String key = who != null ? Voices.next(who, "", s.getRandom()) : Voices.next("people_" + s.faction().id + "." + cat, s.look() % 2 == 1 ? "f" : "m", s.getRandom());
-		if (key == null) return;
+		if (key == null) return 0;
 		double reach = 14 + 16 * volume;
 		for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(s) < reach * reach) Voices.play(p, key, s.getEyePos(), volume, !cat.equals("fight") && !cat.equals("hurt") || p.squaredDistanceTo(s) < 81 && s.getRandom().nextInt(3) == 0); // in a battle most of it is only noise
+		return Voices.ticks(key);
 	}
 
 	public static boolean interact(SoldierEntity s, ServerPlayerEntity p) {

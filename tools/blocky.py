@@ -262,6 +262,7 @@ def skull(sk,hair=None,style='short',eye=0x3A2A1E,beard=None,brow=None,mouth=Tru
     f.dot(s*.86,(3,5),(4,5)); f.dot(s*.78,(3,6),(4,6)) if not mouth else None
     if mouth: f.fill(lips if lips is not None else s*.62,3,6,5,7); f.dot(s*.8,(2,6),(5,6))
     hc=hair
+    h.face=dict(skin=s,eye=C(eye),brow=C(brow if brow is not None else hair if hair is not None else 0x3A2C20)*.85,lips=C(lips) if lips is not None else s*.62,mouth=mouth,eyes=eyes)
     if hc is not None:
         bc=C(brow if brow is not None else hc); [f.dot(bc*.85,(x,3)) for x in(1,2,5,6)]
         rows={'short':(2,4,5),'messy':(2,5,6),'long':(2,8,8),'bun':(2,5,6),'bob':(2,8,8),'bald':(0,5,6),'buzz':(1,3,4)}[style]
@@ -377,8 +378,38 @@ def face(n,sk,hr,st,**k):
     HEAD[n]=f
 face('m0',SK[0],0x3A2618,'short',eye=0x3E5A7A); face('m1',SK[1],0x1E1612,'messy',beard=0x1E1612); face('m2',SK[2],0x14100E,'buzz',eye=0x2A1A10); face('m3',SK[3],0x9A9690,'bald',beard=0x9A9690,eye=0x4A5A4A)
 face('f0',SK[3],0x7A3E1E,'long',eye=0x3E6A4A,lips=0xA85A50); face('f1',SK[1],0x1C1410,'bun',lips=0x8A3E38); face('f2',SK[2],0x16100E,'bob',eye=0x2A1A10,lips=0x6A2E2A); face('f3',SK[0],0xB8AFA0,'bun',eye=0x5A6A7A,lips=0xA06A60)
+# ------------------------------------------------------------------ what they are feeling
+MOODS=['blink','open']+[m+o for m in('happy','angry','scared','hurt','sad','tired') for o in('','_open')]
+def feel(H,mood):
+    """The same head with something going on in it. Only pixels of the face change, so the mesh is the same. None if it cannot be seen on this one."""
+    h=H.get('skull'); q=getattr(h,'face',None)
+    if q is None: return None
+    f=h.f['front']; sk,eye,brow,lips=q['skin'],q['eye'],q['brow'],q['lips']; m,_,op=mood.partition('_'); was=f.c.copy(); white=C(0xE9E6DF); dark=C(0x2A0E0E); teeth=C(0xDAD4C6); E=(1,2,5,6)
+    hairline={x:f.c[2,x].copy() for x in E}
+    def clear(rows): [f.dot(sk,(x,y)) for y in rows for x in E]
+    def eyes(whites=white,y=4,under=.80): [f.dot(whites,(x,y)) for x in(1,6)]; f.dot(eye,(2,y),(5,y)); [f.dot(sk*under,(x,5)) for x in E]
+    if q['eyes']:
+        if m=='blink': [f.dot(sk*.74,(x,4)) for x in E]
+        elif m=='happy': clear((3,)); f.dot(brow,(1,3),(2,3),(5,3),(6,3)); eyes(under=.90); f.dot(sk*1.06,(1,5),(6,5))
+        elif m=='angry': f.dot(brow*.8,*[(x,3) for x in E]); f.dot(brow*.8,(2,4),(5,4)) if False else None; eyes(whites=C(0xD8CFC4)); f.dot(brow*.55,(2,3),(5,3)); f.dot(sk*.66,(3,3),(4,3)); f.dot(sk*.72,(3,4),(4,4)); f.dot(brow*.9,(1,4),(6,4)) if False else None; f.dot(C(eye)*.7,(2,4),(5,4))
+        elif m=='scared':
+            f.dot(brow,(2,2),(5,2),(1,2),(6,2)); [f.dot(white,(x,y)) for x in E for y in(3,4)]; f.dot(eye*.6,(2,4),(5,4)); [f.dot(sk*.86,(x,5)) for x in E]
+        elif m=='hurt': clear((3,4)); f.dot(brow,(1,3),(6,3)); f.dot(brow,(2,3),(5,3)); f.dot(sk*.55,(1,4),(2,4),(5,4),(6,4)); f.dot(sk*.62,(3,3),(4,3)); f.dot(sk*.74,(1,5),(6,5))
+        elif m=='sad': clear((3,)); f.dot(brow,(2,2),(5,2),(1,3),(6,3)); eyes(whites=C(0xCFC8C0),under=.74); f.dot(C(0x9FB6C4)*.95+sk*.05,(1,5)) # one tear
+        elif m=='tired': f.dot(brow*1.05,*[(x,3) for x in E]); eyes(whites=C(0xB8AEA2),under=.62); f.dot(sk*.80,(1,4),(6,4))
+    if q['mouth']:
+        def shut(): f.dot(sk,(2,6),(5,6),(3,7),(4,7))
+        if m=='open': f.dot(dark,(3,6),(4,6)); f.dot(lips,(3,7),(4,7))
+        elif m=='happy': shut(); f.dot(lips*.8,(2,5),(5,5)); f.dot(teeth if op else lips,(3,6),(4,6)); f.dot(lips,(2,6),(5,6)); f.dot(dark,(3,7),(4,7)) if op else None
+        elif m=='angry': shut(); f.dot(teeth if op else lips*.7,(3,6),(4,6)); f.dot(lips*.7,(2,6),(5,6)); f.dot(dark,(3,7),(4,7),(2,7),(5,7)) if op else f.dot(lips*.8,(2,7),(5,7))
+        elif m=='scared': shut(); f.dot(dark,(3,6),(4,6)); f.dot(dark if op else lips,(3,7),(4,7)); f.dot(lips,(2,6),(5,6)) if op else None
+        elif m=='hurt': shut(); f.dot(teeth,(3,6),(4,6)) ; f.dot(teeth*.8,(2,6),(5,6)); f.dot(dark,(2,7),(3,7),(4,7),(5,7)) if op else None
+        elif m=='sad': shut(); f.dot(lips*.85,(3,6),(4,6)); f.dot(lips*.7,(2,7),(5,7)); f.dot(dark,(3,7),(4,7)) if op else None
+        elif m=='tired': shut(); f.dot(lips*.8,(3,6),(4,6)); f.dot(dark,(3,7),(4,7)) if op else None
+    if not q['mouth']: f.c[5:]=was[5:] # a veil or a mask covers the rest
+    return H if np.abs(f.c-was).max()>3 else None
 # ------------------------------------------------------------------ into the game
-def mesh(parts,out,kind):
+def mesh(parts,out,kind,only=None):
     boxes=[b for b in parts.values() if b is not None]; shapes=[]
     for b in boxes:
         for k,f in b.f.items():
@@ -407,6 +438,7 @@ def mesh(parts,out,kind):
                 else: Bo.append((IX[b.bone],0,0,0)); We.append((255,0,0,0))
         s=len(V)-2*len(cuts)
         for i in range(len(cuts)-1): a0=s+2*i; F+=[(a0,a0+2,a0+3),(a0,a0+3,a0+1)]
+    if only: Image.fromarray(T.clip(0,255).astype(np.uint8)).save(A+f'textures/entity/people/{out}_{only}.png',optimize=True); return
     V,N,U=np.array(V),np.array(N,float),np.array(U); F=np.array(F)
     # what a limb is made of decides which limb it belongs to: the first bone is the one it hangs from
     os.makedirs(A+'meshes/people',exist_ok=True); os.makedirs(A+'textures/entity/people',exist_ok=True)
@@ -439,6 +471,12 @@ if __name__=='__main__':
         for f in os.listdir(A+d+'/people'):
             if f!='stump.png': os.remove(A+d+'/people/'+f)
     Bs={n:mesh(f(),'body_'+n,'b') for n,f in BODY.items()}; Hs={n:mesh(f(),'head_'+n,'h') for n,f in HEAD.items()}
+    seen=0
+    for n,f in HEAD.items():
+        for m in MOODS:
+            H=feel(f(),m)
+            if H: mesh(H,'head_'+n,'h',m); seen+=1
+    print(seen,'faces with something on them')
     print(len(Bs),'bodies',len(Hs),'heads, most triangles',max(len(m[3]) for m in list(Bs.values())+list(Hs.values())))
     sides=[n for n in Bs if n in Hs]; R=[show([(Bs[n],Hs[n]) for n in sides[:8]],''),show([(Bs[n],Hs[n]) for n in sides[8:]]+[(Bs['official'],Hs['officer'])],''),show([(Bs[b],Hs[h]) for b,h in(('civ_a','m0'),('civ_b','f0'),('civ_c','m1'),('civ_d','f1'),('doctor','m3'),('prisoner','sack'),('civ_a','wrong'),('civ_b','f2'))],'')]
     Image.fromarray(np.vstack(R).clip(0,255).astype(np.uint8)).save(sys.argv[1])

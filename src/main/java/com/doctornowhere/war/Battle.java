@@ -404,6 +404,14 @@ public final class Battle {
 				Roads.later(20 * 45, s::discard);
 			}
 		}
+		Faction glad = won ? attacker : defender;
+		int cheers = 0;
+		for (LivingEntity e : War.combatants(w)) if (e instanceof SoldierEntity s && s.isAlive() && s.faction() == glad && s.squaredDistanceTo(site.x(), s.getY(), site.z()) < 160 * 160 && s.stance() != SoldierEntity.DOWN) {
+			s.feel(SoldierEntity.HAPPY, 20 * 60);
+			if (cheers < 4 && s.role().fights && audience().stream().anyMatch(p -> p.squaredDistanceTo(s) < 30 * 30)) Roads.later(30 + 75 * cheers++, () -> {
+				if (s.isAlive()) s.say("win", 1.6F);
+			});
+		}
 		Roads.wounded(war, site, defender, attacker);
 		if (fell) after();
 	}

@@ -26,11 +26,33 @@ public final class People {
 	public static final class Part {
 		final CreatureMesh mesh;
 		final Identifier texture;
+		private final String name;
+		private final Map<String, Identifier> faces = new HashMap<>();
 
 		Part(String name) {
+			this.name = name;
 			mesh = CreatureMesh.load("people/" + name);
 			texture = DoctorNowhereMod.id("textures/entity/people/" + name + ".png");
 		}
+
+		/** The same head with something going on in it, or as it always is when nothing would show, as under a gas mask. */
+		Identifier face(String what) {
+			return what.isEmpty() ? texture : faces.computeIfAbsent(what, w -> {
+				Identifier i = DoctorNowhereMod.id("textures/entity/people/" + name + "_" + w + ".png");
+				return net.minecraft.client.MinecraftClient.getInstance().getResourceManager().getResource(i).isPresent() ? i : texture;
+			});
+		}
+	}
+
+	private static final String[] FEELINGS = {"", "happy", "angry", "scared", "hurt", "sad", "tired", ""};
+
+	/** Which face to put on: how they feel, whether they are saying something, and now and then a blink. */
+	static String face(int feel, boolean talk, float t) {
+		int k = (int) t;
+		boolean open = talk && (k * 7 / 16 * 5 + k / 11) % 3 != 0;
+		if (feel != SoldierEntity.SCARED && feel != SoldierEntity.HURT && k % 93 < 3) return "blink";
+		String f = FEELINGS[feel & 7];
+		return open ? f.isEmpty() ? "open" : f + "_open" : f;
 	}
 
 	private People() {}
@@ -79,14 +101,14 @@ public final class People {
 	}
 
 	/** Both halves of somebody, already posed (the pose is on the body). Returns where the right hand ended up. */
-	static Matrix4f draw(Part body, Part head, int limbs, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int color) {
+	static Matrix4f draw(Part body, Part head, String face, int limbs, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int color) {
 		head.mesh.copy(body.mesh);
 		float[] b = body.mesh.bend();
 		long hidden = hidden(body.mesh, limbs);
 		queue.submitCustom(matrices, layer(body.texture, color), (entry, to) -> body.mesh.draw(b, 0, hidden, entry, to, color, light, overlay));
 		if ((limbs & SoldierEntity.HEAD) == 0) {
 			float[] h = head.mesh.bend();
-			queue.submitCustom(matrices, layer(head.texture, color), (entry, to) -> head.mesh.draw(h, 0, 0, entry, to, color, light, overlay));
+			queue.submitCustom(matrices, layer(head.face(face), color), (entry, to) -> head.mesh.draw(h, 0, 0, entry, to, color, light, overlay));
 		}
 		if (limbs != 0) {
 			Matrix4f chest = body.mesh.at("chest"), hip = body.mesh.at("body"), neck = body.mesh.at("neck");

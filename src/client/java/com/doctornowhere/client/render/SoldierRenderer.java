@@ -45,6 +45,8 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 		s.shade = e.isShade();
 		s.limbs = e.limbs();
 		s.stance = e.stance();
+		s.feel = e.feeling();
+		s.talk = e.talking();
 		s.offset = e.getId() * 37 % 200;
 		s.swing = e.getHandSwingProgress(tick);
 		ItemStack hand = e.getMainHandStack();
@@ -69,7 +71,7 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 			matrices.translate(0, 0.14F, -0.9F);
 			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
 		}
-		Matrix4f hand = People.draw(body, head, s.limbs, matrices, queue, s.light, getOverlay(s, 0F), s.shade ? 0x78101216 : 0xFFFFFFFF);
+		Matrix4f hand = People.draw(body, head, People.face(s.feel, s.talk, s.age + s.offset), s.limbs, matrices, queue, s.light, getOverlay(s, 0F), s.shade ? 0x78101216 : 0xFFFFFFFF);
 		if (!s.shade && s.armed && !s.held.isEmpty() && (s.limbs & SoldierEntity.RIGHT_ARM) == 0 && s.stance != SoldierEntity.SURRENDER && s.stance != SoldierEntity.HELD && s.stance != SoldierEntity.REACH && s.stance != SoldierEntity.WORSHIP) hold(s, body.mesh, hand, matrices, queue);
 		matrices.pop();
 	}
@@ -217,6 +219,7 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 						m.turn("arm" + L, 0.9F, 0, 0);
 					}
 				}
+				if (s.stance == SoldierEntity.NORMAL && s.role != SoldierEntity.Role.FAKE) mood(m, s, t);
 				if (s.role == SoldierEntity.Role.FAKE) { // nearly
 					m.turn("head", 0, 0, 0.22F * Math.max(0, sin(t * 0.021F)));
 					m.turn("arm" + L, 0, 0, -0.25F * Math.max(0, sin(t * 0.017F)));
@@ -227,6 +230,68 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 			float a = sin(MathHelper.sqrt(s.swing) * MathHelper.PI);
 			m.turn("arm" + R, 1.5F * a, 0.4F * a, 0);
 			m.turn("chest", -0.15F * a, 0.3F * a, 0);
+		}
+	}
+
+	/** What it does to the way they stand. Somebody with a gun in both hands only has the rest of them to show it with. */
+	private static void mood(CreatureMesh m, SoldierRenderState s, float t) {
+		boolean free = !s.armed;
+		switch (s.feel) {
+			case SoldierEntity.SCARED -> { // shaking, drawn in, looking everywhere
+				m.move("body", 0.006F * sin(t * 2.3F), 0, 0.004F * sin(t * 2.9F));
+				m.turn("chest", -0.16F, 0, 0.025F * sin(t * 1.9F));
+				m.turn("neck", 0.10F, 0.30F * sin(t * 0.17F) * sin(t * 0.043F), 0);
+				if (free) for (String n : new String[]{R, L}) {
+					int k = n.equals(R) ? 1 : -1;
+					m.turn("arm" + n, 0.62F + 0.03F * sin(t * 2.1F + k), k * 0.18F, 0);
+					m.turn("fore" + n, 1.55F + 0.05F * sin(t * 2.6F + k), k * 0.45F, 0);
+				}
+			}
+			case SoldierEntity.ANGRY -> {
+				m.turn("chest", -0.11F, 0, 0);
+				m.turn("neck", 0.04F, 0, 0);
+				if (free && s.talk) { // a finger in your face
+					m.turn("arm" + R, 1.25F + 0.16F * sin(t * 0.55F), 0.12F, 0);
+					m.turn("fore" + R, 0.25F, 0, 0);
+				} else if (free) for (String n : new String[]{R, L}) m.turn("fore" + n, 0.35F, 0, 0);
+			}
+			case SoldierEntity.SAD -> {
+				m.turn("chest", -0.17F, 0, 0);
+				m.turn("neck", -0.34F, 0, 0.02F * sin(t * 0.05F));
+				m.turn("head", -0.14F, 0, 0);
+				if (free && s.offset % 3 == 0) { // a hand over the eyes
+					m.turn("arm" + R, 1.15F, 0.30F, 0);
+					m.turn("fore" + R, 1.95F, 0.35F, 0);
+				}
+			}
+			case SoldierEntity.HURT -> {
+				m.turn("chest", -0.26F, 0, 0.05F);
+				m.turn("neck", -0.12F, 0, 0);
+				if (free) {
+					m.turn("arm" + L, 0.42F, -0.25F, 0);
+					m.turn("fore" + L, 1.25F, -0.75F, 0);
+				}
+			}
+			case SoldierEntity.TIRED -> {
+				m.turn("chest", -0.12F + 0.02F * sin(t * 0.045F), 0, 0.02F * sin(t * 0.03F));
+				m.turn("neck", -0.18F + 0.05F * sin(t * 0.021F), 0, 0);
+			}
+			case SoldierEntity.HAPPY -> {
+				m.turn("chest", 0.05F, 0, 0);
+				m.turn("head", 0, 0, 0.06F * sin(t * 0.13F));
+				if (free && s.talk) { // come in, come in
+					m.turn("arm" + R, 0.85F + 0.20F * sin(t * 0.33F), 0, 0.35F);
+					m.turn("fore" + R, 0.75F + 0.25F * sin(t * 0.33F + 0.8F), 0, 0);
+				}
+			}
+			default -> {
+				if (!s.talk) return;
+				m.turn("head", 0.05F * sin(t * 0.42F), 0, 0);
+				if (free) {
+					m.turn("arm" + R, 0.25F, 0, 0.05F);
+					m.turn("fore" + R, 0.75F + 0.25F * sin(t * 0.27F), 0.2F, 0);
+				}
+			}
 		}
 	}
 
