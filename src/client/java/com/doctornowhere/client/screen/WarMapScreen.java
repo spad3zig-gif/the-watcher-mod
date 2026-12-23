@@ -108,6 +108,15 @@ public class WarMapScreen extends Look {
 			}
 			for (int c = -1; c <= 1; c++) for (int i = -k; i <= k; i++) g.fill(x + c * 3 - i / 2, y + i, x + c * 3 - i / 2 + (Math.abs(i) < k - 1 ? 2 : 1), y + i + 1, 0xFF120505);
 		}
+		if (o.has("ruins") && zoom > 0.05) for (var n : o.getAsJsonArray("ruins")) { // places with a story, as a broken arch
+			int x = sx(n.getAsJsonArray().get(0).getAsDouble()), y = sz(n.getAsJsonArray().get(1).getAsDouble());
+			g.fill(x - 4, y - 3, x - 1, y + 4, INK);
+			g.fill(x + 2, y - 1, x + 5, y + 4, INK);
+			g.fill(x - 4, y - 5, x + 2, y - 2, INK);
+			g.fill(x - 3, y - 2, x - 2, y + 3, 0xFFB8A888);
+			g.fill(x + 3, y, x + 4, y + 3, 0xFFB8A888);
+			g.fill(x - 3, y - 4, x + 1, y - 3, 0xFFB8A888);
+		}
 		over = null;
 		List<JsonObject> order = new ArrayList<>();
 		for (var e : towns) order.add(e.getAsJsonObject());

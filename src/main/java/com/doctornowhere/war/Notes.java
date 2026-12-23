@@ -61,6 +61,14 @@ public final class Notes {
 			p.sendMessage(Text.literal("Troops, times and gates. An official on the other side would pay for this.").formatted(Formatting.GRAY), true);
 			return;
 		}
+		if (Attach.text(s, "kind").equals("ruin")) {
+			Ruins.Kind k = Ruins.Kind.values()[Math.floorMod(Attach.number(s, "n"), Ruins.Kind.values().length)];
+			JsonObject o = new JsonObject();
+			o.addProperty("title", k.noteTitle);
+			o.addProperty("text", k.note);
+			Net.data(p, "note", o.toString());
+			return;
+		}
 		int n = Attach.number(s, "n") - 1;
 		if (n < 0 || n >= COUNT) {
 			p.sendMessage(Text.literal("Blank.").formatted(Formatting.GRAY), true);

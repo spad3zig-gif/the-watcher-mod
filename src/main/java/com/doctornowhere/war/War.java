@@ -208,6 +208,11 @@ public final class War {
 		return current.unwelcome(v.faction(), p, v.attacker, false);
 	}
 
+	/** Whether this side would shoot somebody rather than let him in. */
+	public boolean hostile(ServerPlayerEntity p, Faction f) {
+		return f.hostileToStrangers() && !f.id.equals(person(p).faction) || unwelcome(f, p, false, true);
+	}
+
 	public boolean angryTo(Faction f, ServerPlayerEntity p) {
 		return unwelcome(f, p, false, true);
 	}
@@ -305,6 +310,9 @@ public final class War {
 			Noise.fade();
 		}
 		Wilds.tick(w);
+		com.doctornowhere.util.Guard.run("tracks", () -> Tracks.tick(w));
+		Convoys.tick(w);
+		if (t % 20 == 9) com.doctornowhere.util.Guard.run("ruins", () -> Ruins.second(w));
 		if (!w.save.waiting) for (Battle b : List.copyOf(w.battles.values())) b.tick();
 	}
 

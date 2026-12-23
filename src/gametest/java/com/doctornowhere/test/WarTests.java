@@ -159,6 +159,16 @@ public class WarTests implements FabricClientGameTest {
 			part("opening", this::opening);
 			part("friends", this::friends);
 			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "time set 5000", "weather clear", "gamemode creative");
+			if ("new".equals(System.getenv("WATCHER_ONLY"))) {
+				part("ruins", this::ruins);
+				part("tracks", this::tracks);
+				part("convoys", this::convoys);
+				part("echo", this::echo);
+				System.out.println("[war-test] things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
+				System.out.println("[war-test] only the new things: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
+				context.waitTicks(20);
+				Runtime.getRuntime().halt(failed.isEmpty() ? 0 : 1);
+			}
 			part("villages and cities", this::towns);
 			part("talking and joining", this::joining);
 			part("map and dawn", this::maps);
@@ -176,6 +186,10 @@ public class WarTests implements FabricClientGameTest {
 			part("fire", this::burn);
 			part("followed", this::followed);
 			part("road events", this::road);
+			part("ruins", this::ruins);
+			part("tracks", this::tracks);
+			part("convoys", this::convoys);
+			part("echo", this::echo);
 			part("battle", () -> battle(owner));
 			part("city battle", this::siege);
 			part("the cult", this::cult);
@@ -399,7 +413,7 @@ public class WarTests implements FabricClientGameTest {
 		shot("map_start_close");
 		context.runOnClient(c -> c.setScreen(null));
 		run("dn war do discover");
-		for (int i = 0; i < 40 && pieces < 250; i++) {
+		for (int i = 0; i < 14 && pieces < 250; i++) {
 			context.waitTicks(100);
 			pieces = context.computeOnClient(c -> com.doctornowhere.client.world.ClientLand.pieces());
 		}
@@ -431,6 +445,152 @@ public class WarTests implements FabricClientGameTest {
 		check(context.computeOnClient(c -> com.doctornowhere.client.world.ClientLand.ready), "the map was never drawn");
 		context.waitTicks(60);
 		shot(name);
+	}
+
+	private void ruins() {
+		StringBuilder missing = new StringBuilder();
+		for (com.doctornowhere.war.Ruins.Kind k : com.doctornowhere.war.Ruins.Kind.values()) {
+			int[] at = ask(p -> {
+				var map = War.get().map;
+				com.doctornowhere.war.Ruins.Ruin best = null;
+				for (int i = -5; i <= 5; i++) for (int j = -5; j <= 5; j++) {
+					var r = com.doctornowhere.war.Ruins.in(Mc.world(p), map, i, j);
+					if (r != null && r.kind() == k && (best == null || Math.hypot(r.x(), r.z()) < Math.hypot(best.x(), best.z()))) best = r;
+				}
+				return best == null ? null : new int[]{best.x(), best.z(), map.surface(Mc.world(p), best.x(), best.z())};
+			});
+			if (at == null) {
+				missing.append(k.id).append(" has no place; ");
+				continue;
+			}
+			boolean inside = k == com.doctornowhere.war.Ruins.Kind.HOUSE || k == com.doctornowhere.war.Ruins.Kind.SHACK;
+			look(at[0] + 10, at[2] + 8, at[1] + 11, at[0], at[2] + 1, at[1]);
+			settle(50);
+			shot("ruin_" + k.id);
+			if (inside) {
+				look(at[0] + 0.5, at[2], at[1] + 1.5, at[0], at[2] + 2, at[1] - 3);
+				context.waitTicks(20);
+				shot("ruin_" + k.id + "_inside");
+			}
+			boolean radio = ask(p -> {
+				for (BlockPos b : BlockPos.iterate(at[0] - 9, at[2] - 3, at[1] - 9, at[0] + 9, at[2] + 6, at[1] + 9)) if (Mc.world(p).getBlockState(b).isOf(com.doctornowhere.block.ModBlocks.OLD_RADIO)) return true;
+				return false;
+			});
+			if (!radio) missing.append(k.id).append(" has no radio; ");
+			look(at[0] + 0.5, at[2] + 1, at[1] + 3.5, at[0], at[2] + 1, at[1]);
+			context.waitTicks(45);
+			if (!ask(p -> War.get().save.found.stream().anyMatch(f -> f.equals("ruin " + at[0] + " " + at[1])))) missing.append(k.id).append(" was not noticed; ");
+		}
+		server(p -> com.doctornowhere.war.Notes.read(p, com.doctornowhere.war.Ruins.note(com.doctornowhere.war.Ruins.Kind.BUS)));
+		context.waitTicks(20);
+		boolean opened = context.computeOnClient(c -> c.currentScreen != null);
+		shot("ruin_note");
+		if (!opened) missing.append("the note did not open; ");
+		context.runOnClient(c -> c.setScreen(null));
+		check(missing.isEmpty(), missing.toString());
+	}
+
+	private void tracks() {
+		BlockPos o = stage();
+		run("fill ~-24 199 ~-14 ~-9 199 ~14 snow_block", "fill ~-8 199 ~-14 ~7 199 ~14 mud", "fill ~8 199 ~-14 ~24 199 ~14 sand", "kill @e[type=item]");
+		server(p -> {
+			ServerWorld w = Mc.world(p);
+			Vec3d v = Vec3d.ofBottomCenter(o);
+			for (int k = 0; k < 8; k++) com.doctornowhere.war.Tracks.trail(w, v.add(-20 + k * 5.5, 0, 12), v.add(-20 + k * 5.5, 0, 3), k, false);
+			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+		});
+		int before = ask(p -> com.doctornowhere.war.Tracks.count());
+		look(o.getX() - 12, 200, o.getZ() - 2, o.getX() + 12, 201.6, o.getZ() - 2);
+		context.waitTicks(10);
+		context.getInput().holdKeyFor(c -> c.forwardKey, 100);
+		context.waitTicks(15);
+		int own = ask(p -> com.doctornowhere.war.Tracks.count()) - before;
+		Vec3d next = ask(p -> com.doctornowhere.war.Tracks.follow(p.getUuid(), new Vec3d(o.getX() - 10, 200, o.getZ() - 2), Mc.world(p).getTime()));
+		int seen = context.computeOnClient(c -> com.doctornowhere.client.world.Marks.count());
+		System.out.println("[war-test] marks: " + before + " laid, " + own + " from walking, " + seen + " on the client, a nose at the start would go to " + next);
+		run("gamemode creative");
+		look(o.getX(), 206, o.getZ() - 4, o.getX(), 200, o.getZ() + 5);
+		context.waitTicks(30);
+		shot("tracks");
+		look(o.getX() - 8, 200, o.getZ() - 4, o.getX() - 6, 200, o.getZ() + 6);
+		context.waitTicks(20);
+		shot("tracks_close");
+		check(before > 40, "trails were not laid: " + before);
+		check(own > 8, "walking left " + own + " prints");
+		check(seen > 40, "the client knows " + seen);
+		check(next != null, "nothing to follow");
+	}
+
+	private void convoys() {
+		int[] town = ask(p -> {
+			var map = War.get().map;
+			var from = map.nearest(0, 0);
+			com.doctornowhere.war.WarMap.Site to = null;
+			for (var s : map.sites) if (s.id() != from.id() && from.distance(s.x(), s.z()) > 900 && from.distance(s.x(), s.z()) < 1500 && (to == null || s.id() % 7 == 3)) to = s;
+			return new int[]{from.x(), from.z(), to.x(), to.z(), to.id()};
+		});
+		for (int go = 0; go < 2; go++) {
+			boolean trouble = go == 1;
+			look(town[0] + 0.5, ask(p -> {
+				Mc.world(p).getChunk(town[0] >> 4, town[1] >> 4);
+				return (double) Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, town[0], town[1]);
+			}), town[1] + 0.5, town[0] + 5, 70, town[1]);
+			settle(60);
+			run(trouble ? "gamemode creative" : "gamemode survival");
+			String wrong = ask(p -> {
+				String w = com.doctornowhere.war.Convoys.start(War.get(), p, null, town[4], true);
+				if (w == null) {
+					com.doctornowhere.war.Convoys.last().trouble = trouble ? 150 : 0;
+					com.doctornowhere.war.Convoys.last().plan = trouble ? 80 : -1;
+				}
+				return w == null ? "" : w;
+			});
+			check(wrong.isEmpty(), "the truck did not come: " + wrong);
+			context.waitTicks(100);
+			shot("convoy_" + go + "_waiting");
+			boolean pictured = false;
+			int t = 0;
+			for (; t < 260 && ask(p -> com.doctornowhere.war.Convoys.running()) > 0; t++) {
+				context.waitTicks(10);
+				if (t == 14) shot("convoy_" + go + "_road");
+				if (t % 40 == 30) {
+					context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK));
+					context.waitTicks(5);
+					shot("convoy_" + go + "_behind_" + t);
+					context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+				}
+				if (trouble && !pictured && ask(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(50), e -> e.role() == SoldierEntity.Role.DESERTER).size()) > 0) {
+					pictured = true;
+					context.waitTicks(25);
+					shot("convoy_ambush");
+					server(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(60), e -> e.role() == SoldierEntity.Role.DESERTER).forEach(Entity::discard));
+				}
+			}
+			double far = ask(p -> Math.hypot(p.getX() - town[2], p.getZ() - town[3]));
+			System.out.println("[war-test] convoy " + go + ": over after " + t / 2 + " s, " + (int) far + " blocks from the middle of the town" + (trouble ? ", ambushed: " + pictured : ""));
+			shot("convoy_" + go + "_arrived");
+			check(far < 170, "the ride ended " + (int) far + " blocks away");
+			check(!trouble || pictured, "nobody lay in wait");
+		}
+	}
+
+	private void echo() {
+		BlockPos o = stage();
+		context.waitTicks(60);
+		float out = context.computeOnClient(c -> com.doctornowhere.client.world.Echo.room());
+		server(p -> com.doctornowhere.network.Net.sound(p, "gun_rifle", p.getEyePos().add(60, 0, 0), 3F, 1F));
+		context.waitTicks(50);
+		settle(20);
+		run("fill ~-10 199 ~-10 ~10 210 ~10 stone hollow", "tp @s ~ 200 ~");
+		context.waitTicks(90);
+		shot("echo_hall");
+		float in = context.computeOnClient(c -> com.doctornowhere.client.world.Echo.room());
+		server(p -> com.doctornowhere.network.Net.sound(p, "gun_rifle", p.getEyePos().add(20, 0, 0), 3F, 1F));
+		context.waitTicks(20);
+		System.out.println("[war-test] echo: outside " + out + ", in a stone hall " + in + "; " + context.computeOnClient(c -> com.doctornowhere.client.world.Echo.state()));
+		run("fill ~-10 199 ~-10 ~10 210 ~10 air");
+		check(out < 0.03F, "an echo in the open: " + out);
+		check(in > 0.15F, "no echo in a stone hall: " + in);
 	}
 
 	/** A flat stage in the sky, so that nothing gets in the way of the pictures. */

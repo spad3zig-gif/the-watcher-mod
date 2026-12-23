@@ -9,6 +9,8 @@
     "FogColorMixin",
     "MoonMixin",
     "HushMixin",
+    "SourceMixin",
+    "SoundSystemMixin",
     "GunPoseMixin",
     "NightVisionMixin",
     "LightMixin",

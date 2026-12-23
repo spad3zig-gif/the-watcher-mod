@@ -60,6 +60,7 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 		wreck(p, map, sw, x0, z0);
 		shrine(p, map, x0, z0);
 		bunker(p, map, x0, z0, x1, z1);
+		if (DnConfig.get().structures.abandonedVillages) com.doctornowhere.war.Ruins.draw(p, map, x0, z0, x1, z1);
 		if (s == null) woods(p, map, x0, z0);
 		return true;
 	}

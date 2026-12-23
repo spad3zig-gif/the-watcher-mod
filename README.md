@@ -4,7 +4,7 @@ Open-world horror and war for **Minecraft Java 1.21.11 (Fabric)**. Mod id `docto
 
 Fifteen factions fight a war that never stops, and the monsters are winning ground in between. You wake up in a wrecked convoy at dusk with a pistol, six rounds and a torn map.
 
-**Status: version 0.14.0.** GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
+**Status: version 0.15.0.** GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
 
 **Towns, roads and the convoy only appear in land nobody has explored yet, so start a new world.** Give Minecraft 6 to 8 GB of memory for big battles.
 
@@ -45,6 +45,10 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 - **Sanity** falls when you are alone too long. Company, a fire, the radio or a dog brings it back.
 - **Maps**: the war map shows the real land (hills, rivers, forests, deserts, snow), roads, towns and borders, and fills in as you visit or hear of places. Every sunrise shows what changed overnight.
 - **The look**: the mod has its own light and its own horror shader, on every PC, with parts that can be turned off (J, Graphics). Brightness settings, fullbright mods and night vision do not light the dark. For strong PCs there is a full shader pack in `shaderpack/` (needs Iris).
+- **Tracks**: boots, claws, hands, tires and tank treads leave marks on soft ground; the wounded leave drops, and dragged things leave a trail. They fade, and rain washes them away. Sneaking leaves none. Monsters follow fresh ones.
+- **Sound**: gunshots take time to arrive and roll back off the hills, halls and caves echo, walls muffle. Off switch: J, Graphics.
+- **Convoys**: an official sells seats on a truck to any town you have been to. Friends can climb on. Some are stopped on the way.
+- **Ruins**: ten kinds of small places in the wild, each with a radio still on, a note and a story.
 - **People are made of blocks**, like everybody else in Minecraft. The monsters are not.
 
 Everything has a switch under **J**: war, block damage, capture, sanity, injuries, graphics (Low to Ultra) and more.

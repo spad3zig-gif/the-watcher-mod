@@ -111,6 +111,8 @@ public final class DnConfig {
 		public double playerDamage = 0.5;
 		public boolean monstersOutsideTowns = true;
 		public boolean nests = true;
+		/** Footprints, tire marks and trails, which people and monsters can follow. */
+		public boolean tracks = true;
 	}
 
 	/** What happens to a body and a mind out there. */
@@ -145,6 +147,8 @@ public final class DnConfig {
 		public boolean mist = true;
 		public boolean shafts = false;
 		public boolean grain = true;
+		/** Gunshots roll over the hills, caves and halls echo, walls muffle. */
+		public boolean echo = true;
 		/** Which version of these settings this file knows about. */
 		public int look = 0;
 

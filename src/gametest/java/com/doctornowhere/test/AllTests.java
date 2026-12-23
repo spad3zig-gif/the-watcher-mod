@@ -1,0 +1,17 @@
+package com.doctornowhere.test;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+
+/** All of them as one, because between two tests the game must be on its own title screen, and some mods have their own. */
+@SuppressWarnings("UnstableApiUsage")
+public class AllTests implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext c) {
+		if (Boolean.getBoolean("watcher.skipDedicated")) c.waitTicks(200); // let the other mods finish starting
+		new SoakTest().runTest(c);
+		new LookTest().runTest(c);
+		new WarTests().runTest(c);
+		new ClientTests().runTest(c);
+	}
+}

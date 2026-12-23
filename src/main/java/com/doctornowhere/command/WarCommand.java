@@ -9,12 +9,15 @@ import com.doctornowhere.survival.Opening;
 import com.doctornowhere.survival.Scenes;
 import com.doctornowhere.util.Mc;
 import com.doctornowhere.war.Battle;
+import com.doctornowhere.war.Convoys;
 import com.doctornowhere.war.Dawn;
 import com.doctornowhere.war.Faction;
 import com.doctornowhere.war.Nests;
 import com.doctornowhere.war.Paint;
 import com.doctornowhere.war.Roads;
+import com.doctornowhere.war.Ruins;
 import com.doctornowhere.war.Sky;
+import com.doctornowhere.war.Tracks;
 import com.doctornowhere.war.War;
 import com.doctornowhere.war.WarMap;
 import com.doctornowhere.war.WarSave;
@@ -41,7 +44,7 @@ import static net.minecraft.server.command.CommandManager.literal;
 final class WarCommand {
 	private WarCommand() {}
 
-	private static final List<String> DO = List.of("status", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker");
+	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker");
 
 	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
 		return literal("war").requires(op)
@@ -121,6 +124,23 @@ final class WarCommand {
 				WarMap.Site n = war.map.nearest(p.getX(), p.getZ());
 				return ok(s, "Day " + war.day() + ", nearest " + n.name() + " (" + (int) n.distance(p.getX(), p.getZ()) + " blocks, " + War.title(war.owner(n)) + ", strength " + (int) war.town(n).strength + "). Sanity " + (int) me.sanity + ", hunted " + (int) Nests.pressureOf(p) + ". Truce on day " + war.save.truceDay + ", moon on day " + war.save.moonDay + ", winter on day " + war.save.winterDay + ". Battles now: " + war.battles.size()
 						+ ". Soldiers here: " + war.world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(120), e -> true).size() + ", bodies " + war.world.getEntitiesByClass(CorpseEntity.class, p.getBoundingBox().expand(120), e -> true).size() + ".");
+			}
+			case "ruin" -> {
+				Ruins.Ruin r = null;
+				for (int reach = 1; reach < 9 && r == null; reach++) r = Ruins.near(war.world, war.map, p.getX() + p.getRandom().nextInt(400 * reach) - 200 * reach, p.getZ() + p.getRandom().nextInt(400 * reach) - 200 * reach, 420);
+				if (r == null) return 0;
+				at(p, war, r.x() + 7, r.z() + 7);
+				return ok(s, r.kind().title + ", at " + r.x() + " " + r.z() + ".");
+			}
+			case "trail" -> {
+				String t = Tracks.find(war, p, p.getRandom().nextInt(100));
+				return ok(s, t == null ? "No room for one here." : "A trail: " + t + ".");
+			}
+			case "ride" -> {
+				WarMap.Site to = null;
+				for (WarMap.Site t : war.map.sites) if (here != null && t.id() != here.id() && t.distance(p.getX(), p.getZ()) < 1500 && (to == null || p.getRandom().nextInt(4) == 0)) to = t;
+				String wrong = to == null ? "Stand in a town first." : Convoys.start(war, p, null, to.id(), true);
+				return ok(s, wrong != null ? wrong : "To " + to.name() + ".");
 			}
 			case "battle" -> {
 				if (here == null) return 0;

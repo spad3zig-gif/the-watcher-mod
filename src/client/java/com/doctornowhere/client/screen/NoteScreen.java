@@ -13,8 +13,8 @@ public class NoteScreen extends Look {
 		super(Text.literal(o.get("title").getAsString()));
 		heading = o.get("title").getAsString();
 		text = o.get("text").getAsString();
-		have = o.get("have").getAsInt();
-		all = o.get("all").getAsInt();
+		have = o.has("have") ? o.get("have").getAsInt() : -1;
+		all = o.has("all") ? o.get("all").getAsInt() : 0;
 	}
 
 	@Override
@@ -23,7 +23,7 @@ public class NoteScreen extends Look {
 		sheet(g, PAPER, x, y, w, h);
 		g.drawText(textRenderer, heading, x + 22, y + 20, RED, false);
 		typed(g, textRenderer, text, x + 22, y + 38, w - 44, text.length(), INK);
-		String n = have + " of " + all;
+		String n = have < 0 ? "" : have + " of " + all; // the ones from ruins are not part of the forty
 		g.drawText(textRenderer, n, x + w - 20 - textRenderer.getWidth(n), y + h - 20, FADED, false);
 	}
 }

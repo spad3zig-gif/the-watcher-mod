@@ -106,6 +106,7 @@ public class DnConfigScreen extends Screen {
 				number("Players hurt each other", new double[]{0, 0.25, 0.5, 1}, "x", () -> c.war.playerDamage, v -> c.war.playerDamage = v),
 				toggle("Monsters outside towns", () -> c.war.monstersOutsideTowns, v -> c.war.monstersOutsideTowns = v),
 				toggle("Nests", () -> c.war.nests, v -> c.war.nests = v),
+				toggle("Tracks and trails", () -> c.war.tracks, v -> c.war.tracks = v),
 				toggle("Towns and roads (new chunks)", () -> c.structures.towns, v -> c.structures.towns = v))));
 		pages.add(new Page("Surviving", List.of(
 				toggle("Injuries", () -> c.survival.injuries, v -> c.survival.injuries = v),
@@ -126,6 +127,7 @@ public class DnConfigScreen extends Screen {
 				toggle("Mist on the ground", () -> c.graphics.mist, v -> c.graphics.mist = v),
 				toggle("Light shafts", () -> c.graphics.shafts, v -> c.graphics.shafts = v),
 				toggle("Film grain", () -> c.graphics.grain, v -> c.graphics.grain = v),
+				toggle("Echo and muffled walls", () -> c.graphics.echo, v -> c.graphics.echo = v),
 				number("Particles", new double[]{0.25, 0.7, 1, 1.6}, "x", () -> c.graphics.particles, v -> c.graphics.particles = v),
 				toggle("Gun flashes light things up", () -> c.graphics.muzzleLight, v -> c.graphics.muzzleLight = v),
 				toggle("Screen shake", () -> c.graphics.screenShake, v -> c.graphics.screenShake = v),
