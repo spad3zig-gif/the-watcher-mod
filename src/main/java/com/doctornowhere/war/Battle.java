@@ -41,6 +41,8 @@ public final class Battle {
 	private final double[] held;
 	private final Set<UUID> helpedAttack = new HashSet<>(), helpedDefend = new HashSet<>();
 	private final double from;
+	/** Whether there is a way in by land. */
+	private final boolean landed;
 	private int rolled, age, left, total, vehicles, joined, quiet;
 	private boolean over, dug;
 	private float weak;
@@ -62,7 +64,13 @@ public final class Battle {
 		weak = com.doctornowhere.survival.Deeds.weaken(war, site);
 		Site near = null;
 		for (Site o : war.map.neighbors(site)) if (war.owner(o) == attacker) near = o;
-		from = near == null ? w.getRandom().nextDouble() * Math.PI * 2 : Math.atan2(near.z() - site.z(), near.x() - site.x());
+		double want = near == null ? w.getRandom().nextDouble() * Math.PI * 2 : Math.atan2(near.z() - site.z(), near.x() - site.x()), dry = Double.NaN;
+		for (int i = 0; i < 24 && Double.isNaN(dry); i++) { // the nearest side of town a truck could come up to
+			double a = want + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * Math.PI / 12;
+			if (open(war, site, a)) dry = a;
+		}
+		landed = !Double.isNaN(dry);
+		from = landed ? dry : want;
 		int y = war.map.height(w, site);
 		int r = site.size().radius;
 		TownPlan plan = TownPlan.of(site);
@@ -84,6 +92,15 @@ public final class Battle {
 		}
 		war.town(site).fought = war.day();
 		siren();
+	}
+
+	private static boolean open(War war, Site site, double a) {
+		int y = war.map.height(war.world, site);
+		for (int d = site.size().radius + 12; d < site.size().radius + 48; d += 7) {
+			int s = war.map.surface(war.world, (int) (site.x() + Math.cos(a) * d), (int) (site.z() + Math.sin(a) * d));
+			if (s < 64 || Math.abs(s - y) > 16) return false;
+		}
+		return true;
 	}
 
 	private List<ServerPlayerEntity> audience() {
@@ -114,7 +131,7 @@ public final class Battle {
 	private Vec3d edge(double extra) {
 		Random r = w.getRandom();
 		for (int i = 0; i < 20; i++) {
-			double a = from + (r.nextDouble() - 0.5) * 1.1, d = site.size().radius + extra + r.nextInt(14);
+			double a = from + (r.nextDouble() - 0.5) * 0.9, d = site.size().radius + (landed && i < 14 ? extra + r.nextInt(14) : 2 + r.nextInt(3)); // or straight off the boats
 			int x = (int) (site.x() + Math.cos(a) * d), z = (int) (site.z() + Math.sin(a) * d);
 			if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
 			int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -219,6 +236,7 @@ public final class Battle {
 			ready(VehicleEntity.spawn(w, at, plane ? VehicleEntity.Kind.PLANE : VehicleEntity.Kind.HELICOPTER, attacker, yaw), hall);
 			return;
 		}
+		if (!landed && attacker != Faction.DROWNED_FLEET) return;
 		Vec3d at = edge(20);
 		if (at == null) return;
 		ready(VehicleEntity.spawn(w, at.add(0, 0.5, 0), tanks && k < 8 ? VehicleEntity.Kind.TANK : VehicleEntity.Kind.GUN_TRUCK, attacker, (float) Math.toDegrees(from) + 90), hall);

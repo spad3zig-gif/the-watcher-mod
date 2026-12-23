@@ -1,8 +1,12 @@
 # The Watcher
 
-Slow-burn psychological horror for **Minecraft Java 1.21.11 (Fabric)**. Mod id `doctor_nowhere`. Unofficial, original creatures, art and sound.
+Open-world horror and war for **Minecraft Java 1.21.11 (Fabric)**. Mod id `doctor_nowhere`. Unofficial, original creatures, art, voices and sound.
 
-**Status: version 0.3.0.** GitHub builds it and tests it in a real client and a dedicated server on every push (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not yet tested: sound playback by ear, several players at once, long play sessions.
+Fifteen factions fight a war that never stops, and the monsters are winning ground in between. You wake up in a wrecked convoy at dusk with a pistol, six rounds and a torn map.
+
+**Status: version 0.13.0.** GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
+
+**Towns, roads and the convoy only appear in land nobody has explored yet, so start a new world.** Give Minecraft 6 to 8 GB of memory for big battles.
 
 ## Building
 Push to `main` and GitHub does it, or with Java 21: `./gradlew build`. The jar appears in `build/libs`.
@@ -17,6 +21,10 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 
 | Command | Who | What |
 |---|---|---|
+| `/dn war goto <village\|city\|big> [faction]` | op | To the nearest town of that kind |
+| `/dn war do <what>` | op | battle, win, lose, truce, moon, capture, nest, convoy, refugees, deserters, hitchhiker, opening, dawn, crash, overrun, front, shrine, sing, bunker and more (press tab) |
+| `/dn war sky <auto\|clear\|ash\|black\|fog\|snow>` | op | The weather |
+| `/dn war sanity <0-100>` | op | Your sanity |
 | `/dn status`, `/dn debug` | op | Progress, active creatures, next event |
 | `/dn event <id>` | op | Run an event now |
 | `/dn spawn <entity>` | op | pale_witness, hollow_swarm, the_remnant, skybound, daystar, the_maw, the_choir, the_tenant |
@@ -28,7 +36,18 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 | `/dn safe` | anyone | Nothing happens to you; run again to turn off |
 | `/dn kick <player>` | admin | A real kick. No horror event ever calls it |
 
-## The eight
+## The war
+- **Towns**: villages, walled cities and big cities, each with its own faction, soldiers, trader, doctor, official and work. Walk in, talk, trade, join, or live there.
+- **Battles** are real while you are near them, and decided on the map while you are not. Holding the gate, the radio tower and the hall wins them. Tanks, helicopters, planes and warships join the bigger ones.
+- **Getting shot**: an unarmored hit in the head or chest kills. Arms, legs and stomach break and bleed. Bandage, splint, then find a doctor.
+- **Sabotage**: a charge on a parked tank or at a city gate, shears on a radio, something bad in the food.
+- **The cult** (Forsaken) carries you off instead of killing you. Pick the lock, find the keys, loosen the bars over two nights, or wait for your friends.
+- **Sanity** falls when you are alone too long. Company, a fire, the radio or a dog brings it back.
+- **Maps**: the war map fills in as you visit or hear of places. Every sunrise shows what changed overnight.
+
+Everything has a switch under **J**: war, block damage, capture, sanity, injuries, graphics (Low to Ultra) and more.
+
+## The first ten monsters
 - **Pale Witness** - does not move while you watch it.
 - **Hollow Swarm** - skitters, freezes, bolts. Withers crops. Hunts late in the game.
 - **Remnant** - stands in rooms you have used, facing the wall, until it notices you.
@@ -56,7 +75,7 @@ By default every death sends you to the dream: an endless, repeating set of wron
 Two switches: "Blood in the world" (the host's setting: stains, remains, writing, particles and the flesh rooms) and "Less gore (just me)" (cleaner creatures, no blood on your screen).
 
 ## Voices
-Every creature speaks, in a synthesised emergency-broadcast voice. Type in chat near one and it may answer. Broadcasts can spell out the player's name. The server only checks messages for a few words such as "who" or "leave"; nothing is stored or sent anywhere. The audio contains no real emergency alert tones.
+Everybody speaks, in natural synthesised voices; only official broadcasts use the emergency one. Type in chat near one and it may answer. Broadcasts can spell out the player's name. The server only checks messages for a few words such as "who" or "leave"; nothing is stored or sent anywhere. The audio contains no real emergency alert tones.
 
 ## World safety
 Horror block changes are sent to one player's screen only and are never written to the world. The exceptions that affect everyone: `wrong_storm` starts a real thunderstorm, stares briefly turn nearby animals and villagers, and hunting creatures deal damage. Creatures are never saved to disk.

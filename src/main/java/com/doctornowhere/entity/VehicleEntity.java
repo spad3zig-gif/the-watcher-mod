@@ -347,6 +347,11 @@ public class VehicleEntity extends Entity {
 			fwd = Math.abs(off) < 50 ? speed : speed * 0.25;
 		} else if (to != null) orders = null;
 		if (stuck > 0) stuck--;
+		double r = Math.toRadians(getYaw());
+		if (fwd > 0 && !w.getFluidState(BlockPos.ofFloored(getX() - Math.sin(r) * 4, getY() - 0.5, getZ() + Math.cos(r) * 4)).isEmpty()) { // not into the river
+			fwd = -speed * 0.5;
+			if (stuck == 0) stuck = 40;
+		}
 		push(w, fwd);
 	}
 

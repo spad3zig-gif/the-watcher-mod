@@ -32,8 +32,9 @@ public final class WarSave {
 		/** Things players have done to it: the radio cut until this day, the food, the gate. */
 		public long silentUntil = -1;
 		public boolean poisoned, gate;
-		/** Day of the last battle, and the day something was last knocked down, or -1. */
-		public long fought = -100, wrecked = -1;
+		/** Day of the last battle, and the day something was last knocked down, or {@link #NEVER}. */
+		public static final long NEVER = -1000;
+		public long fought = -100, wrecked = NEVER;
 	}
 
 	public static final class Side {

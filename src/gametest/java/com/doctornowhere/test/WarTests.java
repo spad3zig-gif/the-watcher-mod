@@ -748,6 +748,9 @@ public class WarTests implements FabricClientGameTest {
 	}
 
 	private void followed() {
+		WarMap.Site s = go("village", "alder_rangers");
+		server(p -> p.networkHandler.requestTeleport(s.x() + s.size().radius + 12, Mc.world(p).getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, s.x() + s.size().radius + 12, s.z()), s.z() + 0.5, -90F, 0F));
+		settle(20);
 		run("time set 13000", "gamemode survival", "dn war do follow");
 		context.waitTicks(100);
 		check(ask(p -> !Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(60), e -> e.getCommandTags().contains("followed")).isEmpty()), "nobody followed");

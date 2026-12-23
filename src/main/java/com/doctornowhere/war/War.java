@@ -413,8 +413,8 @@ public final class War {
 
 	/** Holes in the walls are filled in again after a couple of days. Nothing anybody has put there is touched. */
 	private void mend(Site s, WarSave.Town t) {
-		if (t.wrecked < 0 || day() < t.wrecked + 2 || battles.containsKey(s.id()) || Fires.burning() > 0) return;
-		t.wrecked = -1;
+		if (t.wrecked == WarSave.Town.NEVER || day() < t.wrecked + 2 || battles.containsKey(s.id()) || Fires.burning() > 0) return;
+		t.wrecked = WarSave.Town.NEVER;
 		int r = s.size().radius, y = map.height(world, s), i = 0;
 		for (int cx = s.x() - r >> 4; cx <= s.x() + r >> 4; cx++) for (int cz = s.z() - r >> 4; cz <= s.z() + r >> 4; cz++) {
 			int x0 = cx << 4, z0 = cz << 4;
