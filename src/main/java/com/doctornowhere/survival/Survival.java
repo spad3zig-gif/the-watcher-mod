@@ -58,6 +58,10 @@ public final class Survival {
 	private Survival() {}
 
 	public static void register() {
+		// somebody on the ground can crawl and call out, and nothing else: no guns, no blades, nothing thrown
+		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, world, hand) -> player instanceof ServerPlayerEntity p && isDown(p) ? net.minecraft.util.ActionResult.FAIL : net.minecraft.util.ActionResult.PASS);
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) -> player instanceof ServerPlayerEntity p && isDown(p) ? net.minecraft.util.ActionResult.FAIL : net.minecraft.util.ActionResult.PASS);
+		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> player instanceof ServerPlayerEntity p && isDown(p) ? net.minecraft.util.ActionResult.FAIL : net.minecraft.util.ActionResult.PASS);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> {
 			if (e.getVehicle() instanceof com.doctornowhere.entity.VehicleEntity v && v.convoy && (source.isOf(net.minecraft.entity.damage.DamageTypes.IN_WALL) || source.isOf(net.minecraft.entity.damage.DamageTypes.FALL) || source.isOf(net.minecraft.entity.damage.DamageTypes.FLY_INTO_WALL))) return false; // branches and bumps
 			if (!(e instanceof ServerPlayerEntity p)) return true;
@@ -112,8 +116,8 @@ public final class Survival {
 
 	public static boolean handsBusy(ServerPlayerEntity p) {
 		if (Cult.held(p) || Opening.waiting(p)) return true;
-		boolean pistolOnly = isDown(p) || carrying(p) != null;
-		if (!pistolOnly) return false;
+		if (isDown(p)) return true; // it is all you can do to breathe
+		if (carrying(p) == null) return false;
 		ItemStack s = p.getMainHandStack();
 		return !(s.isOf(ModItems.PISTOL) || s.isOf(ModItems.gun(com.doctornowhere.item.GunItem.Kind.WHISPER)) || s.isOf(ModItems.gun(com.doctornowhere.item.GunItem.Kind.STUNNER)));
 	}
@@ -128,12 +132,14 @@ public final class Survival {
 		if (!friend && !shot) return false;
 		Down d = new Down();
 		d.by = source;
-		if (!friend) d.left = 12 * 20; // nobody is coming, but you still have the pistol
+		if (!friend) d.left = 5 * 20; // nobody is coming
+		p.stopRiding();
+		p.stopUsingItem();
 		DOWN.put(p.getUuid(), d);
 		p.setHealth(1F);
 		p.setPose(net.minecraft.entity.EntityPose.SWIMMING);
 		Net.effect(p, "down", d.left);
-		p.sendMessage(Text.literal(friend ? "You are down. A friend can get you up." : "You are down. You still have a pistol, if you have a pistol.").formatted(Formatting.RED), false);
+		p.sendMessage(Text.literal(friend ? "You are down. A friend can get you up." : "You are down. Nobody is coming.").formatted(Formatting.RED), false);
 		for (ServerPlayerEntity o : w.getPlayers()) if (o != p && o.squaredDistanceTo(p) < 80 * 80) o.sendMessage(Text.literal(p.getGameProfile().name() + " is down.").formatted(Formatting.RED), false);
 		return true;
 	}

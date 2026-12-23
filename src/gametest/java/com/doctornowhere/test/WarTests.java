@@ -160,6 +160,7 @@ public class WarTests implements FabricClientGameTest {
 			part("friends", this::friends);
 			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "time set 5000", "weather clear", "gamemode creative");
 			if ("new".equals(System.getenv("WATCHER_ONLY"))) {
+				part("going down", this::down);
 				part("ruins", this::ruins);
 				part("tracks", this::tracks);
 				part("convoys", this::convoys);
@@ -827,6 +828,19 @@ public class WarTests implements FabricClientGameTest {
 		context.waitTicks(12);
 		check(ask(Survival::isDown), "should be down, not dead");
 		shot("down");
+		String shots = ask(p -> { // a pistol, a rifle and a bottle of fire, and none of them may do anything
+			StringBuilder out = new StringBuilder();
+			for (GunItem.Kind k : new GunItem.Kind[]{GunItem.Kind.PISTOL, GunItem.Kind.WHISPER, GunItem.Kind.RIFLE}) {
+				p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(ModItems.gun(k)));
+				p.giveItemStack(new ItemStack(ModItems.ROUNDS, 32));
+				int before = p.getInventory().count(ModItems.ROUNDS);
+				p.interactionManager.interactItem(p, Mc.world(p), p.getMainHandStack(), net.minecraft.util.Hand.MAIN_HAND);
+				if (p.getInventory().count(ModItems.ROUNDS) != before || p.getItemCooldownManager().isCoolingDown(p.getMainHandStack())) out.append(k.id).append(" fired; ");
+			}
+			return out.toString();
+		});
+		check(ask(Survival::isDown), "got up while being tested");
+		check(shots.isEmpty(), "somebody who is down could still shoot: " + shots);
 		server(Survival::up);
 		context.waitTicks(5);
 		check(ask(p -> p.isAlive() && !Survival.isDown(p)), "should be up again");
