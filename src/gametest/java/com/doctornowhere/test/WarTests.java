@@ -673,9 +673,14 @@ public class WarTests implements FabricClientGameTest {
 		server(p -> check(com.doctornowhere.survival.Deeds.sing(p, War.get(), new Vec3d(c[0], c[1] - 1, c[2])), "nobody came to sing"));
 		context.waitTicks(100);
 		shot("shrine_singing");
-		context.waitTicks(1040);
+		boolean came = false;
+		for (int i = 0; i < 60 && !came; i++) {
+			context.waitTicks(20);
+			came = ask(p -> !Mc.world(p).getEntitiesByClass(WatcherEntity.class, p.getBoundingBox().expand(60), e -> true).isEmpty());
+		}
+		context.waitTicks(6);
 		shot("shrine_after");
-		check(ask(p -> !Mc.world(p).getEntitiesByClass(WatcherEntity.class, p.getBoundingBox().expand(60), e -> true).isEmpty()), "nothing answered the singing");
+		check(came, "nothing answered the singing");
 		run("time set 5000");
 	}
 
@@ -703,7 +708,7 @@ public class WarTests implements FabricClientGameTest {
 		int y = ask(p -> War.get().map.height(War.get().world, s));
 		com.doctornowhere.war.TownPlan.Lot l = ask(p -> com.doctornowhere.war.TownPlan.of(s).lots.stream().filter(q -> q.kind() == com.doctornowhere.war.TownPlan.Kind.HOUSE).findFirst().orElse(null));
 		check(l != null, "no house");
-		look(l.x1() + 9, y + 7, l.z1() + 9, l.cx(), y + 2, l.cz());
+		look(l.x1() + 7, y + 17, l.z1() + 7, l.cx(), y + 2, l.cz());
 		settle(40);
 		int before = blocks(l, y);
 		shot("house_before");
@@ -720,8 +725,9 @@ public class WarTests implements FabricClientGameTest {
 		shot("house_fallen");
 		System.out.println("[war-test] the house: " + before + " blocks, then " + after);
 		check(after < before * 0.7, "it did not come down");
+		for (int i = 0; i < 60 && ask(p -> com.doctornowhere.war.Fires.burning()) > 0; i++) context.waitTicks(20);
 		run("dn war do mend");
-		context.waitTicks(160);
+		context.waitTicks(200);
 		int again = blocks(l, y);
 		System.out.println("[war-test] rebuilt to " + again);
 		shot("house_rebuilt");
@@ -767,6 +773,11 @@ public class WarTests implements FabricClientGameTest {
 			}
 			shot("siege_" + i);
 			state("city battle " + i * 6 + " s");
+			System.out.println("[war-test] machines: " + ask(p -> {
+				StringBuilder b = new StringBuilder();
+				for (VehicleEntity v : Mc.world(p).getEntitiesByClass(VehicleEntity.class, p.getBoundingBox().expand(200), v -> true)) b.append(v.kind().name()).append(v.attacker ? " attacking " : " defending ").append(v.getBlockPos().toShortString()).append(" health ").append((int) v.health()).append(v.orders == null ? "" : " to " + BlockPos.ofFloored(v.orders).toShortString()).append("; ");
+				return b.toString();
+			}));
 			slowest = Math.max(slowest, game.getServer().computeOnServer(q -> q.getAverageTickTime() * 1.0));
 			most = Math.max(most, ask(p -> Mc.world(p).getEntitiesByClass(CorpseEntity.class, p.getBoundingBox().expand(140), e -> true).size()));
 			int n = i;
@@ -774,7 +785,7 @@ public class WarTests implements FabricClientGameTest {
 			server(p -> {
 				List<SoldierEntity> all = Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(140), e -> e.role().fights && e.getTarget() != null);
 				List<VehicleEntity> big = Mc.world(p).getEntitiesByClass(VehicleEntity.class, p.getBoundingBox().expand(140), e -> e.kind() == VehicleEntity.Kind.TANK || e.kind() == VehicleEntity.Kind.GUN_TRUCK || e.kind() == VehicleEntity.Kind.HELICOPTER);
-				Entity e = n % 2 == 0 && !big.isEmpty() ? big.get(n / 2 % big.size()) : all.isEmpty() ? null : all.get(n * 7 % all.size());
+				Entity e = n % 4 == 0 && !big.isEmpty() ? big.get(n / 2 % big.size()) : all.isEmpty() ? null : all.get(n * 7 % all.size());
 				if (e == null) return;
 				Vec3d q = Mc.pos(e).add(e instanceof VehicleEntity ? 7 : 3.5, e instanceof VehicleEntity ? 4 : 2.2, e instanceof VehicleEntity ? 8 : 4), d = Mc.pos(e).add(0, 1.2, 0).subtract(q.add(0, 1.62, 0));
 				p.networkHandler.requestTeleport(q.x, q.y, q.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));

@@ -110,6 +110,10 @@ public class SceneScreen extends Screen {
 
 	/** Large plain words with smaller ones under them. */
 	public static void title(DrawContext g, net.minecraft.client.font.TextRenderer font, String big, String small, int cx, int y, int alpha) {
+		title(g, font, big, small, cx, y, alpha, 0xA89E90);
+	}
+
+	public static void title(DrawContext g, net.minecraft.client.font.TextRenderer font, String big, String small, int cx, int y, int alpha, int under) {
 		var m = g.getMatrices();
 		float s = Math.min(2F, (g.getScaledWindowWidth() - 30F) / Math.max(1, font.getWidth(big)));
 		m.pushMatrix();
@@ -117,7 +121,7 @@ public class SceneScreen extends Screen {
 		m.scale(s, s);
 		g.drawText(font, big, -font.getWidth(big) / 2, 0, alpha << 24 | 0xE8E2D6, true);
 		m.popMatrix();
-		if (!small.isEmpty()) g.drawText(font, small, cx - font.getWidth(small) / 2, y + (int) (12 * s), alpha << 24 | 0xA89E90, true);
+		if (!small.isEmpty()) g.drawText(font, small, cx - font.getWidth(small) / 2, y + (int) (12 * s), alpha << 24 | under, true);
 	}
 
 	@Override

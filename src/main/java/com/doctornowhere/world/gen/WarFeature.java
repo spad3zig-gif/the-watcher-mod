@@ -145,8 +145,8 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 				}
 				while (p.get(x, g - 1, z).isIn(net.minecraft.registry.tag.BlockTags.LOGS) && g > -50) g--;
 				boolean road = Math.abs(across) < 3.4;
-				int mud = (int) Math.floorMod(h, 10);
-				if (!road) p.set(x, g - 1, z, mud < 4 ? Blocks.MUD : mud < 7 ? Blocks.COARSE_DIRT : mud < 9 ? Blocks.PACKED_MUD : Blocks.GRAVEL);
+				double mud = Math.sin(x * 0.23 + 2 * Math.cos(z * 0.13)) + Math.sin(z * 0.29 + 2 * Math.sin(x * 0.11)) + (Math.floorMod(h, 100) - 50) / 90.0;
+				if (!road) p.set(x, g - 1, z, mud > 0.55 ? Blocks.MUD : mud > -0.7 ? Blocks.COARSE_DIRT : mud > -1.3 ? Blocks.PACKED_MUD : Blocks.GRAVEL);
 				if (!road && !p.get(x, g, z).isIn(net.minecraft.registry.tag.BlockTags.LOGS)) p.set(x, g, z, Blocks.AIR);
 				double line = Math.abs(along) - 17 - rough * 0.6;
 				if (road) {
@@ -222,9 +222,13 @@ public class WarFeature extends Feature<DefaultFeatureConfig> {
 		}
 		int kind = r.nextInt(5), tall = new int[]{8, 3, 5, 6, 4}[kind];
 		for (int k = 0; k < tall; k++) p.set(x, g + k, z, k == tall - 1 ? Blocks.CARVED_PUMPKIN : kind == 1 ? ModBlocks.FLESH : kind == 3 ? Blocks.BONE_BLOCK : Blocks.STRIPPED_DARK_OAK_WOOD);
-		for (int i = 1; i <= (kind == 0 ? 2 : 3); i++) for (int j : new int[]{-1, 1}) {
-			p.set(x + i * j, g + Math.max(1, tall - 3) + (kind == 2 ? i : -i / 2), z, kind == 3 ? Blocks.BONE_BLOCK : Blocks.DARK_OAK_FENCE);
-			if (kind == 4) p.set(x, g + 1, z + i * j, Blocks.IRON_CHAIN);
+		if (kind == 3) for (int k = 1; k < tall - 1; k += 2) for (int j : new int[]{-1, 1}) { // a ribcage somebody has stood on end
+			p.set(x + j, g + k, z, Blocks.BONE_BLOCK);
+			p.set(x + 2 * j, g + k, z + 1, Blocks.BONE_BLOCK);
+			p.set(x + 2 * j, g + k - 1, z + 2, Blocks.BONE_BLOCK);
+		} else for (int k = 0, a = 1 + r.nextInt(2); k < 3 + kind; k++) { // too many arms, none of them level
+			int j = k % 2 == 0 ? 1 : -1, b = g + 1 + (k * 2 + a) % Math.max(2, tall - 1);
+			for (int i = 1; i <= 1 + (k + a) % 3; i++) p.set(x + (k < 4 ? i * j : 0), b + (i > 1 ? 1 : 0), z + (k < 4 ? 0 : i * j), Blocks.DARK_OAK_FENCE);
 		}
 		p.set(x, g, z + 2, Blocks.SKELETON_SKULL);
 		p.set(x + 1, g, z + 2, ModBlocks.remains(r.nextInt(3)));

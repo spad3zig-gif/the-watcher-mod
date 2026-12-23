@@ -75,7 +75,12 @@ public final class Scenes {
 
 	/** Only words, over whatever is happening. */
 	public static void text(ServerPlayerEntity p, String big, String small, int ticks) {
+		text(p, big, small, ticks, 0xA89E90);
+	}
+
+	public static void text(ServerPlayerEntity p, String big, String small, int ticks, int color) {
 		JsonObject o = new JsonObject();
+		o.addProperty("color", color & 0xFFFFFF);
 		o.addProperty("big", big);
 		o.addProperty("small", small);
 		o.addProperty("ticks", ticks);

@@ -265,6 +265,13 @@ public final class Battle {
 		Random r = w.getRandom();
 		if (age < SHELLING) {
 			if (age > 80 && age % 45 == 0 && attacker != Faction.FORSAKEN && attacker != Faction.HEARTHLESS && attacker != Faction.ALDER_RANGERS && site.size() != Size.VILLAGE) war.bombard(site, null);
+			if (age == 60) { // indoors, and down if they can
+				TownPlan.Lot in = TownPlan.of(site).first(TownBuilder.shelter(site));
+				if (in != null) for (LivingEntity e : War.combatants(w)) if (e instanceof SoldierEntity s && s.site == site.id() && (s.role() == Role.CIVILIAN || s.role() == Role.DOCTOR)) {
+					s.stance(SoldierEntity.NORMAL);
+					s.orders = new Vec3d(in.cx() + 0.5 + w.getRandom().nextInt(5) - 2, war.map.height(w, site), in.cz() + 0.5 + w.getRandom().nextInt(5) - 2);
+				}
+			}
 			if (age == 40 && weak < 1) {
 				int n = 0;
 				for (LivingEntity e : War.combatants(w)) if (e instanceof SoldierEntity s && s.site == site.id() && s.role().fights && !s.attacker) {
@@ -380,5 +387,39 @@ public final class Battle {
 			}
 		}
 		Roads.wounded(war, site, defender, attacker);
+		if (fell) after();
+	}
+
+	/** What the winners do with it. */
+	private void after() {
+		Random r = w.getRandom();
+		Vec3d square = points.get(points.size() - 1);
+		if (attacker == Faction.HEARTHLESS) { // they take the dead with them
+			for (com.doctornowhere.entity.CorpseEntity c : w.getEntitiesByClass(com.doctornowhere.entity.CorpseEntity.class, new net.minecraft.util.math.Box(site.x() - 110, -64, site.z() - 110, site.x() + 110, 320, site.z() + 110), c -> true)) c.discard();
+			tell("They have carried off the dead. All of them.", Formatting.DARK_RED);
+			return;
+		}
+		List<TownPlan.Lot> homes = TownPlan.of(site).all(TownPlan.Kind.HOUSE);
+		boolean kind = attacker == Faction.FREE_CAMPS || attacker == Faction.PALE_ROAD || attacker == Faction.LANTERN_GUARD || attacker == Faction.SALT_REPUBLIC;
+		if (!kind) for (int i = 0; i < 2 && !homes.isEmpty(); i++) {
+			TownPlan.Lot l = homes.get(r.nextInt(homes.size()));
+			Roads.later(100 + i * 160, () -> Blast.fire(w, new Vec3d(l.cx() + 0.5, war.map.height(w, site) + 1, l.cz() + 0.5), 4, null));
+		}
+		for (int i = 0; i < (kind ? 2 : 5); i++) {
+			var s = Mc.standNear(w, square.add(r.nextInt(13) - 6, 0, r.nextInt(9) - 2), 1F);
+			if (s.isEmpty()) continue;
+			SoldierEntity e = SoldierEntity.spawn(w, s.get(), defender, r.nextInt(3) == 0 ? Role.CIVILIAN : Role.MILITIA, -3);
+			if (e != null) e.damage(w, w.getDamageSources().genericKill(), 10000F);
+		}
+		// and a line of people walking out ahead of two guns
+		Vec3d out = new Vec3d(site.x() + Math.cos(from) * (site.size().radius + 80), square.y, site.z() + Math.sin(from) * (site.size().radius + 80));
+		for (int i = 0; i < 5; i++) {
+			var s = Mc.standNear(w, square.add(Math.cos(from) * -i * 2, 0, Math.sin(from) * -i * 2), 2F);
+			if (s.isEmpty()) continue;
+			SoldierEntity e = SoldierEntity.spawn(w, s.get(), i < 3 ? defender : attacker, i < 3 ? Role.PRISONER : Role.REGULAR, i < 3 ? -4 : -1);
+			if (e == null) continue;
+			e.orders = out;
+			Roads.later(20 * 70, e::discard);
+		}
 	}
 }

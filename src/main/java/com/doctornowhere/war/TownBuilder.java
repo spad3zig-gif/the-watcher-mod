@@ -218,6 +218,37 @@ public final class TownBuilder {
 		if (l.kind() == Kind.HALL) hallFront(l);
 		if (l.kind() == Kind.HALL && site.size() == Size.BIG) vault(l, r);
 		if (l.kind() == Kind.TUNNEL) tunnelMouth(l);
+		if (l.kind() == shelter(site)) cellar(l, new Random(l.seed() + 5));
+	}
+
+	/** Which building has the cellar everybody runs to. */
+	public static Kind shelter(Site s) {
+		return s.size() == Size.VILLAGE ? Kind.TRADER : Kind.INN;
+	}
+
+	/** One long room under the floor: benches, water, a few beds, and marks on the wall for the nights spent in it. */
+	private void cellar(Lot l, Random r) {
+		int x0 = l.x0(), x1 = l.x1(), z0 = l.z0(), z1 = l.z1(), b = y - 5;
+		for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) for (int h = b - 1; h <= y - 2; h++) {
+			boolean shell = x == x0 || x == x1 || z == z0 || z == z1 || h == b - 1 || h == y - 2;
+			p.set(x, h, z, shell ? r.nextInt(5) == 0 ? Blocks.CRACKED_STONE_BRICKS : r.nextInt(6) == 0 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS : Blocks.AIR);
+		}
+		int hx = x0 + 1, hz = z1 - 1;
+		for (int k = 0; k < 2; k++) p.set(hx, y + k, hz, Blocks.AIR);
+		p.set(hx, y - 1, hz, Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(net.minecraft.state.property.Properties.BLOCK_HALF, net.minecraft.block.enums.BlockHalf.TOP).with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.EAST));
+		for (int h = b; h <= y - 2; h++) p.ladder(hx, h, hz, Direction.EAST);
+		for (int x = x0 + 3; x < x1 - 1; x++) {
+			p.stairs(x, b, z0 + 1, s.stairs(), Direction.NORTH);
+			if (x % 4 == 0) p.light(x, y - 3, (z0 + z1) / 2, Blocks.LANTERN, true);
+			if (x % 5 == 0) for (int h = b; h < y - 2; h++) p.set(x, h, (z0 + z1) / 2 + 1, s.fence());
+		}
+		p.set(x1 - 1, b, z0 + 1, Blocks.WATER_CAULDRON.getDefaultState().with(net.minecraft.state.property.Properties.LEVEL_3, 3));
+		p.set(x1 - 1, b, z0 + 2, Blocks.BARREL);
+		p.set(x1 - 1, b + 1, z0 + 2, Blocks.BREWING_STAND);
+		p.bed(x1 - 1, b, z1 - 2, Blocks.WHITE_BED, Direction.NORTH);
+		p.bed(x1 - 3, b, z1 - 2, Blocks.GRAY_BED, Direction.NORTH);
+		p.wallSign(x0 + 1, b + 1, z0 + 2, Direction.EAST, "", new String[]{"Night 41", "Do not open", "Count the children", "It knocks twice"}[r.nextInt(4)], "");
+		p.chest(x0 + 1, b, (z0 + z1) / 2, Direction.EAST, Loot.town(Loot.Kind.HOUSE, r), r);
 	}
 
 	private void hallFront(Lot l) {

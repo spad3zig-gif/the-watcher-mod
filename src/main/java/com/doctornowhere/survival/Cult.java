@@ -446,7 +446,7 @@ public final class Cult {
 		for (int d : new int[]{26, 40, 12, 60, -6}) for (int i = 0; i < 12; i++) {
 			double a = Math.PI * 2 * i / 12;
 			int x = s.x() + (int) (Math.cos(a) * (s.size().radius + d)), z = s.z() + (int) (Math.sin(a) * (s.size().radius + d));
-			if (d > 0 && war.map.surface(war.world, x, z) < 63) continue;
+			if (d > 0 && war.map.surface(war.world, x, z) < 64) continue;
 			war.world.getChunk(x >> 4, z >> 4);
 			int y = war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
 			best = new Vec3d(x + 0.5, y, z + 0.5);

@@ -28,7 +28,7 @@ public final class Hud {
 		if (ClientWar.camera) camcorder(g, font, w, h, ticks, mc.world == null ? 0 : mc.world.getTimeOfDay());
 		if (ClientWar.wordLength > 0) {
 			float a = Math.min(1, Math.min(ClientWar.wordAge / 10F, (ClientWar.wordLength - ClientWar.wordAge) / 14F));
-			if (a > 0.04F) SceneScreen.title(g, font, ClientWar.big, ClientWar.small, w / 2, h / 4, (int) (255 * a));
+			if (a > 0.04F) SceneScreen.title(g, font, ClientWar.big, ClientWar.small, w / 2, h / 4, (int) (255 * a), ClientWar.wordColor);
 		}
 		if (ClientWar.pointName != null && mc.world != null && mc.world.getRegistryKey() == net.minecraft.world.World.OVERWORLD) point(g, font, mc, w);
 		if (!mc.player.isSpectator()) body(g, w, h, ticks);

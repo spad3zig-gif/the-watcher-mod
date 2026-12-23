@@ -359,9 +359,7 @@ public final class War {
 		boolean first = w.seen.add(s.id());
 		w.heard.add(s.id());
 		Faction o = owner(s);
-		p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(10, 50, 20));
-		p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.literal(town(s).overrun ? "Nobody is left" : title(o) + ", " + s.size().title).withColor(town(s).overrun ? 0x6A0000 : color(o) | 0x404040)));
-		p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.literal(s.name())));
+		com.doctornowhere.survival.Scenes.text(p, s.name(), town(s).overrun ? "Nobody is left" : title(o) + ", " + s.size().title, 90, town(s).overrun ? 0x8A1010 : color(o) | 0x505050);
 		if (town(s).overrun) return;
 		if (first && s.size() == Size.BIG && w.scenes.add("bigcity")) com.doctornowhere.survival.Scenes.bigCity(p, s, map.height(world, s));
 		if (unwelcome(o, p, false, false)) p.sendMessage(Text.literal(w.faction != null && !w.faction.equals(o.id) && !o.hostileToStrangers() ? "They are at war with the side you joined." : "You are not welcome here.").formatted(Formatting.RED), false);

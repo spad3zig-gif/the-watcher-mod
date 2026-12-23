@@ -126,7 +126,8 @@ public final class WarMap {
 		for (int i = 0; i < sites.size(); i++) {
 			Site s = sites.get(i);
 			String name = s.name;
-			for (int k = 0; used.contains(name); k++) name = more[(int) Math.floorMod((s.seed >>> 7) + k, more.length)] + s.name + (k >= more.length ? " " + (k / more.length + 1) : "");
+			String plain = s.name.startsWith("Old ") || s.name.startsWith("The ") || s.name.startsWith("Our ") || s.name.startsWith("New ") ? s.name.substring(4) : s.name;
+			for (int k = 0; used.contains(name); k++) name = more[(int) Math.floorMod((s.seed >>> 7) + k, more.length)] + plain + (k >= more.length ? " " + (k / more.length + 1) : "");
 			used.add(name);
 			if (!name.equals(s.name)) {
 				Site t = new Site(s.id, s.x, s.z, s.size, s.home, name, s.seed);

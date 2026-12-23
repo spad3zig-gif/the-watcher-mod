@@ -37,7 +37,7 @@ public final class ClientWar {
 	private static int slow, looked;
 	private static boolean raining;
 	public static String big = "", small = "";
-	public static int wordAge, wordLength;
+	public static int wordAge, wordLength, wordColor;
 	public static String pointName;
 	public static double pointX, pointZ;
 	private static final List<double[]> FLASHES = new ArrayList<>();
@@ -109,6 +109,7 @@ public final class ClientWar {
 				small = o.get("small").getAsString();
 				wordLength = Math.max(20, o.get("ticks").getAsInt());
 				wordAge = 0;
+				wordColor = o.has("color") ? o.get("color").getAsInt() & 0xFFFFFF : 0xA89E90;
 			}
 			case "point" -> {
 				pointName = o.has("name") ? o.get("name").getAsString() : null;
