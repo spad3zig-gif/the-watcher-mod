@@ -79,7 +79,7 @@ void main() {
     float frame = floor(t * 24.0);
     float g = hash12(gl_FragCoord.xy + fract(frame * 0.6180339) * 913.7) + hash12(gl_FragCoord.yx + fract(frame * 0.7548776) * 517.3) - 1.0;
     l = luma(c);
-    c += g * Use.w * (0.010 + 0.045 * sqrt(clamp(l * (1.0 - l), 0.0, 1.0)) * (1.0 + 0.8 * mad + 0.7 * Place.x));
+    c += g * Use.w * (0.008 + 0.034 * sqrt(clamp(l * (1.0 - l), 0.0, 1.0)) * (1.0 + 0.8 * mad + 0.7 * Place.x));
     c += (hash12(gl_FragCoord.xy + 71.0) - 0.5) / 255.0;
     fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }

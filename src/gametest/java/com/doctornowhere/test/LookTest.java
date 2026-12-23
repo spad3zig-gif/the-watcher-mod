@@ -67,6 +67,34 @@ public class LookTest implements FabricClientGameTest {
 		context.runOnClient(c -> c.options.hudHidden = false);
 	}
 
+	/** With Iris there, use the pack that belongs to the mod. */
+	private void shaderPack() {
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris") || "none".equals(System.getenv("WATCHER_PACK"))) return;
+		context.runOnClient(c -> {
+			try {
+				Class<?> k = Class.forName("net.irisshaders.iris.Iris");
+				Object config = k.getMethod("getIrisConfig").invoke(null);
+				System.out.println("[look] shader pack before: " + k.getMethod("getCurrentPackName").invoke(null) + ", folder " + java.util.Arrays.toString(new java.io.File("shaderpacks").list()));
+				config.getClass().getMethod("setShaderPackName", String.class).invoke(config, "TheWatcher");
+				config.getClass().getMethod("setShadersEnabled", boolean.class).invoke(config, true);
+				config.getClass().getMethod("save").invoke(config);
+				k.getMethod("reload").invoke(null);
+				System.out.println("[look] shader pack now: " + k.getMethod("getCurrentPackName").invoke(null));
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError("the shader pack", e);
+			}
+		});
+		context.waitTicks(40);
+		System.out.println("[look] shader pack running: " + context.computeOnClient(c -> {
+			try {
+				Class<?> k = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+				return k.getMethod("isShaderPackInUse").invoke(k.getMethod("getInstance").invoke(null));
+			} catch (ReflectiveOperationException e) {
+				return e.toString();
+			}
+		}));
+	}
+
 	private WarMap.Site go(String size, String side) {
 		run("dn war goto " + size + (side == null ? "" : " " + side));
 		settle(80);
@@ -94,7 +122,8 @@ public class LookTest implements FabricClientGameTest {
 		}).create()) {
 			game = g;
 			settle(60);
-			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "gamemode spectator", "dn war sky clear");
+			shaderPack();
+			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "gamemode creative", "dn war sky clear");
 			WarMap.Site s = go("city", "lantern_guard");
 			int y = height(s);
 			look(s.x() + 9, y + 1, s.z() + 13, s.x(), y + 2, s.z());
