@@ -30,7 +30,7 @@ public abstract class DimensionOptionsRegistryHolderMixin {
 
 	@Inject(method = "getLifecycle", at = @At("HEAD"), cancellable = true, require = 0)
 	private static void doctorNowhere$dreamIsStable(RegistryKey<DimensionOptions> key, DimensionOptions options, CallbackInfoReturnable<Lifecycle> cir) {
-		if (key.equals(DREAM) || key.equals(ELSEWHERE) || key.equals(INTAKE)) cir.setReturnValue(Lifecycle.stable());
+		if (key.getValue().getNamespace().equals("doctor_nowhere")) cir.setReturnValue(Lifecycle.stable());
 	}
 
 	@ModifyExpressionValue(method = "toConfig", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I"), require = 0)
