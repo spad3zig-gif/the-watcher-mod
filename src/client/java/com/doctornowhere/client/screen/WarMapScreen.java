@@ -183,7 +183,10 @@ public class WarMapScreen extends Look {
 			int a = MathHelper.clamp((age - 60) * 9, 8, 205);
 			g.fillGradient(l, t + s - 70, l + s, t + s - 50, 0x0E0B08, a << 24 | 0x0E0B08);
 			g.fill(l, t + s - 50, l + s, t + s, a << 24 | 0x0E0B08);
-			SceneScreen.title(g, textRenderer, "Day " + o.get("day").getAsInt(), news, l + s / 2, t + s - 44, MathHelper.clamp((age - 60) * 12, 8, 255));
+			int bright = MathHelper.clamp((age - 60) * 12, 8, 255);
+			SceneScreen.title(g, textRenderer, "Day " + o.get("day").getAsInt(), "", l + s / 2, t + s - 46, bright);
+			var lines = textRenderer.wrapLines(net.minecraft.text.Text.literal(news), s - 16);
+			for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawText(textRenderer, lines.get(i), l + s / 2 - textRenderer.getWidth(lines.get(i)) / 2, t + s - 25 + i * 10, bright << 24 | 0xC8BCA8, true);
 		}
 	}
 
