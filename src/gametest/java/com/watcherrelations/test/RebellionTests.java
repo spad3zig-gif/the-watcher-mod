@@ -124,7 +124,7 @@ public class RebellionTests implements FabricClientGameTest {
 			Faction by = ask(q -> Rebellion.at(s.id()).rebels);
 			say(s.name() + ", " + was.title + " with " + before + " soldiers and " + folk + " residents; " + by.title + " behind it");
 			double y = ask(q -> (double) War.get().map.height(War.get().world, s));
-			Vec3d square = new Vec3d(s.x() + 0.5, y, s.z() + 8.5);
+			final Vec3d square = new Vec3d(s.x() + 0.5, y, s.z() + 8.5);
 			context.waitTicks(200);
 			look(square.add(9, 7, 13), square);
 			context.takeScreenshot("rebellion_square");
@@ -136,17 +136,19 @@ public class RebellionTests implements FabricClientGameTest {
 			context.takeScreenshot("rebellion_outbreak");
 			int t = 0, most = n[2];
 			boolean fought = false;
-			String how = "";
 			while (t < 20 * 60 * 13 && ask(q -> Rebellion.at(s.id())) != null) {
 				context.waitTicks(100);
 				t += 100;
-				int[] k = ask(q -> Rebellion.at(s.id()) == null ? null : Rebellion.at(s.id()).count());
-				if (k == null) break;
+				int[] k = this.<int[]>ask(q -> Rebellion.at(s.id()) == null ? new int[0] : Rebellion.at(s.id()).count());
+				if (k.length == 0) break;
 				most = Math.max(most, k[2]);
 				fought |= ask(q -> !people(q, s, e -> e.getTarget() instanceof SoldierEntity).isEmpty());
 				if (t % 400 == 0) {
-					say(t / 20 + " s: " + k[0] + " (and " + k[1] + ") against " + k[2] + ", " + String.format("%.1f", ask(q -> q.getAverageTickTime() * 1.0)) + " ms a tick");
-					Vec3d at = ask(q -> people(q, s, e -> e.getTarget() != null).stream().findFirst().map(Mc::pos).orElse(square));
+					say(t / 20 + " s: " + k[0] + " (and " + k[1] + ") against " + k[2] + ", " + String.format("%.1f", this.<Double>ask(q -> q.getAverageTickTime() * 1.0)) + " ms a tick");
+					Vec3d at = this.<Vec3d>ask(q -> {
+						List<SoldierEntity> l = people(q, s, e -> e.getTarget() != null);
+						return l.isEmpty() ? square : Mc.pos(l.get(0));
+					});
 					look(at.add(7, 6, 9), at.add(0, 1, 0));
 					context.takeScreenshot("rebellion_fight_" + t / 20);
 				}
