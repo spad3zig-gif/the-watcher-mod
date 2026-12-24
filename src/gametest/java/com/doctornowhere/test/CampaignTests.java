@@ -1109,17 +1109,29 @@ public class CampaignTests implements FabricClientGameTest {
 	/** Outside the walls, block by block, and never on what somebody else has built. */
 	private void houses() {
 		clear();
-		int id = ask(p -> {
-			WarMap.Site best = null;
-			for (WarMap.Site s : War.get().map.sites) if (s.size() == WarMap.Size.CITY && !War.get().town(s).overrun && !War.get().owner(s).hostileToStrangers() && (best == null || s.distance(p.getX(), p.getZ()) < best.distance(p.getX(), p.getZ()))) best = s;
-			return best.id();
-		});
-		WarMap.Site s = ask(p -> War.get().map.byId(id));
-		int y = ask(p -> War.get().map.height(War.get().world, s));
 		run("campaign set buildingSpeed 6");
-		look(s.x(), y + 60, s.z() + 1, s.x(), y, s.z() - 60);
-		settle(120);
-		int first = ask(p -> Campaign.get().growth.now(s, 3));
+		List<WarMap.Site> near = ask(p -> {
+			List<WarMap.Site> all = new ArrayList<>();
+			for (WarMap.Site q : War.get().map.sites) if (q.size() == WarMap.Size.CITY && !War.get().town(q).overrun && !War.get().owner(q).hostileToStrangers()) all.add(q);
+			all.sort(java.util.Comparator.comparingDouble(q -> q.distance(p.getX(), p.getZ())));
+			return List.copyOf(all.subList(0, 5));
+		});
+		WarMap.Site s = null;
+		int first = 0, y = 0;
+		for (WarMap.Site q : near) { // not every town has room around it
+			s = q;
+			y = ask(p -> War.get().map.height(War.get().world, q));
+			look(q.x(), y + 60, q.z() + 1, q.x(), y, q.z() - 60);
+			settle(160);
+			first = ask(p -> Campaign.get().growth.now(q, 3));
+			say(q.name() + " has room for " + first + " of 3; turned down: " + ask(p -> "not loaded " + Campaign.get().growth.why[0] + ", water " + Campaign.get().growth.why[1] + ", something there " + Campaign.get().growth.why[2] + ", steep " + Campaign.get().growth.why[3]));
+			if (first >= 2) break;
+		}
+		houses(s, y, first);
+	}
+
+	private void houses(WarMap.Site s, int y, int first) {
+		int id = s.id();
 		List<com.doctornowhere.campaign.Plot> plots = ask(p -> List.copyOf(Campaign.get().city(id).plots));
 		say(s.name() + ": " + first + " new buildings at once: " + ask(p -> {
 			StringBuilder b = new StringBuilder();
@@ -1223,7 +1235,7 @@ public class CampaignTests implements FabricClientGameTest {
 		run("campaign pact lantern_guard salt_republic alliance");
 		check(ask(p -> Campaign.friends(Faction.SALT_REPUBLIC, Faction.LANTERN_GUARD)), "no alliance");
 		// allies come, and people with a peace on the other side do not
-		run("campaign pact salt_republic ironmouth_union war", "campaign pact lantern_guard ironmouth_union war", "campaign pact pale_road ironmouth_union war", "campaign pact pale_road lantern_guard war", "campaign pact pale_road salt_republic war");
+		run("campaign pact salt_republic ironmouth_union war", "campaign pact lantern_guard ironmouth_union war", "campaign pact pale_road ironmouth_union war", "campaign pact pale_road lantern_guard war", "campaign pact pale_road salt_republic truce"); // or those two would fight each other on the way
 		String s = ask(p -> {
 			Campaign c = Campaign.get();
 			Army a = c.raise(Faction.LANTERN_GUARD, c.war.map.sites.get(0), 100), b = c.raise(Faction.IRONMOUTH_UNION, c.war.map.sites.get(0), 100), ally = c.raise(Faction.SALT_REPUBLIC, c.war.map.sites.get(0), 60), other = c.raise(Faction.PALE_ROAD, c.war.map.sites.get(0), 60);
