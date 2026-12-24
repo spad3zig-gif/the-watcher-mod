@@ -25,6 +25,8 @@ public final class City {
 	/** How much of the wall stands, from 0 to 100, and where it does not. */
 	public double wall = 100;
 	public java.util.List<Breach> breaches = new java.util.ArrayList<>();
+	/** Whether the gates are shut. */
+	public boolean shut;
 	/** The last thing it finished building, or -1. */
 	transient int last = -1;
 

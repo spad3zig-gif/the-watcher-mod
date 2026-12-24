@@ -683,6 +683,11 @@ public final class Campaign {
 		return settings().sieges && s.size() != WarMap.Size.VILLAGE;
 	}
 
+	/** Something solid to be behind, near here. */
+	public net.minecraft.util.math.Vec3d cover(net.minecraft.util.math.Vec3d at, double face) {
+		return Land.cover(this, at, face);
+	}
+
 	/** Night, for whoever is out in it. */
 	boolean dark() {
 		return world.isNight();
@@ -706,6 +711,12 @@ public final class Campaign {
 		for (Engagement.Side s : new Engagement.Side[]{e.a, e.b}) for (int id : s.armies) if (army(id) != null) for (Squad q : army(id).squads) q.morale = Math.max(0, Math.min(90, q.morale + (s == e.a ? 9 : -7)));
 		speak(e, e.a, "breach", false);
 		say(e, e.a, "The wall of " + e.name + " is open.", true);
+	}
+
+	/** The same, in front of somebody. */
+	public void stormed(Engagement e) {
+		e.wall = 0;
+		speak(e, e.a, "breach", false);
 	}
 
 	/** @param seen whether it has already happened in the world, or still has to */

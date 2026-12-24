@@ -336,6 +336,10 @@ public final class War {
 		if (t % 20 == 9) com.doctornowhere.util.Guard.run("ruins", () -> Ruins.second(w));
 		if (!w.save.waiting) {
 			for (Battle b : List.copyOf(w.battles.values())) b.tick();
+			com.doctornowhere.util.Guard.run("masons", () -> {
+				Siegeworks.tick(w, t);
+				if (t % 20 == 13) Siegeworks.second(w);
+			});
 			com.doctornowhere.campaign.Campaign.tick();
 		}
 	}
@@ -449,6 +453,8 @@ public final class War {
 
 	/** Holes in the walls are filled in again after a couple of days. Nothing anybody has put there is touched. */
 	private void mend(Site s, WarSave.Town t) {
+		com.doctornowhere.campaign.Campaign k = com.doctornowhere.campaign.Campaign.get();
+		if (k != null && !k.city(s.id()).breaches.isEmpty()) return; // the wall first, and that is being seen to stone by stone
 		if (t.wrecked == WarSave.Town.NEVER || day() < t.wrecked + 2 || battles.containsKey(s.id()) || Fires.burning() > 0) return;
 		t.wrecked = WarSave.Town.NEVER;
 		int r = s.size().radius, y = map.height(world, s), i = 0;
