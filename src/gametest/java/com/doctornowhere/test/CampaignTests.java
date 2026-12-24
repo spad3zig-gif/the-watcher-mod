@@ -241,6 +241,7 @@ public class CampaignTests implements FabricClientGameTest {
 			part("tanks in the open", this::wheels);
 			part("spoken orders", this::orders);
 			part("the map", this::map);
+			part("the war room", this::room);
 			if (pack) {
 				say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 				say("with the whole pack: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
@@ -1291,6 +1292,34 @@ public class CampaignTests implements FabricClientGameTest {
 		context.waitTicks(230);
 		check(ask(p -> cars().isEmpty()), "vehicles were left on the field");
 		say("after that " + ask(p -> e.vehicles(Campaign.get(), true)) + " and " + ask(p -> e.vehicles(Campaign.get(), false)) + " are left");
+	}
+
+	/** The screen under K, every page of it. */
+	private void room() {
+		run("campaign set playerCommand on", "campaign set playerRanks on");
+		server(p -> {
+			War.get().person(p).faction = Faction.NINTH_DIVISION.id;
+			com.doctornowhere.campaign.Ranks.merit(Campaign.get(), p, 700);
+		});
+		run("campaign pact ninth_division lantern_guard alliance", "campaign pact ninth_division salt_republic trade", "campaign pact ninth_division free_camps truce");
+		run("campaign fight ninth_division 90 collectors 80");
+		context.waitTicks(40);
+		context.runOnClient(c -> com.doctornowhere.client.world.ClientWar.act("warroom"));
+		context.waitTicks(20);
+		check(context.computeOnClient(c -> c.currentScreen instanceof com.doctornowhere.client.screen.WarRoomScreen), "the war room did not open");
+		String[] pages = {"overview", "armies", "battles", "treaties", "past", "orders"};
+		for (int i = 0; i < pages.length; i++) {
+			int n = i;
+			context.runOnClient(c -> ((com.doctornowhere.client.screen.WarRoomScreen) c.currentScreen).show(n));
+			context.waitTicks(4);
+			shot("room_" + pages[i]);
+			check(context.computeOnClient(c -> c.currentScreen instanceof com.doctornowhere.client.screen.WarRoomScreen), "the page " + pages[i] + " closed itself");
+		}
+		context.waitTicks(80);
+		check(context.computeOnClient(c -> c.currentScreen instanceof com.doctornowhere.client.screen.WarRoomScreen), "it closed while nobody touched it");
+		context.runOnClient(c -> c.setScreen(null));
+		run("campaign set playerCommand off", "campaign set playerRanks off");
+		server(p -> War.get().person(p).faction = null);
 	}
 
 	/** Every side has something to say, and says it. */
