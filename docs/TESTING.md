@@ -1,8 +1,23 @@
-# What was tested in 0.16.0
+# What was tested in 0.17.0
 
 Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, 4 GB for the game, **no graphics card**: the picture is drawn by the processor). Tests: `src/gametest`, results on the `ci-results` branch. The numbers are from those runs and not from a gaming PC.
 
-## Implemented and tested
+## New in 0.17.0, implemented and tested
+| What | How | Result |
+|---|---|---|
+| Towns build | Several buildings at once at a real town, one more while somebody watched | Three found room at once, and one went up block by block |
+| They leave your things alone | One plank on each of 52 free squares around the town | All 52 left alone, all planks still there |
+| Damage is repaired | 14 blocks shot out of a new building, 18 out of one where a player had been at work | 14 of 14 put back, and 0 of 18 |
+| Sides talk | Two hours of war at once, twice | 23 to 28 truces, 12 to 15 trades, 3 to 7 alliances, up to 4 betrayals, about 130 battles |
+| Allies | An ally and a stranger next to the same battle | The ally joins, the stranger does not; a broken alliance leaves a grudge |
+| Tanks in the open | 300 against 300, with vehicles on both sides | 2 or 3 on the field at a time; they drive, can be destroyed, and a lost one is gone from its army |
+| Spoken orders | All 15 sides, all orders | 300 recordings, each with its words; heard in a battle |
+| The war room | All six pages, with a battle going on | Opens, shows it, updates itself |
+| After closing and opening | The clock of the war | Goes on where it was. In 0.16 it started over, and no new armies came for a long time |
+
+The words of the 300 recordings were checked by a program that writes down what it hears (the worst got 80% of its words right). Nobody has listened to all of them.
+
+## From 0.16.0, run again
 | What | How | Result |
 |---|---|---|
 | Armies of 24, 120, 400 and 1,000 | Raised, checked squad by squad, cut to a third, organized again | 3, 12, 40 and 100 squads; 0, 3, 13 and 31 commands above them; nobody lost by organizing |
@@ -21,10 +36,10 @@ Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (
 | Only admins change settings | Command source without rights | Refused |
 | Saving | Closed in the middle of two battles and opened again | Same armies, squads, people, commanders and battles, and they go on |
 | A damaged save | Half a file | Starts over, keeps the old file as `.broken` |
-| Two hours of war | All at once | 123 battles, 43 of 361 towns changed hands, 114 things learned, 6 commanders killed and replaced, populations hold |
+| Two hours of war | All at once | 126 battles, 42 of 361 towns changed hands, 115 things learned, 4 commanders killed and replaced, populations hold |
 | Settings | Nonsense in every kind of field | Put right |
 | Everything from before | The older war tests (31 parts) and horror tests | All passed |
-| All 152 mods of the pack together with it | A new world, a battle in the open, walking away and back, formations, three players, the map | It loads and runs; 5 to 6 ms a tick in the battle |
+| All 152 mods of the pack together with it | A new world, new buildings, treaties, tanks, spoken orders, three players, the map, the war room | It loads and runs, nothing failed |
 | A crash found on the way | A commander killed inside a town while his people were being counted brought the server down | Fixed, and run again |
 | Relations 1.1 and Big Battles 1.1.1 | Their own full tests with this version | Passed |
 
@@ -34,11 +49,11 @@ Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (
 | 200 against 200, as numbers | 5 to 11 microseconds for two seconds of battle |
 | 1,000 against 1,000, as numbers | 14 to 48 microseconds for two seconds of battle |
 | Ten of 200 against 200 at once, as numbers | 0.002 ms a tick |
-| 1,000 against 1,000 in front of you, at most 70 on the ground, ten more battles elsewhere | 3.6 ms a tick, 4.6 at worst |
-| The same with at most 150 on the ground | 5.5 ms a tick, 8.7 at worst |
-| The same with at most 250 on the ground | 7.5 ms a tick, 12.8 at worst |
+| 1,000 against 1,000 in front of you, at most 70 on the ground, ten more battles elsewhere | 3.9 ms a tick, 4.5 at worst |
+| The same with at most 150 on the ground | 6.2 ms a tick, 10.2 at worst |
+| The same with at most 250 on the ground | 7.6 ms a tick, 8.7 at worst |
 
-Memory in use was between 780 and 1,080 MB. The save file has about 200 kB.
+Memory in use was between 600 and 1,080 MB. The save file has about 200 kB.
 
 ## Implemented, but not fully tested
 - **Real people on a real server.** The two other players in the test are connections, not people with a game of their own.
@@ -48,8 +63,10 @@ Memory in use was between 780 and 1,080 MB. The save file has about 200 kB.
 - Long sessions: the longest test is about half an hour, plus the two hours at once above.
 
 ## Partly there
-- Cities: people, food, building and recruits are real numbers with effects. Buildings in the world do not change.
-- Diplomacy: feelings and alliances exist and count, but sides do not negotiate.
+- Cities: new buildings go up outside the old town. Nobody moves into them yet, and the old streets stay as they are.
+- Tanks and trucks fight in the open. Aircraft and ships only come to battles in towns.
+- Orders are spoken; officers do not answer each other yet.
+- The war room's buttons run the same commands as the chat. The test looked at every page but did not press every button.
 - Player factions: everything in the table above, no banners or bases.
 
 ## Planned
