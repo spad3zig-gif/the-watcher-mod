@@ -424,7 +424,7 @@ public final class Battle {
 				}
 			}
 			double was = held[i];
-			held[i] = Math.max(0, Math.min(1, held[i] + (a > d ? 1 / 14.0 : d > a ? -1 / 10.0 : 0)));
+			held[i] = Math.max(0, Math.min(1, held[i] + (shut() ? 0 : a > d ? 1 / 14.0 : d > a ? -1 / 10.0 : 0))); // nobody holds a gate from the wrong side of the wall
 			if (was < 1 && held[i] >= 1) {
 				tell(names.get(i) + " lost.", Formatting.RED);
 				for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s) s.orders = points.get(Math.min(points.size() - 1, i + 1));

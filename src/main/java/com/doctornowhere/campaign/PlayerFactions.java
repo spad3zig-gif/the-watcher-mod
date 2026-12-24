@@ -183,7 +183,7 @@ public final class PlayerFactions {
 	private static void raise(Campaign c, CampaignSave.Own o) {
 		var at = new net.minecraft.util.math.BlockPos.Mutable((int) Math.floor(o.x), o.y, (int) Math.floor(o.z));
 		for (int k = 0; k < 6; k++) if (!c.world.getBlockState(at.setY(o.y + k)).isReplaceable()) return;
-		for (int k = 0; k < 5; k++) c.world.setBlockState(at.setY(o.y + k), net.minecraft.block.Blocks.SPRUCE_FENCE.getDefaultState());
+		for (int k = 0; k < 5; k++) c.world.setBlockState(at.setY(o.y + k), (k == 4 ? net.minecraft.block.Blocks.STRIPPED_SPRUCE_LOG : net.minecraft.block.Blocks.SPRUCE_FENCE).getDefaultState()); // a banner will not stand on a fence
 		net.minecraft.item.ItemStack s = banner(c, o);
 		at.setY(o.y + 5);
 		c.world.setBlockState(at, ((net.minecraft.item.BlockItem) s.getItem()).getBlock().getDefaultState());
