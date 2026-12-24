@@ -1,0 +1,247 @@
+package com.doctornowhere.campaign;
+
+import com.doctornowhere.campaign.Detachment.Body;
+import com.doctornowhere.campaign.Mind.Action;
+import com.doctornowhere.entity.SoldierEntity;
+import com.doctornowhere.network.Net;
+import com.doctornowhere.war.Faction;
+import com.doctornowhere.war.War;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** The front of a battle in the open, as people. The rest of both armies goes on fighting by the numbers behind them. */
+public final class Field {
+	private final Campaign c;
+	private final Engagement e;
+	private final Detachment a, b;
+	private int age, after;
+
+	Field(Campaign c, Engagement e) {
+		this.c = c;
+		this.e = e;
+		a = new Detachment(c, null);
+		b = new Detachment(c, null);
+		if (e.lineA == 0 && e.lineB == 0) {
+			e.lineA = -30;
+			e.lineB = 30;
+		}
+		for (int i = 0; i < 12; i++) if (!bring(i % 2 == 0)) break;
+	}
+
+	public int alive() {
+		return a.alive() + b.alive();
+	}
+
+	public int alive(boolean first) {
+		return (first ? a : b).alive();
+	}
+
+	/** Everybody goes back into the records, just as they are. */
+	public void leave() {
+		a.leave();
+		b.leave();
+	}
+
+	/** How many of them may be here, and how that is shared out. */
+	private int share(boolean first) {
+		int mine = Math.max(1, e.count(c, true)), theirs = Math.max(1, e.count(c, false)), room = Math.max(12, c.room() - (c.active() - alive()));
+		double k = MathHelper.clamp(mine / (double) (mine + theirs), 0.32, 0.68);
+		return (int) (room * (first ? k : 1 - k));
+	}
+
+	/** One more squad. Later on they come up from behind. @return whether there was one */
+	private boolean bring(boolean first) {
+		Detachment d = first ? a : b;
+		Engagement.Side s = e.side(first);
+		int room = share(first) - d.alive();
+		if (room < 3) return true;
+		Army from = null;
+		Squad next = null;
+		for (int id : s.armies) {
+			Army m = c.army(id);
+			if (m == null) continue;
+			for (Squad q : m.squads) if (!q.shown && q.broken <= 0 && q.men.fit() > 0 && q.men.fit() <= room && (next == null || next.reserve && !q.reserve)) {
+				next = q;
+				from = m;
+			}
+		}
+		if (next == null) return false;
+		double line = first ? e.lineA : e.lineB, back = first ? -1 : 1, side = (d.bodies.size() % 2 == 0 ? 1 : -1) * ((d.bodies.size() + 1) / 2) * 13;
+		double[] p = at(line + back * (age < 5 ? 0 : 36), side);
+		d.show(from, next, p[0], p[1], first ? e.heading : e.heading + Math.PI, room);
+		return true;
+	}
+
+	/** A place on the field: so far towards the second side, and so far to the right of that. */
+	private double[] at(double forward, double right) {
+		double fx = Math.cos(e.heading), fz = Math.sin(e.heading);
+		return new double[]{e.x + fx * forward - fz * right, e.z + fz * forward + fx * right};
+	}
+
+	public void tick() {
+		age++;
+		if (age % 20 == 0) {
+			a.count();
+			b.count();
+		}
+		if (e.over) {
+			over();
+			return;
+		}
+		if (age % 40 == 0) for (boolean first : new boolean[]{true, false}) numbers(first);
+		if (age % 20 == 0) lines();
+		int every = c.load.every(c.settings().aiInterval);
+		for (boolean first : new boolean[]{true, false}) {
+			Detachment d = first ? a : b;
+			for (int i = 0; i < d.bodies.size(); i++) if ((age + i * 2 + (first ? 0 : 1)) % every == 0) move(d, d.bodies.get(i), i, first);
+		}
+		if (age % 60 == 0) look();
+	}
+
+	/** People are brought up as others fall, and sent back when this computer cannot carry them. */
+	private void numbers(boolean first) {
+		Detachment d = first ? a : b;
+		int share = share(first), n = d.alive();
+		if (n < share - 4) bring(first);
+		else if (n > share * 1.3 + 4) {
+			Body far = null;
+			double most = -1;
+			for (Body k : d.bodies) {
+				if (k.fighting() && d.bodies.size() > 2) continue;
+				double q = 1e9;
+				for (ServerPlayerEntity p : c.world.getPlayers()) q = Math.min(q, Math.hypot(p.getX() - k.x, p.getZ() - k.z));
+				if (q > most) {
+					most = q;
+					far = k;
+				}
+			}
+			if (far != null) d.hide(far);
+		}
+	}
+
+	/** The two lines come together, or draw apart. */
+	private void lines() {
+		double gap = e.lineB - e.lineA;
+		for (boolean first : new boolean[]{true, false}) {
+			Engagement.Side s = e.side(first);
+			double go = switch (s.action) {
+				case ADVANCE -> gap > 17 ? 0.95 : 0;
+				case PRESS -> gap > 5 ? 1.5 : 0;
+				case HOLD -> 0;
+				case WITHDRAW -> -1.7;
+			} * s.formation.speed;
+			if (first) e.lineA = MathHelper.clamp(e.lineA + go, -70, 60);
+			else e.lineB = MathHelper.clamp(e.lineB - go, -60, 70);
+		}
+	}
+
+	private void move(Detachment d, Body k, int i, boolean first) {
+		Engagement.Side s = e.side(first);
+		Squad q = k.squad;
+		int m = d.bodies.size();
+		double line = first ? e.lineA : e.lineB, their = first ? e.lineB : e.lineA, ahead = first ? 1 : -1, width = 0;
+		for (Body o : d.bodies) width = Math.max(width, Math.min(26, o.formation.width(o.men.size())));
+		double right = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * Math.max(8, width);
+		double forward = line, face = first ? e.heading : e.heading + Math.PI, pace = (s.action == Action.PRESS || s.action == Action.WITHDRAW ? 1.3 : 1.05) * k.formation.speed;
+		boolean fighting = k.fighting();
+		if (q.morale < 22 || k.running > 0) { // they have had enough
+			if (k.running++ > 14) {
+				q.broken = 22;
+				d.hide(k);
+				return;
+			}
+			forward = line - ahead * (18 + k.running * 4);
+			pace = 1.45;
+		} else if (q.formation == Formation.RESERVE) forward = line - ahead * 20;
+		else if (s.formation == Formation.FLANK && q.formation == Formation.WEDGE) { // out to the side first, and then in
+			double out = (i % 2 == 0 ? 1 : -1) * (m * 6.5 + 20);
+			double[] me = local(k.x, k.z);
+			right = out;
+			if (Math.abs(me[1] - out) < 9) {
+				forward = their + ahead * 2;
+				right = out * 0.55;
+				face = Math.atan2(e.z + Math.sin(e.heading) * their - k.z, e.x + Math.cos(e.heading) * their - k.x);
+			}
+			pace *= 1.1;
+		} else if (s.formation == Formation.ENCIRCLE && m > 2) { // a ring, open at the back until the last of them close it
+			double turn = ((i + 0.5) / m - 0.5) * Math.PI * 1.5, far = s.action == Action.PRESS ? 10 : 18;
+			forward = their - ahead * Math.cos(turn) * far;
+			right = Math.sin(turn) * far;
+			double[] c0 = at(their, 0), p0 = at(forward, right);
+			face = Math.atan2(c0[1] - p0[1], c0[0] - p0[0]);
+		}
+		boolean wait = fighting && k.running == 0 && (age / 130 + i) % 2 == 0 && s.action != Action.WITHDRAW; // half of them shoot while the other half move
+		double[] to = at(forward, right);
+		double dx = to[0] - k.x, dz = to[1] - k.z, left = Math.hypot(dx, dz), step = c.load.every(c.settings().aiInterval) / 20.0 * 3.4 * pace;
+		k.face = face;
+		if (s.action == Action.PRESS && Math.abs(their - line) < 9 && fighting) k.loose = Math.max(k.loose, 6);
+		double there = d.form(k, pace, wait || s.action == Action.HOLD && k.formation == Formation.LINE && fighting);
+		if (wait || left < 0.6) return;
+		if (there < 0.5 && ++k.late < 8 && k.running == 0) return; // nobody is left behind, up to a point
+		k.late = 0;
+		double f = Math.min(1, step / left);
+		k.x += dx * f;
+		k.z += dz * f;
+	}
+
+	/** The other way round: from the world to the field. */
+	private double[] local(double x, double z) {
+		double dx = x - e.x, dz = z - e.z, fx = Math.cos(e.heading), fz = Math.sin(e.heading);
+		return new double[]{dx * fx + dz * fz, -dx * fz + dz * fx};
+	}
+
+	/** Smoke, guns that are too far off to see, and how it stands. */
+	private void look() {
+		var r = c.world.getRandom();
+		double more = c.load.particles();
+		for (int i = 0; i < 3; i++) if (r.nextDouble() < more) {
+			double[] p = at(MathHelper.lerp(r.nextDouble(), e.lineA, e.lineB), r.nextInt(61) - 30);
+			int y = c.ground(p[0], p[1]);
+			if (y != Integer.MIN_VALUE) c.world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p[0], y + 0.5, p[1], (int) (8 * more), 2.6, 0.3, 2.6, 0.008);
+		}
+		if (r.nextInt(3) == 0) {
+			double[] p = at(r.nextBoolean() ? -90 : 90, r.nextInt(121) - 60);
+			for (ServerPlayerEntity o : c.world.getPlayers()) if (Math.hypot(o.getX() - e.x, o.getZ() - e.z) < 180) Net.sound(o, "blast_far", new Vec3d(p[0], o.getY() + 6, p[1]), 8F, 0.9F + r.nextFloat() * 0.2F);
+		}
+		if (!c.settings().battleReport) return;
+		for (ServerPlayerEntity p : c.world.getPlayers()) if (Math.hypot(p.getX() - e.x, p.getZ() - e.z) < 130) p.sendMessage(side(true).append(Text.literal("   ")).append(side(false)), true);
+	}
+
+	private net.minecraft.text.MutableText side(boolean first) {
+		Engagement.Side s = e.side(first);
+		return Text.literal(War.title(Faction.at(s.faction)).replaceFirst("^The ", "")).styled(t -> t.withColor(Campaign.bright(War.color(Faction.at(s.faction))))).append(Text.literal(": " + e.count(c, first) + ", " + s.formation.title + ", " + s.action.title).formatted(Formatting.GRAY));
+	}
+
+	/** Those who have won stay a little; the others do not. */
+	private void over() {
+		if (after++ == 0) {
+			int n = 0;
+			for (boolean first : new boolean[]{true, false}) for (Body k : (first ? a : b).bodies) {
+				boolean won = e.winner == (first ? 1 : 2);
+				double[] far = at((first ? -1 : 1) * 95, local(k.x, k.z)[1]);
+				for (SoldierEntity s : new ArrayList<>(k.men.values())) {
+					s.setTarget(null);
+					s.setSneaking(false);
+					s.station(null, 1);
+					if (won && n < 3 && s.hasCustomName()) com.doctornowhere.war.Roads.later(20 + 60 * n++, () -> {
+						if (s.isAlive()) s.say("win", 1.7F);
+					});
+					int y = c.ground(far[0], far[1]);
+					if (!won && y != Integer.MIN_VALUE) s.station(new Vec3d(far[0] + s.getId() % 9, y, far[1] + s.getId() % 7), 1.4);
+				}
+			}
+		}
+		if (after > 240) {
+			List<Detachment> both = List.of(a, b);
+			both.forEach(Detachment::leave);
+			e.field = null;
+		}
+	}
+}

@@ -47,7 +47,7 @@ public final class Dawn {
 		}
 		o.add("ruins", ruins);
 		JsonArray sides = new JsonArray();
-		for (Faction f : Faction.ALL) {
+		for (Faction f : Faction.EVERY) {
 			JsonObject s = new JsonObject();
 			s.addProperty("name", War.title(f));
 			s.addProperty("color", War.color(f));
@@ -105,6 +105,7 @@ public final class Dawn {
 			nests.add(a);
 		}
 		o.add("nests", nests);
+		if (com.doctornowhere.campaign.Campaign.get() != null) com.doctornowhere.util.Guard.run("armies on the map", () -> com.doctornowhere.campaign.Campaign.get().map(p, o));
 		return o;
 	}
 

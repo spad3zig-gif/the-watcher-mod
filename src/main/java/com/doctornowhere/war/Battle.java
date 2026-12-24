@@ -117,6 +117,33 @@ public final class Battle {
 		}
 	}
 
+	/** The army this is the front of, if there is one. */
+	public com.doctornowhere.campaign.Engagement campaign;
+	private int alone;
+
+	/** Picks up a siege where the numbers have left it. */
+	void take(com.doctornowhere.campaign.Engagement e) {
+		campaign = e;
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c == null) return;
+		int n = e.count(c, true);
+		total = left = Math.max(4, Math.min(n, Math.max(8, DnConfig.get().war.armySize) * 3));
+		if (e.steps > 12) age = SHELLING - 1; // it has been going on for a while
+		for (int i = 0; i < held.length; i++) if (e.ground > (i + 1.0) / (held.length + 0.6)) held[i] = 1;
+	}
+
+	/** Nobody is here any more. The people go back to being numbers, and it goes on without anybody looking. */
+	private void suspend() {
+		over = true;
+		war.battles.remove(site.id());
+		for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s) s.discard();
+		for (VehicleEntity v : w.getEntitiesByClass(VehicleEntity.class, new net.minecraft.util.math.Box(site.x() - 200, -64, site.z() - 200, site.x() + 200, 400, site.z() + 200), v -> v.site == site.id() && v.kind() != VehicleEntity.Kind.PARKED)) v.discard();
+		double how = 0;
+		for (double d : held) how += d / (held.length + 0.6);
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c != null) c.suspended(campaign, how);
+	}
+
 	void joined(SoldierEntity s) {
 		mine.add(s.getUuid());
 		total++;
@@ -279,6 +306,13 @@ public final class Battle {
 
 	void tick() {
 		if (over) return;
+		if (campaign != null) {
+			alone = audience().isEmpty() ? alone + 1 : 0;
+			if (alone > 300) {
+				suspend();
+				return;
+			}
+		}
 		age++;
 		Random r = w.getRandom();
 		if (age < SHELLING) {
@@ -359,6 +393,11 @@ public final class Battle {
 		else if (age > LIMIT || quiet > 600) end(alive + left > defenders * 1.3);
 	}
 
+	/** For the tests. */
+	public double[] held() {
+		return held;
+	}
+
 	private void tell(String s, Formatting f) {
 		for (ServerPlayerEntity p : audience()) p.sendMessage(Text.literal(s).formatted(f), false);
 	}
@@ -368,6 +407,8 @@ public final class Battle {
 		over = true;
 		war.battles.remove(site.id());
 		boolean fell = war.resolve(site, attacker, won, true);
+		com.doctornowhere.campaign.Campaign camp = com.doctornowhere.campaign.Campaign.get();
+		if (campaign != null && camp != null) camp.finish(campaign, won);
 		for (VehicleEntity v : w.getEntitiesByClass(VehicleEntity.class, new net.minecraft.util.math.Box(site.x() - 200, -64, site.z() - 200, site.x() + 200, 400, site.z() + 200), v -> v.site == site.id() && v.kind() != VehicleEntity.Kind.PARKED)) Roads.later(200, v::discard);
 		for (ServerPlayerEntity p : audience()) {
 			Net.sound(p, won ? "battle_lost" : "battle_won", p.getEyePos(), 1F, 1F);

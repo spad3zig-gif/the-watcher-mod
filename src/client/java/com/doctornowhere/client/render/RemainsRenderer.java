@@ -87,7 +87,7 @@ public final class RemainsRenderer {
 		@Override
 		public void updateRenderState(GibEntity e, State s, float tick) {
 			super.updateRenderState(e, s, tick);
-			s.faction = Faction.ALL[Math.floorMod(e.faction(), Faction.ALL.length)];
+			s.faction = Faction.at(e.faction());
 			s.role = SoldierEntity.Role.values()[Math.floorMod(e.role(), SoldierEntity.Role.values().length)];
 			s.look = e.look();
 			s.limbs = e.limb();

@@ -117,7 +117,7 @@ public final class ClientLand {
 		for (int i = 0; i < colors.length; i++) colors[i] = sides.get(i).getAsJsonObject().get("color").getAsInt();
 		boolean[] keep = new boolean[n];
 		int me = -9;
-		for (com.doctornowhere.war.Faction f : com.doctornowhere.war.Faction.ALL) if (f.id.equals(map.get("mine").getAsString())) me = f.ordinal();
+		for (com.doctornowhere.war.Faction f : com.doctornowhere.war.Faction.EVERY) if (f.id.equals(map.get("mine").getAsString())) me = f.ordinal();
 		for (int i = 0; i < n; i++) keep[i] = who[i] != was[i] || who[i] == me || who[i] == -2;
 		int[] now = LandPainter.calm(x, z, who, keep), before = LandPainter.calm(x, z, was, keep);
 		int mine = ++wanted;

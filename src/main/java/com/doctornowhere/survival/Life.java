@@ -651,7 +651,7 @@ public final class Life {
 		Random r = p.getRandom();
 		Site next = war.map.sites.stream().filter(s -> war.town(s).streak > 0).findAny().orElse(null);
 		if (war.person(p).sanity < 35) truth = "You see your own house, and yourself at the window, waving.";
-		else if (next != null) truth = "You see " + next.name() + " burning. You see the flag of " + War.title(Faction.ALL[war.town(next).streakBy]) + ".";
+		else if (next != null) truth = "You see " + next.name() + " burning. You see the flag of " + War.title(Faction.at(war.town(next).streakBy)) + ".";
 		else if (war.save.truceDay - war.day() <= 3) truth = "You hear bells. You count " + (war.save.truceDay - war.day()) + " of them.";
 		else truth = "You see a moon with a lid. It opens in " + Math.max(1, war.save.moonDay - war.day()) + " nights.";
 		ServerPlayerEntity first = null;
