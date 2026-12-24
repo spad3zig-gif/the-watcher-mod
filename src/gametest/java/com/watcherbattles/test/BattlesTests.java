@@ -430,6 +430,31 @@ public class BattlesTests implements FabricClientGameTest {
 		run("gamemode creative");
 	}
 
+	/** With an army behind it: everybody leaves, it goes on as numbers, and it is there again when somebody comes back. */
+	private void walkAway() {
+		if (ask(q -> com.doctornowhere.campaign.Campaign.get() == null)) return;
+		BattlesMod.settings().introAndSides = false;
+		WarMap.Site s = go(WarMap.Size.CITY);
+		run("dn war do battle");
+		context.waitTicks(300);
+		check(ask(q -> War.get().battles.containsKey(s.id()) && Fight.at(s.id()) != null), "a battle with an army behind it");
+		int n = ask(q -> ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$left() + ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$mine().size());
+		check(n >= 45, "as many turn out as were asked for: " + n);
+		on(q -> look2(me(q), new Vec3d(s.x() + 900, 160, s.z()), new Vec3d(s.x(), 70, s.z())));
+		context.waitTicks(460);
+		check(ask(q -> !War.get().battles.containsKey(s.id()) && Fight.at(s.id()) == null), "nobody is there, and nothing is left behind");
+		int steps = ask(q -> com.doctornowhere.campaign.Campaign.get().save.fights.stream().filter(e -> e.site == s.id()).mapToInt(e -> e.steps).max().orElse(-1));
+		check(steps > 0, "it goes on without anybody looking");
+		on(q -> look2(me(q), new Vec3d(s.x(), 110, s.z() + 30), new Vec3d(s.x(), 70, s.z())));
+		context.waitTicks(420);
+		boolean on = ask(q -> War.get().battles.containsKey(s.id()) && Fight.at(s.id()) != null), over = ask(q -> com.doctornowhere.campaign.Campaign.get().save.fights.stream().noneMatch(e -> e.site == s.id() && !e.over));
+		check(on || over, "and is there again when somebody comes back");
+		run("dn war do win");
+		context.waitTicks(20);
+		check(ask(q -> Fight.at(s.id()) == null), "and ends");
+		BattlesMod.settings().introAndSides = true;
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext c0) {
 		context = c0;
@@ -473,6 +498,7 @@ public class BattlesTests implements FabricClientGameTest {
 					bag();
 					monsters();
 					battle(WarMap.Size.CITY, 100, false, false);
+					walkAway();
 				}
 			}
 			check(DnConfig.get().war.armySize == setting, "The Watcher's own setting is left alone");

@@ -81,6 +81,8 @@ public abstract class BattleMixin implements BattleView {
 	@Unique
 	private int battles$size;
 	@Unique
+	private int battles$turnout;
+	@Unique
 	private Fight battles$fight;
 	/** Whether The Watcher itself is asking just now, or somebody has typed a command. */
 	@Unique
@@ -167,6 +169,25 @@ public abstract class BattleMixin implements BattleView {
 		if (over || battles$fight == null) return;
 		if (battles$ticking && battles$fight.holds()) ci.cancel(); // there is more to come, on one side or the other
 		else battles$fight.end(won);
+	}
+
+	// The Watcher 0.16 has armies behind its battles. Older versions have neither of these methods, and that is all right.
+
+	/** An army has been put behind this one: it still turns out as many as were asked for here. */
+	@Inject(method = "take", at = @At("HEAD"), require = 0, expect = 0, remap = false)
+	private void battles$armyBehind(CallbackInfo ci) {
+		battles$turnout = total;
+	}
+
+	@Inject(method = "take", at = @At("RETURN"), require = 0, expect = 0, remap = false)
+	private void battles$turnout(CallbackInfo ci) {
+		if (battles$turnout > 0) total = left = battles$turnout;
+	}
+
+	/** Everybody has gone, and the rest of it is decided without anybody looking. */
+	@Inject(method = "suspend", at = @At("HEAD"), require = 0, expect = 0, remap = false)
+	private void battles$alone(CallbackInfo ci) {
+		if (battles$fight != null) battles$fight.end(false);
 	}
 
 	@Override

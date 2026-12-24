@@ -95,7 +95,7 @@ public final class Fight {
 		return latest;
 	}
 
-	static Fight at(int town) {
+	public static Fight at(int town) {
 		return ALL.get(town);
 	}
 
