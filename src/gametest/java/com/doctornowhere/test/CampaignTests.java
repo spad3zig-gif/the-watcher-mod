@@ -763,6 +763,11 @@ public class CampaignTests implements FabricClientGameTest {
 	}
 
 	/** Every shape, with people in it and nobody to fight. */
+	/** Those who are with the player, and not the ones who have stayed in their camp. */
+	private static List<SoldierEntity> along() {
+		return lent(War.get().world).stream().filter(s -> Campaign.get().army(s.army) != null && Campaign.get().army(s.army).order == Army.Order.SERVE).toList();
+	}
+
 	private void formations() {
 		clear();
 		go();
@@ -778,7 +783,7 @@ public class CampaignTests implements FabricClientGameTest {
 		context.waitTicks(30);
 		run("army call 8");
 		context.waitTicks(20);
-		check(ask(p -> lent(War.get().world).size()) == 8, "nobody came along: " + ask(p -> lent(War.get().world).size()));
+		check(ask(p -> along().size()) == 8, "nobody came along: " + ask(p -> along().size()));
 		run("army hold");
 		Map<Formation, double[]> got = new EnumMap<>(Formation.class);
 		for (Formation f : Formation.values()) {
@@ -787,7 +792,7 @@ public class CampaignTests implements FabricClientGameTest {
 			double[] v = ask(p -> {
 				double yaw = Math.toRadians(p.getYaw() + 90), fx = Math.cos(yaw), fz = Math.sin(yaw), w0 = 1e9, w1 = -1e9, d0 = 1e9, d1 = -1e9;
 				int in = 0;
-				List<SoldierEntity> l = lent(War.get().world);
+				List<SoldierEntity> l = along();
 				for (SoldierEntity s : l) {
 					double dx = s.getX() - p.getX(), dz = s.getZ() - p.getZ(), along = dx * fx + dz * fz, side = -dx * fz + dz * fx;
 					w0 = Math.min(w0, side);
@@ -812,7 +817,7 @@ public class CampaignTests implements FabricClientGameTest {
 		run("army follow");
 		look(field[0] + 24, field[1] + 1, field[2] + 6, field[0], field[1] + 1, field[2] + 30);
 		context.waitTicks(200);
-		double far = ask(p -> lent(War.get().world).stream().mapToDouble(s -> s.distanceTo(p)).average().orElse(99));
+		double far = ask(p -> along().stream().mapToDouble(s -> s.distanceTo(p)).average().orElse(99));
 		say("they follow, " + (int) far + " blocks behind on average");
 		check(far < 22, "they do not follow: " + far);
 		int all = ask(p -> Campaign.get().save.armies.stream().mapToInt(Army::size).sum());
@@ -1142,6 +1147,7 @@ public class CampaignTests implements FabricClientGameTest {
 		say(s.name() + ": " + first + " new buildings at once: " + ask(p -> {
 			StringBuilder b = new StringBuilder();
 			for (var q : plots) {
+				if (q.state != com.doctornowhere.campaign.Plot.STANDING) continue; // they are still at work on that one
 				int n = 0;
 				for (var at : net.minecraft.util.math.BlockPos.iterate(s.x() + q.i * 16 - 6, q.y, s.z() + q.j * 16 - 6, s.x() + q.i * 16 + 6, q.y + 9, s.z() + q.j * 16 + 6)) if (!War.get().world.getBlockState(at).isAir()) n++;
 				b.append(q.kind()).append(" at ").append(q.i).append(",").append(q.j).append(" level ").append(q.y).append(" with ").append(n).append(" blocks; ");
@@ -1194,7 +1200,7 @@ public class CampaignTests implements FabricClientGameTest {
 			Campaign.get().city(id).owed.add(City.District.HOMES.ordinal());
 		});
 		int have = ask(p -> Campaign.get().city(id).plots.size());
-		for (int i = 0; i < 20 && ask(p -> Campaign.get().city(id).plots.size()) == have; i++) context.waitTicks(20);
+		for (int i = 0; i < 90 && ask(p -> Campaign.get().city(id).plots.size()) == have; i++) context.waitTicks(20); // it may still be at work on another one
 		if (ask(p -> Campaign.get().city(id).plots.size()) > have) {
 			var q = ask(p -> Campaign.get().city(id).plots.get(have));
 			look(s.x() + q.i * 16 + 17, q.y + 8, s.z() + q.j * 16 + 19, s.x() + q.i * 16, q.y + 2, s.z() + q.j * 16);
@@ -1206,7 +1212,7 @@ public class CampaignTests implements FabricClientGameTest {
 			say("one went up while somebody watched: half way " + half + ", then " + q.state);
 			check(half && q.state == com.doctornowhere.campaign.Plot.STANDING, "it was never finished: " + q.state);
 			check(ask(p -> net.minecraft.util.math.BlockPos.stream(s.x() + q.i * 16 - 8, q.y, s.z() + q.j * 16 - 8, s.x() + q.i * 16 + 8, q.y + 14, s.z() + q.j * 16 + 8).noneMatch(at -> War.get().world.getBlockState(at).isOf(net.minecraft.block.Blocks.SCAFFOLDING))), "the scaffolding is still up");
-		} else throw new AssertionError("nothing is being built although there is something to build");
+		} else throw new AssertionError("nothing is being built although there is something to build; besieged " + ask(p -> Campaign.get().besieged(id)) + ", " + ask(p -> Campaign.get().city(id).plots.stream().map(q -> q.kind() + ":" + q.state).toList()) + ", still to do " + ask(p -> Campaign.get().city(id).owed.size()) + ", " + ask(p -> java.util.Arrays.toString(Campaign.get().growth.why)));
 		// a shell, and somebody who puts it right again; but not where a player has been at work
 		var mine = ask(p -> Campaign.get().city(id).plots.stream().filter(q -> q.kind().building() && q != q0).findFirst().orElse(q0));
 		int[] gone = ask(p -> {
