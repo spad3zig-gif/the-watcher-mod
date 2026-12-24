@@ -62,6 +62,8 @@ public class WarTests implements FabricClientGameTest {
 
 	private void part(String name, Part p) {
 		long t = System.currentTimeMillis();
+		String only = String.valueOf(System.getenv("WATCHER_ONLY"));
+		if (only.startsWith("war:") && java.util.Arrays.stream(only.substring(4).split(",")).noneMatch(name::contains)) return;
 		try {
 			p.run();
 			System.out.println("[war-test] " + name + ": ok, " + (System.currentTimeMillis() - t) / 1000 + " s");

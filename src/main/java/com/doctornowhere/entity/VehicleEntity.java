@@ -409,7 +409,7 @@ public class VehicleEntity extends Entity {
 				if (!p.hasVehicle()) {
 					Vec3d side = Mc.pos(p).subtract(Mc.pos(this)).multiply(1, 0, 1).normalize();
 					p.addVelocity(side.x * 0.25, 0.08, side.z * 0.25);
-					p.velocityModified = true;
+					p.knockedBack = p.velocityDirty = true;
 				}
 				continue;
 			}
