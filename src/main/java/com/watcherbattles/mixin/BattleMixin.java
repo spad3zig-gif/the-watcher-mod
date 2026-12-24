@@ -7,7 +7,9 @@ import com.doctornowhere.war.War;
 import com.doctornowhere.war.WarMap;
 import com.watcherbattles.BattleView;
 import com.watcherbattles.BattlesMod;
+import com.watcherbattles.Fight;
 import com.watcherbattles.Plan;
+import com.doctornowhere.war.WarSave;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Final;
@@ -15,7 +17,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -66,12 +70,18 @@ public abstract class BattleMixin implements BattleView {
 	private int joined;
 	@Shadow(remap = false)
 	private boolean over;
+	@Shadow(remap = false)
+	@Final
+	private double[] held;
 
 	/** Decided once, when it starts. */
 	@Unique
 	private int battles$size;
 	@Unique
-	private Plan battles$plan;
+	private Fight battles$fight;
+	/** Whether The Watcher itself is asking just now, or somebody has typed a command. */
+	@Unique
+	private boolean battles$ticking;
 
 	@Shadow(remap = false)
 	private void wave(int n) { }
@@ -88,38 +98,72 @@ public abstract class BattleMixin implements BattleView {
 		battles$size = village ? Math.min(16, Math.max(5, n / 3)) : n;
 		if (village) total = left = battles$size;
 		else vehicles = Math.min(9, Math.max(vehicles, 2 + n / 12));
-		if (landed) battles$plan = Plan.make(this);
+		battles$fight = Fight.begin(this);
 	}
 
-	@Inject(method = "tick", at = @At("HEAD"), remap = false)
-	private void battles$plan(CallbackInfo ci) {
-		if (!over && battles$plan != null) battles$plan.tick();
+	@Unique
+	private Plan battles$plan() {
+		return battles$fight == null ? null : battles$fight.plan();
+	}
+
+	@Inject(method = "tick", at = @At("HEAD"), cancellable = true, remap = false)
+	private void battles$before(CallbackInfo ci) {
+		if (over || battles$fight == null) return;
+		if (battles$fight.tick()) {
+			ci.cancel(); // not until everybody is where they belong
+			return;
+		}
+		battles$ticking = true;
+		if (battles$fight.holds()) held[held.length - 1] = Math.min(held[held.length - 1], 0.9); // the hall does not go before the reserves do
+	}
+
+	@Inject(method = "tick", at = @At("RETURN"), remap = false)
+	private void battles$after(CallbackInfo ci) {
+		battles$ticking = false;
+	}
+
+	/** Ten minutes at the outside, says The Watcher. */
+	@ModifyConstant(method = "tick", constant = @Constant(intValue = 12000), remap = false)
+	private int battles$longest(int limit) {
+		return battles$fight == null ? limit : Fight.most();
+	}
+
+	@ModifyConstant(method = "tick", constant = @Constant(intValue = 500), remap = false)
+	private int battles$tanks(int gap) {
+		return battles$fight == null ? gap : battles$fight.vehicleGap();
+	}
+
+	@Redirect(method = "tick", at = @At(value = "FIELD", target = "Lcom/doctornowhere/war/WarSave$Person;faction:Ljava/lang/String;"), remap = false)
+	private String battles$colours(WarSave.Person p) {
+		return battles$fight == null ? p.faction : battles$fight.colours(p);
 	}
 
 	/** Without a plan, at least quickly enough to be there at the same time. The Watcher sends eight at a time. */
 	@Inject(method = "tick", at = @At("TAIL"), remap = false)
 	private void battles$more(CallbackInfo ci) {
-		if (battles$plan != null && battles$plan.leads() || over || left <= 0 || mine.isEmpty() || age % 40 != 0) return;
+		if (battles$plan() != null && battles$plan().leads() || over || left <= 0 || mine.isEmpty() || age % 40 != 0) return;
 		int missing = battles$size - mine.size();
 		if (missing >= Math.min(6, left)) wave(Math.min(Math.max(8, battles$size / 5), missing));
 	}
 
 	@Inject(method = "wave", at = @At("HEAD"), cancellable = true, remap = false)
 	private void battles$wave(int n, CallbackInfo ci) {
-		if (battles$plan != null && battles$plan.leads()) ci.cancel(); // squads go when the whistle says so
+		if (battles$plan() != null && battles$plan().leads()) ci.cancel(); // squads go when the whistle says so
 	}
 
 	/** Tanks and trucks come round the ends of the trenches. */
 	@Inject(method = "edge", at = @At("HEAD"), cancellable = true, remap = false)
 	private void battles$edge(double extra, CallbackInfoReturnable<Vec3d> cir) {
-		if (battles$plan == null || !battles$plan.leads()) return;
-		Vec3d v = battles$plan.flank();
+		if (battles$plan() == null || !battles$plan().leads()) return;
+		Vec3d v = battles$plan().flank();
 		if (v != null) cir.setReturnValue(v);
 	}
 
-	@Inject(method = "end", at = @At("HEAD"), remap = false)
+	@Inject(method = "end", at = @At("HEAD"), cancellable = true, remap = false)
 	private void battles$end(boolean won, CallbackInfo ci) {
-		if (!over && battles$plan != null) battles$plan.end(won);
+		if (over || battles$fight == null) return;
+		if (battles$ticking && battles$fight.holds()) ci.cancel(); // there is more to come, on one side or the other
+		else battles$fight.end(won);
 	}
 
 	@Override
@@ -183,5 +227,15 @@ public abstract class BattleMixin implements BattleView {
 		mine.add(s.getUuid());
 		left--;
 		joined++;
+	}
+
+	@Override
+	public void battles$draft(int n) {
+		left += n;
+	}
+
+	@Override
+	public boolean battles$dry() {
+		return landed;
 	}
 }

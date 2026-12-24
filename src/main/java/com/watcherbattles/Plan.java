@@ -38,6 +38,7 @@ public final class Plan {
 	private enum Step { SURVEYING, DIGGING, READY, NONE }
 
 	private final BattleView b;
+	private final Fight fight;
 	private final ServerWorld w;
 	private final WarMap.Site site;
 	private final Faction us, them;
@@ -45,15 +46,15 @@ public final class Plan {
 	private final List<Squad> squads = new ArrayList<>();
 	private final List<SoldierEntity> line = new ArrayList<>(), reserve = new ArrayList<>();
 	private final List<UUID> guns = new ArrayList<>();
-	/** The latest one, for /battlesize status and the tests. */
-	private static Plan latest;
+	private final java.util.Set<SoldierEntity> escort = new java.util.HashSet<>();
 	private Step step = Step.SURVEYING;
 	private Squad counter;
-	private int waves, nextWave, sent, holding, fellAt = -1, stormed;
-	private boolean manned, fallen, countered, visited, stood;
+	private int waves, nextWave, sent, holding, stormed, clock, counterAt, barrageUntil;
+	private boolean manned, fallen, visited, stood;
 
-	private Plan(BattleView b, Trench t) {
+	private Plan(BattleView b, Fight fight, Trench t) {
 		this.b = b;
+		this.fight = fight;
 		w = b.battles$world();
 		site = b.battles$site();
 		us = b.battles$defender();
@@ -61,11 +62,11 @@ public final class Plan {
 		trench = t;
 	}
 
-	public static Plan make(BattleView b) {
-		if (!BattlesMod.settings().trenchesAndFormations) return null;
+	static Plan make(BattleView b, Fight fight) {
+		if (!BattlesMod.settings().trenchesAndFormations || Double.isNaN(b.battles$from()) || !b.battles$dry()) return null;
 		Plan[] out = new Plan[1];
-		Guard.run("a battle plan", () -> out[0] = new Plan(b, new Trench(b.battles$world(), b.battles$site(), b.battles$from(), Ground.of(b.battles$site().id(), b.battles$from()))));
-		return latest = out[0];
+		Guard.run("a battle plan", () -> out[0] = new Plan(b, fight, new Trench(b.battles$world(), b.battles$site(), b.battles$from(), Ground.of(b.battles$site().id(), b.battles$from()))));
+		return out[0];
 	}
 
 	/** Whether the squads are under orders. Until then, and where the ground is no good, The Watcher sends them its own way. */
@@ -85,9 +86,11 @@ public final class Plan {
 		for (ServerPlayerEntity p : audience()) if (p.squaredDistanceTo(at) < 200 * 200) Net.sound(p, id, at, volume, pitch);
 	}
 
-	public void tick() {
+	/** @param on whether the battle has begun, or everybody is still getting ready for it */
+	void tick(boolean on) {
 		if (step == Step.NONE) return;
-		int age = b.battles$age();
+		clock++;
+		int age = on ? b.battles$age() : 0;
 		if (!Guard.run("a battle plan", () -> run(age))) {
 			step = Step.NONE;
 			letGo();
@@ -95,14 +98,14 @@ public final class Plan {
 	}
 
 	private void run(int age) {
-		if (age % 160 == 1) tickets();
+		if (clock % 160 == 1) tickets();
 		if (step == Step.SURVEYING) {
-			if (age < 20 || age % 10 != 0) return;
+			if (clock < 20 || clock % 10 != 0) return;
 			if (trench.ready()) {
 				if (trench.saved.dug && !trench.stands()) trench.saved.dug = false; // somebody has filled it in
 				step = trench.survey(us) ? Step.DIGGING : Step.NONE;
 				if (step == Step.DIGGING) tell("They are digging in outside the walls.", Formatting.GRAY);
-			} else if (age > 260) step = Step.NONE;
+			} else if (clock > 500) step = Step.NONE;
 			if (step == Step.NONE) letGo();
 			return;
 		}
@@ -119,7 +122,7 @@ public final class Plan {
 		}
 		if (!stood) standTo();
 		if (age >= nextWave) wave(age);
-		if (age % 10 == 0) for (Squad s : squads) if (s.count()) s.step(trench, w, age / 10, fallen, b.battles$points());
+		if (age % 10 == 0) for (Squad s : squads) if (s.count()) s.step(trench, w, age / 10, fallen, b.battles$points(), this::busy);
 		if (age % 20 == 0) second(age);
 	}
 
@@ -177,25 +180,35 @@ public final class Plan {
 	}
 
 	private void before(int age) {
-		if (age % 10 == 0) for (int i = 0; i < line.size(); i++) { // heads down until the shelling stops
+		if (clock % 10 == 0) shelter();
+		if (age > 0 && age % 40 == 0 && guns()) shell(trench.at(w.getRandom().nextDouble() * trench.half * 2 - trench.half, w.getRandom().nextInt(17) + 2));
+		if (clock % 25 == 0 && here() < b.battles$size() && b.battles$left() > 0) muster();
+		if (clock % 10 == 0) for (Squad s : squads) if (s.count()) gather(s);
+		if (clock > 300 && clock % 16 == 0 && them == Faction.HOLLOW_CROWN) sound("minecraft:block.note_block.basedrum", trench.at(0, home()), 4F, clock % 64 == 0 ? 0.8F : 0.6F);
+		if (age == 340 && them == Faction.FORSAKEN) sound("chant", trench.at(0, home()), 6F, 1F);
+		if (age == WHISTLE - 80) tell("The shelling has stopped.", Formatting.GRAY);
+	}
+
+	private boolean guns() {
+		return them != Faction.FORSAKEN && them != Faction.HEARTHLESS && them != Faction.ALDER_RANGERS;
+	}
+
+	/** Heads down until the shelling stops. */
+	private void shelter() {
+		for (int i = 0; i < line.size(); i++) {
 			SoldierEntity s = line.get(i);
-			if (!s.isAlive() || s.stance() == SoldierEntity.DOWN) continue;
+			if (!s.isAlive() || s.stance() == SoldierEntity.DOWN || busy(s)) continue;
 			Vec3d at = shelter(i);
 			if (Squad.there(s, at, 7)) {
 				s.setSneaking(true);
 				Squad.order(s, at, 1.1);
-			} else if (age > 420 && w.getPlayers(p -> p.squaredDistanceTo(s) < 18 * 18 || p.squaredDistanceTo(at) < 18 * 18).isEmpty()) {
+			} else if (clock > 420 && !stood && w.getPlayers(p -> p.squaredDistanceTo(s) < 18 * 18 || p.squaredDistanceTo(at) < 18 * 18).isEmpty()) {
 				s.getNavigation().stop();
 				s.refreshPositionAndAngles(at.x, at.y, at.z, s.getYaw(), 0); // there are more ways out of town than they can think of in the time
 				Squad.order(s, at, 1);
-			} else if (s.orders == null && s.getTarget() == null) s.orders = at;
+			} else if (stood) Squad.order(s, at, 1.3);
+			else if (s.orders == null && s.getTarget() == null) s.orders = at;
 		}
-		if (age % 40 == 0 && them != Faction.FORSAKEN && them != Faction.HEARTHLESS && them != Faction.ALDER_RANGERS) shell(trench.at(w.getRandom().nextDouble() * trench.half * 2 - trench.half, w.getRandom().nextInt(17) + 2));
-		if (age >= 240 && age % 25 == 0 && here() < b.battles$size() && b.battles$left() > 0) muster();
-		if (age % 10 == 0) for (Squad s : squads) if (s.count()) gather(s);
-		if (age > 300 && age % 16 == 0 && them == Faction.HOLLOW_CROWN) sound("minecraft:block.note_block.basedrum", trench.at(0, Trench.ACROSS), 4F, age % 64 == 0 ? 0.8F : 0.6F);
-		if (age == 340 && them == Faction.FORSAKEN) sound("chant", trench.at(0, Trench.ACROSS), 6F, 1F);
-		if (age == WHISTLE - 80) tell("The shelling has stopped.", Formatting.GRAY);
 	}
 
 	private void shell(Vec3d at) {
@@ -231,7 +244,7 @@ public final class Plan {
 		squads.add(q);
 	}
 
-	private double home() {
+	double home() {
 		return trench.both ? Trench.ACROSS : 30;
 	}
 
@@ -241,6 +254,7 @@ public final class Plan {
 		List<int[]> places = trench.saved.gather;
 		for (int i = 0; i < q.men.size(); i++) {
 			SoldierEntity s = q.men.get(i);
+			if (busy(s) || s.stance() == SoldierEntity.DOWN) continue;
 			Vec3d at = trench.at(q.lane + (i - q.men.size() / 2.0) * 1.9, home());
 			if (!places.isEmpty()) {
 				int[] best = null;
@@ -263,7 +277,7 @@ public final class Plan {
 			nextWave = age + 60;
 			return;
 		}
-		int n = Math.max(1, waves == 0 ? (ready.size() + 1) / 2 : Math.min(3, ready.size()));
+		int n = Math.max(1, waves == 0 || waves % 4 == 3 ? (ready.size() + 1) / 2 : Math.min(2 + w.getRandom().nextInt(2), ready.size())); // now and then everything at once
 		for (int i = 0; i < n; i++) {
 			Squad s = ready.get(i);
 			s.state = Squad.State.CROSSING;
@@ -280,14 +294,15 @@ public final class Plan {
 		}
 		for (int i = 0; i < Math.min(3, n); i++) if (!ready.get(i).men.isEmpty()) ready.get(i).men.get(0).say("fight", 2F);
 		if (waves == 0) tell(mob ? "They are not waiting any longer. Here they come." : "Whistles, from across the field. They are coming over the top.", Formatting.RED);
-		else tell("Another wave.", Formatting.RED);
+		else tell(waves % 4 == 3 ? "All of them at once this time." : "Another wave.", Formatting.RED);
 		smoke(age);
-		if (waves < 3 && !mob) for (int i = 0; i < 5; i++) { // shells walk ahead of them
+		if (!mob && waves % 2 == 0) for (int i = 0; i < 5; i++) { // shells walk ahead of them
 			int k = i;
 			com.doctornowhere.war.Roads.later(20 + i * 22, () -> shell(trench.at(w.getRandom().nextDouble() * trench.half * 1.6 - trench.half * 0.8, 21 - k * 4)));
 		}
 		waves++;
-		nextWave = age + (waves == 1 ? 260 : 440);
+		nextWave = age + (waves == 1 ? 300 : 620 + w.getRandom().nextInt(460)); // long enough to fetch the wounded in
+		if (guns() && waves % 3 == 0 && !fallen) barrageUntil = nextWave; // and before some of them the guns start again
 	}
 
 	private void smoke(int age) {
@@ -303,26 +318,37 @@ public final class Plan {
 		stood = true;
 		for (int i = 0; i < line.size(); i++) {
 			SoldierEntity s = line.get(i);
-			if (!s.isAlive()) continue;
+			if (!s.isAlive() || busy(s)) continue;
 			s.setSneaking(false);
-			Squad.order(s, spot(trench.saved.posts.get(i % trench.saved.posts.size())), 1.2);
+			Squad.order(s, post(i), 1.2);
 		}
 		for (SoldierEntity s : line) if (s.isAlive() && s.role() == Role.OFFICER) {
 			s.say("fight", 2F);
 			break;
 		}
-		tell("\"Stand to!\"", Formatting.GOLD);
+		if (waves < 1) tell("\"Stand to!\"", Formatting.GOLD);
 	}
 
 	private void second(int age) {
 		var r = w.getRandom();
+		if (barrageUntil > 0) {
+			int to = barrageUntil - age;
+			if (to <= 240 && to > 220) tell("Shells. Heads down.", Formatting.GOLD);
+			if (to <= 240 && to > 20 && !fallen) {
+				shelter();
+				for (int i = 0; i < 2; i++) shell(trench.at(r.nextDouble() * trench.half * 2 - trench.half, r.nextInt(14) - 3));
+			} else if (to <= 20) {
+				barrageUntil = 0;
+				if (!fallen) standTo();
+			}
+		}
 		if (w.isNight() && age % 400 == 0) ShellEntity.launch(w, null, trench.at(r.nextInt(31) - 15, 12 + r.nextInt(14)).add(0, 4, 0), new Vec3d(0, 1.1, 0), ShellEntity.Kind.FLARE);
 		// whoever is left behind the lines goes to make up the numbers
 		if (age % 100 == 0 && b.battles$left() > 0 && here() < b.battles$size() * 0.9) muster();
 		if (age % 40 == 0) for (Squad s : squads) if (s.state == Squad.State.WAITING && s.count()) gather(s);
 		line.removeIf(s -> !s.isAlive());
 		reserve.removeIf(s -> !s.isAlive());
-		if (!fallen && age % 60 == 0) for (SoldierEntity s : line) if (s.stance() != SoldierEntity.DOWN && Squad.drill(s).battles$station() != null && s.getTarget() == null) Squad.order(s, Squad.drill(s).battles$station(), 1.2);
+		if (!fallen && age % 60 == 0) for (SoldierEntity s : line) if (s.stance() != SoldierEntity.DOWN && !busy(s) && Squad.drill(s).battles$station() != null && s.getTarget() == null) Squad.order(s, Squad.drill(s).battles$station(), 1.2);
 		// who has the trench
 		int in = 0, out = 0;
 		for (var e : War.combatants(w)) {
@@ -339,7 +365,7 @@ public final class Plan {
 			if (theirs) lose(age);
 			else regain();
 		}
-		if (fallen && !countered && age > fellAt + 440 && reserve.size() + line.size() >= 5) counter();
+		if (fallen && counter == null && age > counterAt && reserve.size() + line.size() >= Math.max(4, b.battles$size() / 6)) counter(age);
 		if (counter != null && counter.count()) push(age);
 		if (!visited && BattlesMod.settings().monstersOnTheField && age > WHISTLE + 500 && age % 100 == 0) {
 			visited = r.nextInt(w.isNight() ? 4 : 12) == 0;
@@ -349,7 +375,8 @@ public final class Plan {
 
 	private void lose(int age) {
 		fallen = true;
-		fellAt = age;
+		counterAt = age + 500;
+		barrageUntil = 0;
 		stormed++;
 		trench.flag(them);
 		tell(stormed == 1 ? "The trench has fallen. They are dropping back to the gate." : "They have lost the trench again.", Formatting.RED);
@@ -389,8 +416,8 @@ public final class Plan {
 	}
 
 	/** Everybody who can still stand, in a wedge, back the way they came. */
-	private void counter() {
-		countered = true;
+	private void counter(int age) {
+		counterAt = age + 1500;
 		counter = new Squad(0, 0, -15, Squad.Shape.WEDGE);
 		for (SoldierEntity s : reserve) if (s.stance() != SoldierEntity.DOWN) counter.men.add(s);
 		for (SoldierEntity s : line) if (s.stance() != SoldierEntity.DOWN && counter.men.size() < 18) counter.men.add(s);
@@ -404,7 +431,7 @@ public final class Plan {
 		int near = 0, able = 0;
 		for (int i = 0; i < counter.men.size(); i++) {
 			SoldierEntity s = counter.men.get(i);
-			if (s.stance() == SoldierEntity.DOWN) continue;
+			if (s.stance() == SoldierEntity.DOWN || busy(s)) continue;
 			able++;
 			int rank = (i + 1) / 2;
 			Vec3d at = trench.at((i % 2 == 0 ? 1 : -1) * rank * 2.0, counter.d - rank * 1.7);
@@ -468,23 +495,14 @@ public final class Plan {
 		step = Step.NONE;
 	}
 
-	/** For the tests and /battlesize status: what stands where just now. */
-	public String describe() {
+	String describe() {
 		int crossing = 0, waiting = 0, streets = 0;
 		for (Squad s : squads) switch (s.state) {
 			case WAITING -> waiting += s.men.size();
 			case CROSSING, STORMING -> crossing += s.men.size();
 			default -> streets += s.men.size();
 		}
-		return step + ", waves " + waves + ", " + line.size() + " in the line, " + reserve.size() + " in reserve, attackers waiting " + waiting + ", crossing " + crossing + ", in the streets " + streets + ", trench " + (fallen ? "lost" : "held") + (countered ? ", counter-attacked" : "");
-	}
-
-	public static Plan latest() {
-		return latest;
-	}
-
-	static void forget() {
-		latest = null;
+		return step + ", waves " + waves + ", " + line.size() + " in the line, " + reserve.size() + " in reserve, attackers waiting " + waiting + ", crossing " + crossing + ", in the streets " + streets + ", trench " + (fallen ? "lost" : "held") + (counter != null ? ", counter-attack under way" : "");
 	}
 
 	/** Attackers in their places, and all who have one. */
@@ -499,8 +517,52 @@ public final class Plan {
 		return new int[]{in, all};
 	}
 
+	/** Whether they ever took it. */
 	public boolean lost() {
 		return stormed > 0;
+	}
+
+	/** Whether they have it now. */
+	public boolean fallen() {
+		return fallen;
+	}
+
+	public boolean ready() {
+		return step == Step.READY;
+	}
+
+	/** People who have just come up from the rear. */
+	void join(SoldierEntity s) {
+		if (step != Step.READY || s.role() == Role.SNIPER || s.role() == Role.MEDIC) return;
+		if (fallen || line.size() >= trench.saved.posts.size()) reserve.add(s);
+		else {
+			line.add(s);
+			s.orders = null;
+			Squad.order(s, post(line.size() - 1), 1.3);
+		}
+	}
+
+	/** Whoever runs beside the trucks. They do nothing else until they are there. */
+	List<SoldierEntity> escort(boolean attackers) {
+		List<SoldierEntity> l = new ArrayList<>();
+		if (attackers) {
+			for (Squad q : squads) for (SoldierEntity s : q.men) if (l.size() < 10 && s.isAlive()) l.add(s);
+		} else for (SoldierEntity s : line) if (l.size() < 10 && s.isAlive() && s.stance() != SoldierEntity.DOWN) l.add(s);
+		escort.addAll(l);
+		return l;
+	}
+
+	void dismiss(List<SoldierEntity> l) {
+		escort.removeAll(l);
+	}
+
+	/** Whether somebody has something else to do just now. */
+	boolean busy(SoldierEntity s) {
+		return escort.contains(s) || fight.rescue.busy(s);
+	}
+
+	private Vec3d post(int i) {
+		return spot(trench.saved.posts.get(i % trench.saved.posts.size()));
 	}
 
 	public Trench trench() {

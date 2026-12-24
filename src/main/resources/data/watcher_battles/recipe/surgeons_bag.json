@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {"B": "doctor_nowhere:bandage", "S": "doctor_nowhere:splint", "P": "doctor_nowhere:painkillers", "L": "minecraft:leather"},
+  "pattern": ["BPB", "SLS"],
+  "result": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {"watcher_surgeon": true},
+      "minecraft:item_name": "Surgeon's Bag",
+      "minecraft:item_model": "minecraft:red_bundle",
+      "minecraft:max_stack_size": 4,
+      "minecraft:lore": [
+        {"text": "Bullets, broken bones, deep wounds: all of it.", "color": "gray", "italic": false},
+        {"text": "Hold to use, or use it on somebody else.", "color": "dark_gray", "italic": false}
+      ],
+      "minecraft:consumable": {"consume_seconds": 6.0, "animation": "brush", "sound": "minecraft:item.armor.equip_leather", "has_consume_particles": false}
+    }
+  }
+}

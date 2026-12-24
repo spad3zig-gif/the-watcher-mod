@@ -10,4 +10,7 @@ public interface Drilled {
 
 	/** @param at null to let them think for themselves again */
 	void battles$station(Vec3d at, double pace);
+
+	/** On the ground, and waiting for somebody. */
+	void battles$down();
 }

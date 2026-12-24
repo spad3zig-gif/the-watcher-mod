@@ -45,6 +45,8 @@ public final class Trench {
 
 	/** How far beyond the wall the front trench is, and how far beyond that the other one. */
 	static final double OUT = 26, ACROSS = 38;
+	/** How far behind each line the trucks go. */
+	static final double TRACK = 14;
 	private static final int NONE = 0, FLOOR = 1, STEP = 2, BAG = 3, BACK = 4, ROOM = 5, DOOR = 6;
 	private static final int QUIET = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
 
@@ -148,7 +150,7 @@ public final class Trench {
 
 	/** Whether every bit of it is loaded. */
 	boolean ready() {
-		for (double s = -half - 8; s <= half + 8; s += 8) for (double d = -10; d <= (both ? ACROSS + 18 : 34); d += 8) {
+		for (double s = -half - 14; s <= half + 14; s += 8) for (double d = -18; d <= (both ? ACROSS : 30) + 18; d += 8) {
 			double a = from + s / front, q = front + d;
 			if (!w.isChunkLoaded((int) Math.floor(site.x() + Math.cos(a) * q) >> 4, (int) Math.floor(site.z() + Math.sin(a) * q) >> 4)) return false;
 		}
@@ -277,6 +279,8 @@ public final class Trench {
 			flag(defender);
 		}
 		field();
+		road(-TRACK);
+		road((both ? ACROSS : 30) + TRACK);
 		return true;
 	}
 
@@ -328,6 +332,26 @@ public final class Trench {
 			if (g < -900 || !loose(w.getBlockState(new BlockPos(x, g + 1, z)))) continue;
 			for (int k = 1; k <= tall; k++) set(x, g + k, z, Blocks.STRIPPED_DARK_OAK_LOG.getDefaultState());
 		}
+	}
+
+	/** Ruts, where the trucks have been. */
+	private void road(double d) {
+		Set<Long> seen = new HashSet<>();
+		for (double s = -46; s <= 46; s += 0.5) for (double e = -4; e <= 4; e += 0.5) {
+			Vec3d p = at(s, d + e);
+			int x = MathHelper.floor(p.x), z = MathHelper.floor(p.z), g = ground(x, z);
+			if (g < -900 || !seen.add((long) x << 32 ^ z & 0xFFFFFFFFL)) continue;
+			clear(x, g, z);
+			double k = Math.abs(e);
+			if (k <= 2 && r.nextInt(6) > 0) set(x, g, z, (k > 0.4 && k < 1.6 ? r.nextInt(4) == 0 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT : r.nextInt(3) == 0 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT).getDefaultState());
+		}
+	}
+
+	/** The place in a list that is nearest to s, or a spot on open ground when there is none. */
+	Vec3d near(List<int[]> places, double s, double d) {
+		int[] best = null;
+		for (int[] p : places) if (best == null || Math.abs(p[3] - s) < Math.abs(best[3] - s)) best = p;
+		return best == null ? at(s, d) : new Vec3d(best[0] + 0.5, best[1], best[2] + 0.5);
 	}
 
 	/** Whose trench it is, for anybody who can see the pole. */

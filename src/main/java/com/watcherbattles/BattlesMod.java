@@ -3,10 +3,14 @@ package com.watcherbattles;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
+import com.doctornowhere.entity.SoldierEntity;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -18,6 +22,7 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,11 +49,20 @@ public final class BattlesMod implements ModInitializer {
 		public boolean soldiersHuntMonsters = true;
 		/** Now and then something else turns up in the middle of a battle. */
 		public boolean monstersOnTheField = true;
+		/** A film before it starts, the question whose side everybody is on, and being taken to the line. Also: nobody can hurt their own side. */
+		public boolean introAndSides = true;
+		/** Somebody goes back for the wounded, players included. */
+		public boolean soldiersRevive = true;
+		public int minutesAtLeast = 10, minutesAtMost = 20;
 	}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("watcher_battles.json");
 	private static Settings settings = new Settings();
+
+	public static Identifier id(String path) {
+		return Identifier.of("watcher_battles", path);
+	}
 
 	public static Settings settings() {
 		return settings;
@@ -86,10 +100,19 @@ public final class BattlesMod implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(Ground::load);
 		ServerLifecycleEvents.SERVER_STOPPED.register(x -> {
 			Hunters.clear();
-			Plan.forget();
+			Fight.forget();
+			Kit.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Hunters::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Kit::tick);
+		Kit.register();
+		ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, amount) -> !(e instanceof SoldierEntity s) || !Rescue.lives(s, source));
+		ServerPlayerEvents.AFTER_RESPAWN.register((old, p, alive) -> {
+			if (!alive) Fight.died(p);
+		});
 		Predicate<ServerCommandSource> admin = CommandManager.<ServerCommandSource>requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK);
+		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(literal("battle") // what the buttons say; it does nothing for anybody who has not been asked
+				.then(argument("answer", StringArgumentType.word()).executes(c -> c.getSource().getPlayer() != null && Fight.answer(c.getSource().getPlayer(), StringArgumentType.getString(c, "answer")) ? 1 : 0))));
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(literal("battlesize").requires(admin)
 				.executes(c -> {
 					c.getSource().sendFeedback(BattlesMod::menu, false);
@@ -101,10 +124,16 @@ public final class BattlesMod implements ModInitializer {
 					return size();
 				}))
 				.then(literal("status").executes(c -> {
-					Plan p = Plan.latest();
-					c.getSource().sendFeedback(() -> Text.literal(p == null ? "There has been no battle since the game was started." : p.describe()).formatted(Formatting.GRAY), false);
+					Fight f = Fight.latest();
+					c.getSource().sendFeedback(() -> Text.literal(f == null ? "There has been no battle since the game was started." : f.describe()).formatted(Formatting.GRAY), false);
 					return 1;
 				}))
+				.then(literal("kit").executes(c -> {
+					Convoy.give(c.getSource().getPlayerOrThrow(), Kit.stack(1));
+					return 1;
+				}))
+				.then(toggle("intro", (o, on) -> o.introAndSides = on))
+				.then(toggle("revive", (o, on) -> o.soldiersRevive = on))
 				.then(toggle("trenches", (o, on) -> o.trenchesAndFormations = on))
 				.then(toggle("hunters", (o, on) -> o.soldiersHuntMonsters = on))
 				.then(toggle("monsters", (o, on) -> o.monstersOnTheField = on))));
@@ -134,6 +163,8 @@ public final class BattlesMod implements ModInitializer {
 		MutableText t = Text.literal("Battles are " + size() + " against " + size() + ". ").formatted(Formatting.GOLD);
 		for (int n : OFFERED) t.append(Text.literal("[" + n + "] ").styled(s -> s.withColor(n == size() ? Formatting.GREEN : Formatting.WHITE)
 				.withClickEvent(new ClickEvent.RunCommand("/battlesize " + n)).withHoverEvent(new HoverEvent.ShowText(Text.literal(n + " against " + n + (n > 50 ? ", for a strong PC" : ""))))));
+		button(t, "intro", "Intro, sides and deployment", settings.introAndSides);
+		button(t, "revive", "Soldiers pick up the wounded", settings.soldiersRevive);
 		button(t, "trenches", "Trenches and formations", settings.trenchesAndFormations);
 		button(t, "hunters", "Soldiers hunt monsters", settings.soldiersHuntMonsters);
 		button(t, "monsters", "Monsters turn up in battles", settings.monstersOnTheField);

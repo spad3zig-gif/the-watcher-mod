@@ -38,4 +38,10 @@ public interface BattleView {
 	int battles$size();
 
 	void battles$enlist(SoldierEntity s);
+
+	/** More of them, for later. */
+	void battles$draft(int n);
+
+	/** Whether there is a side of town that an army could come up to on foot. */
+	boolean battles$dry();
 }

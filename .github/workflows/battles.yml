@@ -6,9 +6,12 @@ concurrency: { group: battles, cancel-in-progress: true }
 permissions:
   contents: write
 jobs:
-  build:
+  test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { part: [small, city, village] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,10 +20,9 @@ jobs:
       - name: The Watcher as released
         run: mkdir -p libs out && curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/downloads/the-watcher-0.15.1-mc1.21.11.jar" && ls -la libs
       - name: Build
-        id: build
         run: chmod +x gradlew && set -o pipefail && ./gradlew build -x runGameTest -x runClientGameTest --stacktrace 2>&1 | tee out/build.log
       - name: Test
-        env: { ALSOFT_DRIVERS: "null" }
+        env: { ALSOFT_DRIVERS: "null", PART: "${{ matrix.part }}" }
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
           set -o pipefail; xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest 2>&1 | tee out/test.log
@@ -31,4 +33,4 @@ jobs:
           find build run -name '*.png' -path '*screenshots*' -exec cp {} out/ \; 2>/dev/null || true
           cd out && git init -q && git checkout -q -b r && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Battles ${{ github.sha }} (${{ job.status }})"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:battles-results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:battles-results-${{ matrix.part }}

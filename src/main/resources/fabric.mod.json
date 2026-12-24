@@ -3,7 +3,7 @@
   "id": "watcher_battles",
   "version": "${version}",
   "name": "The Watcher: Big Battles",
-  "description": "Bigger armies for The Watcher, 50 against 50 unless told otherwise. /battlesize changes it. Only the host or the server needs it.",
+  "description": "Real battles for The Watcher: 50 against 50, ten to twenty minutes, with trenches, squads and waves, an opening, a side to pick, and soldiers who pick each other up. /battlesize changes it. Only the host or the server needs it.",
   "authors": ["Andres"],
   "license": "All-Rights-Reserved",
   "icon": "assets/watcher_battles/icon.png",

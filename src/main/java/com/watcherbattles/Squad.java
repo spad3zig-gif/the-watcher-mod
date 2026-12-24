@@ -30,6 +30,7 @@ final class Squad {
 	private int late, since, loose;
 	private boolean covering;
 	private Vec3d goal;
+	private java.util.function.Predicate<SoldierEntity> busy = s -> false;
 
 	Squad(int number, double lane, double d, Shape shape) {
 		this.number = number;
@@ -76,8 +77,8 @@ final class Squad {
 		return !men.isEmpty();
 	}
 
-	private static boolean fit(SoldierEntity s) {
-		return s.stance() != SoldierEntity.DOWN;
+	private boolean fit(SoldierEntity s) {
+		return s.stance() != SoldierEntity.DOWN && !busy.test(s);
 	}
 
 	/** Where number i stands, as sideways and backwards from the middle of the front. */
@@ -98,7 +99,8 @@ final class Squad {
 	}
 
 	/** Twice a second. @param clock counts up all through the battle */
-	void step(Trench t, ServerWorld w, int clock, boolean fallen, List<Vec3d> points) {
+	void step(Trench t, ServerWorld w, int clock, boolean fallen, List<Vec3d> points, java.util.function.Predicate<SoldierEntity> elsewhere) {
+		busy = elsewhere;
 		since++;
 		switch (state) {
 			case WAITING -> { }
