@@ -13,6 +13,7 @@
 **Fixed**
 - After closing and opening a world, sides could go without raising new armies for a long time.
 - A small village could send more recruits than it had people.
+- Tanks and trucks no longer run over players they have nothing against, or people sitting in a truck of their own.
 - Less chatter from officers who will not do as they are told.
 
 ## 0.16.0 - the warfare overhaul, stage 1

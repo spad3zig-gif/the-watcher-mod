@@ -405,6 +405,14 @@ public class VehicleEntity extends Entity {
 		}
 		if (kind() == Kind.TANK || kind() == Kind.GUN_TRUCK || kind() == Kind.TRUCK && Math.abs(fwd) > 0.2) for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(0.2, 0, 0.2), e -> e.isAlive() && !isConnectedThroughVehicle(e))) {
 			if (e instanceof SoldierEntity s && (kind() == Kind.TRUCK ? s.role() == SoldierEntity.Role.HITCHHIKER : !War.sidesEnemies(faction(), attacker, site, s))) continue;
+			if (e instanceof ServerPlayerEntity p && !(getFirstPassenger() instanceof ServerPlayerEntity) && (p.hasVehicle() || !enemy(p))) { // they do not run over people they have nothing against
+				if (!p.hasVehicle()) {
+					Vec3d side = Mc.pos(p).subtract(Mc.pos(this)).multiply(1, 0, 1).normalize();
+					p.addVelocity(side.x * 0.25, 0.08, side.z * 0.25);
+					p.velocityModified = true;
+				}
+				continue;
+			}
 			e.damage(w, Ballistics.source(w, Ballistics.MAULED, getFirstPassenger() instanceof LivingEntity l ? l : this), kind() == Kind.TANK ? 18 : (float) (Math.abs(fwd) * 26));
 		}
 	}
