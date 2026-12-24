@@ -328,9 +328,10 @@ public class VehicleEntity extends Entity {
 				else ground(w);
 			}
 			case CRATE -> { // swinging a little on its lines
-				setVelocity(Math.sin(age * 0.05) * 0.03, isOnGround() ? 0 : -0.16, Math.cos(age * 0.04) * 0.03);
+				boolean down = isOnGround(); // and it keeps pushing, or it would only be on the ground every other time somebody looks
+				setVelocity(down ? 0 : Math.sin(age * 0.05) * 0.03, -0.16, down ? 0 : Math.cos(age * 0.04) * 0.03);
 				move(MovementType.SELF, getVelocity());
-				setYaw(getYaw() + 0.6F);
+				if (!down) setYaw(getYaw() + 0.6F);
 			}
 			case HELICOPTER -> helicopter(w);
 			case PLANE -> plane(w);

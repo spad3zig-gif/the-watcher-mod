@@ -14,6 +14,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.Function;
 
 /** Only pictures: the same places with the shader off, at each level, and what the shader itself gets to see. */
@@ -113,8 +114,91 @@ public class LookTest implements FabricClientGameTest {
 		return ask(p -> War.get().map.height(War.get().world, s));
 	}
 
+	/** What somebody found in there: pictures of a tape, with and without something in front of it. */
+	private void tape() {
+		context.runOnClient(c -> {
+			DnConfig.get().graphics.apply("medium");
+			DnConfig.get().progression.enableRandomEvents = false;
+			DnConfig.get().survival.opening = false;
+			c.options.getViewDistance().setValue(8);
+		});
+		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
+			w.setSeed("4242");
+			w.setCheatsEnabled(true);
+		}).create()) {
+			game = g;
+			settle(60);
+			run("gamerule send_command_feedback false", "effect give @s resistance 600 4 true");
+			ask(p -> com.doctornowhere.dream.DreamWorld.enter(p, com.doctornowhere.dream.DreamWorld.KEY, null, null));
+			context.waitTicks(6);
+			context.takeScreenshot("tape_start");
+			settle(70);
+			for (var z : com.doctornowhere.dream.DreamLayout.Zone.values()) {
+				ask(p -> {
+					com.doctornowhere.dream.DreamWorld.place(p, p.getEntityWorld().getServer().getWorld(com.doctornowhere.dream.DreamWorld.KEY), z);
+					return 0;
+				});
+				settle(40);
+				context.takeScreenshot("tape_" + z.name().toLowerCase());
+				if (z != com.doctornowhere.dream.DreamLayout.Zone.HALLS) continue;
+				for (int i = 0; i < 4; i++) {
+					context.waitTicks(17);
+					context.takeScreenshot("tape_halls_" + i);
+				}
+				context.runOnClient(c -> DnConfig.get().graphics.tapeSquare = true);
+				context.waitTicks(5);
+				context.takeScreenshot("tape_square");
+				context.runOnClient(c -> {
+					DnConfig.get().graphics.tapeSquare = false;
+					DnConfig.get().graphics.shader = false;
+				});
+				context.waitTicks(5);
+				context.takeScreenshot("tape_no_shader");
+				context.runOnClient(c -> {
+					DnConfig.get().graphics.shader = true;
+					DnConfig.get().graphics.foundFootage = false;
+				});
+				context.waitTicks(5);
+				context.takeScreenshot("tape_off");
+				context.runOnClient(c -> DnConfig.get().graphics.foundFootage = true);
+				context.waitTicks(40);
+				for (int far : new int[]{14, 7}) {
+					ask(p -> {
+						double a = Math.toRadians(p.getYaw());
+						var at = com.doctornowhere.util.Mc.standNear(Mc.world(p), Mc.pos(p).add(-Math.sin(a) * far, 0, Math.cos(a) * far), 2.4F);
+						at.ifPresent(v -> com.doctornowhere.event.HorrorDirector.get().spawn(p, com.doctornowhere.entity.Creature.THE_USHER, v, com.doctornowhere.entity.WatcherEntity.Mode.STALK, 400, false));
+						return 0;
+					});
+					for (int i = 0; i < 3; i++) {
+						context.waitTicks(12);
+						context.takeScreenshot("tape_near_" + far + "_" + i);
+					}
+				}
+				ask(p -> {
+					for (var w : List.copyOf(com.doctornowhere.event.HorrorDirector.get().watchers())) w.discard();
+					return 0;
+				});
+			}
+			ask(p -> com.doctornowhere.dream.DreamWorld.enter(p, com.doctornowhere.dream.DreamWorld.INTAKE, null, null));
+			settle(80);
+			context.takeScreenshot("tape_intake");
+			ask(p -> {
+				com.doctornowhere.dream.DreamWorld.wake(p, null);
+				return 0;
+			});
+			settle(40);
+			context.takeScreenshot("tape_home_again");
+			System.out.println("[beast-test] tape: ok, on " + context.computeOnClient(c -> com.doctornowhere.client.world.Tape.on()) + ", shader works " + context.computeOnClient(c -> Lens.works()));
+		}
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext c0) {
+		if ("beast:tape".equals(System.getenv("WATCHER_ONLY"))) {
+			context = c0;
+			tape();
+			return;
+		}
 		if (!"look".equals(System.getenv("WATCHER_ONLY"))) return;
 		context = c0;
 		context.runOnClient(c -> {
