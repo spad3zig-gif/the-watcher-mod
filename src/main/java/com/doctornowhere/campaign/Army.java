@@ -33,6 +33,8 @@ public final class Army {
 	public long idleSince;
 	/** For a supply column: what it carries and how much, which army it is for, who walks beside it and for how much, and how far along the road somebody is waiting. */
 	public String cargo, escort;
+	/** People who were only ever there to carry something. Without it they are nobody's army. */
+	public boolean carriers;
 	public double load, trouble;
 	public int feeds = -1, reward;
 
@@ -46,7 +48,7 @@ public final class Army {
 
 	/** Whether they have come to fight, and not to hold a wall or to carry bread. */
 	public boolean fights() {
-		return !garrison && cargo == null;
+		return !garrison && !carriers;
 	}
 
 	public int size() {

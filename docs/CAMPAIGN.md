@@ -1,4 +1,4 @@
-# The campaign (0.17.0)
+# The campaign (0.18.0)
 
 Every side in the war has real armies now. This page is for players and for whoever runs the server.
 
@@ -13,6 +13,10 @@ Every side in the war has real armies now. This page is for players and for whoe
 - **New houses**: when a town finishes something, it goes up outside the walls, block by block, while you are near. While nobody is near it is simply there when you come back. Villages get up to 8 new buildings, cities 20, big cities 30. They keep to the side of town that no enemy comes from.
 - **Your own buildings are safe**: they only build on wild ground. Anything that did not grow there, a home of yours within 34 blocks, or any square where you have placed or broken a block, and they stay away from it for good.
 - **Treaties**: sides at war for long enough make truces; good neighbors trade; friends with a common enemy become allies, two at the most. Some break their word. The cruel ones do it more often, and everybody remembers.
+- **Land**: `/campaign battles` and the war room say what sort of ground a battle is on. Whoever stands higher shoots better, trees are cover, and nobody likes to wade. At night everybody hits less, except the Alder Rangers, the Glass Eye Bureau, the Forsaken and the Hearthless.
+- **Walls**: cities and big cities have them, villages do not. First the wall, then the streets. A commander with far more people may climb it instead of waiting. A broken wall is mended from the town's materials, and if you are there you see them do it.
+- **Supplies**: an army has up to 100% and uses it up when it is away from its own towns and while it fights. Below about 45% it fights worse, below 24% it goes home.
+- **Columns**: a truck and six to ten guards, marked on the map. They feed armies, bring food to hungry towns, and carry goods between sides that trade.
 - **Tanks and trucks** belong to armies. Up to two a side are on the field in front of you; the rest count behind it.
 - **Factions** spend what their towns make on arms, armor, medicine, supply, fortification, industry and farming.
 - **The map** shows armies you could know about as small flags, and battles as crossed blades. Hover over one to read about it.
@@ -29,6 +33,8 @@ Every side in the war has real armies now. This page is for players and for whoe
 | `/campaign faction <side>`, `/campaign history` | anyone | How a side is doing, and what has happened |
 | `/campaign fight <side> <people> <side> <people>` | op | Two armies in front of you. The quickest way to see all of this |
 | `/campaign raise <side> <people>`, `/campaign send <number> <town>` | op | Make an army, and send it somewhere |
+| Talk to an official | anyone | **Sell them food or materials**, or **guard a supply column** to the next town |
+| `/faction banner`, `base`, `give`, `truce`, `trade`, `gift` | leaders of their own side | A banner (1 emerald); a base where you stand (16 emeralds); food for it from your hand; and words with other sides |
 | `/campaign build <number>` | op | New buildings for the nearest town, at once |
 | `/campaign pact <side> <side> <truce, trade, alliance, war, betrayal>` | op | Settle it for them |
 | `/campaign skip <minutes>` | op | Lets the war go on for that long at once |
@@ -63,6 +69,10 @@ Under **J**, pages "Armies and battles" and "Cities and players in charge", or `
 | `formations` | auto | auto, line, wedge, flank, encircle, skirmish | One formation for everybody, or let officers choose |
 | `announcements` | all | all, few, off | |
 | `showFormations`, `battleReport` | on | | Names over squad leaders, and the numbers above the hotbar |
+| `landMatters` | on | | Hills, woods, rivers and the dark |
+| `sieges` | on | | Walls have to be broken open, and gates are shut |
+| `siegeLength` | 1 | 0.1 - 10 | How long a wall lasts |
+| `supplyLines` | on | | Armies need supplies, and columns bring them |
 | `officerVoices` | on | | Orders out loud |
 | `vehiclesPerSide` | 2 | 0 - 8 | Tanks and trucks on the field in battles in the open |
 | `diplomacy` | 1 | 0 - 5 | How much sides talk. 0: nobody ever makes peace |
@@ -84,7 +94,9 @@ For a weak PC: `maxActiveSoldiers 40`, `liveDistance 88`, `aiInterval 16`. For a
 Old worlds work: towns, owners and people you know stay as they were, and cities and armies start from there. The campaign has a file of its own in the world folder, `doctor_nowhere_campaign.json`, written every minute and when the server stops. Going back to 0.15.1 only loses the campaign. If the file cannot be read it is kept as `.broken` and the campaign starts over.
 
 ## Known limits
-- New buildings stand outside the old town. The old streets inside the walls stay as they are, and nobody moves into the new houses yet.
+- New buildings stand outside the old town. The old streets inside the walls stay as they are.
+- With Big Battles installed the wall is open from the start, because its trenches go up to it, and the gates stay open.
+- Other sides do not attack the base of a side that players started. They fight for towns.
 - Aircraft and ships still only come to battles in towns.
 - A battle in the open shows its front line, up to the number of soldiers you allow. The others are numbers until there is room for them.
 - Sides make treaties among themselves, but not with sides that players started; those make their own with `/faction ally`.
@@ -93,12 +105,9 @@ Old worlds work: towns, owners and people you know stay as they were, and cities
 - The server decides everything, so only the server's settings count.
 
 ## What is next
-1. Officers who read the land: high ground, cover, crossings, night.
-2. An economy you can take part in: goods, prices, supply lines that can be cut.
-3. Longer sieges: walls that have to be broken, breaches, repairs.
-4. People who live in the new houses, and streets that join them up.
-5. Training, promotions and veterans you get to know.
-6. Better equipment you can see as a side learns to make it.
-7. Player factions: banners, bases, treaties with everybody else.
-8. Aircraft that belong to an army.
-9. More speed, and checks with other mods.
+1. Training, promotions and veterans you get to know.
+2. Better equipment you can see as a side learns to make it.
+3. Aircraft that belong to an army.
+4. Attacks on player bases, and more ways to run a side of your own.
+5. Villagers of the game itself in all of this.
+6. More speed, and checks with other mods.
