@@ -215,6 +215,11 @@ public final class Rails {
 		return n;
 	}
 
+	/** Trains go on while nobody is there, and while somebody is letting time pass. */
+	public static void pass(War war) {
+		if (on()) for (Rail r : all(war)) if (!r.closed && (r.train == null || r.train.seen == null)) run(war, r);
+	}
+
 	public static void second(War war) {
 		if (!on()) return;
 		for (Rail r : all(war)) {
