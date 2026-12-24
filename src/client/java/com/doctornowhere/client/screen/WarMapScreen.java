@@ -225,6 +225,7 @@ public class WarMapScreen extends Look {
 				y = lines(g, x, y, w, 0xFFB8AC98, who(q.get("b").getAsInt()) + ": " + q.get("bn").getAsInt() + ", " + q.get("bf").getAsString());
 			} else {
 				y = lines(g, x, y, w, 0xFFF0C890, q.get("name").getAsString());
+				if (q.has("cargo")) y = lines(g, x, y, w, 0xFFB8AC98, "Carrying " + q.get("cargo").getAsString());
 				y = lines(g, x, y, w, 0xFFB8AC98, "About " + q.get("n").getAsInt() + " people, " + q.get("doing").getAsString());
 				if (q.has("wheels")) y = lines(g, x, y, w, 0xFFB8AC98, "With " + q.get("wheels").getAsString());
 				if (!q.get("led").getAsString().isEmpty()) y = lines(g, x, y, w, 0xFFB8AC98, "Led by " + q.get("led").getAsString());

@@ -98,7 +98,7 @@ public class DnConfigScreen extends Screen {
 		pages.add(new Page("The war", List.of(
 				toggle("The war", () -> c.war.enabled, v -> c.war.enabled = v),
 				choice("Difficulty", new String[]{"story", "normal", "nightmare"}, () -> c.war.difficulty, v -> c.war.difficulty = v),
-				number("Soldiers per side", new double[]{8, 20, 30}, "", () -> c.war.armySize, v -> c.war.armySize = (int) v),
+				number("Soldiers per side in towns", new double[]{8, 20, 30, 45, 60}, "", () -> c.war.armySize, v -> c.war.armySize = (int) v),
 				toggle("Battles", () -> c.war.battles, v -> c.war.battles = v),
 				number("How often", RATES, "x", () -> c.war.battleFrequency, v -> c.war.battleFrequency = v),
 				toggle("Shells destroy blocks", () -> c.war.blockDamage, v -> c.war.blockDamage = v),
@@ -124,6 +124,11 @@ public class DnConfigScreen extends Screen {
 				number("Fought by people within", new double[]{64, 88, 112, 144, 192}, " blocks", () -> c.campaign.liveDistance, v -> c.campaign.liveDistance = (int) v),
 				number("Squads decide every", new double[]{6, 10, 16, 24}, " ticks", () -> c.campaign.aiInterval, v -> c.campaign.aiInterval = (int) v),
 				toggle("Less when it runs slowly", () -> c.campaign.adaptive, v -> c.campaign.adaptive = v))));
+		pages.add(new Page("Land, walls and roads", List.of(
+				toggle("Hills, woods and dark matter", () -> c.campaign.landMatters, v -> c.campaign.landMatters = v),
+				toggle("Walls must be broken", () -> c.campaign.sieges, v -> c.campaign.sieges = v),
+				number("Walls last", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.campaign.siegeLength, v -> c.campaign.siegeLength = v),
+				toggle("Supply columns", () -> c.campaign.supplyLines, v -> c.campaign.supplyLines = v))));
 		pages.add(new Page("Cities and players in charge", List.of(
 				number("Cities grow", RATES, "x", () -> c.campaign.cityGrowth, v -> c.campaign.cityGrowth = v),
 				number("Largest city", new double[]{10000, 30000, 60000, 100000}, "", () -> c.campaign.maxPopulation, v -> c.campaign.maxPopulation = (int) v),
