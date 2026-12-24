@@ -139,8 +139,7 @@ public final class Estates {
 			int i = 0;
 			for (Offer f : offers(war, s, p)) {
 				i++;
-				all.add(new Missions.Card((f.inside ? "Inside the walls, " : "Outside the walls, ") + (f.half * 2 + 1) + " by " + (f.half * 2 + 1), f.where.substring(f.where.indexOf("in the")).replaceFirst("^i", "I") + ", at " + f.x + ", " + f.z + ", " + (int) Math.hypot(f.x - p.getX(), f.z - p.getZ()) + " blocks from here.", f.price + " emeralds", "dn act land buy " + i));
-				foot.add(new String[]{"Show me where number " + i + " is", "dn act land show " + i});
+				all.add(new Missions.Card((f.inside ? "Inside the walls, " : "Outside the walls, ") + (f.half * 2 + 1) + " by " + (f.half * 2 + 1), f.where.substring(f.where.indexOf("in the")).replaceFirst("^i", "I") + ", at " + f.x + ", " + f.z + ", " + (int) Math.hypot(f.x - p.getX(), f.z - p.getZ()) + " blocks from here.", f.price + " emeralds", "dn act land look " + f.x + " " + f.z));
 			}
 			if (i == 0) t.append(" There is nothing for sale here just now.");
 		} else t.append("Land is sold in towns, by the official in the hall.");
@@ -157,22 +156,22 @@ public final class Estates {
 		if (war == null || !DnConfig.get().missions.land) return;
 		String[] a = line.trim().split(" ");
 		switch (a[0]) {
-			case "buy", "show" -> {
+			case "buy", "show", "look" -> { // by where it is and not by its number: somebody else may have been quicker
 				Site s = war.siteAt(p);
-				int n;
-				try {
-					n = a.length > 1 ? Integer.parseInt(a[1]) - 1 : -1;
-				} catch (NumberFormatException e) {
+				if (s == null || a.length < 3 || war.angryTo(war.owner(s), p)) return;
+				Offer f = null;
+				for (Offer o : offers(war, s, p)) if ((o.x + " " + o.z).equals(a[1] + " " + a[2])) f = o;
+				if (f == null) {
+					say(p, "\"That one is gone.\"");
 					return;
 				}
-				if (s == null || war.angryTo(war.owner(s), p)) return;
-				List<Offer> l = offers(war, s, p);
-				if (n < 0 || n >= l.size()) return;
-				Offer f = l.get(n);
-				if (a[0].equals("show")) {
+				String at = f.x + " " + f.z;
+				if (a[0].equals("buy")) buy(war, p, s, f);
+				else if (a[0].equals("show")) {
 					Net.data(p, "point", "{\"x\":" + f.x + ",\"z\":" + f.z + ",\"name\":\"For sale\"}");
 					border(war.world, p, f.x, f.z, f.half);
-				} else buy(war, p, s, f);
+					say(p, "The corners are lit, and the needle at the top of the screen points there. Come back to the official, or type /land, to buy it.");
+				} else Missions.cards(p, "Land", (f.inside ? "Inside the walls. The town's people and its soldiers are all around you, and so is everybody who attacks it." : "Outside the walls. Cheaper, bigger, and nobody will hear you at night.") + " " + (f.half * 2 + 1) + " by " + (f.half * 2 + 1) + " blocks, " + f.where.substring(f.where.indexOf("in the")) + ".", List.of(), List.of(new String[]{"Buy it for " + f.price + " emeralds", "dn act land buy " + at}, new String[]{"Show me where it is", "dn act land show " + at}, new String[]{"Back", "dn act land"}, new String[]{"Not now", ""}));
 			}
 			case "sell" -> {
 				WarSave.Estate e = at(p.getX(), p.getZ());
@@ -181,6 +180,7 @@ public final class Estates {
 					return;
 				}
 				war.save.estates.remove(e);
+				Net.data(p, "point", "{}");
 				Life.reward(p, e.paid / 2);
 				say(p, "Sold, for " + e.paid / 2 + " emeralds. What stands on it stays there.");
 			}

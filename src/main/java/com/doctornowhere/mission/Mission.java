@@ -226,6 +226,16 @@ public abstract class Mission {
 		return new Vec3d(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z);
 	}
 
+	/** The same, but not in a pond. */
+	protected Vec3d dry(Vec3d c, double angle, double distance) {
+		for (int i = 0; i < 14; i++) {
+			Vec3d v = around(c, angle + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 0.45, i < 8 ? distance : distance + 5);
+			BlockPos b = BlockPos.ofFloored(v);
+			if (w.getFluidState(b).isEmpty() && w.getFluidState(b.down()).isEmpty() && w.getFluidState(b.up()).isEmpty() && Math.abs(v.y - c.y) < 7) return v;
+		}
+		return c;
+	}
+
 	protected Vec3d around(Vec3d c, double angle, double distance) {
 		return ground(c.x + Math.cos(angle) * distance, c.z + Math.sin(angle) * distance);
 	}
@@ -382,7 +392,7 @@ public abstract class Mission {
 			s.outfit(2, i == 0);
 			hands.add(s);
 		}
-		if (!hands.isEmpty()) tell(hands.size() + " of theirs are waiting for you here. They go where you go.", Formatting.GRAY);
+		if (!hands.isEmpty()) tell(hands.size() == 1 ? "One of theirs is waiting for you here. He goes where you go." : hands.size() + " of theirs are waiting for you here. They go where you go.", Formatting.GRAY);
 	}
 
 	private void lead(List<ServerPlayerEntity> on) {
@@ -512,7 +522,9 @@ public abstract class Mission {
 			Skill.TRADE.learn(p, 14);
 			Net.data(p, "mission", "{}");
 			Net.sound(p, "battle_won", p.getEyePos(), 0.6F, 1.1F);
-			Scenes.text(p, kind.title, how + "  " + pay + " emeralds" + (extras.isEmpty() ? "" : " (" + String.join(", ", extras) + ")"), 110, 0xD8C890);
+			Scenes.text(p, kind.title, pay + " emeralds", 110, 0xD8C890);
+			p.sendMessage(Text.literal(how).formatted(Formatting.GRAY, Formatting.ITALIC), false);
+			p.sendMessage(Text.literal(pay + " emeralds" + (extras.isEmpty() ? "" : ", with something extra: " + String.join(", ", extras) + ".")).formatted(Formatting.GOLD), false);
 			for (ItemStack s : Missions.prize(this, r)) if (!p.giveItemStack(s)) p.dropItem(s, false);
 			war.person(p).missions++;
 		}
