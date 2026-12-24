@@ -22,8 +22,20 @@ public final class City {
 	public java.util.List<Plot> plots = new java.util.ArrayList<>();
 	public java.util.List<Integer> owed = new java.util.ArrayList<>();
 	public java.util.Set<Integer> touched = new java.util.HashSet<>();
+	/** How much of the wall stands, from 0 to 100, and where it does not. */
+	public double wall = 100;
+	public java.util.List<Breach> breaches = new java.util.ArrayList<>();
+	/** Whether the gates are shut. */
+	public boolean shut;
 	/** The last thing it finished building, or -1. */
 	transient int last = -1;
+
+	/** A hole in the wall, seen from the middle of town. */
+	public static final class Breach {
+		public double angle;
+		/** Whether the blocks are gone, or only the numbers say so yet; and whether somebody is filling it in. */
+		public boolean open, mending;
+	}
 
 	static City found(WarMap.Site s) {
 		Random r = new Random(s.seed() ^ 0x51F7);

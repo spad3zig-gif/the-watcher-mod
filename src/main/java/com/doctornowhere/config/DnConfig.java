@@ -155,6 +155,15 @@ public final class DnConfig {
 		public boolean cityBuildings = true;
 		/** How many of them there may be, and how fast one goes up. */
 		public double buildingDensity = 1.0, buildingSpeed = 1.0;
+		// the ground, walls and roads
+		/** Hills, woods, rivers and the dark change how a battle goes and what officers do about it. */
+		public boolean landMatters = true;
+		/** Walls have to be broken open first, holes stay until somebody has filled them in, and gates are shut. */
+		public boolean sieges = true;
+		/** How long a wall lasts. */
+		public double siegeLength = 1.0;
+		/** Armies away from home need supplies, and somebody has to bring them. */
+		public boolean supplyLines = true;
 		// diplomacy
 		/** How much sides talk to each other. 0: nobody ever makes peace. */
 		public double diplomacy = 1.0;
@@ -190,6 +199,7 @@ public final class DnConfig {
 			buildingDensity = clamp(buildingDensity, 0, 2);
 			buildingSpeed = clamp(buildingSpeed, 0.1, 20);
 			diplomacy = clamp(diplomacy, 0, 5);
+			siegeLength = clamp(siegeLength, 0.1, 10);
 			promotionSpeed = clamp(promotionSpeed, 0.1, 50);
 			playerFactionLimit = (int) clamp(playerFactionLimit, 1, 6);
 			return this;

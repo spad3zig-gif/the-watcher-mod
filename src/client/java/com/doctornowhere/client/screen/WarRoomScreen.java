@@ -17,6 +17,8 @@ public class WarRoomScreen extends Look {
 	private static final String[] TABS = {"Overview", "Armies", "Battles", "Treaties", "The past", "Orders"};
 	private JsonObject o;
 	private int tab, x0, y0, h, asked;
+	/** The side somebody has picked on the page of treaties. */
+	private String with;
 	private final List<int[]> buttons = new ArrayList<>();
 
 	public WarRoomScreen(JsonObject o) {
@@ -52,6 +54,7 @@ public class WarRoomScreen extends Look {
 			x += w + 4;
 		}
 		if (tab == 5 && is("command") && is("member")) orders();
+		if (tab == 3 && is("leads")) talks();
 	}
 
 	private boolean is(String k) {
@@ -68,6 +71,25 @@ public class WarRoomScreen extends Look {
 			ClientWar.command(command);
 			asked = age - 52; // and see what came of it
 		});
+	}
+
+	/** Only for whoever leads a side of their own: pick somebody, then say what you want from them. */
+	private void talks() {
+		JsonArray a = o.getAsJsonArray("treaties");
+		int i = 0, half = (W - 28) / 2 - 4, rows = (a.size() + 1) / 2;
+		for (var e : a) {
+			String n = e.getAsJsonObject().get("name").getAsString();
+			int px = x0 + 14 + i / rows * (half + 8), py = y0 + 48 + i % rows * 15;
+			i++;
+			if (py > y0 + h - 40) continue;
+			line(px + 6, py - 4, half - 86, n.equals(with) ? "> " + n : n, true, () -> {
+				with = n.equals(with) ? null : n;
+				build();
+			});
+		}
+		if (with == null) return;
+		String[][] b = {{"Truce", "faction truce "}, {"Trade", "faction trade "}, {"Alliance", "faction ally "}, {"War", "faction war "}, {"10 emeralds", "faction gift 10 "}};
+		for (int k = 0; k < b.length; k++) press(x0 + 14 + k * 75, y0 + h - 34, 71, b[k][0], b[k][1] + with);
 	}
 
 	private void orders() {
@@ -135,10 +157,17 @@ public class WarRoomScreen extends Look {
 					bar(g, x + 70, y + 2, 120, p, p > 45 ? GOOD : WARN);
 					g.drawText(textRenderer, "Damage", x + 206, y, FADED, false);
 					bar(g, x + 252, y + 2, 118, d, RED);
-					y = text(g, t.get("building").getAsString() + ".", x, y + 13, w, FADED) + 8;
+					if (t.has("wall")) {
+						y += 11;
+						int v = t.get("wall").getAsInt();
+						g.drawText(textRenderer, "Wall", x, y, FADED, false);
+						bar(g, x + 70, y + 2, 120, v, v > 70 ? GOOD : v > 30 ? WARN : RED);
+					}
+					y = text(g, t.get("building").getAsString() + ". Food costs " + t.get("bread").getAsInt() + "% of the usual here, and everything else " + t.get("goods").getAsInt() + "%.", x, y + 13, w, FADED) + 8;
 				}
+				if (o.has("base")) y = text(g, o.get("base").getAsString(), x, y, w, INK) + 6;
 				JsonArray past = o.getAsJsonArray("past");
-				if (!past.isEmpty()) {
+				if (!past.isEmpty() && y < y0 + h - 40) {
 					g.drawText(textRenderer, "The latest", x, y, INK, false);
 					y += 12;
 					for (int i = 0; i < Math.min(4, past.size()) && y < y0 + h - 18; i++) y = text(g, past.get(i).getAsJsonObject().get("text").getAsString(), x, y, w, FADED) + 2;
@@ -155,8 +184,9 @@ public class WarRoomScreen extends Look {
 					int m = k.get("morale").getAsInt();
 					bar(g, x + W - 98, y + 2, 70, m, m > 55 ? GOOD : m > 35 ? WARN : RED);
 					String ww = k.get("wheels").getAsString();
-					y = text(g, k.get("doing").getAsString() + ". Led by " + k.get("led").getAsString() + (ww.isEmpty() ? "." : ". " + ww + "."), x + 6, y + 10, w - 6, FADED) + 4;
+					y = text(g, k.get("doing").getAsString() + ". Led by " + k.get("led").getAsString() + (ww.isEmpty() ? "." : ". " + ww + ".") + " Supplies " + k.get("supplies").getAsInt() + "%.", x + 6, y + 10, w - 6, FADED) + 4;
 				}
+				for (var e : o.getAsJsonArray("columns")) if (y < y0 + h - 28) y = text(g, e.getAsString() + ".", x, y + 2, w, INK) + 2;
 			}
 			case 2 -> {
 				JsonArray a = o.getAsJsonArray("battles");
@@ -166,6 +196,10 @@ public class WarRoomScreen extends Look {
 					JsonObject k = e.getAsJsonObject();
 					g.drawText(textRenderer, k.get("name").getAsString() + ", " + k.get("far").getAsInt() + " blocks away, " + k.get("time").getAsInt() + " min", x, y, INK, false);
 					y += 11;
+					if (k.has("about")) {
+						g.drawText(textRenderer, k.get("about").getAsString(), x + 6, y, FADED, false);
+						y += 10;
+					}
 					for (String q : new String[]{"a", "b"}) {
 						JsonObject t = k.getAsJsonObject(q);
 						int m = t.get("morale").getAsInt(), v = t.get("wheels").getAsInt();
@@ -194,13 +228,13 @@ public class WarRoomScreen extends Look {
 						default -> RED;
 					}, f = k.get("feeling").getAsInt();
 					g.fill(px, py + 1, px + 5, py + 7, ink(k.get("color").getAsInt()));
-					g.drawText(textRenderer, textRenderer.trimToWidth(k.get("name").getAsString(), half - 88), px + 9, py, INK, false);
+					if (!is("leads")) g.drawText(textRenderer, textRenderer.trimToWidth(k.get("name").getAsString(), half - 88), px + 9, py, INK, false);
 					g.drawText(textRenderer, state, px + half - 74, py, c, false);
 					int mid = px + half - 18; // what they feel, left of the middle for bad and right of it for good
 					g.fill(mid - 17, py + 3, mid + 17, py + 5, 0x50402A18);
 					g.fill(f < 0 ? mid + f * 17 / 100 : mid, py + 2, f < 0 ? mid : mid + f * 17 / 100 + 1, py + 6, f < 0 ? RED : GOOD);
 				}
-				g.drawText(textRenderer, "The line on the right is how they feel about " + (is("member") ? "your side." : "this side."), x, y0 + h - 16, FADED, false);
+				g.drawText(textRenderer, is("leads") && with == null ? "Click a side to talk to them." : "The line on the right is how they feel about " + (is("leads") && with == null ? "" : is("member") ? "your side." : "this side."), x, y0 + h - 16, FADED, false);
 			}
 			case 4 -> {
 				JsonArray a = o.getAsJsonArray("past");

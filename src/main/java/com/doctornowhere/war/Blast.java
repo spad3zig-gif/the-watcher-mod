@@ -32,10 +32,19 @@ public final class Blast {
 
 	private Blast() {}
 
+	/** All of the noise and none of the holes: whoever calls this sees to those. */
+	static void against(ServerWorld w, Vec3d at, float power) {
+		at(w, null, at, power, false, false, false);
+	}
+
 	/** @param shell whether it is the kind that leaves nothing standing where it lands */
 	public static void at(ServerWorld w, Entity owner, Vec3d at, float power, boolean shell, boolean fire) {
+		Siegeworks.felt(w, owner, at, power);
+		at(w, owner, at, power, shell, fire, DnConfig.get().war.blockDamage);
+	}
+
+	private static void at(ServerWorld w, Entity owner, Vec3d at, float power, boolean shell, boolean fire, boolean breaks) {
 		DnConfig.War cfg = DnConfig.get().war;
-		boolean breaks = cfg.blockDamage;
 		w.createExplosion(owner, Ballistics.source(w, Ballistics.SHELL, owner), null, at.x, at.y, at.z, power, fire && breaks && cfg.fireSpreads, breaks ? World.ExplosionSourceType.TNT : World.ExplosionSourceType.NONE);
 		if (breaks && shell) { // stone, iron, obsidian: it makes no difference
 			int r = Math.max(1, Math.round(power * 0.5F));
