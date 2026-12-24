@@ -502,6 +502,7 @@ public final class TownBuilder {
 			case BLACK_ORCHARD -> r.nextBoolean() ? Blocks.BEEHIVE : Blocks.PUMPKIN;
 			case ALDER_RANGERS -> Blocks.FLETCHING_TABLE;
 			case GLASS_EYE -> Blocks.OBSERVER;
+			default -> Blocks.HAY_BLOCK;
 		};
 	}
 
@@ -551,6 +552,7 @@ public final class TownBuilder {
 			case PALE_ROAD, HEARTHLESS -> Blocks.BROWN_CARPET;
 			case BLACK_ORCHARD -> Blocks.LIME_CARPET;
 			case GLASS_EYE -> Blocks.GRAY_CARPET;
+			default -> Blocks.GREEN_CARPET;
 		};
 	}
 

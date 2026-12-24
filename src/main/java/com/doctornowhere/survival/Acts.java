@@ -102,6 +102,10 @@ public final class Acts {
 		switch (what) {
 			case "join" -> {
 				if (s.role() != Role.OFFICIAL || f.id.equals(w.faction) || w.deserterUntil > war.world.getTime()) return false;
+				if (f.players()) { // that is for them to say, and not for a clerk
+					say(p, "You would have to ask the people who started it.");
+					return false;
+				}
 				if (w.faction != null) quit(p, war, w);
 				w.faction = f.id;
 				w.joined = war.day();
