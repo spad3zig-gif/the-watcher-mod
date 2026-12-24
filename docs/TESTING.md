@@ -11,6 +11,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | A supply drop | Waited for it under the plane | It floats down, lands, and there was a fight over it |
 | A locked armory | As a stranger, with a key, with a lock pick | Turned away, let in, let in after half a minute |
 | A wreck | Scrap, parts, plates, fuel | It became a tank, drove and fired |
+| Found footage | Pictures in every kind of room, with and without something near, with and without the shader | It looks like a tape, tears more the closer something is, and is gone again at home |
 | Afterwards | 1,352 blocks that missions had put down | All of them gone again, and what was there before was back |
 
 **Not tested:** two real friends in one squad on two computers, and frames a second on a real gaming PC.
