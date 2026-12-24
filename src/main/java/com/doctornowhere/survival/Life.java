@@ -262,7 +262,8 @@ public final class Life {
 		for (int i = Math.max(0, war.save.news.size() - 3); i < war.save.news.size(); i++) t.append("- ").append(war.save.news.get(i)).append("\n");
 		j.addProperty("text", t.toString());
 		var a = new com.google.gson.JsonArray();
-		for (String[] x : new String[][]{{w.task == null ? "Take work" : "Hand in work", w.task == null ? "dn act work" : "dn act done"}, {w.home == s.id() ? "Move out" : "Ask for a bed", w.home == s.id() ? "dn act moveout" : "dn act live"}, {"Leave", ""}}) {
+		for (String[] x : new String[][]{{w.task == null ? "Take work" : "Hand in work", w.task == null ? "dn act work" : "dn act done"}, {w.home == s.id() ? "Move out" : "Ask for a bed", w.home == s.id() ? "dn act moveout" : "dn act live"}, {DnConfig.get().missions.enabled ? "Missions for a squad" : "", "dn act mission"}, {"Leave", ""}}) {
+			if (x[0].isEmpty()) continue;
 			var b = new com.google.gson.JsonArray();
 			b.add(x[0]);
 			b.add(x[1]);

@@ -165,6 +165,7 @@ public final class Loot {
 		add(l, r, s.role() == SoldierEntity.Role.ELITE || s.role() == SoldierEntity.Role.OFFICER ? 14 : 0, ModItems.CERAMIC_PLATE, 1, 1);
 		if (s.role() == SoldierEntity.Role.OFFICER) {
 			if (r.nextInt(5) == 0) l.add(plans());
+			if (r.nextInt(10) == 0) l.add(com.doctornowhere.mission.Armories.key());
 			add(l, r, 25, ModItems.RADIO, 1, 1);
 			note(l, r, 12);
 		}
