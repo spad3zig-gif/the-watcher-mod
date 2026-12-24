@@ -1,5 +1,21 @@
 # Changes
 
+## 0.18.0 - stage 2, second part
+**New**
+- **The ground matters.** Hills, woods, rivers and the dark change how a battle goes, and officers do something about it: they keep a hill when they have one and go round it when they do not, spread out in the woods, wait behind a river. On the ground people who are holding look for a tree or a rock to be behind.
+- **Walls have to be broken open.** When an army comes to a city the gates are shut and some of the garrison goes up onto the wall. Shells take stones out of it until a piece comes down, and the attackers go in through the hole. Holes stay, also from battles nobody saw, until masons have filled them in stone by stone. What players have built is left alone. A player's own explosives open a wall as well.
+- **Supply columns.** Armies away from home use up bread and rounds and fight worse without them. Towns send a truck and a few guards by road. Enemy armies take them, and so can players: what they carried lies on the road.
+- **Trade you can take part in.** Prices go by what a town really has in its cellars. Officials buy food and materials, and pay for somebody to walk beside the next column.
+- **People move into the new houses**, and there are streets with lamps to them.
+- **Armies in camp** can be seen, sitting round their fires.
+- **For sides that players start** (still off until an admin allows it): `/faction banner`, `/faction base` with a flag that people come to, `/faction give`, `/faction truce`, `/faction trade`, `/faction gift`, and buttons for all of it in the war room.
+- 180 more recorded orders: the hill, cover, the dark, the wall, the breach, and no supplies.
+- The war room (K) shows walls, supplies, columns on the road and prices. A page of settings for all of this.
+
+**Fixed**
+- `/campaign fight` and `/campaign raise` give exactly as many people as were asked for, up to 1,000, whatever `maxArmySize` says.
+- "Soldiers per side in towns" can be set up to 60 on the settings screen.
+
 ## 0.17.0 - stage 2, first part
 **New**
 - **Towns build.** What a town finishes in the records goes up outside its walls, block by block, with people at work on it: houses, flats, workshops, fields, barracks, markets, clinics. In the style of whoever holds the town then. Holes from battles are filled in later.

@@ -194,7 +194,7 @@ public final class Engagement {
 		if (!first && site >= 0) p *= 1.12;
 		if (first && site >= 0) cover *= 1.25 - ground * 0.3 + c.realm(t.faction).level(Realm.Tech.WALLS) * 0.05;
 		if (land != null && site < 0) {
-			p *= 1 + Math.max(-0.2, land.above(first) * 0.28); // down the hill it is easier
+			p *= 1 + land.above(first) * 0.17; // down the hill it is easier
 			cover *= 1 + land.woods * (t.action == Action.HOLD ? 0.4 : 0.18);
 			if (t.action != Action.HOLD) cover *= 1 - land.water * 0.35; // up to the waist in it
 		}

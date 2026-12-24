@@ -1681,6 +1681,9 @@ public class CampaignTests implements FabricClientGameTest {
 		});
 		say(paid);
 		check(!paid.startsWith("FAILED"), paid);
+		context.waitTicks(10);
+		shot("sold"); // what an official says to somebody with bread
+		context.runOnClient(c -> c.setScreen(null));
 	}
 
 	private static int barrels(double x, double z) {
