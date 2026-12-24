@@ -336,6 +336,10 @@ public final class War {
 		if (t % 20 == 9) com.doctornowhere.util.Guard.run("ruins", () -> Ruins.second(w));
 		if (!w.save.waiting) {
 			for (Battle b : List.copyOf(w.battles.values())) b.tick();
+			com.doctornowhere.util.Guard.run("masons", () -> {
+				Siegeworks.tick(w, t);
+				if (t % 20 == 13) Siegeworks.second(w);
+			});
 			com.doctornowhere.campaign.Campaign.tick();
 		}
 	}
@@ -449,6 +453,8 @@ public final class War {
 
 	/** Holes in the walls are filled in again after a couple of days. Nothing anybody has put there is touched. */
 	private void mend(Site s, WarSave.Town t) {
+		com.doctornowhere.campaign.Campaign k = com.doctornowhere.campaign.Campaign.get();
+		if (k != null && !k.city(s.id()).breaches.isEmpty()) return; // the wall first, and that is being seen to stone by stone
 		if (t.wrecked == WarSave.Town.NEVER || day() < t.wrecked + 2 || battles.containsKey(s.id()) || Fires.burning() > 0) return;
 		t.wrecked = WarSave.Town.NEVER;
 		int r = s.size().radius, y = map.height(world, s), i = 0;
@@ -499,6 +505,7 @@ public final class War {
 			if (e.role().fights) soldiers++;
 			else have.merge(e.role(), 1, Integer::sum);
 		}
+		com.doctornowhere.campaign.Campaign k = com.doctornowhere.campaign.Campaign.get();
 		TownPlan plan = TownPlan.of(s);
 		int made = 0;
 		Battle now = battles.get(s.id());
@@ -511,7 +518,20 @@ public final class War {
 				case DOCTOR -> plan.all(TownPlan.Kind.CLINIC).size();
 				default -> (int) Math.max(2, Math.round((s.size() == Size.VILLAGE ? 5 : s.size() == Size.CITY ? 12 : 18) * crowdScale()));
 			};
+			List<Vec3d> out = k == null || fighting ? List.of() : k.growth.rooms(s, switch (role) { // and whoever has moved into the new houses
+				case DOCTOR -> new TownPlan.Kind[]{TownPlan.Kind.CLINIC};
+				case TRADER -> f.hostileToStrangers() ? new TownPlan.Kind[0] : new TownPlan.Kind[]{TownPlan.Kind.MARKET};
+				case OFFICIAL -> new TownPlan.Kind[0];
+				default -> new TownPlan.Kind[]{TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.WORKSHOP, TownPlan.Kind.GARDEN};
+			});
+			int base = want;
+			want += Math.min(role == Role.CIVILIAN ? DnConfig.get().performance.lowEnd ? 4 : 10 : 1, out.size());
 			for (int n = have.getOrDefault(role, 0); n < want && made < 4; n++) {
+				if (n >= base) {
+					if (put(s, g, f, role, out.get(n - base))) made++;
+					else break;
+					continue;
+				}
 				List<TownPlan.Lot> lots = plan.all(role == Role.TRADER ? (n >= plan.all(TownPlan.Kind.TRADER).size() ? new TownPlan.Kind[]{TownPlan.Kind.MARKET} : new TownPlan.Kind[]{TownPlan.Kind.TRADER}) : role == Role.OFFICIAL ? new TownPlan.Kind[]{TownPlan.Kind.HALL}
 						: role == Role.DOCTOR ? new TownPlan.Kind[]{TownPlan.Kind.CLINIC} : new TownPlan.Kind[]{TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.INN, TownPlan.Kind.WORKSHOP});
 				if (lots.isEmpty()) break;
@@ -624,7 +644,9 @@ public final class War {
 			e.town = true;
 			return b;
 		}
-		Battle b = new Battle(this, s, by == null ? aggressor(s) : by);
+		if (by == null) by = aggressor(s);
+		com.doctornowhere.campaign.Campaign.off(by, owner(s));
+		Battle b = new Battle(this, s, by);
 		battles.put(s.id(), b);
 		return b;
 	}
@@ -792,6 +814,11 @@ public final class War {
 				if (s != null) current.town(s).sabotaged = true;
 			}
 		}
+	}
+
+	/** What a supply column was carrying, when there was no truck to burn. */
+	public static void spill(ServerWorld w, Vec3d at) {
+		if (current != null) cargo(w, at, Loot.Kind.CONVOY);
 	}
 
 	private static void cargo(ServerWorld w, Vec3d at, Loot.Kind kind) {

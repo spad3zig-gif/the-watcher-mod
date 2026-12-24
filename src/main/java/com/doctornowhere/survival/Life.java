@@ -59,7 +59,7 @@ public final class Life {
 		p.sendMessage(Text.literal(s).formatted(Formatting.GRAY), false);
 	}
 
-	private static int count(ServerPlayerEntity p, Item i) {
+	public static int count(ServerPlayerEntity p, Item i) {
 		int n = 0;
 		for (int k = 0; k < p.getInventory().size(); k++) if (p.getInventory().getStack(k).isOf(i)) n += p.getInventory().getStack(k).getCount();
 		return n;

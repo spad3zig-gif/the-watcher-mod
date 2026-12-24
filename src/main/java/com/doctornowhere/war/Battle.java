@@ -142,6 +142,8 @@ public final class Battle {
 		int wheels = e.vehicles(c, true);
 		if (wheels > 0) vehicles = Math.max(vehicles, Math.min(6, (wheels + 1) / 2)); // they brought them along
 		total = left = Math.max(4, (int) Math.round(total * Math.max(0.6, Math.min(1.8, behindA / (double) Math.max(1, behindB))))); // as many more, or as many fewer, as there really are
+		works = e.wall > 0 && landed ? Siegeworks.of(war, site, from, e.wall) : null;
+		if (works != null) works.shut();
 		if (e.steps > 12) age = SHELLING - 300; // it has been going on for a while; time enough for people to be where they were
 		for (int i = 0; i < held.length; i++) if (e.ground > (i + 1.0) / (held.length + 0.6)) held[i] = 1;
 	}
@@ -152,6 +154,10 @@ public final class Battle {
 		war.battles.remove(site.id());
 		for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s) s.discard();
 		for (VehicleEntity v : w.getEntitiesByClass(VehicleEntity.class, new net.minecraft.util.math.Box(site.x() - 200, -64, site.z() - 200, site.x() + 200, 400, site.z() + 200), v -> v.site == site.id() && v.kind() != VehicleEntity.Kind.PARKED)) v.discard();
+		if (works != null) {
+			works.down();
+			campaign.wall = works.stands();
+		}
 		double how = 0;
 		for (double d : held) how += d / (held.length + 0.6);
 		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
@@ -247,7 +253,7 @@ public final class Battle {
 			s.attacker = true;
 			if (leader == null) leader = s;
 			s.leader = leader;
-			s.orders = points.get(Math.min(points.size() - 1, i % 3 == 0 ? points.size() - 1 : 0));
+			s.orders = shut() ? works.camp(joined) : points.get(Math.min(points.size() - 1, i % 3 == 0 ? points.size() - 1 : 0));
 			mine.add(s.getUuid());
 			left--;
 			joined++;
@@ -291,6 +297,16 @@ public final class Battle {
 	}
 
 	private boolean shipped;
+	private Siegeworks works;
+
+	public Siegeworks works() {
+		return works;
+	}
+
+	/** Whether the wall still keeps them out. */
+	private boolean shut() {
+		return works != null && !works.open();
+	}
 
 	/** The town answers with what it has. */
 	private void answer() {
@@ -356,6 +372,24 @@ public final class Battle {
 			if (age == SHELLING - 200) answer();
 			return;
 		}
+		if (shut()) {
+			if (works.waited == 0) {
+				if (Siegeworks.dugIn()) works.atOnce();
+				else tell("The gates are shut. They are bringing up guns for the wall.", Formatting.GOLD);
+			}
+			boolean fell = shut() && works.tick(mine.size());
+			if (campaign != null) campaign.wall = works.stands();
+			if (!shut()) {
+				if (fell) tell("The wall is down!", Formatting.RED);
+				points.set(0, works.gap());
+				names.set(0, "Breach");
+				works.down();
+				int i = 0;
+				for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s) s.orders = points.get(i++ % 4 == 3 ? points.size() - 1 : 0);
+				com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+				if (c != null && campaign != null && fell) c.stormed(campaign);
+			}
+		}
 		if (age % 20 != 0) return;
 		style();
 		int alive = 0;
@@ -390,7 +424,7 @@ public final class Battle {
 				}
 			}
 			double was = held[i];
-			held[i] = Math.max(0, Math.min(1, held[i] + (a > d ? 1 / 14.0 : d > a ? -1 / 10.0 : 0)));
+			held[i] = Math.max(0, Math.min(1, held[i] + (shut() ? 0 : a > d ? 1 / 14.0 : d > a ? -1 / 10.0 : 0))); // nobody holds a gate from the wrong side of the wall
 			if (was < 1 && held[i] >= 1) {
 				tell(names.get(i) + " lost.", Formatting.RED);
 				for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s) s.orders = points.get(Math.min(points.size() - 1, i + 1));
@@ -398,19 +432,19 @@ public final class Battle {
 			if (held[i] >= 1) lost++;
 		}
 		if (age % 60 == 0) {
-			StringBuilder b = new StringBuilder();
+			StringBuilder b = new StringBuilder(shut() ? "Wall: " + (int) works.stands() + "%   " : "");
 			for (int i = 0; i < held.length; i++) b.append(names.get(i)).append(held[i] >= 1 ? ": lost   " : held[i] > 0 ? ": " + (int) (held[i] * 100) + "%   " : ": held   ");
 			for (ServerPlayerEntity p : audience()) p.sendMessage(Text.literal(b.append(defenders).append(" against ").append(alive + left).toString()).formatted(Formatting.GOLD), true);
 		}
 		// those who have run out of orders press on to the middle
-		if (age % 200 == 0) for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s && s.orders == null && s.getTarget() == null) s.orders = points.get(r.nextInt(points.size())).add(r.nextInt(9) - 4, 0, r.nextInt(9) - 4);
+		if (age % 200 == 0 && !shut()) for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s && s.orders == null && s.getTarget() == null) s.orders = points.get(r.nextInt(points.size())).add(r.nextInt(9) - 4, 0, r.nextInt(9) - 4);
 		if (audience().isEmpty()) quiet += 20;
 		if (alive == 0 && left > 0) quiet += 20;
 		boolean won = lost == held.length || defenders == 0 && age > SHELLING + 400 && alive > 0;
 		boolean broken = alive + left <= total * 0.14 && age > SHELLING + 200;
 		if (won) end(true);
 		else if (broken) end(false);
-		else if (age > LIMIT || quiet > 600) end(alive + left > defenders * 1.3);
+		else if (age > LIMIT && (works == null || age - works.waited > LIMIT) || quiet > 600) end(alive + left > defenders * 1.3);
 	}
 
 	/** For the tests. */
@@ -425,6 +459,10 @@ public final class Battle {
 	public void end(boolean won) {
 		if (over) return;
 		over = true;
+		if (works != null) {
+			works.down();
+			if (campaign != null) campaign.wall = works.stands();
+		}
 		war.battles.remove(site.id());
 		boolean fell = war.resolve(site, attacker, won, true);
 		com.doctornowhere.campaign.Campaign camp = com.doctornowhere.campaign.Campaign.get();

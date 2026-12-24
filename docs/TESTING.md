@@ -38,7 +38,7 @@ The words of the 300 recordings were checked by a program that writes down what 
 | A damaged save | Half a file | Starts over, keeps the old file as `.broken` |
 | Two hours of war | All at once | 126 battles, 42 of 361 towns changed hands, 115 things learned, 4 commanders killed and replaced, populations hold |
 | Settings | Nonsense in every kind of field | Put right |
-| Everything from before | The older war tests (31 parts) and horror tests | 29 of 31 war parts and all horror tests passed. In the ride with a convoy an army's vehicle ran the passenger over, and the echo test after it failed because the player was dead. That is repaired, see below |
+| Everything from before | The older war tests (31 parts) and horror tests | All passed. On the first run a passenger of a convoy was run over by an army's vehicle; that was repaired, and the ride (once in peace, once with an ambush) and the echo test after it passed on the build that was sent |
 | All 152 mods of the pack together with it | A new world, new buildings, treaties, tanks, spoken orders, three players, the map, the war room | It loads and runs, nothing failed |
 | A crash found on the way | A commander killed inside a town while his people were being counted brought the server down | Fixed, and run again |
 | Big Battles 1.1.1 | Its test with a small battle, with this version | Passed. The tests with a city and a village, and those of Relations 1.1, were still running when this was sent |
@@ -56,7 +56,6 @@ The words of the 300 recordings were checked by a program that writes down what 
 Memory in use was between 600 and 1,080 MB. The save file has about 200 kB.
 
 ## Implemented, but not fully tested
-- **The ride with a convoy**: vehicles no longer run over players they have nothing against. Built, and the tank battle was run again with it, but the ride itself has not been run again yet.
 - **Real people on a real server.** The two other players in the test are connections, not people with a game of their own.
 - **Frames a second.** Nothing here has a graphics card.
 - The three switches for players together over days of play, and promotions earned by playing.

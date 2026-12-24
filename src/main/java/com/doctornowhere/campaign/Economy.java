@@ -41,6 +41,11 @@ final class Economy {
 		}
 		r.treasury += c.people * 0.0006 * c.prosperity / 50 * (1 + r.level(Tech.INDUSTRY) * 0.05);
 		r.research += (0.05 + c.of(District.OFFICES) * 0.35) * cfg.researchSpeed;
+		if (!besieged && s.size() != WarMap.Size.VILLAGE && c.wall < 100 && c.materials > 12) { // stone by stone
+			double n = Math.min(c.materials * 0.1, 26);
+			c.materials -= n;
+			c.wall = Math.min(100, c.wall + n * 0.3 * (1 + r.level(Tech.WALLS) * 0.15));
+		}
 		if (!besieged) build(c, crowded, hungry);
 	}
 

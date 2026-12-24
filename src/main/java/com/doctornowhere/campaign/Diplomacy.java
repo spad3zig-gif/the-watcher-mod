@@ -71,7 +71,7 @@ public final class Diplomacy {
 
 	double strength(Faction f) {
 		double n = 0;
-		for (Army a : c.save.armies) if (a.faction == f.ordinal() && !a.garrison) n += a.fit() + a.tanks * 9 + a.trucks * 4;
+		for (Army a : c.save.armies) if (a.faction == f.ordinal() && a.fights()) n += a.fit() + a.tanks * 9 + a.trucks * 4;
 		for (WarMap.Site s : c.war.map.sites) if (c.war.owner(s) == f && !c.war.town(s).overrun) n += 14 + s.size().ordinal() * 26;
 		return n + 1;
 	}
@@ -84,6 +84,7 @@ public final class Diplomacy {
 
 	private boolean fighting(int a, int b) {
 		for (Engagement e : c.save.fights) if (!e.over && (e.a.faction == a && e.b.faction == b || e.a.faction == b && e.b.faction == a)) return true;
+		for (com.doctornowhere.war.Battle o : c.war.battles.values()) if (o.attacker.ordinal() == a && c.war.owner(o.site).ordinal() == b || o.attacker.ordinal() == b && c.war.owner(o.site).ordinal() == a) return true; // nobody signs anything in the middle of it
 		return false;
 	}
 

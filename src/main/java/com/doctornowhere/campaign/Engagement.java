@@ -32,6 +32,8 @@ public final class Engagement {
 		public int empty;
 		/** Steps until its officers look at it again. */
 		public int next;
+		/** What they have said out loud already: 1 the hill, 2 cover, 4 the dark, 8 the road behind them. */
+		public int said;
 	}
 
 	public int id, site = -1;
@@ -46,11 +48,17 @@ public final class Engagement {
 	/** 0 nobody yet, 1 the attackers, 2 the defenders. */
 	public int winner;
 	public String name = "";
+	/** What they are fighting over, once somebody has had a look at it. */
+	public Land land;
+	/** For a town with walls: how much of the wall they came to still stands, from 100 down to 0, and the steps they have been standing in front of it. */
+	public double wall;
+	public int siege;
 
 	/** Its front line as people, while a player is near enough. */
 	public transient Field field;
 	/** Being fought in a town in front of a player, by {@link com.doctornowhere.war.Battle}. */
 	public transient boolean town;
+	transient boolean asked;
 	transient long moved;
 	public transient long spoke;
 	transient long told;
@@ -96,7 +104,7 @@ public final class Engagement {
 
 	/** How much of it each side thinks of as open ground, and how hilly it is. */
 	private double rough() {
-		return site >= 0 ? 0.35 : (Math.floorMod(id * 7919, 100)) / 130.0;
+		return site >= 0 ? 0.35 : land != null ? Math.min(1, land.rough * 0.6 + land.woods * 0.5) : (Math.floorMod(id * 7919, 100)) / 130.0;
 	}
 
 	Situation see(Campaign c, boolean first) {
@@ -113,18 +121,28 @@ public final class Engagement {
 		mine += iron(c, me);
 		theirs += iron(c, them);
 		boolean town = site >= 0;
-		return new Situation(mine * quality(c, me) / (theirs * quality(c, them)), me.morale, them.morale, n, town ? 0.25 : 1 - rough() * 0.5, rough(), !first && town || !first && me.action == Action.HOLD, town, rested / mine, steps);
+		return new Situation(mine * quality(c, me) / (theirs * quality(c, them)), me.morale, them.morale, n, town ? 0.25 : 1 - rough() * 0.5, rough(), !first && town || !first && me.action == Action.HOLD, town, rested / mine, steps).on(land == null || town ? 0 : land.above(first), land == null || town ? 0 : land.woods, land == null || town ? 0 : land.water, c.dark(), wall > 0);
 	}
 
 	private static double quality(Campaign c, Side s) {
 		Realm r = c.realm(s.faction);
-		return 1 + r.level(Realm.Tech.ARMS) * 0.07 + r.level(Realm.Tech.ARMOR) * 0.05;
+		double fed = 0;
+		int n = 0;
+		for (int id : s.armies) if (c.army(id) != null) {
+			fed += c.army(id).garrison ? 100 : c.army(id).supplies;
+			n++;
+		}
+		return (1 + r.level(Realm.Tech.ARMS) * 0.07 + r.level(Realm.Tech.ARMOR) * 0.05) * (n == 0 ? 1 : 0.68 + 0.32 * Math.min(1, fed / n / 45)); // nobody fights well without bread and rounds
 	}
 
 	/** Two seconds of it. */
 	public void step(Campaign c, Random r) {
 		if (over) return;
 		steps++;
+		if (site < 0 && land == null && !asked) {
+			asked = true;
+			c.survey(this);
+		}
 		for (boolean first : new boolean[]{true, false}) {
 			Side s = side(first);
 			s.armies.removeIf(i -> c.army(i) == null);
@@ -137,6 +155,7 @@ public final class Engagement {
 			double pace = c.settings().battlePace;
 			fire(c, true, pace, r);
 			fire(c, false, pace, r);
+			if (site >= 0 && wall > 0) batter(c, pace, r);
 		}
 		for (boolean first : new boolean[]{true, false}) {
 			Side s = side(first);
@@ -174,7 +193,20 @@ public final class Engagement {
 		cover /= theirs.size();
 		if (!first && site >= 0) p *= 1.12;
 		if (first && site >= 0) cover *= 1.25 - ground * 0.3 + c.realm(t.faction).level(Realm.Tech.WALLS) * 0.05;
-		double how = s.action == Action.PRESS ? 1.3 : s.action == Action.HOLD ? 0.85 : s.action == Action.WITHDRAW ? 0.45 : 1;
+		if (land != null && site < 0) {
+			p *= 1 + land.above(first) * 0.17; // down the hill it is easier
+			cover *= 1 + land.woods * (t.action == Action.HOLD ? 0.4 : 0.18);
+			if (t.action != Action.HOLD) cover *= 1 - land.water * 0.35; // up to the waist in it
+		}
+		if (c.dark()) p *= owls(s.faction) ? 0.95 : 0.76;
+		boolean storm = s.action == Action.PRESS;
+		if (wall > 0) { // from one side of a wall to the other
+			if (first) {
+				cover *= storm ? 1.7 : 2;
+				if (!storm) p *= 0.3;
+			} else p *= storm(t) ? 1.15 : 0.24;
+		}
+		double how = storm ? 1.3 : s.action == Action.HOLD ? 0.85 : s.action == Action.WITHDRAW ? 0.45 : 1;
 		if (t.action == Action.PRESS) how *= 1.12;
 		t.owed += p * quality(c, s) / quality(c, t) * how * 0.0034 * pace / cover * (0.7 + r.nextDouble() * 0.6);
 		if (iron(c, t) > 0) {
@@ -199,7 +231,35 @@ public final class Engagement {
 			if (q.men.fit() == 0) theirs.remove(q);
 			if (o != null && r.nextInt(40) == 0) o.experience = Officer.clamp(o.experience + 1);
 		}
-		if (site >= 0 && first && s.action != Action.HOLD) ground = Math.max(0, Math.min(1, ground + (mine.size() - theirs.size() * 0.85) * 0.0011 * pace + (s.action == Action.PRESS ? 0.0016 : 0.0002)));
+		if (site >= 0 && first && (wall > 0 ? storm : s.action != Action.HOLD)) ground = Math.max(0, Math.min(wall > 0 ? 0.55 : 1, ground + (mine.size() - theirs.size() * 0.85) * 0.0011 * pace * (wall > 0 ? 0.45 : 1) + (storm ? 0.0016 : 0.0002)));
+	}
+
+	private boolean storm(Side s) {
+		return s.action == Action.PRESS || s.action == Action.ADVANCE;
+	}
+
+	/** Those who are at home in the dark. */
+	static boolean owls(int f) {
+		return switch (Faction.at(f).look()) {
+			case ALDER_RANGERS, GLASS_EYE, FORSAKEN, HEARTHLESS -> true;
+			default -> false;
+		};
+	}
+
+	/** Guns against stone, for two seconds. */
+	private void batter(Campaign c, double pace, Random r) {
+		siege++;
+		double guns = 0.13 + c.realm(a.faction).level(Realm.Tech.INDUSTRY) * 0.02;
+		for (int id : a.armies) if (c.army(id) != null) guns += c.army(id).tanks * 0.07 + Math.min(0.12, c.army(id).fit() * 0.0004);
+		if (Faction.at(a.faction).look() == Faction.IRONMOUTH_UNION) guns *= 1.5; // they have brought a drill
+		if (b.action == Action.ADVANCE || b.action == Action.PRESS) guns *= 0.4; // somebody is in between the guns
+		double was = wall;
+		wall = Math.max(0, wall - guns * pace * (0.5 + r.nextDouble()) / (1 + c.realm(b.faction).level(Realm.Tech.WALLS) * 0.12) / Math.max(0.05, c.settings().siegeLength));
+		if (was > 60 && wall <= 60 || was > 30 && wall <= 30) {
+			c.speak(this, a, "wall", false);
+			c.say(this, a, wall > 40 ? "The wall is cracking." : "The wall will not stand much longer.", true);
+		}
+		if (wall <= 0) c.breached(this, r);
 	}
 
 	/** One person down. Whoever is next to him sees it. */
@@ -224,7 +284,7 @@ public final class Engagement {
 		double sum = 0;
 		int n = 0;
 		Officer o = c.commander(s);
-		float lift = o == null ? 0.02F : 0.05F + o.discipline * 0.0011F + o.bravery * 0.0006F, tired = town ? 0 : Math.min(0.5F, Math.max(0, steps - 110) * 0.0011F); // nobody can do this for ever
+		float lift = o == null ? 0.02F : 0.05F + o.discipline * 0.0011F + o.bravery * 0.0006F, tired = town ? 0 : Math.min(0.5F, Math.max(0, steps - siege - 110) * 0.0011F); // nobody can do this for ever
 		for (Squad q : squads(c, s)) {
 			if (q.broken > 0 && --q.broken == 0) { // back in line, and they have not forgotten why they left it
 				q.morale = Math.max(q.morale, 40);
@@ -294,6 +354,7 @@ public final class Engagement {
 			for (Squad q : squads(c, s)) if (!q.shown && !q.reserve && q.morale < 45 && (tired == null || q.morale < tired.morale)) tired = q;
 			if (tired != null) tired.reserve = true;
 		}
+		if (!told) remark(c, s, o, now);
 		if (!s.called && steps > 8 && Mind.call(o, now)) {
 			s.called = true;
 			c.help(this, first);
@@ -303,6 +364,37 @@ public final class Engagement {
 		if (s.formation != was && steps > 3 && c.speak(this, s, voice(s.formation), false) == null && !c.settings().officerVoices) c.say(this, s, o.name + ": \"" + order(s.formation) + "\"", false);
 		if (s.action == Action.WITHDRAW && before != Action.WITHDRAW) c.say(this, s, o.name + " has given the order to fall back.", true);
 		if (s.action == Action.PRESS && before != Action.PRESS) c.say(this, s, who(f) + " are attacking with everything they have.", false);
+	}
+
+	/** What he has noticed. Each thing once. */
+	private void remark(Campaign c, Side s, Officer o, Situation now) {
+		if (steps < 3) return;
+		int bit = 0;
+		String say = null, voice = null;
+		if (Math.abs(now.high()) > 0.32 && (s.said & 1) == 0) {
+			bit = 1;
+			voice = "high";
+			say = now.high() > 0 ? s.action == Action.HOLD ? o.name + " has the hill and is not coming down from it." : null : s.formation == Formation.FLANK ? "They have the hill. " + o.name + " is sending people round it." : o.name + " wants that hill.";
+		} else if (now.dark() && owls(s.faction) && (s.said & 4) == 0) {
+			bit = 4;
+			voice = "dark";
+		} else if ((now.woods() > 0.45 || s.action == Action.HOLD) && (s.said & 2) == 0) {
+			bit = 2;
+			voice = "cover";
+		} else if ((s.said & 8) == 0 && hungry(c, s)) {
+			bit = 8;
+			voice = "cut";
+			say = "Nothing has come up the road to them for days. It is beginning to show.";
+		}
+		if (bit == 0) return;
+		s.said |= bit;
+		c.speak(this, s, voice, false);
+		if (say != null) c.say(this, s, say, false);
+	}
+
+	private boolean hungry(Campaign c, Side s) {
+		for (int id : s.armies) if (c.army(id) != null && !c.army(id).garrison && c.army(id).supplies < 25) return true;
+		return false;
 	}
 
 	private static String who(Faction f) {
@@ -338,7 +430,7 @@ public final class Engagement {
 		for (boolean first : new boolean[]{true, false}) {
 			Side s = side(first);
 			int fit = count(c, first);
-			boolean gone = fit == 0 || s.empty > 5 || !town && s.morale < 23 && steps > 15 || !town && fit < (s.started + s.arrived) * 0.13;
+			boolean gone = fit == 0 || s.empty > 5 || !town && s.morale < 23 && steps > 15 && (wall <= 0 || first) || !town && fit < (s.started + s.arrived) * 0.13;
 			if (s.action == Action.WITHDRAW && !town) {
 				if (++s.leaving > 9) gone = true;
 			} else s.leaving = 0;

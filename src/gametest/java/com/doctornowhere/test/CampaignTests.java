@@ -11,6 +11,7 @@ import com.doctornowhere.campaign.Mind;
 import com.doctornowhere.campaign.Officer;
 import com.doctornowhere.campaign.PlayerFactions;
 import com.doctornowhere.campaign.Squad;
+import com.doctornowhere.campaign.Supply;
 import com.doctornowhere.campaign.Trooper;
 import com.doctornowhere.config.DnConfig;
 import com.doctornowhere.entity.SoldierEntity;
@@ -242,6 +243,11 @@ public class CampaignTests implements FabricClientGameTest {
 			part("spoken orders", this::orders);
 			part("the map", this::map);
 			part("the war room", this::room);
+			part("the land", this::land);
+			part("the wall", this::wall);
+			part("supply lines", this::supply);
+			part("neighbors", this::neighbors);
+			part("a base", this::base);
 			if (pack) {
 				say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 				say("with the whole pack: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
@@ -604,7 +610,7 @@ public class CampaignTests implements FabricClientGameTest {
 		clear();
 		run("campaign set maxActiveSoldiers 90");
 		go();
-		run("campaign fight ninth_division 70 salt_republic 70");
+		run("campaign pact ninth_division salt_republic truce", "campaign fight ninth_division 70 salt_republic 70"); // what they had agreed does not hold against that
 		context.waitTicks(230);
 		Engagement e = ask(p -> last());
 		check(e != null, "there is no battle");
@@ -1331,6 +1337,508 @@ public class CampaignTests implements FabricClientGameTest {
 		check(context.computeOnClient(c -> c.currentScreen instanceof com.doctornowhere.client.screen.WarRoomScreen), "it closed while nobody touched it");
 		context.runOnClient(c -> c.setScreen(null));
 		run("campaign set playerCommand off", "campaign set playerRanks off");
+		server(p -> War.get().person(p).faction = null);
+	}
+
+	// ---------------------------------------------------------------- 0.18
+
+	/** Hills, woods and the dark. */
+	private void land() {
+		clear();
+		Random r = new Random(3);
+		Officer o = Officer.born(1, 70, 0, r);
+		o.intelligence = 45; // somebody who would not think of it by himself
+		o.experience = 60;
+		o.aggression = 45;
+		o.caution = 60;
+		Mind.Situation even = new Mind.Situation(1, 60, 60, 80, 0.8, 0.2, false, false, 0.2, 10), below = even.on(-0.9, 0, 0, false, false), above = even.on(0.9, 0, 0, false, false), woods = even.on(0, 0.9, 0, false, false), river = even.on(0, 0, 0.4, false, false), wall = even.on(0, 0, 0, false, true);
+		int[] round = new int[2], loose = new int[2], hold = new int[4];
+		int wedge = 0, over = 0;
+		for (int i = 0; i < 400; i++) {
+			if (Mind.formation(o, Faction.FREE_CAMPS, even, Formation.LINE, r) == Formation.FLANK) round[0]++;
+			if (Mind.formation(o, Faction.FREE_CAMPS, below, Formation.LINE, r) == Formation.FLANK) round[1]++;
+			if (Mind.formation(o, Faction.FREE_CAMPS, even, Formation.LINE, r) == Formation.SKIRMISH) loose[0]++;
+			if (Mind.formation(o, Faction.FREE_CAMPS, woods, Formation.LINE, r) == Formation.SKIRMISH) loose[1]++;
+			if (Mind.formation(o, Faction.FREE_CAMPS, river, Formation.LINE, r) == Formation.WEDGE) wedge++;
+			Mind.Situation[] k = {even, above, river, wall};
+			for (int j = 0; j < 4; j++) if (Mind.action(o, k[j], r) == Mind.Action.HOLD) hold[j]++;
+			if (Mind.action(o, wall, r) == Mind.Action.ADVANCE) over++;
+		}
+		say("of 400 decisions, going round: " + round[0] + " on the level and " + round[1] + " below a hill; open order: " + loose[0] + " in fields and " + loose[1] + " in the woods; holding: " + hold[0] + " on the level, " + hold[1] + " on top of a hill, " + hold[2] + " behind a river, " + hold[3] + " in front of a wall");
+		check(round[1] > round[0] + 40, "they walk straight up the hill");
+		check(loose[1] > loose[0] + 40, "they stand in rows in the woods");
+		check(hold[1] > hold[0] + 100, "whoever has the hill comes down from it");
+		check(over == 0 && hold[3] > 200, "they walk into the wall");
+		int up = ask(p -> {
+			int n = 0;
+			for (int i = 0; i < 24; i++) {
+				Engagement e = far(150, 150, i);
+				e.land = new com.doctornowhere.campaign.Land();
+				e.land.rise = 14; // the second side stands higher
+				Random k = new Random(i);
+				while (!e.over && e.steps < 4000) e.step(Campaign.get(), k);
+				if (e.winner == 2) n++;
+			}
+			return n;
+		});
+		say("the side on the hill wins " + up + " of 24 even battles");
+		check(up >= 14, "a hill is worth nothing");
+		clear();
+		run("campaign fight alder_rangers 60 ninth_division 60");
+		Engagement e = ask(p -> last());
+		for (int i = 0; i < 30 && ask(p -> e.land == null); i++) context.waitTicks(10);
+		check(ask(p -> e.land != null), "nobody has looked at the ground");
+		String words = ask(p -> String.format("rise %.1f, rough %.2f, woods %.2f, water %.2f", e.land.rise, e.land.rough, e.land.woods, e.land.water));
+		int most = 0;
+		for (int i = 0; i < 12; i++) {
+			server(p -> {
+				if (e.over) return;
+				e.a.action = e.b.action = Mind.Action.HOLD;
+				e.a.next = e.b.next = 50;
+			});
+			context.waitTicks(20);
+			most = Math.max(most, ask(p -> e.field == null ? 0 : e.field.hidden()));
+		}
+		say("the ground here: " + words + "; at most " + most + " people behind something at once");
+		shot("behind_things");
+	}
+
+	/** A wall that has to be broken open, and is put up again. */
+	private void wall() {
+		clear();
+		// as numbers first
+		say(ask(p -> {
+			Campaign c = Campaign.get();
+			WarMap.Site t = null;
+			for (WarMap.Site k : c.war.map.sites) if (k.size() == WarMap.Size.CITY && !c.war.town(k).overrun && k.distance(p.getX(), p.getZ()) > 3000 && t == null) t = k;
+			c.city(t.id()).wall = 100;
+			c.city(t.id()).breaches.clear();
+			Army a = c.raise(War.get().aggressor(t), t, 300);
+			a.x = t.x() + t.size().radius + 55;
+			a.z = t.z();
+			Engagement e = c.attack(a, t);
+			check(e.wall == 100, "there is no wall");
+			Random k = new Random(5);
+			int through = -1, before = 0;
+			double most = 0;
+			while (!e.over && e.steps < 6000) {
+				e.step(c, k);
+				if (e.wall > 0) {
+					most = Math.max(most, e.ground);
+					before = e.a.dead + e.b.dead;
+				} else if (through < 0) through = e.steps;
+			}
+			check(e.over, "a siege without end");
+			String s = "a siege of numbers at " + t.name() + ": " + (through < 0 ? "the wall held while they climbed it" : "through the wall after " + through * 2 / 60 + " min") + ", over after " + e.steps * 2 / 60 + " min, won by " + (e.winner == 1 ? "the attackers" : "the town") + ", " + before + " dead before the wall fell and " + (e.a.dead + e.b.dead) + " in all";
+			check(through < 0 || !c.city(t.id()).breaches.isEmpty(), "a wall that fell without a hole");
+			check(through < 0 || c.city(t.id()).wall < 1, "it fell and still stands");
+			check(most <= 0.56, "they got to the hall over the wall");
+			double was = c.city(t.id()).wall;
+			c.skip(12);
+			check(c.besieged(t.id()) || c.city(t.id()).wall > was || was >= 100, "nobody mends the wall");
+			return s + ". Twelve minutes later the wall is back to " + (int) c.city(t.id()).wall + "%";
+		}));
+		clear();
+		// and then a real one
+		int id = ask(p -> {
+			WarMap.Site best = null;
+			for (WarMap.Site s : War.get().map.sites) if (s.size() == WarMap.Size.CITY && !War.get().town(s).overrun && (best == null || s.distance(p.getX(), p.getZ()) < best.distance(p.getX(), p.getZ()))) best = s;
+			return best.id();
+		});
+		WarMap.Site s = ask(p -> War.get().map.byId(id));
+		int y = ask(p -> War.get().map.height(War.get().world, s));
+		server(p -> {
+			Campaign.get().city(id).wall = 100;
+			Campaign.get().city(id).breaches.clear();
+			p.getAbilities().flying = true;
+			p.sendAbilitiesUpdate();
+		});
+		look(s.x() + 4, y + 26, s.z() + 30, s.x(), y + 2, s.z());
+		settle(260);
+		Engagement e = ask(p -> {
+			Campaign c = Campaign.get();
+			Army a = c.raise(War.get().aggressor(s), s, 200, true);
+			a.x = s.x() + s.size().radius + 55;
+			a.z = s.z();
+			return c.attack(a, s);
+		});
+		for (int i = 0; i < 20 && !ask(p -> e.town); i++) context.waitTicks(20);
+		com.doctornowhere.war.Battle b = ask(p -> War.get().battles.get(id));
+		check(b != null, "nobody came");
+		com.doctornowhere.war.Siegeworks w = ask(p -> b.works());
+		if (w == null) { // there are towns that can only be reached by water
+			say(s.name() + " cannot be reached by land; no wall was tried");
+			run("dn war do win");
+			return;
+		}
+		int bars = ask(p -> {
+			int n = 0;
+			for (var at : net.minecraft.util.math.BlockPos.iterate(s.x() - 60, y, s.z() - 60, s.x() + 60, y + 5, s.z() + 60)) if (War.get().world.getBlockState(at).isOf(net.minecraft.block.Blocks.IRON_BARS)) n++;
+			return n;
+		});
+		double angle = ask(p -> w.angle);
+		int whole = ask(p -> com.doctornowhere.war.Siegeworks.missing(War.get(), s, w.angle, 3));
+		say(s.name() + ": " + bars + " bars in the gates, " + whole + " blocks missing from the wall before it starts");
+		check(bars >= 40, "the gates are open");
+		look(s.x() + Math.cos(angle) * 88 - Math.sin(angle) * 22, y + 22, s.z() + Math.sin(angle) * 88 + Math.cos(angle) * 22, s.x() + Math.cos(angle) * 46, y + 3, s.z() + Math.sin(angle) * 46);
+		int up = 0, inside = 0, half = 0;
+		for (int i = 0; i < 190 && !ask(p -> w.open() || e.over); i++) {
+			context.waitTicks(20);
+			up = Math.max(up, ask(p -> w.onTheWall()));
+			if (ask(p -> w.stands()) < 50 && half == 0) {
+				half = 1;
+				shot("wall_half");
+			}
+			if (i % 20 == 0) say("wall " + i + " s: " + ask(p -> (int) w.stands() + "%, " + w.onTheWall() + " people up there, " + com.doctornowhere.war.Siegeworks.missing(War.get(), s, w.angle, 5) + " blocks gone, " + e.a.dead + " and " + e.b.dead + " dead"));
+			if (!ask(p -> w.open())) inside = Math.max(inside, ask(p -> {
+				int n = 0;
+				for (Entity x : War.get().world.iterateEntities()) if (x instanceof SoldierEntity q && q.site == id && q.attacker && q.isAlive() && s.distance(q.getX(), q.getZ()) < s.size().radius - 6) n++;
+				return n;
+			}));
+		}
+		check(ask(p -> w.open()), "the wall never fell");
+		context.waitTicks(30);
+		int gone = ask(p -> com.doctornowhere.war.Siegeworks.missing(War.get(), s, w.angle, 3));
+		shot("wall_open");
+		say("the wall came down after " + ask(p -> w.waited) / 20 + " s, " + gone + " blocks are gone, at most " + up + " people stood on it and " + inside + " attackers were inside before that");
+		check(gone > 45, "a hole of " + gone + " blocks");
+		check(up >= 1, "nobody went up onto the wall");
+		check(ask(p -> Campaign.get().city(id).breaches.size()) == 1, "nobody has written it down");
+		int in = 0;
+		for (int i = 0; i < 40 && in < 3 && !ask(p -> e.over); i++) {
+			context.waitTicks(20);
+			in = Math.max(in, ask(p -> {
+				int n = 0;
+				for (Entity x : War.get().world.iterateEntities()) if (x instanceof SoldierEntity q && q.site == id && q.attacker && q.isAlive() && s.distance(q.getX(), q.getZ()) < s.size().radius - 4) n++;
+				return n;
+			}));
+		}
+		say(in + " attackers have come through the hole");
+		check(in >= 1 || ask(p -> e.over), "nobody goes through the hole");
+		if (!ask(p -> e.over)) server(p -> b.end(false));
+		context.waitTicks(60);
+		check(ask(p -> {
+			for (var at : net.minecraft.util.math.BlockPos.iterate(s.x() - 60, y, s.z() - 60, s.x() + 60, y + 5, s.z() + 60)) if (War.get().world.getBlockState(at).isOf(net.minecraft.block.Blocks.SPRUCE_DOOR) && Math.abs(s.distance(at.getX() + 0.5, at.getZ() + 0.5) - s.size().radius + 1.5) < 2) return false;
+			return true;
+		}), "the gates are still shut");
+		// and somebody puts it right
+		server(p -> {
+			Campaign.get().city(id).wall = 100;
+			War.get().world.setBlockState(net.minecraft.util.math.BlockPos.ofFloored(s.x() + Math.cos(angle) * (s.size().radius - 1.5), y + 2, s.z() + Math.sin(angle) * (s.size().radius - 1.5)), net.minecraft.block.Blocks.DIAMOND_BLOCK.getDefaultState());
+		});
+		for (int i = 0; i < 120 && !ask(p -> Campaign.get().city(id).breaches.isEmpty()); i++) {
+			context.waitTicks(20);
+			if (i == 24) shot("wall_mending");
+		}
+		int left = ask(p -> com.doctornowhere.war.Siegeworks.missing(War.get(), s, angle, 3));
+		shot("wall_whole");
+		say("after the masons " + left + " blocks are still missing, one of them where a player had put something");
+		check(ask(p -> Campaign.get().city(id).breaches.isEmpty()), "they never finished");
+		check(left <= 3, left + " blocks are still missing");
+		check(ask(p -> War.get().world.getBlockState(net.minecraft.util.math.BlockPos.ofFloored(s.x() + Math.cos(angle) * (s.size().radius - 1.5), y + 2, s.z() + Math.sin(angle) * (s.size().radius - 1.5))).isOf(net.minecraft.block.Blocks.DIAMOND_BLOCK)), "they built over what a player had put there");
+		// one that fell while nobody was here
+		server(p -> Campaign.get().breach(s, angle + 1.2, false));
+		context.waitTicks(80);
+		int far = ask(p -> com.doctornowhere.war.Siegeworks.missing(War.get(), s, angle + 1.2, 3));
+		say("a hole from a battle nobody saw: " + far + " blocks");
+		check(far > 45 && ask(p -> Campaign.get().city(id).breaches.get(0).open), "it is only in the records");
+		server(p -> Campaign.get().city(id).wall = 100);
+	}
+
+	/** Bread, rounds, and the road. */
+	private void supply() {
+		clear();
+		// an army that has been out too long
+		say(ask(p -> {
+			Campaign c = Campaign.get();
+			for (WarMap.Site s : c.war.map.sites) {
+				Faction f = c.war.owner(s);
+				if (c.war.town(s).overrun || f.players()) continue;
+				List<WarMap.Site> mine = new ArrayList<>();
+				for (WarMap.Site t : c.war.map.sites) if (c.war.owner(t) == f && !c.war.town(t).overrun) mine.add(t);
+				WarMap.Site other = null;
+				for (WarMap.Site n : c.war.map.neighbors(s)) if (c.war.owner(n) != f && !c.war.town(n).overrun) other = n;
+				if (other == null || mine.size() < 3 || s.distance(p.getX(), p.getZ()) < 2500) continue;
+				for (WarMap.Site t : mine) {
+					c.city(t.id()).recruits = 30;
+					c.city(t.id()).food = c.city(t.id()).people * 8;
+				}
+				Army a = c.raise(f, s, 80);
+				a.x = other.x() + other.size().radius + 90; // in front of somebody else's town
+				a.z = other.z();
+				a.supplies = 20;
+				Supply.turn(c, f, mine, new Random(1));
+				Army col = null;
+				for (Army k : c.save.armies) if (k.cargo != null && k.feeds == a.id) col = k;
+				if (col == null) continue;
+				c.settings().aggression = 0;
+				int guards = col.fit();
+				for (int i = 0; i < 40 && c.army(col.id) != null; i++) c.skip(1);
+				c.settings().aggression = 1;
+				check(c.army(col.id) == null, "the column is still on the road after forty minutes");
+				check(a.supplies > 60 || c.army(a.id) == null, "it got there, and they are still hungry: " + a.supplies);
+				return "a column with " + guards + " guards fed an army of " + a.fit() + ": supplies 20 before, " + (int) a.supplies + " after";
+			}
+			return "FAILED: no side has anywhere to send anything";
+		}));
+		// somebody takes it
+		clear();
+		String lost = ask(p -> {
+			Campaign c = Campaign.get();
+			WarMap.Site s = c.war.map.sites.get(3), t = c.war.map.neighbors(s).get(0);
+			c.city(s.id()).recruits = 40;
+			Army col = Supply.send(c, c.war.owner(s), s, t, "food", 100, -1, new Random(2));
+			if (col == null) return "FAILED: no road";
+			Faction f = War.get().aggressor(s);
+			Army thief = c.raise(f, s, 60);
+			thief.supplies = 40;
+			c.meet(col, thief);
+			for (int i = 0; i < 20 && col.cargo != null; i++) c.skip(1);
+			return col.cargo != null ? "FAILED: eight guards beat sixty soldiers" : thief.supplies > 55 ? "a column was taken, and whoever took it has supplies of " + (int) thief.supplies + " now" : "FAILED: nobody got anything out of it: " + thief.supplies;
+		});
+		say(lost);
+		check(!lost.startsWith("FAILED"), lost);
+		// prices
+		double[] price = ask(p -> {
+			Campaign c = Campaign.get();
+			WarMap.Site s = c.war.map.sites.get(3);
+			var k = c.city(s.id());
+			k.food = k.people * 12;
+			double full = Supply.dear(s, true);
+			k.food = 0;
+			double none = Supply.dear(s, true);
+			k.food = k.people * 6;
+			return new double[]{full, none};
+		});
+		say(String.format("food costs %.2f of the usual with full cellars and %.2f with empty ones", price[0], price[1]));
+		check(price[1] > price[0] * 1.6, "hunger does not show in the prices");
+		// one that goes past
+		clear();
+		go();
+		server(p -> War.get().person(p).faction = null);
+		Army col = ask(p -> {
+			Campaign c = Campaign.get();
+			WarMap.Site best = null, to = null;
+			for (WarMap.Site s : c.war.map.sites) if (!c.war.town(s).overrun && c.war.map.neighbors(s).size() > 0 && !War.get().owner(s).hostileToStrangers() && List.of("ninth_division", "salt_republic", "collectors", "ironmouth_union", "free_camps", "pale_road", "lantern_guard").contains(War.get().owner(s).id) && (best == null || s.distance(p.getX(), p.getZ()) < best.distance(p.getX(), p.getZ()))) best = s;
+			for (WarMap.Site n : c.war.map.neighbors(best)) if (to == null || n.distance(best.x(), best.z()) > to.distance(best.x(), best.z())) to = n;
+			c.city(best.id()).recruits = 40;
+			Army a = Supply.send(c, c.war.owner(best), best, to, "food", 100, -1, new Random(4));
+			if (a != null) a.travelled = 150;
+			return a;
+		});
+		check(col != null, "no road for a column");
+		context.waitTicks(25);
+		double[] at = ask(p -> new double[]{col.x, col.z});
+		look(at[0] + 14, 90, at[1] + 14, at[0], 70, at[1]);
+		settle(80);
+		var truck = new com.doctornowhere.entity.VehicleEntity[1];
+		for (int i = 0; i < 25 && truck[0] == null; i++) {
+			context.waitTicks(20);
+			double[] n = ask(p -> new double[]{col.x, col.z, Campaign.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) col.x, (int) col.z)});
+			look(n[0] + 12, n[2] + 9, n[1] + 12, n[0], n[2], n[1]);
+			truck[0] = ask(p -> cars().stream().findFirst().orElse(null));
+		}
+		int walking = ask(p -> (int) lent(War.get().world).stream().filter(x -> x.army == col.id).count());
+		context.waitTicks(20);
+		shot("column");
+		say("on the road: " + walking + " guards, " + (truck[0] == null ? "no truck" : "and a truck"));
+		check(walking >= 3, "nobody is walking there");
+		check(truck[0] != null, "no truck");
+		int barrels = ask(p -> barrels(col.x, col.z));
+		server(p -> truck[0].hurt(5000, p));
+		context.waitTicks(30);
+		check(ask(p -> col.cargo == null), "the truck is burning and the column goes on");
+		check(ask(p -> barrels(truck[0].getX(), truck[0].getZ())) > barrels, "nothing fell off the truck");
+		// and one to walk beside
+		clear();
+		run("clear @p");
+		String paid = ask(p -> {
+			Campaign c = Campaign.get();
+			WarMap.Site here = null;
+			for (WarMap.Site s : c.war.map.sites) if (!c.war.town(s).overrun && !c.war.owner(s).hostileToStrangers() && c.war.map.neighbors(s).stream().anyMatch(n -> !c.war.town(n).overrun && Campaign.peace(c.war.owner(s), c.war.owner(n)))) here = s;
+			c.city(here.id()).recruits = 40;
+			SoldierEntity official = SoldierEntity.spawn(c.world, p.getEntityPos(), c.war.owner(here), SoldierEntity.Role.OFFICIAL, here.id());
+			official.refreshPositionAndAngles(here.x() + 0.5, 90, here.z() + 0.5, 0, 0);
+			String no = Supply.escort(p, official);
+			if (no != null) return "FAILED: " + no;
+			Army a = null;
+			for (Army k : c.save.armies) if (k.escort != null) a = k;
+			a.trouble = 0;
+			WarMap.Site to = c.war.map.byId(a.target);
+			p.refreshPositionAndAngles(to.x() + 0.5, 120, to.z() + 0.5, 0, 0);
+			c.settings().aggression = 0;
+			for (int i = 0; i < 30 && c.army(a.id) != null; i++) c.skip(1);
+			c.settings().aggression = 1;
+			int n = 0;
+			for (int i = 0; i < p.getInventory().size(); i++) if (p.getInventory().getStack(i).isOf(net.minecraft.item.Items.EMERALD)) n += p.getInventory().getStack(i).getCount();
+			// something to sell while we are here
+			WarMap.Site from = here;
+			p.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(net.minecraft.item.Items.BREAD, 16));
+			double was = c.city(from.id()).food;
+			boolean sold = Supply.sell(p, official, "bread");
+			official.discard();
+			return n < 5 ? "FAILED: paid " + n : !sold || c.city(from.id()).food <= was ? "FAILED: they would not take the bread" : "walked beside a column and got " + n + " emeralds for it, and sold sixteen loaves";
+		});
+		say(paid);
+		check(!paid.startsWith("FAILED"), paid);
+		context.waitTicks(10);
+		shot("sold"); // what an official says to somebody with bread
+		context.runOnClient(c -> c.setScreen(null));
+	}
+
+	private static int barrels(double x, double z) {
+		int n = 0;
+		for (var at : net.minecraft.util.math.BlockPos.iterate((int) x - 12, 50, (int) z - 12, (int) x + 12, 130, (int) z + 12)) if (War.get().world.getBlockState(at).isOf(net.minecraft.block.Blocks.BARREL)) n++;
+		return n;
+	}
+
+	/** Streets to the new houses, and somebody at home. */
+	private void neighbors() {
+		clear();
+		go();
+		WarMap.Site[] s = new WarMap.Site[1];
+		int built = 0, y = 0;
+		for (WarMap.Site q : ask(p -> {
+			List<WarMap.Site> all = new ArrayList<>();
+			for (WarMap.Site k : War.get().map.sites) if (k.size() != WarMap.Size.BIG && !War.get().town(k).overrun && !War.get().owner(k).hostileToStrangers()) all.add(k);
+			all.sort(java.util.Comparator.comparingDouble(k -> k.distance(p.getX(), p.getZ())));
+			return List.copyOf(all.subList(0, 6));
+		})) {
+			s[0] = q;
+			y = ask(p -> War.get().map.height(War.get().world, q));
+			look(q.x(), y + 50, q.z() + 1, q.x(), y, q.z() - 40);
+			settle(140);
+			built = ask(p -> Campaign.get().growth.now(q, 4));
+			if (built >= 2) break;
+		}
+		check(built >= 2, "no town here has room");
+		WarMap.Site t = s[0];
+		int id = t.id();
+		var plots = ask(p -> List.copyOf(Campaign.get().city(id).plots));
+		check(ask(p -> plots.stream().allMatch(q -> q.paved || q.state != com.doctornowhere.campaign.Plot.STANDING)), "no street to them");
+		int street = ask(p -> {
+			int n = 0;
+			for (int x = t.x() - 130; x <= t.x() + 130; x++) for (int z = t.z() - 130; z <= t.z() + 130; z++) {
+				if (t.distance(x, z) < t.size().radius + 6 || !War.get().world.isChunkLoaded(x >> 4, z >> 4)) continue;
+				int top = War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+				var b = War.get().world.getBlockState(new net.minecraft.util.math.BlockPos(x, top - 1, z));
+				if (b.isOf(net.minecraft.block.Blocks.DIRT_PATH) || b.isOf(net.minecraft.block.Blocks.GRAVEL)) n++;
+			}
+			return n;
+		});
+		int homes = ask(p -> Campaign.get().growth.rooms(t, com.doctornowhere.war.TownPlan.Kind.HOUSE, com.doctornowhere.war.TownPlan.Kind.TALL, com.doctornowhere.war.TownPlan.Kind.WORKSHOP, com.doctornowhere.war.TownPlan.Kind.GARDEN).size()), live = 0;
+		for (int i = 0; i < 60 && live < Math.min(2, homes); i++) {
+			context.waitTicks(20);
+			live = ask(p -> {
+				int n = 0;
+				for (Entity x : War.get().world.iterateEntities()) if (x instanceof SoldierEntity q && q.site == id && q.role() == SoldierEntity.Role.CIVILIAN && t.distance(q.getX(), q.getZ()) > t.size().radius + 4) n++;
+				return n;
+			});
+		}
+		var q0 = plots.get(0);
+		look(t.x() + q0.i * 16 + 24, q0.y + 16, t.z() + q0.j * 16 + 24, t.x() + q0.i * 16, q0.y, t.z() + q0.j * 16);
+		settle(40);
+		shot("neighbors");
+		say(t.name() + ": " + built + " new buildings, " + homes + " of them to live or work in, " + street + " blocks of street outside, " + live + " people living out there");
+		check(street > 20, "hardly any street");
+		check(live >= Math.min(1, homes), "nobody has moved in");
+	}
+
+	/** A flag of one's own. */
+	private void base() {
+		clear();
+		go();
+		run("campaign set playerFactions on", "campaign set playerCommand on");
+		String me = ask(p -> p.getGameProfile().name());
+		server(p -> {
+			War.get().person(p).faction = null;
+		});
+		as(me, "faction disband");
+		as(me, "faction create The Long Table");
+		check(ask(p -> Campaign.get().save.own.stream().anyMatch(o -> o.name.equals("The Long Table"))), "no faction");
+		var own = ask(p -> Campaign.get().save.own.stream().filter(o -> o.name.equals("The Long Table")).findFirst().get());
+		as(me, "faction color #aa2222");
+		as(me, "faction emblem cross");
+		for (int i = 0; i < 6 && !ask(p -> own.base); i++) { // away from any town
+			int k = i;
+			double[] to = ask(p -> {
+				for (int a = 0; a < 60; a++) {
+					double x = field[0] + Math.cos(a) * (60 + a * 14 + k * 9), z = field[2] + Math.sin(a) * (60 + a * 14 + k * 9);
+					if (War.get().map.near(x, z, 100) == null && War.get().map.surface(War.get().world, (int) x, (int) z) > 64) return new double[]{x, War.get().map.surface(War.get().world, (int) x, (int) z) + 1, z};
+				}
+				return new double[]{field[0], field[1] + 1, field[2]};
+			});
+			look(to[0], to[1] + 1, to[2], to[0] + 10, to[1], to[2]);
+			settle(40);
+			server(p -> {
+				int top = War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ());
+				p.networkHandler.requestTeleport(p.getX(), top, p.getZ(), 0, 10);
+			});
+			context.waitTicks(20);
+			as(me, "faction base");
+		}
+		check(ask(p -> own.base), "no base");
+		boolean flag = ask(p -> War.get().world.getBlockEntity(new net.minecraft.util.math.BlockPos((int) Math.floor(own.x), own.y + 5, (int) Math.floor(own.z))) instanceof net.minecraft.block.entity.BannerBlockEntity b && b.getPatterns().layers().size() == 2);
+		int came = ask(p -> {
+			own.food = 200;
+			for (int i = 0; i < 40 * 20; i++) {
+				Campaign.get().save.clock++;
+				com.doctornowhere.campaign.PlayerFactions.second(Campaign.get());
+			}
+			return own.folk;
+		});
+		run("give @p bread 32", "item replace entity @p weapon.mainhand with bread 32");
+		double food = ask(p -> own.food);
+		as(me, "faction give");
+		check(ask(p -> own.food) > food + 10, "the bread is not in the stores");
+		as(me, "faction banner");
+		check(ask(p -> p.getInventory().contains(x -> x.isOf(net.minecraft.item.Items.RED_BANNER))), "no red banner");
+		as(me, "army raise 16");
+		Army a = ask(p -> Campaign.get().save.armies.stream().filter(x -> x.faction == own.slot).reduce((x, z) -> z).orElse(null));
+		check(a != null && ask(p -> a.size()) == 16, "nobody was raised at the base: " + came + " people had come");
+		server(p -> p.networkHandler.requestTeleport(own.x + 16, own.y + 9, own.z + 16, 135, 25));
+		for (int i = 0; i < 30 && ask(p -> a.seen == null); i++) context.waitTicks(20);
+		context.waitTicks(60);
+		shot("base");
+		int camp = ask(p -> (int) lent(War.get().world).stream().filter(x -> x.army == a.id).count());
+		say("a base: the flag " + (flag ? "flies" : "is missing") + ", " + came + " people came to it, " + camp + " of 16 are sitting round the fire");
+		check(flag, "no flag");
+		check(came >= 16 && came <= 24, came + " people came");
+		check(camp >= 8, "nobody is in the camp");
+		// words instead of guns
+		Faction them = Faction.SALT_REPUBLIC;
+		server(p -> {
+			Campaign.get().realm(them.ordinal()).feeling[own.slot] = -60;
+			War.get().person(p).standing.put(them.id, 0);
+			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+			p.getInventory().clear();
+			p.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(net.minecraft.item.Items.EMERALD, 64));
+			p.getInventory().offerOrDrop(new net.minecraft.item.ItemStack(net.minecraft.item.Items.EMERALD, 64));
+			com.doctornowhere.survival.Survival.safeFor(p, 60);
+		});
+		as(me, "faction truce Salt Republic");
+		check(ask(p -> !Campaign.peace(Faction.at(own.slot), them)), "a truce with somebody who hates you");
+		as(me, "faction gift 64 Salt Republic");
+		int like = ask(p -> Campaign.get().realm(them.ordinal()).feeling[own.slot]);
+		as(me, "faction truce Salt Republic");
+		check(ask(p -> Campaign.peace(Faction.at(own.slot), them)), "still no truce with an opinion of " + like);
+		as(me, "faction gift 60 Salt Republic");
+		as(me, "faction trade Salt Republic");
+		int after = ask(p -> Campaign.get().realm(them.ordinal()).feeling[own.slot]);
+		boolean trade = ask(p -> Campaign.get().realm(own.slot).trade[them.ordinal()] > Campaign.get().save.clock);
+		say("opinion -60, " + like + " after 64 emeralds, " + after + " after 60 more; trading: " + trade);
+		check(trade == after >= 15, "trade does not go by what they think");
+		// the page in the war room
+		context.runOnClient(c -> com.doctornowhere.client.world.ClientWar.act("warroom"));
+		context.waitTicks(20);
+		context.runOnClient(c -> ((com.doctornowhere.client.screen.WarRoomScreen) c.currentScreen).show(3));
+		context.waitTicks(4);
+		shot("room_talks");
+		context.runOnClient(c -> ((com.doctornowhere.client.screen.WarRoomScreen) c.currentScreen).show(0));
+		context.waitTicks(4);
+		shot("room_base");
+		context.runOnClient(c -> c.setScreen(null));
+		run("gamemode creative", "campaign set playerFactions off", "campaign set playerCommand off");
 		server(p -> War.get().person(p).faction = null);
 	}
 
