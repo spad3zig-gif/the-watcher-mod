@@ -27,8 +27,11 @@ import java.util.Random;
 public class SoakTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (!"soak".equals(System.getenv("WATCHER_ONLY"))) return;
-		long started = System.currentTimeMillis(), minutes = 36;
+		String only = System.getenv("WATCHER_ONLY");
+		if (only == null || !only.startsWith("soak")) return;
+		long started = System.currentTimeMillis(), minutes = only.contains(":") ? Long.parseLong(only.substring(only.indexOf(':') + 1)) : 36;
+		java.util.List<Long> memory = new java.util.ArrayList<>();
+		java.util.List<Integer> things = new java.util.ArrayList<>();
 		Random r = new Random(77);
 		context.runOnClient(c -> c.options.getViewDistance().setValue(6));
 		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
@@ -83,8 +86,16 @@ public class SoakTest implements FabricClientGameTest {
 					WarMap map = War.get().map;
 					WarMap.Site t = map.sites.get(r.nextInt(map.sites.size()));
 					for (int i = 0; i < 200 && Math.hypot(t.x(), t.z()) > 2200; i++) t = map.sites.get(r.nextInt(map.sites.size()));
+					var camp = com.doctornowhere.campaign.Campaign.get();
+					if (camp != null && turn == 0) { // everything that players can have, and somebody to hate them for it
+						var k = com.doctornowhere.config.DnConfig.get().campaign;
+						k.playerFactions = k.playerCommand = k.playerRanks = true;
+						s.getCommandManager().parseAndExecute(p.getCommandSource(), "faction create The Last Bus");
+					}
+					if (camp != null && turn == 6) s.getCommandManager().parseAndExecute(p.getCommandSource(), "faction base");
+					var fight = camp == null || r.nextInt(3) > 0 ? null : camp.save.fights.stream().filter(e -> !e.over && Math.hypot(e.x, e.z) < 6000).findFirst().orElse(null); // where the shooting is
 					double a = r.nextDouble() * Math.PI * 2, d = r.nextInt(3) == 0 ? 150 + r.nextInt(120) : r.nextInt(t.size().radius);
-					int x = (int) (t.x() + Math.cos(a) * d), z = (int) (t.z() + Math.sin(a) * d);
+					int x = fight != null ? (int) fight.x + 14 : (int) (t.x() + Math.cos(a) * d), z = fight != null ? (int) fight.z + 14 : (int) (t.z() + Math.sin(a) * d);
 					War.get().world.getChunk(x >> 4, z >> 4);
 					int y = War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
 					if (com.doctornowhere.dream.DreamWorld.isIn(p)) { // stays a while wherever it has been taken, then finds the way out
@@ -114,6 +125,19 @@ public class SoakTest implements FabricClientGameTest {
 				}
 				context.waitTicks(200);
 				if (n % 6 == 5) {
+					if (n % 60 == 59) { // what is really being held on to
+						System.gc();
+						context.waitTicks(20);
+						System.gc();
+						Runtime rt = Runtime.getRuntime();
+						memory.add((rt.totalMemory() - rt.freeMemory()) >> 20);
+						things.add(g.getServer().computeOnServer(s -> {
+							int k = 0;
+							for (var w : s.getWorlds()) for (var e : w.iterateEntities()) k++;
+							return k;
+						}));
+						System.out.println("[soak] kept after cleaning up: " + memory + " MB, things in the world " + things + ", " + g.getServer().computeOnServer(s -> com.doctornowhere.campaign.Campaign.get() == null ? "no campaign" : com.doctornowhere.campaign.Campaign.get().describe() + " " + com.doctornowhere.campaign.Campaign.get().save.known.size() + " people with a name, " + com.doctornowhere.campaign.Campaign.get().save.history.size() + " things remembered, " + com.doctornowhere.campaign.Campaign.get().save.armies.size() + " armies on the list"));
+					}
 					String out = g.getServer().computeOnServer(s -> {
 						if (s.getPlayerManager().getPlayerList().isEmpty()) return "nobody is here";
 						ServerPlayerEntity p = s.getPlayerManager().getPlayerList().get(0);
@@ -136,6 +160,11 @@ public class SoakTest implements FabricClientGameTest {
 			}
 			System.gc();
 			System.out.println("[soak] done: " + deaths + " deaths, things that failed and were skipped: " + Guard.failed());
+		}
+		if (memory.size() >= 6) { // the first two are still filling up
+			long early = Math.min(memory.get(1), memory.get(2)), late = Math.min(memory.get(memory.size() - 1), memory.get(memory.size() - 2));
+			System.out.println("[soak] memory held on to: " + early + " MB at first, " + late + " MB in the end");
+			if (late > early + 600) throw new AssertionError("something is never let go of: " + memory);
 		}
 		if (Guard.failed().size() > 0) throw new AssertionError("something failed along the way: " + Guard.failed());
 	}

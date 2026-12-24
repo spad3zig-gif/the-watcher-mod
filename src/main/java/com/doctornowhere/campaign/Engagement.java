@@ -34,6 +34,8 @@ public final class Engagement {
 		public int next;
 		/** What they have said out loud already: 1 the hill, 2 cover, 4 the dark, 8 the road behind them. */
 		public int said;
+		/** One of their officers has just said no. */
+		public transient boolean grumble;
 	}
 
 	public int id, site = -1;
@@ -78,7 +80,10 @@ public final class Engagement {
 			t -= field.riding(s == a, true);
 			k -= field.riding(s == a, false);
 		}
-		return Wheels.worth(Math.max(0, t), Math.max(0, k));
+		int fly = 0;
+		for (int id : s.armies) if (c.army(id) != null) fly += c.army(id).choppers;
+		if (field != null) fly -= field.flying(s == a);
+		return Wheels.worth(Math.max(0, t), Math.max(0, k)) + Math.max(0, fly) * 6;
 	}
 
 	public int vehicles(Campaign c, boolean first) {
@@ -271,6 +276,7 @@ public final class Engagement {
 		} else {
 			q.men.remove(i);
 			s.dead++;
+			c.people.fell(t, name);
 			c.lost(s, t);
 		}
 		q.morale = Math.max(0, q.morale - 62F / Math.max(5, q.size() + 1) - (Trooper.rank(t) >= 3 ? 7 : 0));
@@ -324,7 +330,10 @@ public final class Engagement {
 				if (sub == null || g.level != 1) continue;
 				Formation thinks = Mind.formation(sub, f, now, g.formation, r);
 				boolean no = !told && fresh && Mind.defies(sub, o, s.formation, thinks, r);
-				if (no && !g.defiant) c.say(this, s, sub.name + " of the " + g.name + " will not do it. His people form a " + thinks.title + " instead.", false);
+				if (no && !g.defiant) {
+					c.say(this, s, sub.name + " of the " + g.name + " will not do it, and forms a " + thinks.title + " instead.", false);
+					s.grumble = true;
+				}
 				g.defiant = no;
 				g.formation = no ? thinks : s.formation;
 			}

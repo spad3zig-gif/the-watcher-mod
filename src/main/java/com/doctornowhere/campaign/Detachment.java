@@ -98,8 +98,15 @@ public final class Detachment {
 		s.army = b.army.id;
 		s.trooper = Trooper.id(t);
 		s.look((int) (t >>> 54) & 63); // the same face every time
+		Veterans.Known known = c.people.of(Trooper.id(t));
+		int g = Trooper.gear(t);
+		s.outfit(g < 2 ? 0 : g < 4 ? 1 : g < 6 ? 2 : 3, known != null || Trooper.rank(t) == 3 && Trooper.xp(t) >= 240);
 		s.setYaw((float) Math.toDegrees(b.face) - 90);
 		if (leads) name(b, s, t);
+		else if (known != null && c.settings().showFormations) {
+			s.setCustomName(Text.literal(known.title()).styled(x -> x.withColor(0xD8C48A)));
+			s.setCustomNameVisible(false); // only for whoever looks at them
+		}
 		return s;
 	}
 

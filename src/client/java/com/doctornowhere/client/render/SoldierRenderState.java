@@ -8,6 +8,8 @@ import net.minecraft.client.render.item.ItemRenderState;
 public class SoldierRenderState extends LivingEntityRenderState {
 	public Faction faction = Faction.FREE_CAMPS;
 	public SoldierEntity.Role role = SoldierEntity.Role.REGULAR;
+	public int kit;
+	public boolean veteran;
 	public int look, limbs, stance, offset, feel;
 	public boolean gun, armed, shade, talk;
 	public float swing;
