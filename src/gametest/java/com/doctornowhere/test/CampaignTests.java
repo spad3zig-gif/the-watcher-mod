@@ -1347,7 +1347,8 @@ public class CampaignTests implements FabricClientGameTest {
 		clear();
 		Random r = new Random(3);
 		Officer o = Officer.born(1, 70, 0, r);
-		o.intelligence = o.experience = 75;
+		o.intelligence = 45; // somebody who would not think of it by himself
+		o.experience = 60;
 		o.aggression = 45;
 		o.caution = 60;
 		Mind.Situation even = new Mind.Situation(1, 60, 60, 80, 0.8, 0.2, false, false, 0.2, 10), below = even.on(-0.9, 0, 0, false, false), above = even.on(0.9, 0, 0, false, false), woods = even.on(0, 0.9, 0, false, false), river = even.on(0, 0, 0.4, false, false), wall = even.on(0, 0, 0, false, true);
@@ -1428,7 +1429,7 @@ public class CampaignTests implements FabricClientGameTest {
 				} else if (through < 0) through = e.steps;
 			}
 			check(e.over, "a siege without end");
-			String s = "a siege of numbers at " + t.name() + ": " + (through < 0 ? "the wall held" : "through the wall after " + through * 2 / 60 + " min") + ", over after " + e.steps * 2 / 60 + " min, won by " + (e.winner == 1 ? "the attackers" : "the town") + ", " + before + " dead before the wall fell and " + (e.a.dead + e.b.dead) + " in all";
+			String s = "a siege of numbers at " + t.name() + ": " + (through < 0 ? "the wall held while they climbed it" : "through the wall after " + through * 2 / 60 + " min") + ", over after " + e.steps * 2 / 60 + " min, won by " + (e.winner == 1 ? "the attackers" : "the town") + ", " + before + " dead before the wall fell and " + (e.a.dead + e.b.dead) + " in all";
 			check(through < 0 || !c.city(t.id()).breaches.isEmpty(), "a wall that fell without a hole");
 			check(through < 0 || c.city(t.id()).wall < 1, "it fell and still stands");
 			check(most <= 0.56, "they got to the hall over the wall");
@@ -1592,8 +1593,8 @@ public class CampaignTests implements FabricClientGameTest {
 			Army thief = c.raise(f, s, 60);
 			thief.supplies = 40;
 			c.meet(col, thief);
-			for (int i = 0; i < 20 && c.army(col.id) != null; i++) c.skip(1);
-			return c.army(col.id) != null ? "FAILED: eight guards beat sixty soldiers" : thief.supplies > 55 ? "a column was taken, and whoever took it has supplies of " + (int) thief.supplies + " now" : "FAILED: nobody got anything out of it: " + thief.supplies;
+			for (int i = 0; i < 20 && col.cargo != null; i++) c.skip(1);
+			return col.cargo != null ? "FAILED: eight guards beat sixty soldiers" : thief.supplies > 55 ? "a column was taken, and whoever took it has supplies of " + (int) thief.supplies + " now" : "FAILED: nobody got anything out of it: " + thief.supplies;
 		});
 		say(lost);
 		check(!lost.startsWith("FAILED"), lost);

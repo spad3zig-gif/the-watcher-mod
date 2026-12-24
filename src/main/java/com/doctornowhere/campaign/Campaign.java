@@ -340,6 +340,10 @@ public final class Campaign {
 		for (Army a : List.copyOf(save.armies)) {
 			if (a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			watch(a);
+			if (a.carriers && a.cargo == null && a.engagement < 0 && a.seen == null) {
+				disband(a);
+				continue;
+			}
 			if (a.order == Army.Order.SERVE) {
 				ServerPlayerEntity p = a.player == null ? null : war.server.getPlayerManager().getPlayer(java.util.UUID.fromString(a.player));
 				if (a.fit() == 0 && a.size() == 0) disband(a);
@@ -404,6 +408,7 @@ public final class Campaign {
 		fill(a, n);
 		a.tanks = 0;
 		a.trucks = Wheels.motored(f) ? 1 : 0;
+		a.carriers = true;
 		return a;
 	}
 
@@ -902,6 +907,8 @@ public final class Campaign {
 				Supply.taken(this, a, by);
 				a.cargo = null;
 				a.escort = null;
+				release(a); // whoever is left of them walks home on their own, once nobody is looking
+				continue;
 			}
 			if (w || a.size() == 0) release(a);
 			else home(a);
@@ -997,7 +1004,7 @@ public final class Campaign {
 
 	/** An army on the road, or in camp. */
 	private void watch(Army a) {
-		boolean camp = a.order == Army.Order.REST && a.fights() && war.map.near(a.x, a.z, 46) == null, on = !a.garrison && a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT || a.order == Army.Order.SERVE || camp);
+		boolean camp = a.order == Army.Order.REST && !a.garrison && war.map.near(a.x, a.z, 46) == null, on = !a.garrison && a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT || a.order == Army.Order.SERVE || camp);
 		double d = on ? nearest(a.x, a.z) : 1e9;
 		if (a.seen == null) {
 			if (on && ticks > a.shy && d < settings().liveDistance * 0.85 && a.order != Army.Order.SERVE) a.seen = Detachment.onTheRoad(this, a);

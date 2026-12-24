@@ -185,7 +185,7 @@ public final class Supply {
 		a.escort = null;
 		a.load = 0;
 		if (a.size() == 0) c.disband(a);
-		else if (a.engagement < 0) c.home(a);
+		else if (a.engagement < 0) c.release(a); // they sit down beside the road, and are gone when nobody is looking
 	}
 
 	// ---------------------------------------------------------------- players
