@@ -34,6 +34,8 @@ public final class Engagement {
 		public int next;
 		/** What they have said out loud already: 1 the hill, 2 cover, 4 the dark, 8 the road behind them. */
 		public int said;
+		/** One of their officers has just said no. */
+		public transient boolean grumble;
 	}
 
 	public int id, site = -1;
@@ -328,7 +330,10 @@ public final class Engagement {
 				if (sub == null || g.level != 1) continue;
 				Formation thinks = Mind.formation(sub, f, now, g.formation, r);
 				boolean no = !told && fresh && Mind.defies(sub, o, s.formation, thinks, r);
-				if (no && !g.defiant) c.say(this, s, sub.name + " of the " + g.name + " will not do it. His people form a " + thinks.title + " instead.", false);
+				if (no && !g.defiant) {
+					c.say(this, s, sub.name + " of the " + g.name + " will not do it, and forms a " + thinks.title + " instead.", false);
+					s.grumble = true;
+				}
 				g.defiant = no;
 				g.formation = no ? thinks : s.formation;
 			}

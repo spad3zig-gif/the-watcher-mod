@@ -118,6 +118,7 @@ public class DnConfigScreen extends Screen {
 				choice("Formations", new String[]{"auto", "line", "wedge", "flank", "encircle", "skirmish"}, () -> c.campaign.formations, v -> c.campaign.formations = v),
 				choice("Announcements", new String[]{"all", "few", "off"}, () -> c.campaign.announcements, v -> c.campaign.announcements = v),
 				toggle("Officers speak", () -> c.campaign.officerVoices, v -> c.campaign.officerVoices = v),
+				toggle("Soldiers answer", () -> c.campaign.soldiersAnswer, v -> c.campaign.soldiersAnswer = v),
 				number("Tanks and trucks a side", new double[]{0, 1, 2, 3, 5}, "", () -> c.campaign.vehiclesPerSide, v -> c.campaign.vehiclesPerSide = (int) v),
 				toggle("Names of squad leaders", () -> c.campaign.showFormations, v -> c.campaign.showFormations = v),
 				toggle("Numbers during a battle", () -> c.campaign.battleReport, v -> c.campaign.battleReport = v),
@@ -128,7 +129,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Hills, woods and dark matter", () -> c.campaign.landMatters, v -> c.campaign.landMatters = v),
 				toggle("Walls must be broken", () -> c.campaign.sieges, v -> c.campaign.sieges = v),
 				number("Walls last", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.campaign.siegeLength, v -> c.campaign.siegeLength = v),
-				toggle("Supply columns", () -> c.campaign.supplyLines, v -> c.campaign.supplyLines = v))));
+				toggle("Supply columns", () -> c.campaign.supplyLines, v -> c.campaign.supplyLines = v),
+				toggle("Villagers hide from battles", () -> c.campaign.villagersHide, v -> c.campaign.villagersHide = v))));
 		pages.add(new Page("Cities and players in charge", List.of(
 				number("Cities grow", RATES, "x", () -> c.campaign.cityGrowth, v -> c.campaign.cityGrowth = v),
 				number("Largest city", new double[]{10000, 30000, 60000, 100000}, "", () -> c.campaign.maxPopulation, v -> c.campaign.maxPopulation = (int) v),

@@ -58,6 +58,7 @@ public final class Campaign {
 	public final Growth growth;
 	public final Diplomacy talks;
 	public final Veterans people;
+	public final Villagers villages;
 
 	private Campaign(War war) {
 		this.war = war;
@@ -78,6 +79,7 @@ public final class Campaign {
 		growth = new Growth(this);
 		talks = new Diplomacy(this);
 		people = new Veterans(this);
+		villages = new Villagers(this);
 		for (WarMap.Site s : war.map.sites) {
 			City c = save.cities.computeIfAbsent(s.id(), k -> City.found(s));
 			if (c.districts == null || c.districts.length < City.District.values().length) c.districts = java.util.Arrays.copyOf(c.districts == null ? new int[0] : c.districts, City.District.values().length);
@@ -266,7 +268,43 @@ public final class Campaign {
 		e.spoke = ticks;
 		String words = com.doctornowhere.entity.Voices.words(key);
 		say(e, s, (o == null ? "Somebody" : o.name) + (radio ? " on the radio" : "") + ": \"" + words + "\"", radio);
+		if (!radio && random.nextInt(10) < 7) com.doctornowhere.war.Roads.later(com.doctornowhere.entity.Voices.ticks(key) + 10 + random.nextInt(18), () -> {
+			reply(e, s, s.grumble ? "no" : "yes");
+			s.grumble = false;
+		});
 		return words;
+	}
+
+	/** How often anybody in the ranks has said anything. */
+	public int replies;
+
+	/** One of the people who are standing there says something back. @param what yes, no, down or seen */
+	void reply(Engagement e, Engagement.Side s, String what) {
+		if (e.over || !settings().officerVoices || !settings().soldiersAnswer) return;
+		Faction f = Faction.at(s.faction).look();
+		SoldierEntity who = null;
+		for (ServerPlayerEntity p : world.getPlayers()) {
+			if (who != null || p.isSpectator() || Math.hypot(p.getX() - e.x, p.getZ() - e.z) > 120) continue;
+			double least = 60 * 60;
+			for (var l : War.combatants(world)) if (l instanceof SoldierEntity q && q.isAlive() && q.role().fights && q.role() != SoldierEntity.Role.OFFICER && q.stance() != SoldierEntity.DOWN && q.stance() != SoldierEntity.SURRENDER && !q.hasCustomName() && q.faction().ordinal() == s.faction) {
+				double d = q.squaredDistanceTo(p) * (0.5 + random.nextDouble());
+				if (d < least) {
+					least = d;
+					who = q;
+				}
+			}
+		}
+		if (who == null) return;
+		String key = com.doctornowhere.entity.Voices.next("people_" + f.id + ".order_" + what, who.look() % 2 == 1 ? "f" : "m", world.getRandom());
+		if (key == null) return;
+		replies++;
+		Army a = army(who.army);
+		Squad q = a == null ? null : a.with(who.trooper);
+		String name = q == null ? "Somebody" : Trooper.name(q.men.get(q.men.find(who.trooper)));
+		for (ServerPlayerEntity p : world.getPlayers()) if (p.squaredDistanceTo(who) < 75 * 75) {
+			com.doctornowhere.entity.Voices.play(p, key, who.getEyePos(), 2.2F, false);
+			p.sendMessage(Text.literal(name + ": \"" + com.doctornowhere.entity.Voices.words(key) + "\"").styled(t -> t.withColor(bright(War.color(Faction.at(s.faction))))), false);
+		}
 	}
 
 	/** The officer of that side who is nearest to whoever is listening. */
@@ -345,6 +383,7 @@ public final class Campaign {
 		if (save.clock % 2 == 0) Guard.run("building sites", growth::second);
 		PlayerFactions.second(this);
 		Guard.run("people who are remembered", people::second);
+		Guard.run("villages", villages::second);
 		for (Army a : List.copyOf(save.armies)) {
 			if (a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			watch(a);
@@ -1245,6 +1284,8 @@ public final class Campaign {
 				a.supplies = Math.min(100, a.supplies + 25);
 				if (s == null) continue;
 				Wheels.replace(this, a, r, random);
+				int taught = 24 + r.level(Realm.Tech.ARMS) * 8; // whoever is at home is drilled, up to a point
+				for (Squad q : a.squads) for (int i = 0; i < q.size(); i++) if (Trooper.xp(q.men.get(i)) < taught && random.nextInt(3) == 0) q.men.set(i, Trooper.learn(q.men.get(i), 2));
 				int best = Math.min(7, r.level(Realm.Tech.ARMOR) + 1);
 				for (Squad q : a.squads) for (int i = 0; i < q.size() && r.treasury > 5; i++) if (Trooper.gear(q.men.get(i)) < best && random.nextInt(5) == 0) {
 					q.men.set(i, Trooper.gear(q.men.get(i), Trooper.gear(q.men.get(i)) + 1));

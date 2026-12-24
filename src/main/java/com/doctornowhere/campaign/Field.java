@@ -211,6 +211,15 @@ public final class Field {
 		if (age % 20 == 7) drive();
 		if (age % 20 == 12) sky();
 		if (age % 60 == 3 && !e.over) for (boolean first : new boolean[]{true, false}) roll(first);
+		if (age == 75 || age == 185) c.reply(e, e.side(age == 75), "seen");
+		if (age % 40 == 25) for (boolean first : new boolean[]{true, false}) {
+			int k = first ? 0 : 1, n = e.side(first).dead;
+			if (n - fell[k] >= 3 && age > quiet) { // more of them than anybody can overlook
+				quiet = age + 500;
+				c.reply(e, e.side(first), "down");
+			}
+			fell[k] = n;
+		}
 		if (age == 30 || age == 130) c.speak(e, e.side(age == 30), Engagement.voice(e.side(age == 30).formation), false); // whoever has just come here hears what they are up to
 		if (e.over) {
 			over();
@@ -266,6 +275,8 @@ public final class Field {
 		}
 	}
 
+	private final int[] fell = {9999, 9999};
+	private int quiet = 240;
 	private final double[] crest = {Double.NaN, Double.NaN};
 	private int surveyed = -1000;
 

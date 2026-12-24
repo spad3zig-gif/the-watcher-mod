@@ -252,6 +252,8 @@ public class CampaignTests implements FabricClientGameTest {
 			part("familiar faces", this::faces);
 			part("what they wear", this::kits);
 			part("helicopters", this::wings);
+			part("answers", this::answers);
+			part("a village", this::village);
 			if (pack) {
 				say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 				say("with the whole pack: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
@@ -1198,7 +1200,7 @@ public class CampaignTests implements FabricClientGameTest {
 			Campaign.get().city(id).owed.add(City.District.HOMES.ordinal());
 		});
 		int have = ask(p -> Campaign.get().city(id).plots.size());
-		for (int i = 0; i < 20 && ask(p -> Campaign.get().city(id).plots.size()) == have; i++) context.waitTicks(20);
+		for (int i = 0; i < 90 && ask(p -> Campaign.get().city(id).plots.size()) == have; i++) context.waitTicks(20); // it may still be at work on another one
 		if (ask(p -> Campaign.get().city(id).plots.size()) > have) {
 			var q = ask(p -> Campaign.get().city(id).plots.get(have));
 			look(s.x() + q.i * 16 + 17, q.y + 8, s.z() + q.j * 16 + 19, s.x() + q.i * 16, q.y + 2, s.z() + q.j * 16);
@@ -1210,7 +1212,7 @@ public class CampaignTests implements FabricClientGameTest {
 			say("one went up while somebody watched: half way " + half + ", then " + q.state);
 			check(half && q.state == com.doctornowhere.campaign.Plot.STANDING, "it was never finished: " + q.state);
 			check(ask(p -> net.minecraft.util.math.BlockPos.stream(s.x() + q.i * 16 - 8, q.y, s.z() + q.j * 16 - 8, s.x() + q.i * 16 + 8, q.y + 14, s.z() + q.j * 16 + 8).noneMatch(at -> War.get().world.getBlockState(at).isOf(net.minecraft.block.Blocks.SCAFFOLDING))), "the scaffolding is still up");
-		} else throw new AssertionError("nothing is being built although there is something to build");
+		} else throw new AssertionError("nothing is being built although there is something to build; besieged " + ask(p -> Campaign.get().besieged(id)) + ", " + ask(p -> Campaign.get().city(id).plots.stream().map(q -> q.kind() + ":" + q.state).toList()) + ", still to do " + ask(p -> Campaign.get().city(id).owed.size()) + ", " + ask(p -> java.util.Arrays.toString(Campaign.get().growth.why)));
 		// a shell, and somebody who puts it right again; but not where a player has been at work
 		var mine = ask(p -> Campaign.get().city(id).plots.stream().filter(q -> q.kind().building() && q != q0).findFirst().orElse(q0));
 		int[] gone = ask(p -> {
@@ -2008,6 +2010,58 @@ public class CampaignTests implements FabricClientGameTest {
 		int least = ask(p -> lent(War.get().world).stream().filter(s -> s.army == sum[0]).mapToInt(SoldierEntity::kit).min().orElse(-1));
 		say("everybody of an army with good things wears at least " + least + " of 3");
 		check(least >= 2, "an army with good things does not wear them");
+	}
+
+	/** An order, and what the people who have to do it think of it. */
+	private void answers() {
+		clear();
+		go();
+		var all = context.computeOnClient(c -> {
+			int n = 0;
+			for (Faction f : Faction.values()) for (String k : new String[]{"yes", "no", "down", "seen"}) for (String x : new String[]{"1m", "1f"}) if (!com.doctornowhere.entity.Voices.words("people_" + f.id + ".order_" + k + x).isEmpty()) n++;
+			return n;
+		});
+		int before = ask(p -> Campaign.get().replies);
+		run("campaign fight ninth_division 80 collectors 80");
+		for (int i = 0; i < 60 && ask(p -> Campaign.get().replies) < before + 3; i++) context.waitTicks(20);
+		shot("answers");
+		int now = ask(p -> Campaign.get().replies) - before;
+		say(all + " replies are recorded, and soldiers said something back " + now + " times");
+		check(all == 120, all + " of 120 replies have words");
+		check(now >= 3, "soldiers said something back only " + now + " times");
+	}
+
+	/** People with big noses, and what they do when there is shooting. */
+	private void village() {
+		clear();
+		go();
+		int bells = ask(p -> Campaign.get().villages.bells);
+		server(p -> {
+			ServerWorld w = War.get().world;
+			for (int i = 0; i < 4; i++) {
+				var v = net.minecraft.entity.EntityType.VILLAGER.create(w, net.minecraft.entity.SpawnReason.COMMAND);
+				double x = field[0] - 6 + i * 4, z = field[2] - 36;
+				v.refreshPositionAndAngles(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z, 0, 0);
+				v.addCommandTag("village");
+				w.spawnEntity(v);
+			}
+		});
+		context.waitTicks(100);
+		check(ask(p -> Campaign.get().villages.bells) == bells, "they ring the bell for nothing");
+		run("campaign fight forsaken 40 ninth_division 40");
+		context.waitTicks(200);
+		int[] n = ask(p -> {
+			int hidden = 0, all = 0;
+			for (Entity x : War.get().world.iterateEntities()) if (x instanceof net.minecraft.entity.passive.VillagerEntity v && v.getCommandTags().contains("village")) {
+				all++;
+				if (v.getBrain().hasMemoryModule(net.minecraft.entity.ai.brain.MemoryModuleType.HEARD_BELL_TIME) || v.getBrain().hasActivity(net.minecraft.entity.ai.brain.Activity.HIDE) || v.getBrain().hasActivity(net.minecraft.entity.ai.brain.Activity.PANIC)) hidden++;
+			}
+			return new int[]{all, hidden, Campaign.get().villages.bells - bells};
+		});
+		shot("village");
+		say(n[1] + " of " + n[0] + " villagers have heard the bell, which was rung " + n[2] + " times");
+		run("kill @e[tag=village]");
+		check(n[2] >= 1 && n[1] >= Math.max(1, n[0] - 1), "a battle next door, and they go on trading");
 	}
 
 	/** Something with a rotor that belongs to somebody. */

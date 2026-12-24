@@ -151,7 +151,7 @@ public class WarRoomScreen extends Look {
 				if (o.has("town")) {
 					JsonObject t = o.getAsJsonObject("town");
 					y = text(g, t.get("name").getAsString() + ", " + t.get("kind").getAsString().toLowerCase() + " of " + t.get("owner").getAsString(), x, y, w, INK);
-					y = text(g, t.get("people").getAsInt() + " people, food for " + t.get("food").getAsInt() + " days, " + t.get("recruits").getAsInt() + " recruits.", x, y + 2, w, FADED) + 3;
+					y = text(g, t.get("people").getAsInt() + " people, food for " + t.get("food").getAsInt() + " days, " + t.get("recruits").getAsInt() + (t.get("recruits").getAsInt() == 1 ? " recruit." : " recruits."), x, y + 2, w, FADED) + 3;
 					int p = t.get("prosperity").getAsInt(), d = t.get("damage").getAsInt();
 					g.drawText(textRenderer, "Prosperity", x, y, FADED, false);
 					bar(g, x + 70, y + 2, 120, p, p > 45 ? GOOD : WARN);

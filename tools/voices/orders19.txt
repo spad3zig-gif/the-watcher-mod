@@ -1,0 +1,76 @@
+# who, then: what | said by a man | said by a woman. Said back to an officer by whoever is standing there. yes: it will be done. no: they do not like it. down: they are losing people. seen: there they are.
+@collectors
+yes|Understood. It is on the list.|Yes, sir. Stamped and moving.
+no|With respect, sir, that is not in the regulations.|I would like that order in writing, please.
+down|Control, we are three names short on this line.|People down! Strike them off and send me more!
+seen|There they are! All of them undocumented!|Contact! Straight ahead, and nobody has papers!
+@forsaken
+yes|Yes. Yes, we hear you.|We are going. We are already going.
+no|Not that way. It does not like that way.|The little ones are frightened. Must we?
+down|They are lying down. So many are lying down.|It has taken another one. It is so greedy tonight.
+seen|I can see them. They look so warm.|There. There, between the trees. Look at them all.
+@free_camps
+yes|Got it! Come on, you heard him!|On our way! Stay together!
+no|You go first, then! That is madness!|Are you serious? We will never get across that!
+down|We are losing people here! Somebody help me with him!|I have wounded! I have wounded over here!
+seen|There they are! Right in front of us!|I see them! Oh, that is a lot of them!
+@ninth_division
+yes|Copy that. Moving now.|Roger! First squad, on me!
+no|Sir, that is open ground. We will not make it.|Say again? You want us to go where?
+down|Man down! Man down, left side!|Taking casualties! We need a medic up here!
+seen|Contact front! Two hundred metres!|Eyes on! Enemy infantry, dead ahead!
+@lantern_guard
+yes|Lamps up! We are with you!|For the light! Moving!
+no|There is no light over there, captain. None at all.|I will not walk them into the dark without a reason.
+down|Another lamp has gone out on the left!|We have wounded! Bring a light over here!
+seen|I see them! Out past the edge of the light!|There! They are coming out of the dark!
+@salt_republic
+yes|It is a deal. We are moving.|Consider it done. You will get the bill.
+no|That is going to cost us more than it is worth!|Not at that price, it will not!
+down|We are losing good people here! Expensive people!|Casualties on the right! This is getting costly!
+seen|There they are! And look at all that equipment!|I see them! That is a big order coming in!
+@hollow_crown
+yes|As the crown commands.|By your word, and at once!
+no|My lord, no king would ask that of us.|We will be a song about fools, my lord.
+down|The line is thinning, my lord! We bleed!|They fall! Good people fall beside me!
+seen|Banners! Banners on the field!|There stands the enemy! Let them see us!
+@vesper_institute
+yes|Acknowledged. Beginning now.|Yes. Noted at the present time.
+no|I have to object. The odds are really quite poor.|Has anybody checked that number? Anybody?
+down|We are losing subjects faster than expected.|The left group is down to half. I repeat, half.
+seen|Visual contact. More of them than we predicted.|I have them. Bearing straight ahead.
+@ironmouth_union
+yes|Right you are, boss! Up, you lot!|On it! Shovels down, guns up!
+no|You want us to do what? I want the union here!|Not without a break first, we do not!
+down|We have people down! Get them out of the way!|It is collapsing on this side! We need hands!
+seen|There they come! Up and over!|I see them! Big shift of them, dead ahead!
+@pale_road
+yes|We are walking. We are always walking.|Yes. The road goes that way anyway.
+no|That is not a road. That is a grave.|We have come too far to die in that field.
+down|Leave the packs! Help me carry him!|We are leaving people behind! I will not leave them!
+seen|There is somebody on the road ahead. A lot of somebody.|I see them. They are standing right across our way.
+@drowned_fleet
+yes|Aye aye! All hands!|Aye, captain! Making way!
+no|She will never hold in that, captain!|That is a lee shore, and you know it!
+down|We are taking water! I mean, people! We are losing people!|Hands lost on the port side!
+seen|Enemy off the bow!|There they are! Low on the horizon!
+@hearthless
+yes|Yes. Closer to the fire.|We go. We burn, and we go.
+no|It is cold over there. So cold.|There is nothing left over there to burn.
+down|They are going out. One after the other.|He was still warm. He was still warm just now.
+seen|I smell them. There they are.|There. They have fire over there. I want it.
+@black_orchard
+yes|Right. Pick up your tools and come on.|Yes! Along the hedge, all of you!
+no|Nothing good has ever grown over there.|You will get us all put under the trees!
+down|They are falling like fruit over here!|We have wounded in the rows! Help me!
+seen|There! Trampling right through the field!|I see them, past the last row of trees!
+@alder_rangers
+yes|Understood. You will not hear us.|Moving. Watch the tree line.
+no|No cover, no trees. I do not like it.|That is a killing ground. Pick another way.
+down|Two down on the left. Keep low.|We have wounded. I am bringing them back.
+seen|Movement. Straight ahead, just past the birches.|I have them. They have not seen us yet.
+@glass_eye
+yes|Yes. I knew you would say that.|Understood. We saw this one coming.
+no|I have seen how that ends. Please, not that.|Let me tell you what happens if we do that.
+down|That is more dead than there should be by now.|They are down. Exactly where I said they would be.
+seen|There they are. Right on time.|I see them. They have been watching us as well.
