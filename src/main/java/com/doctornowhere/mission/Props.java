@@ -29,6 +29,8 @@ public final class Props {
 	private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
 	private final War war;
 	private final ServerWorld w;
+	/** Those that belong to something else than a mission, and stay for as long as it does. */
+	private static final List<Props> OTHERS = new ArrayList<>();
 	private final java.util.Set<String> mine = new java.util.HashSet<>();
 	public final java.util.Random r;
 
@@ -190,6 +192,17 @@ public final class Props {
 	/** Leaves it all to {@link #tidy}. */
 	public void let() {
 		mine.clear();
+		OTHERS.remove(this);
+	}
+
+	/** For something that is not a mission. */
+	public Props keep() {
+		OTHERS.add(this);
+		return this;
+	}
+
+	public static void forget() {
+		OTHERS.clear();
 	}
 
 	boolean owns(String k) {
@@ -203,7 +216,7 @@ public final class Props {
 		Map<Long, Boolean> seen = new HashMap<>();
 		for (Map.Entry<String, String> e : new ArrayList<>(war.save.props.entrySet())) {
 			if (n >= 160) return;
-			if (used.stream().anyMatch(p -> p.owns(e.getKey()))) continue;
+			if (used.stream().anyMatch(p -> p.owns(e.getKey())) || OTHERS.stream().anyMatch(p -> p.owns(e.getKey()))) continue;
 			String[] q = e.getKey().split(" ");
 			BlockPos p = new BlockPos(Integer.parseInt(q[0]), Integer.parseInt(q[1]), Integer.parseInt(q[2]));
 			if (!war.world.isChunkLoaded(p.getX() >> 4, p.getZ() >> 4)) continue;

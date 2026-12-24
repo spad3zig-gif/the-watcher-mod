@@ -165,6 +165,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Less when it runs slowly", () -> c.campaign.adaptive, v -> c.campaign.adaptive = v))));
 		pages.add(new Page("Land, walls and roads", List.of(
 				toggle("Hills, woods and dark matter", () -> c.campaign.landMatters, v -> c.campaign.landMatters = v),
+				toggle("Sides make plans from real wars", () -> c.campaign.warPlans, v -> c.campaign.warPlans = v),
+				toggle("Officers know old tricks", () -> c.campaign.tactics, v -> c.campaign.tactics = v),
 				toggle("Walls must be broken", () -> c.campaign.sieges, v -> c.campaign.sieges = v),
 				number("Walls last", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.campaign.siegeLength, v -> c.campaign.siegeLength = v),
 				toggle("Supply columns", () -> c.campaign.supplyLines, v -> c.campaign.supplyLines = v),
