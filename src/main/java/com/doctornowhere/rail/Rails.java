@@ -448,7 +448,7 @@ public final class Rails {
 				}
 				return;
 			}
-			if (gap != null && t.noticed && left < 0.6 || gap != null && t.noticed && t.v < 0.004 && left < 6) {
+			if (gap != null && t.noticed && left < 0.6 && t.v < 0.1 || gap != null && t.noticed && t.v < 0.004 && left < 6) {
 				t.v = 0;
 				t.state = State.HELD;
 				t.wait = 0;
