@@ -53,6 +53,15 @@ public final class WarSave {
 		public boolean alive = true;
 	}
 
+	/** A monster people have a name for. */
+	public static final class Old {
+		public int id, x, z, kills, scars;
+		public String creature = "the_maw", name = "";
+		public boolean alive = true;
+		/** Licking its wounds until this day. */
+		public long rests = -1;
+	}
+
 	public static final class Task {
 		public String kind, text;
 		public int site, target = -1, need = 1, done;
@@ -97,6 +106,7 @@ public final class WarSave {
 	public Map<Integer, Town> towns = new HashMap<>();
 	public Side[] sides = new Side[0];
 	public List<Nest> nests = new ArrayList<>();
+	public List<Old> old = new ArrayList<>();
 	public Map<String, Person> people = new HashMap<>();
 	public List<String> news = new ArrayList<>();
 	public Map<Integer, Integer> yesterday = new HashMap<>();

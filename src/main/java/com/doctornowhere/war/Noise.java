@@ -16,6 +16,7 @@ public final class Noise {
 	private Noise() {}
 
 	public static void make(ServerWorld w, Vec3d at, double loud, LivingEntity by) {
+		com.doctornowhere.entity.Instinct.heard(w, at, loud, by);
 		for (ServerPlayerEntity p : w.getPlayers()) {
 			double d = Math.sqrt(p.squaredDistanceTo(at));
 			if (d < loud) LEVEL.merge(p.getUuid(), (by == p ? 1.0 : 0.25) * (1 - d / loud) * loud / 60, (a, b) -> Math.min(12, a + b));
