@@ -278,7 +278,7 @@ public final class Opening {
 			var s = Mc.standNear(war.world, at.add(15, 0, -7), 2F);
 			if (s.isEmpty()) return;
 			WatcherEntity m = HorrorDirector.get().spawn(p, Creature.THE_MAW, s.get(), WatcherEntity.Mode.WATCH, 20 * 90, true);
-			if (m != null) m.feed(20 * 75); // busy, unless somebody makes a noise
+			if (m != null) m.staged().feed(20 * 75); // busy, unless somebody makes a noise
 		});
 	}
 

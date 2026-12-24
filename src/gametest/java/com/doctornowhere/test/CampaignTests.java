@@ -654,8 +654,11 @@ public class CampaignTests implements FabricClientGameTest {
 		check(most >= 50, "only " + most + " people on the ground");
 		check(dead > 10, "only " + dead + " fell");
 		say(ask(p -> Campaign.get().describe()));
+		// those that are still around are on the march, and a marching army is as long as its road is
+		int[] fought = ask(p -> e.over ? java.util.stream.Stream.concat(e.a.armies.stream(), e.b.armies.stream()).mapToInt(i -> i).toArray() : new int[0]);
 		context.waitTicks(300);
-		check(ask(p -> e.over ? lent(War.get().world).size() : 0) < 30, "they never leave");
+		int still = ask(p -> (int) lent(War.get().world).stream().filter(s -> java.util.Arrays.stream(fought).anyMatch(i -> i == s.army) && (Campaign.get().army(s.army) == null || Campaign.get().army(s.army).order == Army.Order.FIGHT)).count());
+		check(still == 0, still + " of them still think there is a battle");
 	}
 
 	/** Away, and back, and away. */
