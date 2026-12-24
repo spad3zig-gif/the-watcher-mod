@@ -203,14 +203,20 @@ public final class Rebellion {
 		return s;
 	}
 
+	/** Most of them have held a gun before. It has been that sort of war. */
+	private Role role() {
+		int k = w.getRandom().nextInt(10);
+		return k == 0 ? Role.MEDIC : k < 4 ? Role.MILITIA : Role.REGULAR;
+	}
+
 	/** The first ones already have the guns under their coats. */
 	private void outbreak() {
 		List<SoldierEntity> guards = townspeople(this::loyal), folk = townspeople(x -> x.role() == Role.CIVILIAN);
-		int pool = Math.max(6, (int) Math.round(guards.size() * 1.8)), first = Math.max(4, (int) Math.round(guards.size() * 0.9));
+		int pool = Math.max(6, (int) Math.round(guards.size() * 2.4)), first = Math.max(4, (int) Math.round(guards.size() * 0.9));
 		java.util.Collections.shuffle(folk, new java.util.Random(w.getRandom().nextLong()));
 		for (SoldierEntity s : folk) {
 			if (started >= first || w.getRandom().nextInt(10) < 3) continue; // some of them only want to go home
-			SoldierEntity r = arm(Mc.pos(s), Role.MILITIA, s.getYaw());
+			SoldierEntity r = arm(Mc.pos(s), role(), s.getYaw());
 			if (r == null) continue;
 			if (started % 6 == 1) r.say("angry", 2F);
 			s.discard();
@@ -234,13 +240,13 @@ public final class Rebellion {
 		List<SoldierEntity> loyal = townspeople(s -> loyal(s) && fit(s)), up = new ArrayList<>(people);
 		up.removeIf(s -> !fit(s));
 		// more of them out of the houses
-		if (toCome > 0 && age % 160 == 0 && up.size() < Math.max(6, loyal.size() * 1.1)) {
+		if (toCome > 0 && age % 160 == 0 && up.size() < Math.max(6, loyal.size() * 1.25)) {
 			List<TownPlan.Lot> homes = TownPlan.of(site).all(TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.INN, TownPlan.Kind.WORKSHOP);
 			TownPlan.Lot l = homes.isEmpty() ? null : homes.get(w.getRandom().nextInt(homes.size()));
 			Vec3d at = l == null ? square : new Vec3d(l.cx() + 0.5, square.y, l.cz() + 0.5);
 			for (int i = Math.min(toCome, 5); i > 0; i--) {
 				toCome--;
-				Mc.standNear(w, at.add(w.getRandom().nextInt(5) - 2, 0, w.getRandom().nextInt(5) - 2), 2F).ifPresent(v -> arm(v, w.getRandom().nextInt(6) == 0 ? Role.MEDIC : Role.MILITIA, 0));
+				Mc.standNear(w, at.add(w.getRandom().nextInt(5) - 2, 0, w.getRandom().nextInt(5) - 2), 2F).ifPresent(v -> arm(v, role(), 0));
 			}
 		}
 		// and the other half of the garrison out of bed
