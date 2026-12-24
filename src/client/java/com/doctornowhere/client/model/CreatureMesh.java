@@ -241,14 +241,14 @@ public final class CreatureMesh {
 		extra[i].rotationTo(e, d);
 	}
 
-	/** How deep the lowest part of the bent body is once the whole of it is tipped over. */
+	/** How deep the body lies once the whole of it is tipped over. A hand or some hair may go into the ground a little; a back may not. */
 	public float lowest(float[] bent, float pitch, float roll) {
-		float cp = (float) Math.cos(pitch), sp = (float) Math.sin(pitch), cr = (float) Math.cos(roll), sr = (float) Math.sin(roll), low = Float.MAX_VALUE;
-		for (int v = 0; v < bent.length; v += 6 * 7) {
-			float y = bent[v + 1] * cp - bent[v + 2] * sp;
-			low = Math.min(low, bent[v] * sr + y * cr);
-		}
-		return low;
+		float cp = (float) Math.cos(pitch), sp = (float) Math.sin(pitch), cr = (float) Math.cos(roll), sr = (float) Math.sin(roll);
+		int step = 6 * Math.max(1, bent.length / 6 / 600), n = 0;
+		float[] y = new float[bent.length / step + 1];
+		for (int v = 0; v < bent.length; v += step) y[n++] = bent[v] * sr + (bent[v + 1] * cp - bent[v + 2] * sp) * cr;
+		java.util.Arrays.sort(y, 0, n);
+		return y[n * 14 / 100];
 	}
 
 	/** Bends the body into its current pose, returning positions and normals that are safe to draw later. */

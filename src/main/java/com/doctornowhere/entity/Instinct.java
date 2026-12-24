@@ -63,9 +63,12 @@ public final class Instinct {
 	private boolean winded;
 	private double nerve = 1;
 	private float pain;
+	/** How long it has been creeping about, and how long it can bear that. */
+	private int crept, bears;
 	private int cooldown, pause, stuck, blocked, blows, lowFor, frozen, calls, hunches = 3, searched, hits;
 	private Vec3d goal, was = Vec3d.ZERO;
-	private BlockPos barrier;
+	private BlockPos barrier, entrance;
+	private long asked;
 	Pack pack;
 	private boolean struck;
 
@@ -74,6 +77,7 @@ public final class Instinct {
 		this.n = Nature.of(me.creature);
 		this.bold = bold;
 		patience = 20 * (18 + me.getRandom().nextInt(30));
+		bears = 20 * (me.mode() == WatcherEntity.Mode.HUNT ? 7 + me.getRandom().nextInt(9) : 24 + me.getRandom().nextInt(26));
 	}
 
 	public State state() {
@@ -273,7 +277,7 @@ public final class Instinct {
 		else if (breath > 0.45) winded = false;
 		if (old && state != State.LEAVE && state != State.WINDUP && state != State.STRIKE && !(state == State.CHARGE && seesPrey)) leave();
 		if (!bold && aware > 30 && patience-- <= 0 && me.dangerous(prey)) bold = true; // it has seen enough
-		watched();
+		if (watched()) return;
 		stand(w);
 		if (since % 20 == 0) stuck();
 		switch (state) {
@@ -304,13 +308,14 @@ public final class Instinct {
 	}
 
 	/** Never moves while it is looked at, or only pretends that it was not moving. */
-	private void watched() {
-		if (!n.freezes() || state == State.STRIKE || state == State.STAGGER || state == State.LEAVE) return;
+	private boolean watched() {
+		if (!n.freezes() || state == State.STRIKE || state == State.STAGGER || state == State.LEAVE || state == State.RETREAT) return false;
 		for (ServerPlayerEntity p : ((ServerWorld) me.getEntityWorld()).getPlayers()) if (to(p) < 48 && Mc.isLookingAt(p, me, 0.72)) {
 			frozen = 6;
 			if (p == prey) last = Mc.pos(p);
 		}
-		if (frozen > 0 && !(state == State.WINDUP)) me.freeze();
+		if (frozen > 0) me.freeze();
+		return frozen > 0;
 	}
 
 	private void stuck() {
@@ -400,6 +405,7 @@ public final class Instinct {
 	}
 
 	private void attack() {
+		crept = 0;
 		if (!me.dangerous(prey)) {
 			leave();
 			return;
@@ -457,6 +463,7 @@ public final class Instinct {
 			return;
 		}
 		goal = last;
+		if (since < 20 * 40 && enters(w, last, n.walk() * 1.8F)) return;
 		if (since % 12 == 1) go(last, n.walk() * (aware > 50 ? 2 : 1.3F));
 		if (n.low() && since % 40 == 39 && roofed(last) && me.getNavigation().isIdle()) low(true);
 		if (arrived(2) || since > 20 * 22) {
@@ -474,7 +481,10 @@ public final class Instinct {
 		double d = to(prey);
 		boolean looked = prey instanceof ServerPlayerEntity p && Mc.isLookingAt(p, me, 0.86);
 		me.getLookControl().lookAt(prey, 24, 24);
-		if (bold && (d < 9 || d < 15 && !looked && seesPrey || since > 20 * 40)) {
+		crept++;
+		// seen, and close enough to make it: no reason to hide any longer
+		boolean spotted = looked && d < 26 && n.run() > 0.4F && searched == 12 && random().nextInt(3) == 0;
+		if (bold && (d < 9 || d < 15 && !looked && seesPrey || spotted || crept > bears && d < 45)) {
 			attack();
 			return;
 		}
@@ -612,6 +622,7 @@ public final class Instinct {
 			Path p = me.getNavigation().getCurrentPath();
 			blocked = p == null || !p.reachesTarget() && Math.sqrt(prey.squaredDistanceTo(p.getEnd().getPos())) > 3.5 ? blocked + 1 : 0;
 		}
+		if ((blocked > 3 || barrier != null || entrance != null && since % 200 > 20) && enters(w, Mc.pos(prey), n.run() * 0.8F)) return;
 		if (blocked > 8) {
 			blocked = 0;
 			if (n.low() && !me.low() && (roofed(Mc.pos(prey)) || roofed(Mc.pos(me)))) low(true);
@@ -702,6 +713,7 @@ public final class Instinct {
 			return;
 		}
 		if (pause > 0) return;
+		if (since > 60 && since < 20 * 25 && (me.getId() + searched) % 3 > 0 && enters(w, last, n.walk() * 1.6F)) return;
 		if (goal == null || arrived(1.8) || me.getNavigation().isIdle() && since % 40 == 39) {
 			if (goal != null && random().nextInt(3) > 0) {
 				me.act(random().nextBoolean() ? WatcherEntity.SNIFF : WatcherEntity.LISTEN);
@@ -804,6 +816,47 @@ public final class Instinct {
 	}
 
 	// ---------------------------------------------------------------- what is in the way
+
+	/** The nearest way into the house somebody has gone into: a door, or a window if it fits through one. */
+	private BlockPos entrance(ServerWorld w, Vec3d inside) {
+		if (w.getTime() - asked < 60) return entrance;
+		asked = w.getTime();
+		entrance = null;
+		double best = 1e9;
+		boolean may = DnConfig.get().war.blockDamage;
+		for (BlockPos b : BlockPos.iterate(BlockPos.ofFloored(inside).add(-9, -2, -9), BlockPos.ofFloored(inside).add(9, 3, 9))) {
+			BlockState s = w.getBlockState(b);
+			boolean door = s.getBlock() instanceof DoorBlock && s.isIn(BlockTags.WOODEN_DOORS) && s.get(Properties.DOUBLE_BLOCK_HALF) == net.minecraft.block.enums.DoubleBlockHalf.LOWER;
+			if (!door && !(may && n.low() && Homes.isGlass(s))) continue;
+			boolean out = false;
+			for (Direction d : Direction.Type.HORIZONTAL) out |= w.isSkyVisible(b.offset(d, 2)) || w.isSkyVisible(b.offset(d));
+			double v = Math.sqrt(me.squaredDistanceTo(Vec3d.ofCenter(b))) + (door ? 0 : 5);
+			if (out && v < best) {
+				best = v;
+				entrance = b.toImmutable();
+			}
+		}
+		return entrance;
+	}
+
+	/** Goes for the door of a house somebody is hiding in. @return whether it is busy with that */
+	private boolean enters(ServerWorld w, Vec3d inside, float pace) {
+		if (barrier != null) return true;
+		if (inside == null || me.over() || roofed(Mc.pos(me)) || !roofed(inside) || Math.sqrt(me.squaredDistanceTo(inside)) > 30) return false;
+		BlockPos b = entrance(w, inside);
+		if (b == null) return false;
+		BlockState s = w.getBlockState(b);
+		boolean door = s.getBlock() instanceof DoorBlock;
+		if (door ? s.get(Properties.OPEN) : !Homes.isGlass(s)) { // open: through it
+			if (n.low() && me.getHeight() > 1.9F) low(true);
+			if (since % 8 == 0) go(inside, pace);
+			return true;
+		}
+		Vec3d at = Vec3d.ofBottomCenter(b);
+		if (Math.hypot(at.x - me.getX(), at.z - me.getZ()) < 1.6 + me.getWidth() * 0.5 && Math.abs(at.y - me.getY()) < 2.5) barrier = b;
+		else if (since % 10 == 0) go(at, pace);
+		return true;
+	}
 
 	/** Doors do not open for it. It knocks, and after a while there is no door any more. */
 	private void barrier(ServerWorld w) {

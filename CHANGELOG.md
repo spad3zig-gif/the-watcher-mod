@@ -1,5 +1,20 @@
 # Changes
 
+## 0.20.0 - the monsters
+- **Monsters behave like animals that hunt.** They know only what they have seen, heard or smelled. Sneaking, darkness and standing still make you hard to see; running, shooting and bleeding give you away. They turn their heads at a noise and come to look, stalk you from behind cover, lose you, search, sniff at your tracks and look into windows, and give up in the end.
+- **They come from somewhere and go somewhere.** No more appearing and dissolving in front of you: they walk in from out of sight or dig themselves out of the ground, and leave on their own feet.
+- **New movement, all of it.** Feet stay where they are put down and stand on steps and slopes, bodies lean into turns and have to brake. They crouch, creep on hands and feet through doors and windows, climb walls, hang from ceilings, stagger when they are hit and fall when they die.
+- **Every blow can be dodged.** They lift an arm first. Step aside in that moment and it goes past you.
+- **They get tired, and they feel pain.** Nobody can run at full speed for ever, and one that is badly hurt breaks off, hides and comes back from another side, or not at all.
+- **Killing them is real.** The body stays where it fell for three minutes.
+- **Doors do not open for them.** They pound on them until there is no door any more. (With "Shells destroy blocks" off they only push it open.)
+- **Packs.** Maws, kennels and swarms come in groups: one shows itself, others go round the sides, and never more than two strike at once. Kill one, and the rest lose their nerve.
+- **Different in every country.** Under snow, in swamps, in forests and in deserts they look different and can do different things.
+- **Old ones with names.** A few monsters have been around for so long that people have named them. Each keeps to its own country, is bigger and scarred, and has money on its head. Town boards ask for them. A monster that kills enough people gets a name too.
+- **Armies go into nests** and take you along: meet them, hold the line while the ground opens, and burn it out. They pay.
+- New page under J: "Monsters". "Monsters act like animals" off brings the old behavior back.
+- What you only imagine (when your mind is going) still comes and goes the way it did.
+
 ## 0.19.0
 - **Soldiers who remember you.** Whoever has fought beside you and lived keeps a name and a history. They greet you, tell others where you were together, and you hear about it if one of them falls. Page "People" in the war room (K).
 - **You can see what an army has.** Armor learned by a side shows on its soldiers, from bare webbing to full plates with a pack and a radio, and it helps them. Old hands wear a scarf and ribbons. Soldiers in good gear do not go out with a pistol any more.
