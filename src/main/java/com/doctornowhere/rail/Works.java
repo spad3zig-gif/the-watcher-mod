@@ -356,8 +356,8 @@ public final class Works {
 		for (int u : new int[]{26, 29}) for (int v : new int[]{-3, -6}) for (int h = 0; h <= 5; h++) k.set(u, h, v, beam);
 		for (int u = 25; u <= 30; u++) for (int v = -7; v <= -2; v++) for (int h = 6; h <= 9; h++) {
 			boolean side = u == 25 || u == 30 || v == -7 || v == -2;
-			if (side && (u == 25 || u == 30) && (v == -7 || v == -2)) continue;
-			k.set(u, h, v, h == 6 || side ? Blocks.SPRUCE_PLANKS : h == 9 ? Blocks.AIR : Blocks.WATER);
+			boolean corner = (u == 25 || u == 30) && (v == -7 || v == -2);
+			k.set(u, h, v, corner ? Blocks.STRIPPED_SPRUCE_LOG : h == 6 || side ? Blocks.SPRUCE_PLANKS : h == 9 ? Blocks.AIR : Blocks.WATER);
 		}
 		k.set(27, 5, -2, Blocks.IRON_CHAIN);
 		k.set(27, 4, -2, Blocks.IRON_CHAIN);
