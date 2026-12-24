@@ -346,7 +346,7 @@ public class GiantEntity extends PathAwareEntity {
 			case POUND -> {
 				if (doing % 32 == 9) {
 					Vec3d at = horde == null ? null : horde.wall(this);
-					if (at != null) horde.struck(this, at, low() ? 84 : 62);
+					if (at != null) horde.struck(this, at, low() ? 54 : 40);
 					noise("blast_far", 2.4F, 0.6F, 120);
 				}
 				if (doing > 66) act(NONE);
