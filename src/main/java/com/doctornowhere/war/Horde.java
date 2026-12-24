@@ -601,12 +601,10 @@ public final class Horde {
 				s.besieged = Math.max(0, s.besieged - 1);
 				continue;
 			}
-			// while the wall stands only a few of them are inside, and a door lasts much longer
-			if (!held && (stage == Stage.STREETS || age % 3 == 0)) s.besieged++;
-			else if (s.besieged == 3) continue;
+			s.besieged += held ? 0 : 1;
 			if (s.besieged == 3) tell("They are at the door of " + s.where + ". " + s.people.size() + " people are in there.", Formatting.RED);
-			if (s.besieged > 2 && s.besieged < 20 && age % 2 == 0) sound("knock", s.door, 2.2F, 0.8F);
-			if (s.besieged >= 20 && !held && age % (stage == Stage.STREETS ? 6 : 12) == 0) { // you only hear it
+			if (s.besieged > 2 && s.besieged < 16 && age % 2 == 0) sound("knock", s.door, 2.2F, 0.8F);
+			if (s.besieged >= 16 && age % 4 == 0) { // you only hear it
 				if (!s.broken) {
 					s.broken = true;
 					sound("minecraft:entity.zombie.break_wooden_door", s.door, 3F, 0.7F);

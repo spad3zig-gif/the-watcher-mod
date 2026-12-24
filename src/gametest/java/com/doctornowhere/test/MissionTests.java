@@ -394,7 +394,7 @@ public class MissionTests implements FabricClientGameTest {
 			double a = Math.atan2(p.getZ() - at.z, p.getX() - at.x), x = at.x + Math.cos(a) * 24, z = at.z + Math.sin(a) * 24;
 			p.networkHandler.requestTeleport(x, War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z, (float) Math.toDegrees(a) + 90, -38);
 		});
-		for (int i = 0; i < 160 && !ask(p -> d.landed()); i++) {
+		for (int i = 0; i < 60 && !ask(p -> d.landed()); i++) {
 			context.waitTicks(10);
 			if (i == 18 || i == 26) shot("drop_falls_" + i);
 		}
@@ -463,7 +463,7 @@ public class MissionTests implements FabricClientGameTest {
 		shot("wreck_before");
 		String[] of = {"scrap_metal", "gun_parts", "ceramic_plate", "fuel"};
 		for (String i : of) {
-			run("item replace entity @s weapon.mainhand with doctor_nowhere:" + i + " " + (i.equals("fuel") ? 16 : 32));
+			run("item replace entity @s weapon.mainhand with doctor_nowhere:" + i + " 32");
 			for (int k = 0; k < 30 && ask(p -> !v.isRemoved()); k++) {
 				server(p -> v.interact(p, net.minecraft.util.Hand.MAIN_HAND));
 				context.waitTicks(15);
