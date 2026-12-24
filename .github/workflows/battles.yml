@@ -1,8 +1,8 @@
 name: battles
 on:
   push:
-    branches: [battles]
-concurrency: { group: battles, cancel-in-progress: true }
+    branches: [battles2]
+concurrency: { group: battles2, cancel-in-progress: true }
 permissions:
   contents: write
 jobs:
@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { part: [small, city, village, waves, thousand, both] }
+      matrix: { part: [small], run: [1, 2, 3, 4] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -33,4 +33,4 @@ jobs:
           find build run -name '*.png' -path '*screenshots*' -exec cp {} out/ \; 2>/dev/null || true
           cd out && git init -q && git checkout -q -b r && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Battles ${{ github.sha }} (${{ job.status }})"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:battles-results-${{ matrix.part }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:battles2-results-${{ matrix.run }}

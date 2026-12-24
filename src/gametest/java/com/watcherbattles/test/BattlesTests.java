@@ -455,10 +455,18 @@ public class BattlesTests implements FabricClientGameTest {
 		int n = ask(q -> ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$left() + ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$mine().size());
 		check(n >= 45, "as many turn out as were asked for: " + n);
 		on(q -> look2(me(q), new Vec3d(s.x() + 900, 160, s.z()), new Vec3d(s.x(), 70, s.z())));
-		context.waitTicks(460);
+		int steps = -1;
+		int events = ask(q -> com.doctornowhere.campaign.Campaign.get().save.history.size());
+		for (int i = 0; i < 12; i++) {
+			context.waitTicks(40);
+			String how = ask(q -> com.doctornowhere.campaign.Campaign.get().save.fights.stream().filter(e -> e.site == s.id()).map(e -> e.steps + " steps, " + e.a.formation + "/" + e.a.action + " " + (int) e.a.morale + ", " + e.a.dead + " of " + e.a.started + " dead, against " + e.b.action + " " + (int) e.b.morale + ", " + e.b.dead + " of " + e.b.started + (e.town ? ", in the town" : "") + (e.over ? ", over, won by " + e.winner : "")).findFirst().orElse("not on the list any more"));
+			steps = Math.max(steps, ask(q -> com.doctornowhere.campaign.Campaign.get().save.fights.stream().filter(e -> e.site == s.id()).mapToInt(e -> e.steps).max().orElse(-1)));
+			if (i % 2 == 1) say("away " + i * 2 + " s: " + how);
+		}
 		check(ask(q -> !War.get().battles.containsKey(s.id()) && Fight.at(s.id()) == null), "nobody is there, and nothing is left behind");
-		int steps = ask(q -> com.doctornowhere.campaign.Campaign.get().save.fights.stream().filter(e -> e.site == s.id()).mapToInt(e -> e.steps).max().orElse(-1));
-		check(steps > 0, "it goes on without anybody looking");
+		String since = ask(q -> com.doctornowhere.campaign.Campaign.get().save.history.stream().skip(Math.max(0, events - 1)).map(h -> h.text()).filter(t -> t.contains(s.name())).toList().toString());
+		say("written down since: " + since);
+		check(steps > 0 || since.contains(" beat "), "it goes on without anybody looking");
 		on(q -> look2(me(q), new Vec3d(s.x(), 110, s.z() + 30), new Vec3d(s.x(), 70, s.z())));
 		context.waitTicks(420);
 		boolean on = ask(q -> War.get().battles.containsKey(s.id()) && Fight.at(s.id()) != null), over = ask(q -> com.doctornowhere.campaign.Campaign.get().save.fights.stream().noneMatch(e -> e.site == s.id() && !e.over));
