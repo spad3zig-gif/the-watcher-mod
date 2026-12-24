@@ -518,7 +518,7 @@ public final class Horde {
 			if (age % 6 == b.getId() % 6) b.instinct().errand(goal(b, j));
 			if (j == Job.BREAK && works != null && !works.open() && b.instinct().state() != Instinct.State.CHARGE && site.distance(b.getX(), b.getZ()) > site.size().radius - 1 && site.distance(b.getX(), b.getZ()) < site.size().radius + 7 && age % 3 == 0) {
 				b.act(WatcherEntity.POUND);
-				if (works.struck(b.creature == Creature.THE_WIDOW_MACHINE ? 46 : 24)) {
+				if (works.struck(b.creature == Creature.THE_WIDOW_MACHINE ? 38 : 20)) {
 					breached();
 					return;
 				}
