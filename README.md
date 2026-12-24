@@ -4,7 +4,7 @@ Open-world horror and war for **Minecraft Java 1.21.11 (Fabric)**. Mod id `docto
 
 Fifteen factions fight a war that never stops, and the monsters are winning ground in between. You wake up in a wrecked convoy at dusk with a pistol, six rounds and a torn map.
 
-**Status: version 0.15.1.** GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
+**Status: version 0.16.0, the first stage of the warfare overhaul** ([what it does and how to change it](docs/CAMPAIGN.md), [what was tested](docs/TESTING.md), [how it is built](docs/CAMPAIGN_ARCHITECTURE.md), [changes](CHANGELOG.md)). GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
 
 **Towns, roads and the convoy only appear in land nobody has explored yet, so start a new world.** Give Minecraft 6 to 8 GB of memory for big battles.
 
@@ -34,11 +34,15 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 | `/dn home learn` | op | Tell it you live here, without waiting |
 | `/dn dream` | op | Enter or leave the dream |
 | `/dn safe` | anyone | Nothing happens to you; run again to turn off |
+| `/campaign`, `/campaign armies`, `battles`, `city`, `history`, `faction <side>` | anyone | The state of the war: who marches, who fights, how a town is doing |
+| `/campaign set <setting> <value>`, `raise`, `send`, `fight`, `skip`, `detail` | op | Change it. See [docs/CAMPAIGN.md](docs/CAMPAIGN.md) |
+| `/army`, `/faction` | anyone, once an admin allows it | Lead soldiers, or a side of your own. Off at first |
 | `/dn kick <player>` | admin | A real kick. No horror event ever calls it |
 
 ## The war
 - **Towns**: villages, walled cities and big cities, each with its own faction, soldiers, trader, doctor, official and work. Walk in, talk, trade, join, or live there.
 - **Battles** are real while you are near them, and decided on the map while you are not. Holding the gate, the radio tower and the hall wins them. Tanks, helicopters, planes and warships join the bigger ones.
+- **Armies**: every side raises armies of up to 1,000 people with squads, companies, divisions and officers who each decide in their own way. They march along the roads, meet in the open and besiege towns. Near you they are people; everywhere else they go on as numbers, and nobody is lost in between.
 - **Getting shot**: an unarmored hit in the head or chest kills. Arms, legs and stomach break and bleed. Bandage, splint, then find a doctor.
 - **Sabotage**: a charge on a parked tank or at a city gate, shears on a radio, something bad in the food.
 - **Feelings**: people's faces, bodies and words follow what happens to them. They grieve for somebody who dies beside them, shake when a monster is near, cheer when a town is held, and do not forget who shot one of theirs.

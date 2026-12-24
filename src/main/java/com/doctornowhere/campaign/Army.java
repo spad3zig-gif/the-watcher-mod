@@ -1,0 +1,68 @@
+package com.doctornowhere.campaign;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** People, who leads them, and where they are going. */
+public final class Army {
+	public enum Order { REST, MARCH, FIGHT, RETREAT, SERVE }
+
+	public int id, faction;
+	/** The town that raised it, and feeds it. */
+	public int home = -1;
+	public String name = "";
+	public double x, z;
+	public int commander = -1, second = -1;
+	public Order order = Order.REST;
+	/** Where it is going, by way of which towns, and how far it has come. */
+	public int target = -1;
+	public List<Integer> route = new ArrayList<>();
+	public double travelled;
+	public float supplies = 100;
+	public List<Squad> squads = new ArrayList<>();
+	public List<Group> groups = new ArrayList<>();
+	public int tier = -1;
+	public int most, lost, kills;
+	/** The people inside a town's walls: here only for as long as the siege lasts. */
+	public boolean garrison;
+	public int engagement = -1;
+	/** The player who gives it its orders, or null. */
+	public String player;
+	public long idleSince;
+
+	/** The road it is on, worked out again after loading. */
+	transient double[][] path;
+	transient double length;
+	/** Its people on the road, while somebody can see them. */
+	public transient Detachment seen;
+	/** Not on the road before this tick: the ones who were in the battle are still walking off. */
+	transient long shy;
+
+	public int size() {
+		int n = 0;
+		for (Squad s : squads) n += s.size();
+		return n;
+	}
+
+	public int fit() {
+		int n = 0;
+		for (Squad s : squads) n += s.men.fit();
+		return n;
+	}
+
+	public float morale() {
+		double m = 0;
+		int n = 0;
+		for (Squad s : squads) {
+			m += s.morale * s.size();
+			n += s.size();
+		}
+		return n == 0 ? 0 : (float) (m / n);
+	}
+
+	/** @return the squad that has him, or null */
+	public Squad with(int trooper) {
+		for (Squad s : squads) if (s.men.find(trooper) >= 0) return s;
+		return null;
+	}
+}

@@ -81,9 +81,11 @@ public final class War {
 		land = new Terrain(world, server.getSavePath(WorldSavePath.ROOT).resolve("doctor_nowhere_land.txt"));
 		file = server.getSavePath(WorldSavePath.ROOT).resolve("doctor_nowhere_war.json");
 		save = WarSave.load(file);
-		if (save.sides.length != Faction.ALL.length) {
-			save.sides = new WarSave.Side[Faction.ALL.length];
-			for (Faction f : Faction.ALL) {
+		if (save.sides.length < Faction.EVERY.length) { // a new world, or one from before players could start their own
+			WarSave.Side[] was = save.sides;
+			save.sides = java.util.Arrays.copyOf(was, Faction.EVERY.length);
+			for (Faction f : Faction.EVERY) {
+				if (f.ordinal() < was.length && was[f.ordinal()] != null) continue;
 				WarSave.Side s = save.sides[f.ordinal()] = new WarSave.Side();
 				s.name = f.title;
 				s.color = f.color;
@@ -106,10 +108,12 @@ public final class War {
 
 	public static void start(MinecraftServer server) {
 		current = new War(server);
+		com.doctornowhere.campaign.Campaign.start(current);
 	}
 
 	public static void stop() {
 		if (current == null) return;
+		com.doctornowhere.campaign.Campaign.stop();
 		for (Garrison g : current.garrisons.values()) current.dismiss(g);
 		Blast.allDark();
 		current.write();
@@ -141,7 +145,7 @@ public final class War {
 	}
 
 	public Faction owner(Site s) {
-		return Faction.ALL[town(s).owner];
+		return Faction.at(town(s).owner);
 	}
 
 	/** What a faction calls itself these days. */
@@ -171,6 +175,7 @@ public final class War {
 	/** Five factions each one hates more than the rest. */
 	public static boolean rivals(Faction a, Faction b) {
 		if (a == b) return false;
+		if (a.players() || b.players()) return a.hostileToStrangers() || b.hostileToStrangers();
 		int d = Math.floorMod(a.ordinal() - b.ordinal(), 15);
 		return d == 1 || d == 14 || d == 4 || d == 11 || a.hostileToStrangers() || b.hostileToStrangers();
 	}
@@ -178,7 +183,7 @@ public final class War {
 	// ---------------------------------------------------------------- sides
 
 	public static boolean enemies(SoldierEntity a, SoldierEntity b) {
-		if (a == b || a.faction() == b.faction() || current != null && current.truce() || a.site == -2 || b.site == -2) return false;
+		if (a == b || com.doctornowhere.campaign.Campaign.friends(a.faction(), b.faction()) || current != null && current.truce() || a.site == -2 || b.site == -2) return false;
 		if (neutral(a) || neutral(b)) return false;
 		if (!a.role().fights && !b.role().fights) return false;
 		if (!b.role().fights) return a.attacker && a.faction().hostileToStrangers();
@@ -194,7 +199,7 @@ public final class War {
 	}
 
 	public static boolean sidesEnemies(Faction f, boolean attacker, int site, SoldierEntity s) {
-		return s.faction() != f && !neutral(s) && s.site != -2 && (current == null || !current.truce());
+		return !com.doctornowhere.campaign.Campaign.friends(s.faction(), f) && !neutral(s) && s.site != -2 && (current == null || !current.truce());
 	}
 
 	/** Whether a soldier shoots at this player on sight. */
@@ -328,7 +333,10 @@ public final class War {
 		com.doctornowhere.util.Guard.run("tracks", () -> Tracks.tick(w));
 		Convoys.tick(w);
 		if (t % 20 == 9) com.doctornowhere.util.Guard.run("ruins", () -> Ruins.second(w));
-		if (!w.save.waiting) for (Battle b : List.copyOf(w.battles.values())) b.tick();
+		if (!w.save.waiting) {
+			for (Battle b : List.copyOf(w.battles.values())) b.tick();
+			com.doctornowhere.campaign.Campaign.tick();
+		}
 	}
 
 	private void second() {
@@ -357,7 +365,7 @@ public final class War {
 			t.supply = Math.min(100, t.supply + 3);
 		}
 		localBattles(now);
-		if (now > nextFar) {
+		if (now > nextFar && com.doctornowhere.campaign.Campaign.get() == null) { // otherwise real armies see to it
 			nextFar = now + 20L * (150 + world.getRandom().nextInt(180));
 			farBattle();
 		}
@@ -428,7 +436,7 @@ public final class War {
 		return DnConfig.get().war.armySize / 30.0;
 	}
 
-	private int soldiersFor(Site s) {
+	int soldiersFor(Site s) {
 		int army = DnConfig.get().war.armySize;
 		double k = Math.max(0.35, town(s).strength / 100);
 		return (int) Math.round(k * switch (s.size()) {
@@ -475,7 +483,8 @@ public final class War {
 		}
 		TownPlan plan = TownPlan.of(s);
 		int made = 0;
-		boolean fighting = battles.containsKey(s.id());
+		Battle now = battles.get(s.id());
+		boolean early = now != null && now.early(), fighting = now != null && !early;
 		// the people who are always there
 		for (Role role : new Role[]{Role.TRADER, Role.OFFICIAL, Role.DOCTOR, Role.CIVILIAN}) {
 			int want = switch (role) {
@@ -497,7 +506,7 @@ public final class War {
 		int want = fighting ? 0 : soldiersFor(s);
 		if (f == Faction.FORSAKEN) want = Math.max(3, want * 2 / 3);
 		List<Role> roster = SoldierEntity.WarRoster.valueOf(s.size().name()).roles;
-		for (int n = soldiers; n < want && made < 5; n++) {
+		for (int n = soldiers; n < want && made < (early ? 12 : 5); n++) {
 			Role role = roster.get(n % roster.size());
 			TownPlan.Lot l = plan.lots.get(world.getRandom().nextInt(plan.lots.size()));
 			boolean up = role == Role.SNIPER && plan.first(TownPlan.Kind.TOWER) != null;
@@ -532,6 +541,7 @@ public final class War {
 
 	public static void died(SoldierEntity s, Entity by) {
 		if (current == null) return;
+		com.doctornowhere.campaign.Campaign.died(s, by);
 		Site site = current.map.byId(s.site);
 		if (site != null && !s.attacker && s.role().fights) {
 			WarSave.Town t = current.town(site);
@@ -577,7 +587,7 @@ public final class War {
 	public Faction aggressor(Site s) {
 		List<Site> n = map.neighbors(s);
 		java.util.Collections.shuffle(n, new java.util.Random(world.getRandom().nextLong()));
-		for (Site o : n) if (!town(o).overrun && owner(o) != owner(s)) return owner(o);
+		for (Site o : n) if (!town(o).overrun && owner(o) != owner(s) && !owner(o).players() && !com.doctornowhere.campaign.Campaign.friends(owner(o), owner(s))) return owner(o);
 		List<Faction> all = new ArrayList<>(List.of(Faction.ALL));
 		all.removeIf(f -> f == owner(s) || save.sides[f.ordinal()].returns >= 0 || !rivals(f, owner(s)));
 		return all.isEmpty() ? Faction.COLLECTORS : all.get(world.getRandom().nextInt(all.size()));
@@ -585,7 +595,27 @@ public final class War {
 
 	public Battle startBattle(Site s, Faction by) {
 		if (battles.containsKey(s.id())) return battles.get(s.id());
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		com.doctornowhere.campaign.Engagement e = null;
+		if (c != null && !town(s).overrun) { // somebody's army, and not people out of the air
+			e = c.strike(s, by);
+			if (e != null) by = Faction.at(e.a.faction);
+		}
+		if (e != null) {
+			Battle b = siege(s, by, e);
+			e.town = true;
+			return b;
+		}
 		Battle b = new Battle(this, s, by == null ? aggressor(s) : by);
+		battles.put(s.id(), b);
+		return b;
+	}
+
+	/** The part of a siege that is fought in front of a player. */
+	public Battle siege(Site s, Faction by, com.doctornowhere.campaign.Engagement e) {
+		if (battles.containsKey(s.id())) return battles.get(s.id());
+		Battle b = new Battle(this, s, by);
+		b.take(e);
 		battles.put(s.id(), b);
 		return b;
 	}
@@ -648,6 +678,7 @@ public final class War {
 
 	private void take(Site s, Faction f) {
 		WarSave.Town t = town(s);
+		com.doctornowhere.campaign.Campaign.taken(s, f, Faction.at(t.owner));
 		t.owner = f.ordinal();
 		t.streak = 0;
 		t.streakBy = -1;
@@ -660,6 +691,10 @@ public final class War {
 	}
 
 	private void destroyed(Faction f, Faction by) {
+		if (f.players()) { // it is over when they say it is
+			news(title(f) + " have lost their last town. They have not given up.");
+			return;
+		}
 		WarSave.Side s = save.sides[f.ordinal()];
 		s.returns = day() + 5 + world.getRandom().nextInt(6);
 		s.destroyedBy = by.ordinal();

@@ -51,7 +51,14 @@ public enum Faction {
 			new String[]{"Tall", "Bone", "Deer", "Silent"}, new String[]{"Alder", "Stand", "Blind", "Trail", "Notch", "Crown"}),
 	GLASS_EYE("The Glass Eye Bureau", 0x6E7B8B, Attitude.WELCOME, "They have a file on you from before you arrived",
 			new Style(Blocks.LIGHT_GRAY_CONCRETE, Blocks.STONE, Blocks.SMOOTH_STONE, Blocks.POLISHED_ANDESITE, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.SMOOTH_STONE_SLAB, Blocks.GRAY_STAINED_GLASS_PANE, Blocks.IRON_DOOR, Blocks.SEA_LANTERN, Blocks.IRON_BARS, Blocks.SMOOTH_STONE, Blocks.POLISHED_ANDESITE, Blocks.GRAY_WOOL, Roof.FLAT),
-			new String[]{"Office", "Registry", "Bureau", "Annexe"}, new String[]{"North", "Forty-One", "Records", "Of Names", "Eyes", "B"});
+			new String[]{"Office", "Registry", "Bureau", "Annexe"}, new String[]{"North", "Forty-One", "Records", "Of Names", "Eyes", "B"}),
+	/** Places kept for sides that players start. Nobody has them until then. */
+	OWN_1("Free Company One", 0x4C86C6, Attitude.TOLERATE, "Somebody you know started it", FREE_CAMPS.style, new String[]{"Camp"}, new String[]{"One"}),
+	OWN_2("Free Company Two", 0xC65B4C, Attitude.TOLERATE, "Somebody you know started it", FREE_CAMPS.style, new String[]{"Camp"}, new String[]{"Two"}),
+	OWN_3("Free Company Three", 0x57B06A, Attitude.TOLERATE, "Somebody you know started it", FREE_CAMPS.style, new String[]{"Camp"}, new String[]{"Three"}),
+	OWN_4("Free Company Four", 0xC6A24C, Attitude.TOLERATE, "Somebody you know started it", FREE_CAMPS.style, new String[]{"Camp"}, new String[]{"Four"}),
+	OWN_5("Free Company Five", 0x9A62C6, Attitude.TOLERATE, "Somebody you know started it", FREE_CAMPS.style, new String[]{"Camp"}, new String[]{"Five"}),
+	OWN_6("Free Company Six", 0x4CB8BC, Attitude.TOLERATE, "Somebody you know started it", FREE_CAMPS.style, new String[]{"Camp"}, new String[]{"Six"});
 
 	public enum Attitude { WELCOME, TOLERATE, SHOOT, KIDNAP, HUNT }
 
@@ -88,10 +95,25 @@ public enum Faction {
 		return a.endsWith("-") ? a + b : a + " " + b;
 	}
 
-	public static final Faction[] ALL = values();
+	/** Every place there is, and the fifteen that have always been there. */
+	public static final Faction[] EVERY = values(), ALL = java.util.Arrays.copyOf(EVERY, 15);
+
+	public static Faction at(int ordinal) {
+		return EVERY[Math.floorMod(ordinal, EVERY.length)];
+	}
+
+	/** Whether it is one that players started. */
+	public boolean players() {
+		return ordinal() >= ALL.length;
+	}
+
+	/** Whose uniforms, voices and habits they have. */
+	public Faction look() {
+		return players() ? FREE_CAMPS : this;
+	}
 
 	public static Faction byId(String id) {
-		for (Faction f : ALL) if (f.id.equals(id)) return f;
+		for (Faction f : EVERY) if (f.id.equals(id)) return f;
 		return null;
 	}
 }

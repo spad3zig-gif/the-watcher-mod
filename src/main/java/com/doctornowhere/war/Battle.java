@@ -117,6 +117,45 @@ public final class Battle {
 		}
 	}
 
+	/** The army this is the front of, if there is one. */
+	public com.doctornowhere.campaign.Engagement campaign;
+	private int alone, behindA, behindB, heads = 1;
+
+	/** An army that comes to a town nobody was in yet: its soldiers may still take their places. */
+	boolean early() {
+		return campaign != null && age < SHELLING;
+	}
+
+	/** How many of the army stand behind each one of them here. */
+	public double weight(boolean attackers) {
+		return attackers ? behindA / (double) Math.max(1, total) : behindB / (double) heads;
+	}
+
+	/** Picks up a siege where the numbers have left it. */
+	void take(com.doctornowhere.campaign.Engagement e) {
+		campaign = e;
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c == null) return;
+		behindA = e.count(c, true);
+		behindB = e.count(c, false);
+		heads = Math.max(1, war.soldiersFor(site));
+		total = left = Math.max(4, (int) Math.round(total * Math.max(0.6, Math.min(1.8, behindA / (double) Math.max(1, behindB))))); // as many more, or as many fewer, as there really are
+		if (e.steps > 12) age = SHELLING - 300; // it has been going on for a while; time enough for people to be where they were
+		for (int i = 0; i < held.length; i++) if (e.ground > (i + 1.0) / (held.length + 0.6)) held[i] = 1;
+	}
+
+	/** Nobody is here any more. The people go back to being numbers, and it goes on without anybody looking. */
+	private void suspend() {
+		over = true;
+		war.battles.remove(site.id());
+		for (UUID u : mine) if (w.getEntity(u) instanceof SoldierEntity s) s.discard();
+		for (VehicleEntity v : w.getEntitiesByClass(VehicleEntity.class, new net.minecraft.util.math.Box(site.x() - 200, -64, site.z() - 200, site.x() + 200, 400, site.z() + 200), v -> v.site == site.id() && v.kind() != VehicleEntity.Kind.PARKED)) v.discard();
+		double how = 0;
+		for (double d : held) how += d / (held.length + 0.6);
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c != null) c.suspended(campaign, how);
+	}
+
 	void joined(SoldierEntity s) {
 		mine.add(s.getUuid());
 		total++;
@@ -279,6 +318,19 @@ public final class Battle {
 
 	void tick() {
 		if (over) return;
+		if (campaign != null) {
+			if (audience().isEmpty()) { // nothing is decided while the land is being put away
+				if (++alone > 300) suspend();
+				return;
+			}
+			if (alone > 0) { // they are back before anybody else was sent home; whoever was put away with the land comes again
+				alone = 0;
+				for (var it = mine.iterator(); it.hasNext(); ) if (w.getEntity(it.next()) == null) {
+					it.remove();
+					left++;
+				}
+			}
+		}
 		age++;
 		Random r = w.getRandom();
 		if (age < SHELLING) {
@@ -359,6 +411,11 @@ public final class Battle {
 		else if (age > LIMIT || quiet > 600) end(alive + left > defenders * 1.3);
 	}
 
+	/** For the tests. */
+	public double[] held() {
+		return held;
+	}
+
 	private void tell(String s, Formatting f) {
 		for (ServerPlayerEntity p : audience()) p.sendMessage(Text.literal(s).formatted(f), false);
 	}
@@ -368,6 +425,8 @@ public final class Battle {
 		over = true;
 		war.battles.remove(site.id());
 		boolean fell = war.resolve(site, attacker, won, true);
+		com.doctornowhere.campaign.Campaign camp = com.doctornowhere.campaign.Campaign.get();
+		if (campaign != null && camp != null) camp.finish(campaign, won);
 		for (VehicleEntity v : w.getEntitiesByClass(VehicleEntity.class, new net.minecraft.util.math.Box(site.x() - 200, -64, site.z() - 200, site.x() + 200, 400, site.z() + 200), v -> v.site == site.id() && v.kind() != VehicleEntity.Kind.PARKED)) Roads.later(200, v::discard);
 		for (ServerPlayerEntity p : audience()) {
 			Net.sound(p, won ? "battle_lost" : "battle_won", p.getEyePos(), 1F, 1F);

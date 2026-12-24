@@ -138,7 +138,7 @@ public class WarTests implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext c0) {
-		if ("old".equals(System.getenv("WATCHER_ONLY")) || "soak".equals(System.getenv("WATCHER_ONLY")) || "look".equals(System.getenv("WATCHER_ONLY"))) return;
+		if (String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("campaign") || "old".equals(System.getenv("WATCHER_ONLY")) || "soak".equals(System.getenv("WATCHER_ONLY")) || "look".equals(System.getenv("WATCHER_ONLY"))) return;
 		context = c0;
 		started = System.currentTimeMillis();
 		context.runOnClient(c -> {
