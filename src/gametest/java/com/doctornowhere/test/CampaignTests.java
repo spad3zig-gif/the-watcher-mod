@@ -373,6 +373,7 @@ public class CampaignTests implements FabricClientGameTest {
 	}
 
 	private void organisation() {
+		DnConfig.get().campaign.maxArmySize = 1000;
 		say(ask(p -> {
 			Campaign c = Campaign.get();
 			StringBuilder b = new StringBuilder("tiers:");

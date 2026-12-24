@@ -31,10 +31,10 @@ final class Economy {
 		c.people = Math.max(20, Math.min(cfg.maxPopulation, c.people * (1 + grow * cfg.cityGrowth)));
 		c.peak = Math.max(c.peak, (int) c.people);
 		// people who can be spared, and somewhere to train them
-		double most = c.people * 0.02 + c.of(District.BARRACKS) * 45;
+		double most = Math.min(c.people * 0.2, c.people * 0.02 + c.of(District.BARRACKS) * 45); // and somebody has to stay at home
 		if (!hungry && c.recruits < most) {
 			double n = (0.4 + c.of(District.BARRACKS) * 1.4 + c.people * 0.0004) * cfg.recruitment;
-			n = Math.min(n, c.materials / 3);
+			n = Math.min(Math.min(n, c.materials / 3), Math.max(0, c.people - 20) * 0.1);
 			c.recruits += n;
 			c.people -= n;
 			c.materials -= n * 2; // boots, a coat, a rifle
