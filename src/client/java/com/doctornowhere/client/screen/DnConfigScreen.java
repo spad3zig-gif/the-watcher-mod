@@ -103,13 +103,16 @@ public class DnConfigScreen extends Screen {
 				number("How often", RATES, "x", () -> c.war.battleFrequency, v -> c.war.battleFrequency = v),
 				toggle("Shells destroy blocks", () -> c.war.blockDamage, v -> c.war.blockDamage = v),
 				toggle("Fire spreads", () -> c.war.fireSpreads, v -> c.war.fireSpreads = v),
-				number("Players hurt each other", new double[]{0, 0.25, 0.5, 1}, "x", () -> c.war.playerDamage, v -> c.war.playerDamage = v),
-				number("Soldiers' bullets hurt you", new double[]{0.05, 0.15, 0.3, 0.5, 1}, "x", () -> c.war.soldierDamage, v -> c.war.soldierDamage = v),
-				toggle("Looting makes towns angry", () -> c.war.lootingAngers, v -> c.war.lootingAngers = v),
 				toggle("Monsters outside towns", () -> c.war.monstersOutsideTowns, v -> c.war.monstersOutsideTowns = v),
 				toggle("Nests", () -> c.war.nests, v -> c.war.nests = v),
 				toggle("Tracks and trails", () -> c.war.tracks, v -> c.war.tracks = v),
 				toggle("Towns and roads (new chunks)", () -> c.structures.towns, v -> c.structures.towns = v))));
+		pages.add(new Page("Bullets, wounds and looting", List.of(
+				number("Players hurt each other", new double[]{0, 0.25, 0.5, 1}, "x", () -> c.war.playerDamage, v -> c.war.playerDamage = v),
+				number("Soldiers' bullets hurt you", new double[]{0.05, 0.15, 0.3, 0.5, 1}, "x", () -> c.war.soldierDamage, v -> c.war.soldierDamage = v),
+				number("And in a battle", new double[]{0.03, 0.06, 0.1, 0.15, 0.3, 1}, "x", () -> c.war.battleDamage, v -> c.war.battleDamage = v),
+				number("Their bullets injure you", new double[]{0, 0.03, 0.08, 0.15, 0.3, 1}, "x", () -> c.war.soldierInjuries, v -> c.war.soldierInjuries = v),
+				toggle("Looting makes towns angry", () -> c.war.lootingAngers, v -> c.war.lootingAngers = v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),

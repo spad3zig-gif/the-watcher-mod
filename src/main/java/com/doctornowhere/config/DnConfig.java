@@ -110,8 +110,12 @@ public final class DnConfig {
 		public boolean fireSpreads = true;
 		/** How much players hurt each other. */
 		public double playerDamage = 0.5;
-		/** How much soldiers and their machine guns hurt players with bullets, and how easily they break something. 1 is as much as they hurt each other. */
+		/** How much soldiers and their machine guns hurt players with bullets. 1 is as much as they hurt each other. */
 		public double soldierDamage = 0.15;
+		/** The same while a battle is going on around the player, where there are a hundred times as many of them. */
+		public double battleDamage = 0.06;
+		/** How many of the soldiers' bullets do more to a player than hurt: bleeding, bones, a bullet that stays in. Fewer in a battle, by as much as the damage. */
+		public double soldierInjuries = 0.08;
 		/** Towns mind when somebody opens their chests. */
 		public boolean lootingAngers = false;
 		public boolean monstersOutsideTowns = true;
@@ -408,6 +412,8 @@ public final class DnConfig {
 		war.battleFrequency = clamp(war.battleFrequency, 0.1, 10);
 		war.playerDamage = clamp(war.playerDamage, 0, 1);
 		war.soldierDamage = clamp(war.soldierDamage, 0, 2);
+		war.battleDamage = clamp(war.battleDamage, 0, 2);
+		war.soldierInjuries = clamp(war.soldierInjuries, 0, 1);
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
 		if (campaign == null) campaign = new Campaign();
 		campaign.sanitize();
