@@ -110,6 +110,10 @@ public final class DnConfig {
 		public boolean fireSpreads = true;
 		/** How much players hurt each other. */
 		public double playerDamage = 0.5;
+		/** How much soldiers and their machine guns hurt players with bullets, and how easily they break something. 1 is as much as they hurt each other. */
+		public double soldierDamage = 0.15;
+		/** Towns mind when somebody opens their chests. */
+		public boolean lootingAngers = false;
 		public boolean monstersOutsideTowns = true;
 		public boolean nests = true;
 		/** Footprints, tire marks and trails, which people and monsters can follow. */
@@ -403,6 +407,7 @@ public final class DnConfig {
 		war.armySize = (int) clamp(war.armySize, 4, 60);
 		war.battleFrequency = clamp(war.battleFrequency, 0.1, 10);
 		war.playerDamage = clamp(war.playerDamage, 0, 1);
+		war.soldierDamage = clamp(war.soldierDamage, 0, 2);
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
 		if (campaign == null) campaign = new Campaign();
 		campaign.sanitize();

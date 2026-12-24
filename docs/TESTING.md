@@ -8,7 +8,7 @@ Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (
 | Officers and the ground | 400 decisions each in the same battle on different ground | They go round the enemy 169 times on level ground and 377 times when he stands on a hill; open order 46 times in fields and 254 in the woods; they hold 49 times on level ground and 373 times on top of a hill |
 | The hill itself | 24 even battles | With ten blocks between them the side on top won 22 |
 | Cover | 70 against 70 in front of a player | Up to 32 people behind a tree or a stone at once |
-| A wall | A city with shut gates and a player watching | The gates have bars, the attackers shoot at the wall, it fell after 81 seconds, 82 blocks were gone, and they came in through the hole. People of the town stood on top of it |
+| A wall | A city with shut gates and a player watching | The gates have bars, the attackers shoot at the wall, it fell after 81 seconds, 82 blocks were gone, and they came in through the hole. Up to 4 people of the town stood on top of it |
 | Repairs | After the siege | All blocks put back except the one a player had put into the hole |
 | A wall nobody sees | A siege by the numbers | Through the wall after 8 to 11 minutes, the hole is there when you arrive |
 | Supply columns | One to an army of 80 | Its supplies went from 20 to 80. Taken by somebody else, they went there instead |
@@ -56,8 +56,8 @@ The words of the recordings were checked by a program that writes down what it h
 | A damaged save | Half a file | Starts over, keeps the old file as `.broken` |
 | Two hours of war | All at once | 126 battles, 42 of 361 towns changed hands, 115 things learned, 4 commanders killed and replaced, populations hold |
 | Settings | Nonsense in every kind of field | Put right |
-| Everything from before | The older war tests (31 parts) and horror tests | @@OLD@@ |
-| All 152 mods of the pack together with it | @@COMPAT@@ |
+| Everything from before | The older war tests (31 parts) and horror tests | All passed |
+| All 152 mods of the pack together with it | A new world, officers, three players, new buildings, the ground, a wall, supply columns, a base, spoken orders, the map, the war room | It loads and runs, nothing failed |
 | A crash found on the way | A commander killed inside a town while his people were being counted brought the server down | Fixed, and run again |
 | Big Battles 1.2.0 | Small, a village, a city, 200 a side with 40 on the ground, and 1,000 a side | All five passed. 1,000 a side: 100 against 101 on the ground at once, 11.4 ms a tick on average and 17.7 at worst. The battles with 50 a side took 14 and 15 minutes |
 | Relations 1.1.0 | Its own test | Passed |
