@@ -84,8 +84,12 @@ public final class Detachment {
 
 	private SoldierEntity stand(Body b, long t, Vec3d at, boolean leads) {
 		if (at == null) return null;
-		Vec3d spot = Mc.standNear(w, at, 2F).orElse(null);
-		if (spot == null || Math.abs(spot.y - at.y) > 5) return null;
+		Vec3d spot = Mc.standNear(w, at, 2F).filter(v -> Math.abs(v.y - at.y) <= 5).orElse(null);
+		if (spot == null) { // something is in the way just there: beside the others, then
+			int y = c.ground(b.x, b.z);
+			spot = y == Integer.MIN_VALUE ? null : Mc.standNear(w, new Vec3d(b.x, y, b.z), 5F).orElse(null);
+		}
+		if (spot == null) return null;
 		SoldierEntity s = SoldierEntity.spawn(w, spot, Faction.at(b.army.faction), Trooper.ROLES[Trooper.role(t)], SoldierEntity.CAMPAIGN);
 		if (s == null) return null;
 		s.army = b.army.id;
@@ -128,6 +132,11 @@ public final class Detachment {
 
 	void leave() {
 		for (Body b : List.copyOf(bodies)) hide(b);
+		if (ride != null) {
+			wheels();
+			if (ride != null) ride.discard();
+			ride = null;
+		}
 	}
 
 	/** Forgets whoever has fallen, and squads with nobody left in them. */
@@ -187,6 +196,15 @@ public final class Detachment {
 		return d.bodies.isEmpty() ? null : d;
 	}
 
+	/** The tank or truck at the end of the column. */
+	private com.doctornowhere.entity.VehicleEntity ride;
+
+	private void wheels() {
+		if (ride == null || !ride.isRemoved()) return;
+		if (ride.health() <= 0) Wheels.lost(c, marching, ride.kind() == com.doctornowhere.entity.VehicleEntity.Kind.TANK);
+		ride = null;
+	}
+
 	/** As many squads as there is room for, one behind the other. Those whose bit of road is not there yet come later. */
 	private void up() {
 		int room = Math.min(c.room() - c.active() + (marching.seen == this ? alive() : 0), Math.max(10, c.room() / 2)) - alive();
@@ -199,6 +217,18 @@ public final class Detachment {
 			if (k == 0) return;
 			room -= k;
 		}
+	}
+
+	private void follow() {
+		wheels();
+		double[] p = c.at(marching, marching.travelled - 12 - bodies.size() * 13);
+		if (ride == null && !bodies.isEmpty() && marching.tanks + marching.trucks > 0 && c.settings().vehiclesPerSide > 0 && c.load.level() < 3) {
+			Vec3d at = Wheels.room(c, p[0], p[1]);
+			if (at != null) ride = Wheels.spawn(c, marching, marching.tanks > 0, at, p[2], false);
+		}
+		if (ride == null) return;
+		int y = c.ground(p[0], p[1]);
+		ride.orders = y == Integer.MIN_VALUE || Math.hypot(ride.getX() - p[0], ride.getZ() - p[1]) < 7 ? null : new Vec3d(p[0], y, p[1]);
 	}
 
 	// ---------------------------------------------------------------- beside a player
@@ -271,6 +301,7 @@ public final class Detachment {
 		int every = c.load.every(c.settings().aiInterval);
 		if (age % 20 == 0) count();
 		if (age % 40 == 0) up();
+		if (age % 20 == 11) follow();
 		for (int i = 0; i < bodies.size(); i++) {
 			if ((age + i * 3) % every != 0) continue;
 			Body b = bodies.get(i);

@@ -30,6 +30,34 @@ public final class TownBuilder {
 		this.y = y;
 	}
 
+	private TownBuilder(Paint p, Site site, Faction f, int y) {
+		this.p = p;
+		this.site = site;
+		this.f = f;
+		this.s = f.style;
+		this.y = y;
+	}
+
+	/** One building on its own bit of wild ground, made level first, with a stretch of street beside it. */
+	public static void plot(Paint p, Site site, Faction f, int y, Lot l) {
+		TownBuilder b = new TownBuilder(p, site, f, y);
+		int cx = l.cx(), cz = l.cz();
+		for (int x = cx - 7; x <= cx + 7; x++) for (int z = cz - 7; z <= cz + 7; z++) {
+			boolean edge = Math.abs(x - cx) == 7 || Math.abs(z - cz) == 7;
+			p.clear(x, y, z);
+			p.set(x, y - 1, z, edge ? b.s.path() : b.s.ground());
+			p.set(x, y - 2, z, b.s.ground() instanceof FallingBlock || b.s.path() instanceof FallingBlock ? Blocks.STONE : Blocks.DIRT);
+			p.fill(x, y - 3, z, Blocks.STONE.getDefaultState());
+		}
+		for (int x = cx - 8; x <= cx + 9; x++) for (int z = cz - 8; z <= cz + 9; z++) { // the street follows the land
+			if (x <= cx + 7 && z <= cz + 7 && x >= cx - 7 && z >= cz - 7 || x < cx - 7 || z < cz - 7) continue;
+			int g = p.top(x, z);
+			BlockState on = p.w.getBlockState(new net.minecraft.util.math.BlockPos(x, g - 1, z));
+			if (Math.abs(g - y) <= 3 && on.isIn(net.minecraft.registry.tag.BlockTags.DIRT) && Math.floorMod(WarMap.mix(site.seed(), x, z), 5) > 0) p.set(x, g - 1, z, Blocks.DIRT_PATH);
+		}
+		b.lot(l);
+	}
+
 	/** Everything of this town that shows in the window. */
 	public static void draw(Paint p, Site site, int y, int x0, int z0, int x1, int z1) {
 		TownBuilder b = new TownBuilder(p, site, y);
