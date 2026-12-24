@@ -191,8 +191,8 @@ public final class NestRaid {
 			case HOLD -> {
 				if (seconds % 3 == 1) place(nest.x, nest.z, 14, 1.1);
 				beasts.removeIf(b -> b.isRemoved() || !b.isAlive() || b.instinct() != null && b.instinct().leavingNow());
-				int want = 2 + nest.stage / 2;
-				if (waves < want && (beasts.isEmpty() && seconds > 6 || seconds % 38 == 0)) wave(w, r);
+				int want = 3 + nest.stage / 2;
+				if (waves < want && (beasts.size() <= 1 && seconds > 6 && seconds % 7 == 0 || seconds % 34 == 0)) wave(w, r);
 				if (waves >= want && beasts.size() <= 1 || seconds > 210) {
 					tell("\"Now. Burn it.\"");
 					to(Stage.BURN);
@@ -266,7 +266,12 @@ public final class NestRaid {
 		Creature c = r.nextInt(3) == 0 ? Creature.HOLLOW_SWARM : r.nextBoolean() ? Creature.THE_MAW : Creature.THE_KENNEL;
 		if (waves % 3 == 0) c = Creature.THE_CHOIR;
 		Pack pack = new Pack();
-		int n = c == Creature.THE_CHOIR ? 1 : 2 + r.nextInt(1 + nest.stage / 2);
+		int n = c == Creature.THE_CHOIR ? 1 : DnConfig.get().performance.lowEnd ? 3 : 3 + r.nextInt(2 + nest.stage / 2);
+		if (c == Creature.THE_CHOIR) wave(w, r, near, r.nextBoolean() ? Creature.THE_MAW : Creature.HOLLOW_SWARM, 2 + nest.stage / 2, pack); // it does not come alone
+		wave(w, r, near, c, n, pack);
+	}
+
+	private void wave(ServerWorld w, Random r, List<ServerPlayerEntity> near, Creature c, int n, Pack pack) {
 		for (int i = 0; i < n; i++) {
 			double a = r.nextDouble() * Math.PI * 2, out = 5 + r.nextInt(5);
 			var at = Mc.standNear(w, ground(nest.x + Math.cos(a) * out, nest.z + Math.sin(a) * out), c.height);
@@ -274,7 +279,7 @@ public final class NestRaid {
 			ServerPlayerEntity p = near.get(r.nextInt(near.size()));
 			WatcherEntity m = HorrorDirector.get().spawn(p, c, at.get(), WatcherEntity.Mode.HUNT, 20 * 120, true);
 			if (m == null) continue;
-			m.setHealth(m.getMaxHealth() * 0.5F);
+			m.setHealth(m.getMaxHealth() * 0.55F);
 			m.rises();
 			pack.add(m);
 			beasts.add(m);

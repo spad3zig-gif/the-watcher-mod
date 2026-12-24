@@ -513,6 +513,9 @@ public final class War {
 		return new Vec3d(s.x() + world.getRandom().nextInt(17) - 7.5, map.height(world, s), s.z() + world.getRandom().nextInt(17) - 7.5);
 	}
 
+	/** Somebody who lives in one of the houses the town has added. */
+	private static final String OUTSIDE = "lives_outside";
+
 	private void fill(Site s, Garrison g) {
 		WarSave.Town t = town(s);
 		g.people.removeIf(u -> !(world.getEntity(u) instanceof LivingEntity e) || !e.isAlive());
@@ -524,9 +527,11 @@ public final class War {
 		}
 		Faction f = owner(s);
 		Map<Role, Integer> have = new java.util.EnumMap<>(Role.class);
+		Map<Role, Integer> outside = new java.util.EnumMap<>(Role.class);
 		int soldiers = 0;
 		for (UUID u : g.people) if (world.getEntity(u) instanceof SoldierEntity e) {
 			if (e.role().fights) soldiers++;
+			else if (e.getCommandTags().contains(OUTSIDE)) outside.merge(e.role(), 1, Integer::sum);
 			else have.merge(e.role(), 1, Integer::sum);
 		}
 		com.doctornowhere.campaign.Campaign k = com.doctornowhere.campaign.Campaign.get();
@@ -548,14 +553,15 @@ public final class War {
 				case OFFICIAL -> new TownPlan.Kind[0];
 				default -> new TownPlan.Kind[]{TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.WORKSHOP, TownPlan.Kind.GARDEN};
 			});
-			int base = want;
-			want += Math.min(role == Role.CIVILIAN ? DnConfig.get().performance.lowEnd ? 4 : 10 : 1, out.size());
+			// the two are counted apart: when half of a city is not loaded, the other half still has its people
+			int homes = Math.min(role == Role.CIVILIAN ? DnConfig.get().performance.lowEnd ? 4 : 10 : 1, out.size());
+			for (int n = outside.getOrDefault(role, 0), tries = 0; n < homes && made < 4 && tries < homes; tries++) {
+				if (!put(s, g, f, role, out.get((n + tries) % out.size()))) continue;
+				if (world.getEntity(g.people.get(g.people.size() - 1)) instanceof SoldierEntity e) e.addCommandTag(OUTSIDE);
+				made++;
+				n++;
+			}
 			for (int n = have.getOrDefault(role, 0); n < want && made < 4; n++) {
-				if (n >= base) {
-					if (put(s, g, f, role, out.get(n - base))) made++;
-					else break;
-					continue;
-				}
 				List<TownPlan.Lot> lots = plan.all(role == Role.TRADER ? (n >= plan.all(TownPlan.Kind.TRADER).size() ? new TownPlan.Kind[]{TownPlan.Kind.MARKET} : new TownPlan.Kind[]{TownPlan.Kind.TRADER}) : role == Role.OFFICIAL ? new TownPlan.Kind[]{TownPlan.Kind.HALL}
 						: role == Role.DOCTOR ? new TownPlan.Kind[]{TownPlan.Kind.CLINIC} : new TownPlan.Kind[]{TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.INN, TownPlan.Kind.WORKSHOP});
 				if (lots.isEmpty()) break;
