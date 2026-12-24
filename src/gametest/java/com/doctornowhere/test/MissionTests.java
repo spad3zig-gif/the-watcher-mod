@@ -441,7 +441,10 @@ public class MissionTests implements FabricClientGameTest {
 		int t = 0;
 		for (; t < 60 && !picked; t++) {
 			context.waitTicks(20);
-			server(p -> p.setHealth(p.getMaxHealth()));
+			server(p -> { // if they hear it they come, and that is another story
+				p.setHealth(p.getMaxHealth());
+				for (SoldierEntity x : new java.util.ArrayList<>(p.getEntityWorld().getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(60), x -> true))) x.discard();
+			});
 			picked = ask(p -> War.get().world.getBlockState(door).get(net.minecraft.block.DoorBlock.OPEN));
 		}
 		crouch(false);
