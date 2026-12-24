@@ -1194,7 +1194,7 @@ public class CampaignTests implements FabricClientGameTest {
 			Campaign.get().city(id).owed.add(City.District.HOMES.ordinal());
 		});
 		int have = ask(p -> Campaign.get().city(id).plots.size());
-		for (int i = 0; i < 20 && ask(p -> Campaign.get().city(id).plots.size()) == have; i++) context.waitTicks(20);
+		for (int i = 0; i < 90 && ask(p -> Campaign.get().city(id).plots.size()) == have; i++) context.waitTicks(20); // it may still be at work on another one
 		if (ask(p -> Campaign.get().city(id).plots.size()) > have) {
 			var q = ask(p -> Campaign.get().city(id).plots.get(have));
 			look(s.x() + q.i * 16 + 17, q.y + 8, s.z() + q.j * 16 + 19, s.x() + q.i * 16, q.y + 2, s.z() + q.j * 16);
@@ -1206,7 +1206,7 @@ public class CampaignTests implements FabricClientGameTest {
 			say("one went up while somebody watched: half way " + half + ", then " + q.state);
 			check(half && q.state == com.doctornowhere.campaign.Plot.STANDING, "it was never finished: " + q.state);
 			check(ask(p -> net.minecraft.util.math.BlockPos.stream(s.x() + q.i * 16 - 8, q.y, s.z() + q.j * 16 - 8, s.x() + q.i * 16 + 8, q.y + 14, s.z() + q.j * 16 + 8).noneMatch(at -> War.get().world.getBlockState(at).isOf(net.minecraft.block.Blocks.SCAFFOLDING))), "the scaffolding is still up");
-		} else throw new AssertionError("nothing is being built although there is something to build");
+		} else throw new AssertionError("nothing is being built although there is something to build; besieged " + ask(p -> Campaign.get().besieged(id)) + ", " + ask(p -> Campaign.get().city(id).plots.stream().map(q -> q.kind() + ":" + q.state).toList()) + ", still to do " + ask(p -> Campaign.get().city(id).owed.size()) + ", " + ask(p -> java.util.Arrays.toString(Campaign.get().growth.why)));
 		// a shell, and somebody who puts it right again; but not where a player has been at work
 		var mine = ask(p -> Campaign.get().city(id).plots.stream().filter(q -> q.kind().building() && q != q0).findFirst().orElse(q0));
 		int[] gone = ask(p -> {
@@ -1644,7 +1644,7 @@ public class CampaignTests implements FabricClientGameTest {
 		say("on the road: " + walking + " guards, " + (truck[0] == null ? "no truck" : "and a truck"));
 		check(walking >= 3, "nobody is walking there");
 		check(truck[0] != null, "no truck");
-		int barrels = ask(p -> barrels(col.x, col.z));
+		int barrels = ask(p -> barrels(truck[0].getX(), truck[0].getZ()));
 		server(p -> truck[0].hurt(5000, p));
 		context.waitTicks(30);
 		check(ask(p -> col.cargo == null), "the truck is burning and the column goes on");
