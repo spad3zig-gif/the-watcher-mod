@@ -323,6 +323,37 @@ public class CampaignTests implements FabricClientGameTest {
 				check(ask(p -> Campaign.get() != null), "it did not come back");
 			});
 		}
+		part("a world from 0.15.1", () -> { // fifteen sides and no campaign: what that version leaves behind
+			java.nio.file.Path w = save.getSaveDirectory().resolve("doctor_nowhere_war.json"), k = save.getSaveDirectory().resolve("doctor_nowhere_campaign.json");
+			java.nio.file.Files.deleteIfExists(k);
+			com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(w)).getAsJsonObject();
+			com.google.gson.JsonArray all = o.getAsJsonArray("sides"), old = new com.google.gson.JsonArray();
+			for (int i = 0; i < 15; i++) old.add(all.get(i));
+			old.get(3).getAsJsonObject().addProperty("name", "The Old Ninth");
+			o.add("sides", old);
+			Map<Integer, Integer> owner = new HashMap<>();
+			for (var e : o.getAsJsonObject("towns").entrySet()) owner.put(Integer.parseInt(e.getKey()), e.getValue().getAsJsonObject().get("owner").getAsInt());
+			java.nio.file.Files.writeString(w, o.toString());
+			try (TestSingleplayerContext g = save.open()) {
+				game = g;
+				settle(60);
+				context.waitTicks(100);
+				String s = ask(p -> {
+					War war = War.get();
+					int same = 0;
+					for (var e : owner.entrySet()) if (war.map.byId(e.getKey()) != null && war.town(war.map.byId(e.getKey())).owner == e.getValue()) same++;
+					return same + " of " + owner.size() + " towns, " + war.save.sides.length + " sides, " + War.title(Faction.NINTH_DIVISION) + ", " + Campaign.get().save.cities.size() + " cities";
+				});
+				say("an old world: " + s);
+				check(s.startsWith(owner.size() + " of " + owner.size() + " towns, " + Faction.EVERY.length + " sides, The Old Ninth, 361"), "the old world is not the same: " + s);
+				run("campaign fight ninth_division 60 salt_republic 60");
+				context.waitTicks(200);
+				check(ask(p -> last() != null), "no battle in an old world");
+				server(p -> com.doctornowhere.survival.Life.open(p, "map"));
+				context.waitTicks(20);
+				context.runOnClient(c -> c.setScreen(null));
+			}
+		});
 		part("a broken file", () -> {
 			java.nio.file.Path f = save.getSaveDirectory().resolve("doctor_nowhere_campaign.json");
 			java.nio.file.Files.writeString(f, "{\"version\":1,\"armies\":[{\"id\":");

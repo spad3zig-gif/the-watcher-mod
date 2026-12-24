@@ -24,6 +24,7 @@ Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (
 | Two hours of war | All at once | 123 battles, 43 of 361 towns changed hands, 114 things learned, 6 commanders killed and replaced, populations hold |
 | Settings | Nonsense in every kind of field | Put right |
 | Everything from before | The older war tests (31 parts) and horror tests | All passed |
+| All 152 mods of the pack together with it | A new world, a battle in the open, walking away and back, formations, three players, the map | It loads and runs; 5 to 6 ms a tick in the battle |
 | A crash found on the way | A commander killed inside a town while his people were being counted brought the server down | Fixed, and run again |
 | Relations 1.1 and Big Battles 1.1.1 | Their own full tests with this version | Passed |
 
@@ -43,7 +44,6 @@ Memory in use was between 780 and 1,080 MB. The save file has about 200 kB.
 - **Real people on a real server.** The two other players in the test are connections, not people with a game of their own.
 - **Frames a second.** Nothing here has a graphics card.
 - The three switches for players together over days of play, and promotions earned by playing.
-- The 152-mod pack with this version.
 - Relations and Big Battles both installed at once.
 - Long sessions: the longest test is about half an hour, plus the two hours at once above.
 
