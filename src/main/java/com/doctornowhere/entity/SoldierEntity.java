@@ -615,7 +615,8 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		return true;
 	}
 
-	private void goDown(int bleed) {
+	/** On the ground, and for how long he will last there. */
+	public void goDown(int bleed) {
 		stance(DOWN);
 		bleedOut = bleed;
 		getNavigation().stop();
