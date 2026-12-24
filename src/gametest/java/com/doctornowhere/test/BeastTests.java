@@ -385,6 +385,7 @@ public class BeastTests implements FabricClientGameTest {
 		boolean clung = false, up = false;
 		for (int i = 0; i < 60 && !up; i++) {
 			context.waitTicks(10);
+			if (i % 10 == 2) server(p -> com.doctornowhere.war.Noise.make(War.get().world, Mc.pos(p), 22, p));
 			boolean c = ask(p -> w.clinging());
 			if (c && !clung) {
 				server(p -> p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), 0, 75));
