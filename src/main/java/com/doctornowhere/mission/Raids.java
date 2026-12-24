@@ -375,7 +375,8 @@ final class Raids {
 			if (work(target, 3, 5, "putting a charge in the tube")) {
 				v.discard();
 				tubes.remove(v);
-				later(50, () -> Blast.at(w, null, target.add(0, 0.6, 0), 3F, false, false));
+				Vec3d where = target.add(0, 0.6, 0);
+				later(50, () -> Blast.at(w, null, where, 3F, false, false));
 				tell("Two seconds!", Formatting.RED);
 			}
 		}
