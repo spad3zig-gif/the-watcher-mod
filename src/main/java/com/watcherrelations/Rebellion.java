@@ -48,7 +48,9 @@ public final class Rebellion {
 	private final Vec3d square;
 	private final List<SoldierEntity> people = new ArrayList<>();
 	private final Set<UUID> forRebels = new HashSet<>(), forTown = new HashSet<>();
-	private int age, toCome, started, loyalAtFirst, winning, alone;
+	/** Rebels and guards who have not been seen yet: still in the houses, and still in the barracks. */
+	private int toCome, inBarracks;
+	private int age, started, loyalAtFirst, winning, alone;
 	private boolean over;
 
 	private Rebellion(War war, WarMap.Site site, Faction rebels) {
@@ -204,23 +206,24 @@ public final class Rebellion {
 	/** The first ones already have the guns under their coats. */
 	private void outbreak() {
 		List<SoldierEntity> guards = townspeople(this::loyal), folk = townspeople(x -> x.role() == Role.CIVILIAN);
-		int pool = Math.max(4, (int) Math.round(guards.size() * 1.1));
+		int pool = Math.max(6, (int) Math.round(guards.size() * 1.8)), first = Math.max(4, (int) Math.round(guards.size() * 0.9));
 		java.util.Collections.shuffle(folk, new java.util.Random(w.getRandom().nextLong()));
 		for (SoldierEntity s : folk) {
-			if (started >= pool || w.getRandom().nextInt(10) < 3) continue; // some of them only want to go home
+			if (started >= first || w.getRandom().nextInt(10) < 3) continue; // some of them only want to go home
 			SoldierEntity r = arm(Mc.pos(s), Role.MILITIA, s.getYaw());
 			if (r == null) continue;
 			if (started % 6 == 1) r.say("angry", 2F);
 			s.discard();
 		}
 		int turned = 0;
-		for (SoldierEntity s : guards) if (started < pool && s.role() != Role.OFFICER && s.role() != Role.SNIPER && s.getVehicle() == null && w.getRandom().nextInt(4) == 0) {
+		for (SoldierEntity s : guards) if (started < first && s.role() != Role.OFFICER && s.role() != Role.SNIPER && s.getVehicle() == null && w.getRandom().nextInt(4) == 0) {
 			if (arm(Mc.pos(s), s.role(), s.getYaw()) == null) continue;
 			s.discard();
 			turned++;
 		}
 		toCome = Math.max(0, pool - started);
 		loyalAtFirst = Math.max(1, guards.size() - turned);
+		inBarracks = (int) Math.round(guards.size() * 0.8);
 		for (ServerPlayerEntity p : near(100)) Scenes.text(p, "Rebellion", site.name() + " has risen against " + War.title(owner), 130, 0xC0392B);
 		sound("bells", 6F, 0.9F);
 		tell(War.title(rebels) + " have been handing out guns." + (turned == 0 ? "" : turned == 1 ? " One of the guards has changed sides." : " " + turned + " of the guards have changed sides."), Formatting.RED);
@@ -240,6 +243,20 @@ public final class Rebellion {
 				Mc.standNear(w, at.add(w.getRandom().nextInt(5) - 2, 0, w.getRandom().nextInt(5) - 2), 2F).ifPresent(v -> arm(v, w.getRandom().nextInt(6) == 0 ? Role.MEDIC : Role.MILITIA, 0));
 			}
 		}
+		// and the other half of the garrison out of bed
+		if (inBarracks > 0 && age % 160 == 80 && loyal.size() < loyalAtFirst) {
+			TownPlan.Lot l = TownPlan.of(site).first(TownPlan.Kind.BARRACKS);
+			Vec3d at = l == null ? square : new Vec3d(l.cx() + 0.5, square.y, l.cz() + 0.5);
+			List<Role> roster = SoldierEntity.WarRoster.valueOf(site.size().name()).roles;
+			for (int i = Math.min(inBarracks, 4); i > 0; i--) {
+				inBarracks--;
+				int k = inBarracks;
+				Mc.standNear(w, at.add(w.getRandom().nextInt(7) - 3, 0, w.getRandom().nextInt(7) - 3), 2F).ifPresent(v -> {
+					SoldierEntity s = SoldierEntity.spawn(w, v, owner, roster.get(k % roster.size()), site.id());
+					if (s != null) war.garrisonAdd(site, s);
+				});
+			}
+		}
 		// nobody stands about while the other side is still in the next street
 		if (age % 80 == 0 && !loyal.isEmpty() && !up.isEmpty()) {
 			for (SoldierEntity s : up) if (s.getTarget() == null && s.orders == null) s.orders = Mc.pos(loyal.get(w.getRandom().nextInt(loyal.size())));
@@ -251,13 +268,13 @@ public final class Rebellion {
 			int x = (int) (site.x() + Math.cos(a) * r), z = (int) (site.z() + Math.sin(a) * r);
 			if (w.isChunkLoaded(x >> 4, z >> 4)) w.spawnParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, false, x, w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z) + 0.3, z, 2, 0.6, 0.2, 0.6, 0.012);
 		}
-		int left = up.size() + toCome;
-		if (age % 60 == 0) for (ServerPlayerEntity p : near(100)) p.sendMessage(Text.literal("Rebels: " + left + "   " + War.title(owner) + ": " + loyal.size()).formatted(Formatting.GOLD), true);
+		int left = up.size() + toCome, guards = loyal.size() + inBarracks;
+		if (age % 60 == 0) for (ServerPlayerEntity p : near(100)) p.sendMessage(Text.literal("Rebels: " + left + "   " + War.title(owner) + ": " + guards).formatted(Formatting.GOLD), true);
 		alone = near(100).isEmpty() ? alone + 1 : 0;
-		boolean won = loyal.size() <= loyalAtFirst * 0.1 && left > loyal.size(), lost = left <= Math.max(1, (started + toCome) * 0.1) && loyal.size() >= left;
+		boolean won = guards <= loyalAtFirst * 0.15 && left > guards, lost = left <= Math.max(1, loyalAtFirst * 0.15) && guards >= left;
 		winning = won || lost ? winning + 1 : 0;
 		if (winning >= 4) finish(won ? End.WON : End.LOST);
-		else if (alone > 20 || age > GATHER + LONGEST) finish(left > loyal.size() ? End.WON : End.LOST);
+		else if (alone > 20 || age > GATHER + LONGEST) finish(left > guards ? End.WON : End.LOST);
 	}
 
 	// ---------------------------------------------------------------- how it ends
@@ -314,15 +331,15 @@ public final class Rebellion {
 		}
 	}
 
-	/** Rebels still standing and still to come, and soldiers of the garrison. */
+	/** Rebels standing and still to come, and the garrison the same way. */
 	public int[] count() {
 		int n = 0;
 		for (SoldierEntity s : people) if (fit(s)) n++;
-		return new int[]{n, toCome, townspeople(s -> loyal(s) && fit(s)).size()};
+		return new int[]{n, toCome, townspeople(s -> loyal(s) && fit(s)).size(), inBarracks};
 	}
 
 	public String describe() {
 		int[] n = count();
-		return site.name() + ": " + (age < GATHER ? "they are gathering in the square" : n[0] + n[1] + " rebels against " + n[2] + " of " + War.title(owner)) + ", backed by " + War.title(rebels) + ".";
+		return site.name() + ": " + (age < GATHER ? "they are gathering in the square" : n[0] + n[1] + " rebels against " + (n[2] + n[3]) + " of " + War.title(owner)) + ", backed by " + War.title(rebels) + ".";
 	}
 }

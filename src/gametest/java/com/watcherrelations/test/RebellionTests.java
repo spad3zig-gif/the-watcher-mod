@@ -131,20 +131,20 @@ public class RebellionTests implements FabricClientGameTest {
 			check(ask(q -> War.get().owner(s)) == was && ask(q -> people(q, s, e -> e.faction() == by && e.role().fights && e.site == -1).isEmpty()), "for a while they only stand in the square");
 			context.waitTicks(230);
 			int[] n = ask(q -> Rebellion.at(s.id()).count());
-			say("it breaks out: " + n[0] + " rebels and " + n[1] + " more to come, against " + n[2]);
+			say("it breaks out: " + n[0] + " rebels and " + n[1] + " more to come, against " + n[2] + " and " + n[3]);
 			check(n[0] >= 3 && n[2] > 0, "some of them have guns");
 			context.takeScreenshot("rebellion_outbreak");
-			int t = 0, most = n[2];
+			int t = 0, most = n[2] + n[3];
 			boolean fought = false;
 			while (t < 20 * 60 * 13 && ask(q -> Rebellion.at(s.id())) != null) {
 				context.waitTicks(100);
 				t += 100;
 				int[] k = this.<int[]>ask(q -> Rebellion.at(s.id()) == null ? new int[0] : Rebellion.at(s.id()).count());
 				if (k.length == 0) break;
-				most = Math.max(most, k[2]);
+				most = Math.max(most, k[2] + k[3]);
 				fought |= ask(q -> !people(q, s, e -> e.getTarget() instanceof SoldierEntity).isEmpty());
 				if (t % 400 == 0) {
-					say(t / 20 + " s: " + k[0] + " (and " + k[1] + ") against " + k[2] + ", " + String.format("%.1f", this.<Double>ask(q -> q.getAverageTickTime() * 1.0)) + " ms a tick");
+					say(t / 20 + " s: " + k[0] + " (and " + k[1] + ") against " + k[2] + " (and " + k[3] + "), " + String.format("%.1f", this.<Double>ask(q -> q.getAverageTickTime() * 1.0)) + " ms a tick");
 					Vec3d at = this.<Vec3d>ask(q -> {
 						List<SoldierEntity> l = people(q, s, e -> e.getTarget() != null);
 						return l.isEmpty() ? square : Mc.pos(l.get(0));
@@ -154,7 +154,7 @@ public class RebellionTests implements FabricClientGameTest {
 				}
 			}
 			check(fought, "they shoot at each other");
-			check(most <= n[2] + 2, "the garrison gets nobody new while it lasts");
+			check(most <= n[2] + n[3] + 2, "the garrison gets nobody beyond the ones in the barracks");
 			check(ask(q -> Rebellion.at(s.id())) == null, "it comes to an end by itself, after " + t / 20 + " s");
 			Faction now = ask(q -> War.get().owner(s));
 			check(now == was || now == by, "and " + now.title + " have the town");
