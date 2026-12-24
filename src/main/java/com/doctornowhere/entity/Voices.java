@@ -46,6 +46,11 @@ public final class Voices {
 		return l == null ? 0 : l.ticks;
 	}
 
+	public static String words(String key) {
+		Line l = LINES.get(key);
+		return l == null ? "" : l.text;
+	}
+
 	/** Every line of a kind, such as "radio.news" or, with an ending for the speaker's voice, "people_glass_eye.hi". */
 	private static final Map<String, java.util.List<String>> KINDS = new java.util.HashMap<>();
 	private static final Map<String, java.util.Deque<String>> WAITING = new java.util.HashMap<>();

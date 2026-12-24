@@ -557,6 +557,7 @@ public class VehicleEntity extends Entity {
 		if (k == Kind.GUN_NEST || k == Kind.MORTAR || k == Kind.ANTI_AIR) return;
 		Blast.at(w, null, at, k == Kind.TANK || k == Kind.PARKED ? 3.5F : 2.5F, false, true);
 		War.wreck(w, at, k, f);
+		com.doctornowhere.campaign.Campaign.wrecked(this);
 		if (k == Kind.TANK || k == Kind.PARKED) hulk(w, at.add(0, -0.9, 0), Kind.HULK_TANK, f, getYaw(), random.nextInt(13) - 6);
 	}
 

@@ -18,6 +18,12 @@ public final class City {
 	public double progress;
 	public int peak, level;
 	public long taken = -1;
+	/** What stands outside the old town, what is still to be put up there, and the squares of ground that players have made their own. */
+	public java.util.List<Plot> plots = new java.util.ArrayList<>();
+	public java.util.List<Integer> owed = new java.util.ArrayList<>();
+	public java.util.Set<Integer> touched = new java.util.HashSet<>();
+	/** The last thing it finished building, or -1. */
+	transient int last = -1;
 
 	static City found(WarMap.Site s) {
 		Random r = new Random(s.seed() ^ 0x51F7);

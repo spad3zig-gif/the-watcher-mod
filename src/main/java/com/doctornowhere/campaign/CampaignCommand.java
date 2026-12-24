@@ -63,6 +63,23 @@ public final class CampaignCommand {
 				.then(literal("army").then(argument("id", IntegerArgumentType.integer(1)).executes(c -> read(c.getSource(), (k, s) -> army(k, k.army(IntegerArgumentType.getInteger(c, "id")))))))
 				.then(literal("battles").executes(c -> read(c.getSource(), CampaignCommand::battles)))
 				.then(literal("city").executes(c -> read(c.getSource(), (k, s) -> city(k, k.war.map.nearest(s.getPosition().x, s.getPosition().z)))))
+				.then(literal("treaties").executes(c -> read(c.getSource(), CampaignCommand::treaties)))
+				.then(literal("build").requires(admin).executes(c -> read(c.getSource(), (k, s) -> build(k, s, 1))).then(argument("houses", IntegerArgumentType.integer(1, 30)).executes(c -> read(c.getSource(), (k, s) -> build(k, s, IntegerArgumentType.getInteger(c, "houses"))))))
+				.then(literal("pact").requires(admin).then(argument("one", StringArgumentType.word()).suggests(factions).then(argument("other", StringArgumentType.word()).suggests(factions).then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(List.of("truce", "trade", "alliance", "war", "betrayal"), b)).executes(c -> read(c.getSource(), (k, s) -> {
+					Faction f = ArmyCommand.find(k, StringArgumentType.getString(c, "one")), g = ArmyCommand.find(k, StringArgumentType.getString(c, "other"));
+					if (f == null || g == null || f == g) return Text.literal("Two different sides, please.");
+					switch (StringArgumentType.getString(c, "what")) {
+						case "truce" -> k.talks.truce(f, g, false);
+						case "trade" -> k.talks.trade(f, g);
+						case "alliance" -> k.talks.alliance(f, g);
+						case "war" -> k.talks.end(f, g, false);
+						case "betrayal" -> k.talks.end(f, g, true);
+						default -> {
+							return Text.literal("truce, trade, alliance, war or betrayal.");
+						}
+					}
+					return grey(War.title(f) + ": " + k.talks.about(f));
+				}))))))
 				.then(literal("history").executes(c -> read(c.getSource(), (k, s) -> {
 					MutableText t = Text.literal("What people remember:").formatted(Formatting.GOLD);
 					List<CampaignSave.Event> h = k.save.history;
@@ -142,7 +159,7 @@ public final class CampaignCommand {
 	static Text army(Campaign c, Army a) {
 		if (a == null) return Text.literal("There is no such army.");
 		Officer o = c.officer(a.commander), q = c.officer(a.second);
-		MutableText t = side(a.faction).append(grey(" " + a.name + " (" + a.id + "): " + a.fit() + " fit, " + (a.size() - a.fit()) + " wounded, " + a.lost + " lost, " + a.kills + " killed. " + Organizer.title(a.tier) + ": " + a.squads.size() + " squads. Morale " + (int) a.morale() + ", supplies " + (int) a.supplies + "."));
+		MutableText t = side(a.faction).append(grey(" " + a.name + " (" + a.id + "): " + a.fit() + " fit, " + (a.size() - a.fit()) + " wounded, " + a.lost + " lost, " + a.kills + " killed. " + Organizer.title(a.tier) + ": " + a.squads.size() + " squads. " + (a.wheels().isEmpty() ? "" : "With " + a.wheels() + ". ") + "Morale " + (int) a.morale() + ", supplies " + (int) a.supplies + "."));
 		if (o != null) t.append(grey("\nCommander: " + o.name + ", " + o.known() + ". " + o.battles + " battles, " + o.wins + " won. Intelligence " + o.intelligence + ", experience " + o.experience + ", bravery " + o.bravery + ", caution " + o.caution + ", aggression " + o.aggression + ", discipline " + o.discipline + ", loyalty " + o.loyalty + ", adaptability " + o.adaptability + "."));
 		if (q != null) t.append(grey("\nSecond in command: " + q.name + ", " + q.known() + "."));
 		int shown = 0;
@@ -178,7 +195,19 @@ public final class CampaignCommand {
 		City k = c.city(s.id());
 		StringBuilder b = new StringBuilder();
 		for (City.District d : City.District.values()) if (k.of(d) > 0) b.append(b.isEmpty() ? "" : ", ").append(k.of(d)).append(" ").append(d.name().toLowerCase(java.util.Locale.ROOT));
-		return Text.literal(s.name() + ", ").formatted(Formatting.GOLD).append(side(c.war.town(s).owner)).append(grey("\n" + k.kind() + " with " + (int) k.people + " people and homes for " + (int) k.housing + ". Prosperity " + (int) k.prosperity + ", damage " + (int) k.damage + ", garrison strength " + (int) c.war.town(s).strength + ".\nFood for " + (int) (k.food / Math.max(1, k.people)) + " days, materials " + (int) k.materials + ", " + (int) k.recruits + " recruits.\nBlocks: " + b + (k.building >= 0 ? ". Building " + City.District.values()[k.building].name().toLowerCase(java.util.Locale.ROOT) : "") + "."));
+		return Text.literal(s.name() + ", ").formatted(Formatting.GOLD).append(side(c.war.town(s).owner)).append(grey("\n" + k.kind() + " with " + (int) k.people + " people and homes for " + (int) k.housing + ". Prosperity " + (int) k.prosperity + ", damage " + (int) k.damage + ", garrison strength " + (int) c.war.town(s).strength + ".\nFood for " + (int) (k.food / Math.max(1, k.people)) + " days, materials " + (int) k.materials + ", " + (int) k.recruits + " recruits.\nBlocks: " + b + (k.building >= 0 ? ". Building " + City.District.values()[k.building].name().toLowerCase(java.util.Locale.ROOT) : "") + ".\n" + c.growth.about(s) + "."));
+	}
+
+	private static Text build(Campaign c, ServerCommandSource s, int n) {
+		WarMap.Site t = c.war.map.nearest(s.getPosition().x, s.getPosition().z);
+		int k = c.growth.now(t, n);
+		return grey(k + " new buildings in " + t.name() + (k < n ? ". There was no wild, level and dry ground near enough for more, or it is not loaded." : "."));
+	}
+
+	private static Text treaties(Campaign c, ServerCommandSource s) {
+		MutableText t = Text.literal("Who is talking to whom:").formatted(Formatting.GOLD);
+		for (Faction f : Faction.EVERY) if (!f.players() || PlayerFactions.by(c, f) != null) t.append(grey("\n")).append(side(f.ordinal())).append(grey(": " + c.talks.about(f)));
+		return t;
 	}
 
 	private static Text faction(Campaign c, Faction f) {
@@ -196,7 +225,7 @@ public final class CampaignCommand {
 		}
 		StringBuilder b = new StringBuilder();
 		for (Realm.Tech t : Realm.Tech.values()) b.append(b.isEmpty() ? "" : ", ").append(t.title).append(" ").append(r.level(t));
-		return side(f.ordinal()).append(grey(": " + towns + " towns, " + (int) people + " people, " + armies + " armies with " + men + " soldiers. Battles won " + r.battlesWon + ", lost " + r.battlesLost + ". Treasury " + (int) r.treasury + ".\n" + b + ". Working on " + Realm.Tech.values()[Math.floorMod(r.studying, Realm.Tech.values().length)].title + "."));
+		return side(f.ordinal()).append(grey(": " + towns + " towns, " + (int) people + " people, " + armies + " armies with " + men + " soldiers. Battles won " + r.battlesWon + ", lost " + r.battlesLost + ". Treasury " + (int) r.treasury + ".\n" + b + ". Working on " + Realm.Tech.values()[Math.floorMod(r.studying, Realm.Tech.values().length)].title + ".\n" + c.talks.about(f)));
 	}
 
 	private static String all() {

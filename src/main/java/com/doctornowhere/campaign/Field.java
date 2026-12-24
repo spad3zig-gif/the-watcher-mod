@@ -3,6 +3,7 @@ package com.doctornowhere.campaign;
 import com.doctornowhere.campaign.Detachment.Body;
 import com.doctornowhere.campaign.Mind.Action;
 import com.doctornowhere.entity.SoldierEntity;
+import com.doctornowhere.entity.VehicleEntity;
 import com.doctornowhere.network.Net;
 import com.doctornowhere.war.Faction;
 import com.doctornowhere.war.War;
@@ -22,6 +23,62 @@ public final class Field {
 	private final Engagement e;
 	private final Detachment a, b;
 	private int age, after;
+
+	/** A tank or a truck on loan from an army, the same as the people. */
+	private record Ride(Army army, VehicleEntity v, boolean tank, boolean first, double right) {}
+
+	private final List<Ride> rides = new ArrayList<>();
+
+	int riding(boolean first, boolean tank) {
+		int n = 0;
+		for (Ride r : rides) if (r.first == first && r.tank == tank) n++;
+		return n;
+	}
+
+	public int riding() {
+		return rides.size();
+	}
+
+	/** One more of them comes up from behind. */
+	private void roll(boolean first) {
+		int here = riding(first, true) + riding(first, false), most = c.load.level() >= 3 ? 0 : Math.max(0, c.settings().vehiclesPerSide - c.load.level());
+		if (here >= most) return;
+		for (int id : e.side(first).armies) {
+			Army m = c.army(id);
+			if (m == null) continue;
+			int t = 0, k = 0;
+			for (Ride r : rides) if (r.army == m) {
+				if (r.tank) t++;
+				else k++;
+			}
+			boolean tank = m.tanks > t;
+			if (!tank && m.trucks <= k) continue;
+			double right = (here % 2 == 0 ? 1 : -1) * (13 + here * 6), line = first ? e.lineA - (age < 5 ? 9 : 40) : e.lineB + (age < 5 ? 9 : 40);
+			double[] p = at(line, right);
+			Vec3d spot = Wheels.room(c, p[0], p[1]);
+			if (spot == null) return;
+			VehicleEntity v = Wheels.spawn(c, m, tank, spot, first ? e.heading : e.heading + Math.PI, first);
+			if (v != null) rides.add(new Ride(m, v, tank, first, right));
+			return;
+		}
+	}
+
+	/** Where they go, and which of them are not coming back. */
+	private void drive() {
+		for (Ride r : List.copyOf(rides)) {
+			if (r.v.isRemoved()) {
+				rides.remove(r);
+				if (r.v.health() <= 0) Wheels.lost(c, r.army, r.tank);
+				continue;
+			}
+			Engagement.Side s = e.side(r.first);
+			double line = r.first ? e.lineA : e.lineB, back = r.first ? -1 : 1;
+			double far = s.action == Action.PRESS ? line - back * 3 : s.action == Action.WITHDRAW ? line + back * 30 : line + back * 5;
+			double[] p = at(far, r.right);
+			int y = c.ground(p[0], p[1]);
+			r.v.orders = y == Integer.MIN_VALUE ? null : new Vec3d(p[0], y, p[1]);
+		}
+	}
 
 	Field(Campaign c, Engagement e) {
 		this.c = c;
@@ -47,6 +104,9 @@ public final class Field {
 	public void leave() {
 		a.leave();
 		b.leave();
+		drive(); // so that one that has just burnt out is counted
+		for (Ride r : rides) r.v.discard();
+		rides.clear();
 	}
 
 	/** How many of them may be here, and how that is shared out. */
@@ -91,6 +151,9 @@ public final class Field {
 			a.count();
 			b.count();
 		}
+		if (age % 20 == 7) drive();
+		if (age % 60 == 3 && !e.over) for (boolean first : new boolean[]{true, false}) roll(first);
+		if (age == 30 || age == 130) c.speak(e, e.side(age == 30), Engagement.voice(e.side(age == 30).formation), false); // whoever has just come here hears what they are up to
 		if (e.over) {
 			over();
 			return;
@@ -244,6 +307,9 @@ public final class Field {
 		if (after > 240) {
 			List<Detachment> both = List.of(a, b);
 			both.forEach(Detachment::leave);
+			drive();
+			for (Ride r : rides) r.v.discard();
+			rides.clear();
 			e.field = null;
 		}
 	}

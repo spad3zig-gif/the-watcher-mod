@@ -335,6 +335,7 @@ public final class ArmyCommand {
 				return "A formation, or advance, hold, press, withdraw or reserves.";
 			}
 			side.next = 0;
+			c.speak(e, side, k != null ? Engagement.voice(k) : s.equals("reserves") ? "keep" : s.equals("press") ? "press" : s.equals("withdraw") ? "back" : s.equals("advance") ? "wedge" : "line", false);
 			c.say(e, side, p.getGameProfile().name() + ": \"" + (k != null ? Engagement.order(k) : s.equals("reserves") ? "Everybody. Now." : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1) + "!") + "\"", true);
 			return "";
 		}
