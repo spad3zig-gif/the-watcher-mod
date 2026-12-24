@@ -292,7 +292,7 @@ public class GiantEntity extends PathAwareEntity {
 		War war = War.get();
 		for (BlockPos p : BlockPos.iterate(a, b)) {
 			BlockState s = w.getBlockState(p);
-			if (s.isAir() || s.getHardness(w, p) < 0 || s.getHardness(w, p) > 40 || !s.getFluidState().isEmpty() || s.hasBlockEntity()) continue;
+			if (s.isAir() || s.getHardness(w, p) < 0 || s.getHardness(w, p) > 40 || !s.getFluidState().isEmpty() || s.hasBlockEntity() || com.doctornowhere.mission.Estates.spared(p)) continue;
 			if (n++ < 6) w.breakBlock(p, false, this);
 			else w.setBlockState(p, net.minecraft.block.Blocks.AIR.getDefaultState());
 			if (n >= most) break;
@@ -346,7 +346,7 @@ public class GiantEntity extends PathAwareEntity {
 			case POUND -> {
 				if (doing % 32 == 9) {
 					Vec3d at = horde == null ? null : horde.wall(this);
-					if (at != null) horde.struck(this, at, low() ? 84 : 62);
+					if (at != null) horde.struck(this, at, low() ? 54 : 40);
 					noise("blast_far", 2.4F, 0.6F, 120);
 				}
 				if (doing > 66) act(NONE);
