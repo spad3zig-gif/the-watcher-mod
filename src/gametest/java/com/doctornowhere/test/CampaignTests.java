@@ -1155,11 +1155,25 @@ public class CampaignTests implements FabricClientGameTest {
 		}), "somebody's planks are gone");
 		say(more + " more, and " + taken.size() + " places left alone because of one plank");
 		var q0 = ask(p -> Campaign.get().city(id).plots.stream().filter(q -> q.kind().building()).findFirst().orElse(null));
+		server(p -> {
+			p.getAbilities().flying = true;
+			p.sendAbilitiesUpdate();
+		});
 		look(s.x() + q0.i * 16 + 22, q0.y + 13, s.z() + q0.j * 16 + 24, s.x() + q0.i * 16, q0.y + 3, s.z() + q0.j * 16);
 		settle(60);
 		shot("houses");
 		// one while we watch
-		server(p -> Campaign.get().city(id).owed.add(City.District.HOMES.ordinal()));
+		server(p -> { // the planks go again, or there would be no room left
+			ServerWorld w = War.get().world;
+			for (int k : taken) {
+				int i = Math.round(k / 100F), j = k - i * 100, x = s.x() + i * 16 + 3, z = s.z() + j * 16 - 2;
+				var at = new net.minecraft.util.math.BlockPos(x, w.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1, z);
+				if (w.getBlockState(at).isOf(net.minecraft.block.Blocks.OAK_PLANKS)) w.setBlockState(at, net.minecraft.block.Blocks.AIR.getDefaultState());
+			}
+			Campaign.get().growth.now(s, 0);
+			Campaign.get().city(id).owed.clear();
+			Campaign.get().city(id).owed.add(City.District.HOMES.ordinal());
+		});
 		int have = ask(p -> Campaign.get().city(id).plots.size());
 		for (int i = 0; i < 20 && ask(p -> Campaign.get().city(id).plots.size()) == have; i++) context.waitTicks(20);
 		if (ask(p -> Campaign.get().city(id).plots.size()) > have) {
@@ -1173,7 +1187,7 @@ public class CampaignTests implements FabricClientGameTest {
 			say("one went up while somebody watched: half way " + half + ", then " + q.state);
 			check(half && q.state == com.doctornowhere.campaign.Plot.STANDING, "it was never finished: " + q.state);
 			check(ask(p -> net.minecraft.util.math.BlockPos.stream(s.x() + q.i * 16 - 8, q.y, s.z() + q.j * 16 - 8, s.x() + q.i * 16 + 8, q.y + 14, s.z() + q.j * 16 + 8).noneMatch(at -> War.get().world.getBlockState(at).isOf(net.minecraft.block.Blocks.SCAFFOLDING))), "the scaffolding is still up");
-		} else say("no room left to watch one go up");
+		} else throw new AssertionError("nothing is being built although there is something to build");
 		// a shell, and somebody who puts it right again; but not where a player has been at work
 		var mine = ask(p -> Campaign.get().city(id).plots.stream().filter(q -> q.kind().building() && q != q0).findFirst().orElse(q0));
 		int[] gone = ask(p -> {
@@ -1208,6 +1222,7 @@ public class CampaignTests implements FabricClientGameTest {
 		run("campaign pact lantern_guard salt_republic alliance");
 		check(ask(p -> Campaign.friends(Faction.SALT_REPUBLIC, Faction.LANTERN_GUARD)), "no alliance");
 		// allies come, and people with a peace on the other side do not
+		run("campaign pact salt_republic ironmouth_union war", "campaign pact lantern_guard ironmouth_union war", "campaign pact pale_road ironmouth_union war", "campaign pact pale_road lantern_guard war", "campaign pact pale_road salt_republic war");
 		String s = ask(p -> {
 			Campaign c = Campaign.get();
 			Army a = c.raise(Faction.LANTERN_GUARD, c.war.map.sites.get(0), 100), b = c.raise(Faction.IRONMOUTH_UNION, c.war.map.sites.get(0), 100), ally = c.raise(Faction.SALT_REPUBLIC, c.war.map.sites.get(0), 60), other = c.raise(Faction.PALE_ROAD, c.war.map.sites.get(0), 60);

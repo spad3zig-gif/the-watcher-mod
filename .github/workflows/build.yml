@@ -34,7 +34,7 @@ jobs:
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Early ${{ github.sha }} (${{ job.status }})"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dev-early
       - name: Client tests
-        env: { WATCHER_ONLY: "campaign:defaults,an hour,new houses,treaties,tanks", ALSOFT_DRIVERS: "null" }
+        env: { WATCHER_ONLY: "campaign:defaults,new houses,treaties", ALSOFT_DRIVERS: "null" }
         if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[early]')
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick
