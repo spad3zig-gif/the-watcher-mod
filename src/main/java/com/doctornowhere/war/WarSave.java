@@ -82,6 +82,10 @@ public final class WarSave {
 		public Task task;
 		public long taskDay = -1;
 		public int pointAt = -1;
+		/** What somebody has learned by doing it, and what they do in a squad. */
+		public Map<String, Double> skills = new HashMap<>();
+		public String job = "";
+		public int missions;
 		// body and mind
 		public double sanity = 100;
 		public double aloneSeconds;
@@ -114,6 +118,8 @@ public final class WarSave {
 	public int market = -1;
 	/** Places that have already been walked into for the first time. */
 	public Set<String> found = new TreeSet<>();
+	/** What was there before a mission put something in its place: "x y z" and the block. */
+	public Map<String, String> props = new java.util.LinkedHashMap<>();
 	public boolean begun, waiting, column;
 
 	public Person person(UUID id) {

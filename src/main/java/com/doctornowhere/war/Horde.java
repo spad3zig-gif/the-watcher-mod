@@ -270,8 +270,8 @@ public final class Horde {
 		sound("bells", new Vec3d(site.x(), y + 14, site.z()), 8F, 1.15F);
 		if (works != null) works.shut();
 		hide();
-		tell(site.name() + " closes its gates. " + hidden() + " people are behind " + shelters.size() + " doors. They will come from the " + side(angle) + ".", Formatting.RED);
-		tell("If the wall goes, bring whoever you can to the hall in the middle of town. Every one of them counts.", Formatting.GOLD);
+		tell(site.name() + (works != null ? " closes its gates. " : " puts out its lights. ") + hidden() + " people are behind " + (shelters.size() == 1 ? "one door" : shelters.size() + " doors") + ". They will come from the " + side(angle) + ".", Formatting.RED);
+		tell((works != null ? "If the wall goes, bring whoever you can to " : "There is no wall. Bring whoever you can to ") + where() + ". Every one of them counts.", Formatting.GOLD);
 		int i = 0;
 		for (SoldierEntity s : soldiers()) { // to that side
 			if (i++ % 4 == 3) continue;
@@ -279,6 +279,10 @@ public final class Horde {
 			s.post = at;
 			s.getNavigation().startMovingTo(at.x, at.y, at.z, 1.3);
 		}
+	}
+
+	private String where() {
+		return site.size() == Size.VILLAGE ? "the middle of the village" : "the hall in the middle of town";
 	}
 
 	/** Whoever cannot fight, in houses on every side of town. */
@@ -553,7 +557,7 @@ public final class Horde {
 					led.put(e, p);
 					n++;
 				}
-				if (n > 0) p.sendMessage(Text.literal(n + (n == 1 ? " person gets" : " people get") + " up and follows you. To the hall, in the middle of town.").formatted(Formatting.GREEN), false);
+				if (n > 0) p.sendMessage(Text.literal(n + (n == 1 ? " person gets" : " people get") + (n == 1 ? " person gets up and follows you" : " people get up and follow you") + ". To " + where() + ".").formatted(Formatting.GREEN), false);
 			}
 			if (stage != Stage.STREETS && beasts.stream().noneMatch(b -> jobs.get(b.getUuid()) == Job.DIG) || s.people.isEmpty()) continue;
 			boolean at = false, held = false;
@@ -662,7 +666,7 @@ public final class Horde {
 		int left = pool + alive();
 		String s = left > 20 ? "Many of them are left" : left > 8 ? "There are fewer of them" : "Only a few are left";
 		long g = giants.stream().filter(x -> !x.isDead() && !x.isRemoved()).count();
-		return s + (g > 0 ? ", and " + (g == 1 ? "a giant" : g + " giants") : "") + ". " + (hidden() > 0 ? hidden() + " people still behind doors, " : "") + safe + " in the hall.";
+		return s + (g > 0 ? ", and " + (g == 1 ? "a giant" : g + " giants") : "") + ". " + (hidden() > 0 ? hidden() + " people still behind doors, " : "") + safe + " safe.";
 	}
 
 	/** @param seen whether there was anybody to see it */
