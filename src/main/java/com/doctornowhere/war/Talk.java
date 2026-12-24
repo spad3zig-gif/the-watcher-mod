@@ -154,6 +154,7 @@ public final class Talk {
 			o.add(new String[]{"Ask about the war", "dn act news"});
 		}
 		o.add(new String[]{"Buy a ride to another town", "dn act convoy " + s.getId()});
+		if (com.doctornowhere.config.DnConfig.get().missions.land) o.add(new String[]{"Buy land", "dn act land"});
 		if (com.doctornowhere.campaign.Campaign.get() != null) {
 			o.add(new String[]{"Sell them food or materials", "dn act goods " + s.getId()});
 			o.add(new String[]{"Guard a supply column", "dn act escort " + s.getId()});

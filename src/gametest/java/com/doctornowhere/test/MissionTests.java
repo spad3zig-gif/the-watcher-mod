@@ -107,7 +107,7 @@ public class MissionTests implements FabricClientGameTest {
 		if (ask(p -> com.doctornowhere.war.Horde.current() != null)) return; // in the middle of one
 		server(p -> {
 			for (WatcherEntity w : List.copyOf(HorrorDirector.get().watchers())) w.discard();
-			for (var e : War.get().world.iterateEntities()) if (e instanceof WatcherEntity || e instanceof com.doctornowhere.entity.GiantEntity || e instanceof SoldierEntity && com.doctornowhere.war.Horde.current() == null) e.discard();
+			for (var e : new java.util.ArrayList<>(War.get().world.getEntitiesByClass(net.minecraft.entity.Entity.class, new net.minecraft.util.math.Box(-3e4, -64, -3e4, 3e4, 400, 3e4), e -> true))) if (e instanceof WatcherEntity || e instanceof com.doctornowhere.entity.GiantEntity || e instanceof SoldierEntity && com.doctornowhere.war.Horde.current() == null) e.discard();
 		});
 		run("gamemode survival", "attribute @s minecraft:max_health base set 400", "effect give @s minecraft:instant_health 1 20 true", "effect clear @s", "clear @s", "time set 6000", "dn war do heal");
 		server(p -> p.setHealth(p.getMaxHealth()));
@@ -196,6 +196,10 @@ public class MissionTests implements FabricClientGameTest {
 			part("the board", this::board);
 			part("skills", this::skills);
 			part("roles", this::roles);
+			part("land", this::land);
+			part("a drop", this::drop);
+			part("a lock", this::lock);
+			part("a wreck", this::wreck);
 			for (var k : com.doctornowhere.mission.Missions.Kind.values()) part(k.name().toLowerCase(java.util.Locale.ROOT), () -> mission(k));
 			part("tidy", this::tidy);
 			say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
@@ -305,6 +309,184 @@ public class MissionTests implements FabricClientGameTest {
 		context.runOnClient(c -> c.setScreen(null));
 		run("squad role none");
 		check(fast <= 30 && shows < 0.7 && marked, "roles do nothing");
+	}
+
+	private void land() {
+		run("gamemode survival", "dn war goto city", "give @s emerald 640");
+		settle(60);
+		context.waitTicks(60);
+		var s = ask(p -> War.get().siteAt(p));
+		var l = ask(p -> com.doctornowhere.mission.Estates.offers(War.get(), s, p));
+		say(s.name() + " sells " + l);
+		run("dn act land");
+		context.waitTicks(20);
+		shot("land");
+		context.runOnClient(c -> c.setScreen(null));
+		check(!l.isEmpty(), "nothing for sale");
+		int k = l.size();
+		run("dn act land show " + k);
+		var f = l.get(k - 1);
+		server(p -> p.networkHandler.requestTeleport(f.x() + 0.5, War.get().map.height(War.get().world, s) + 14, f.z() + f.half() + 12.5, 180, 48));
+		run("gamemode creative");
+		settle(20);
+		shot("land_border");
+		run("gamemode survival");
+		server(p -> p.networkHandler.requestTeleport(s.x() + 3.5, War.get().map.height(War.get().world, s) + 1, s.z() + 9.5, 180, 0));
+		context.waitTicks(10);
+		int had = ask(p -> com.doctornowhere.survival.Life.count(p, net.minecraft.item.Items.EMERALD));
+		run("dn act land buy " + k);
+		context.waitTicks(10);
+		int now = ask(p -> com.doctornowhere.survival.Life.count(p, net.minecraft.item.Items.EMERALD));
+		check(ask(p -> com.doctornowhere.mission.Estates.of(p).size()) == 1, "not bought");
+		check(had - now == f.price(), "wrong price: " + had + " -> " + now);
+		// a shell on it, and one next to it
+		BlockPos in = ask(p -> {
+			War war = War.get();
+			int y = war.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, f.x(), f.z());
+			BlockPos b = new BlockPos(f.x(), y, f.z());
+			for (int i = 0; i < 3; i++) war.world.setBlockState(b.up(i), net.minecraft.block.Blocks.OAK_PLANKS.getDefaultState());
+			com.doctornowhere.war.Blast.at(war.world, null, Vec3d.ofCenter(b).add(1, 1, 0), 4F, true, true);
+			return b;
+		});
+		context.waitTicks(10);
+		int left = ask(p -> (int) java.util.stream.IntStream.range(0, 3).filter(i -> War.get().world.getBlockState(in.up(i)).isOf(net.minecraft.block.Blocks.OAK_PLANKS)).count());
+		// somebody else's
+		boolean mine = ask(p -> net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(War.get().world, p, in, War.get().world.getBlockState(in), null));
+		server(p -> com.doctornowhere.mission.Estates.of(p).get(0).owner = "00000000-0000-0000-0000-000000000001");
+		boolean theirs = ask(p -> net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(War.get().world, p, in, War.get().world.getBlockState(in), null));
+		server(p -> War.get().save.estates.get(0).owner = p.getUuidAsString());
+		say("bought for " + f.price() + ", after a shell " + left + " of 3 planks are left; the owner may break: " + mine + ", others: " + theirs);
+		server(p -> p.networkHandler.requestTeleport(f.x() + 0.5, War.get().map.height(War.get().world, s) + 12, f.z() + f.half() + 9.5, 180, 48));
+		run("gamemode creative");
+		context.waitTicks(20);
+		shot("land_bought");
+		check(left == 3 && mine && !theirs, "it is not respected");
+		run("gamemode survival");
+		server(p -> p.networkHandler.requestTeleport(f.x() + 0.5, War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, f.x(), f.z()), f.z() + 2.5, 0, 0));
+		context.waitTicks(5);
+		run("land sell");
+		context.waitTicks(5);
+		check(ask(p -> com.doctornowhere.mission.Estates.of(p).isEmpty()), "not sold");
+	}
+
+	private void drop() {
+		run("gamemode survival", "effect give @s minecraft:resistance 600 4 true");
+		boolean ok = false;
+		for (int k = 0; k < 8 && !ok; k++) {
+			int n = k;
+			server(p -> {
+				War war = War.get();
+				var s = war.map.nearest(p.getX(), p.getZ());
+				double a = n * 0.8, x = s.x() + Math.cos(a) * 260, z = s.z() + Math.sin(a) * 260;
+				p.networkHandler.requestTeleport(x, war.map.surface(war.world, (int) x, (int) z) + 1, z, 0, 0);
+			});
+			settle(60);
+			ok = ask(p -> com.doctornowhere.mission.Drops.start(War.get(), p));
+		}
+		check(ok, "nowhere for it to come down");
+		var d = ask(p -> com.doctornowhere.mission.Drops.current());
+		Vec3d at = d.at();
+		server(p -> {
+			double a = Math.atan2(p.getZ() - at.z, p.getX() - at.x), x = at.x + Math.cos(a) * 24, z = at.z + Math.sin(a) * 24;
+			p.networkHandler.requestTeleport(x, War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z, (float) Math.toDegrees(a) + 90, -38);
+		});
+		for (int i = 0; i < 60 && !ask(p -> d.landed()); i++) {
+			context.waitTicks(10);
+			if (i == 18 || i == 26) shot("drop_falls_" + i);
+		}
+		check(ask(p -> d.landed()), "it never lands");
+		server(p -> p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), p.getYaw(), 4));
+		context.waitTicks(30);
+		shot("drop_landed");
+		context.waitTicks(20 * 62);
+		say("the crate came down at " + (int) at.x + " " + (int) at.z + ", and " + ask(p -> d.men().size()) + " soldiers of " + ask(p -> d.men().stream().map(x -> x.faction().id).distinct().toList()) + " came for it");
+		shot("drop_fight");
+		check(ask(p -> d.men().size()) >= 4, "nobody wants it");
+		server(p -> d.men().forEach(net.minecraft.entity.Entity::discard));
+	}
+
+	private void lock() {
+		run("gamemode survival", "dn war goto big");
+		settle(80);
+		context.waitTicks(120);
+		var s = ask(p -> War.get().siteAt(p));
+		var lot = ask(p -> com.doctornowhere.war.TownPlan.of(s).first(com.doctornowhere.war.TownPlan.Kind.ARMORY));
+		int y = ask(p -> War.get().map.height(War.get().world, s));
+		BlockPos door = new BlockPos(lot.doorX(), y, lot.doorZ());
+		server(p -> p.networkHandler.requestTeleport(door.getX() + 0.5 + lot.face().getOffsetX() * 2.2, y, door.getZ() + 0.5 + lot.face().getOffsetZ() * 2.2, lot.face().getOpposite().getPositiveHorizontalDegrees(), 10));
+		settle(30);
+		context.waitTicks(140);
+		check(ask(p -> War.get().world.getBlockState(door).isOf(net.minecraft.block.Blocks.IRON_DOOR)), "no iron door: " + ask(p -> War.get().world.getBlockState(door).toString()));
+		int boxes = ask(p -> (int) BlockPos.stream(new BlockPos(lot.x0(), y, lot.z0()), new BlockPos(lot.x1(), y, lot.z1())).filter(b -> War.get().world.getBlockEntity(b) instanceof net.minecraft.block.entity.BarrelBlockEntity c && !c.isEmpty()).count());
+		context.getInput().pressMouse(1);
+		context.waitTicks(20);
+		shot("lock");
+		context.runOnClient(c -> c.setScreen(null));
+		run("dn act armory ask");
+		context.waitTicks(5);
+		boolean asked = ask(p -> War.get().world.getBlockState(door).get(net.minecraft.block.DoorBlock.OPEN));
+		server(p -> p.giveItemStack(com.doctornowhere.mission.Armories.key()));
+		run("dn act armory key");
+		context.waitTicks(10);
+		boolean opened = ask(p -> War.get().world.getBlockState(door).get(net.minecraft.block.DoorBlock.OPEN));
+		shot("lock_open");
+		say(s.name() + ": " + boxes + " full boxes behind an iron door; asking as a stranger " + asked + ", with a key " + opened);
+		check(boxes >= 2 && !asked && opened, "the lock does not work");
+		server(p -> { // shut again, and picked
+			for (int k = 0; k < 2; k++) War.get().world.setBlockState(door.up(k), War.get().world.getBlockState(door.up(k)).with(net.minecraft.block.DoorBlock.OPEN, false));
+		});
+		run("dn act armory pick");
+		crouch(true);
+		boolean picked = false;
+		int t = 0;
+		for (; t < 60 && !picked; t++) {
+			context.waitTicks(20);
+			server(p -> { // if they hear it they come, and that is another story
+				p.setHealth(p.getMaxHealth());
+				for (SoldierEntity x : new java.util.ArrayList<>(p.getEntityWorld().getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(60), x -> true))) x.discard();
+			});
+			picked = ask(p -> War.get().world.getBlockState(door).get(net.minecraft.block.DoorBlock.OPEN));
+		}
+		crouch(false);
+		say("picked after " + t + " s: " + picked + ", and somebody heard it: " + ask(p -> War.get().angryTo(War.get().owner(s), p)));
+		check(picked, "it cannot be picked");
+	}
+
+	private void wreck() {
+		run("gamemode survival");
+		var v = ask(p -> com.doctornowhere.entity.VehicleEntity.hulk(War.get().world, new Vec3d(fx + 0.5, fy, fz + 4.5), com.doctornowhere.entity.VehicleEntity.Kind.HULK_TANK, Faction.NINTH_DIVISION, 0, 5));
+		context.waitTicks(20);
+		shot("wreck_before");
+		String[] of = {"scrap_metal", "gun_parts", "ceramic_plate", "fuel"};
+		for (String i : of) {
+			run("item replace entity @s weapon.mainhand with doctor_nowhere:" + i + " 32");
+			for (int k = 0; k < 30 && ask(p -> !v.isRemoved()); k++) {
+				server(p -> v.interact(p, net.minecraft.util.Hand.MAIN_HAND));
+				context.waitTicks(15);
+			}
+		}
+		check(ask(p -> v.isRemoved()), "it never gets repaired");
+		var tank = ask(p -> War.get().world.getEntitiesByClass(com.doctornowhere.entity.VehicleEntity.class, p.getBoundingBox().expand(12), x -> x.ours).stream().findFirst().orElse(null));
+		check(tank != null, "there is no tank");
+		context.waitTicks(20);
+		shot("wreck_after");
+		run("item replace entity @s weapon.mainhand with air", "give @s doctor_nowhere:rockets 8", "give @s doctor_nowhere:rounds 64");
+		server(p -> tank.interact(p, net.minecraft.util.Hand.MAIN_HAND));
+		context.waitTicks(10);
+		check(ask(p -> p.getVehicle() == tank), "nobody can get in");
+		shot("in_the_hatch");
+		Vec3d from = ask(p -> new Vec3d(tank.getX(), tank.getY(), tank.getZ()));
+		context.getInput().holdKeyFor(o -> o.forwardKey, 70);
+		double far = ask(p -> new Vec3d(tank.getX(), tank.getY(), tank.getZ()).distanceTo(from));
+		int had = ask(p -> com.doctornowhere.survival.Life.count(p, com.doctornowhere.item.ModItems.ROCKETS));
+		context.getInput().holdKeyFor(o -> o.jumpKey, 8);
+		context.waitTicks(4);
+		shot("tank_fires");
+		int left = ask(p -> com.doctornowhere.survival.Life.count(p, com.doctornowhere.item.ModItems.ROCKETS));
+		say(String.format("drove %.1f blocks in 70 ticks, rockets %d -> %d", far, had, left));
+		server(p -> p.stopRiding());
+		check(far > 4 && left < had, "it does not drive or shoot");
+		server(p -> tank.discard());
 	}
 
 	/** Goes where it says and does what it says, with a very good gun and nothing to be afraid of. */

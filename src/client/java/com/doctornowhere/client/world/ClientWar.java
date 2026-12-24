@@ -132,6 +132,7 @@ public final class ClientWar {
 				else if (o.get("open").getAsBoolean() && mc.currentScreen == null) mc.setScreen(new com.doctornowhere.client.screen.WarRoomScreen(o));
 			}
 			case "talk" -> mc.setScreen(new TalkScreen(o));
+			case "cards" -> mc.setScreen(new com.doctornowhere.client.screen.CardsScreen(o));
 			case "choice" -> mc.setScreen(new ChoiceScreen(o));
 			case "note" -> mc.setScreen(new NoteScreen(o));
 			case "walkie" -> mc.setScreen(new WalkieScreen());

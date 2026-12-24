@@ -279,7 +279,7 @@ public final class Ballistics {
 		t.timeUntilRegen = 0;
 		if (t instanceof SoldierEntity s) s.struck(part, amount, kind.scatter() && d[1] > 2 || kind.is(Trait.HEAVY_PIERCE));
 		boolean hurt = t.damage(world, source(world, BULLET, shooter), Math.max(0.01F, amount));
-		if (hurt && shooter instanceof PlayerEntity q && (t instanceof WatcherEntity || t instanceof SoldierEntity x && !x.friendly(q) || t instanceof net.minecraft.entity.mob.Monster)) com.doctornowhere.mission.Skill.SHOOTING.learn(q, kind.scoped() ? 3 : kind.cooldown < 5 ? 0.4 : 1);
+		if ((hurt || t instanceof WatcherEntity) && shooter instanceof PlayerEntity q && (t instanceof WatcherEntity || t instanceof SoldierEntity x && !x.friendly(q) || t instanceof net.minecraft.entity.mob.Monster)) com.doctornowhere.mission.Skill.SHOOTING.learn(q, kind.scoped() ? 3 : kind.cooldown < 5 ? 0.4 : 1);
 		if (!(t instanceof LivingEntity l)) return;
 		if (hurt) {
 			if (dir != null) l.takeKnockback(kind.scatter() || kind.is(Trait.HEAVY_PIERCE) ? 0.5 : 0.12, -dir.x, -dir.z);
