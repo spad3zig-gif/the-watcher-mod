@@ -31,6 +31,20 @@ public final class DnCommand {
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
 		var op = CommandManager.<ServerCommandSource>requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK);
 		var admin = CommandManager.<ServerCommandSource>requirePermissionLevel(CommandManager.ADMINS_CHECK);
+		dispatcher.register(literal("squad").executes(c -> squad(c.getSource(), "")).then(literal("leave").executes(c -> squad(c.getSource(), "leave")))
+				.then(literal("invite").then(argument("player", StringArgumentType.word()).suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(c.getSource().getPlayerNames(), b)).executes(c -> squad(c.getSource(), "invite " + StringArgumentType.getString(c, "player")))))
+				.then(literal("join").then(argument("player", StringArgumentType.word()).suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(c.getSource().getPlayerNames(), b)).executes(c -> squad(c.getSource(), "join " + StringArgumentType.getString(c, "player")))))
+				.then(literal("role").executes(c -> squad(c.getSource(), "role")).then(argument("role", StringArgumentType.word()).suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(java.util.List.of("medic", "engineer", "scout", "gunner", "breacher", "leader", "none"), b)).executes(c -> squad(c.getSource(), "role " + StringArgumentType.getString(c, "role")))))
+				.then(literal("order").then(argument("order", StringArgumentType.word()).suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(java.util.List.of("follow", "hold", "attack"), b)).executes(c -> {
+					com.doctornowhere.mission.Missions.order(c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "order"));
+					return 1;
+				}))));
+		dispatcher.register(literal("land").executes(c -> land(c.getSource(), "")).then(literal("sell").executes(c -> land(c.getSource(), "sell")))
+				.then(literal("trust").then(argument("player", StringArgumentType.word()).suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(c.getSource().getPlayerNames(), b)).executes(c -> land(c.getSource(), "trust " + StringArgumentType.getString(c, "player"))))));
+		dispatcher.register(literal("skills").executes(c -> {
+			com.doctornowhere.mission.Skills.page(c.getSource().getPlayerOrThrow());
+			return 1;
+		}));
 		dispatcher.register(literal("dn")
 				.then(literal("status").requires(op).executes(c -> status(c.getSource())))
 				.then(literal("debug").requires(op).executes(c -> debug(c.getSource())))
@@ -121,6 +135,16 @@ public final class DnCommand {
 					c.getSource().sendFeedback(() -> Text.literal("Kicked " + name + "."), true);
 					return 1;
 				}))));
+	}
+
+	private static int land(ServerCommandSource s, String line) throws CommandSyntaxException {
+		com.doctornowhere.mission.Estates.act(s.getPlayerOrThrow(), line);
+		return 1;
+	}
+
+	private static int squad(ServerCommandSource s, String line) throws CommandSyntaxException {
+		com.doctornowhere.mission.Squads.act(s.getPlayerOrThrow(), line);
+		return 1;
 	}
 
 	private static int ok(ServerCommandSource s, String text) {

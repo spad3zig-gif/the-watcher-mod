@@ -141,6 +141,7 @@ public final class Talk {
 		String text;
 		if (f.id.equals(w.faction)) {
 			text = "\"You are one of ours. What do you need?\"";
+			if (com.doctornowhere.config.DnConfig.get().missions.enabled) o.add(new String[]{"Missions for a squad", "dn act mission"});
 			o.add(new String[]{"Ask for work", "dn act work"});
 			o.add(new String[]{"Ask about the war", "dn act news"});
 			o.add(new String[]{"Leave " + War.title(f), "dn act leave " + s.getId()});
@@ -149,9 +150,11 @@ public final class Talk {
 		} else {
 			text = "\"You could belong somewhere. We would feed you, and you would be safe in our towns.\" A pause. \"Our enemies would be yours.\"";
 			o.add(new String[]{"Join " + War.title(f), "dn act join " + s.getId()});
+			if (com.doctornowhere.config.DnConfig.get().missions.enabled) o.add(new String[]{"Missions for a squad", "dn act mission"});
 			o.add(new String[]{"Ask about the war", "dn act news"});
 		}
 		o.add(new String[]{"Buy a ride to another town", "dn act convoy " + s.getId()});
+		if (com.doctornowhere.config.DnConfig.get().missions.land) o.add(new String[]{"Buy land", "dn act land"});
 		if (com.doctornowhere.campaign.Campaign.get() != null) {
 			o.add(new String[]{"Sell them food or materials", "dn act goods " + s.getId()});
 			o.add(new String[]{"Guard a supply column", "dn act escort " + s.getId()});
