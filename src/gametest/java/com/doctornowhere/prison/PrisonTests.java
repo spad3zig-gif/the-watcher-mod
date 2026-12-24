@@ -76,7 +76,7 @@ public class PrisonTests implements FabricClientGameTest {
 
 	private void reset() {
 		server(p -> {
-			for (var e : new ArrayList<>(War.get().world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(400), e -> !e.hasVehicle()))) e.discard();
+			for (var e : new ArrayList<>(War.get().world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(400), e -> !e.hasVehicle()))) if (!Captivity.held(p)) e.discard();
 			for (WatcherEntity w : List.copyOf(HorrorDirector.get().watchers())) w.discard();
 		});
 		run("gamemode creative", "attribute @s minecraft:max_health base set 400", "effect give @s minecraft:instant_health 1 20 true", "effect clear @s", "clear @s", "time set 6000", "dn war do heal");
@@ -123,6 +123,8 @@ public class PrisonTests implements FabricClientGameTest {
 			part("a work party", this::work);
 			part("the list", this::list);
 			part("friends", this::friends);
+			part("a deep one", this::deep);
+			part("a helicopter", this::helicopter);
 			say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 			if (!com.doctornowhere.util.Guard.failed().isEmpty()) failed.add("skipped: " + com.doctornowhere.util.Guard.failed());
 		}
@@ -474,5 +476,186 @@ public class PrisonTests implements FabricClientGameTest {
 		int gold = ask(p -> com.doctornowhere.survival.Life.count(p, net.minecraft.item.Items.GOLD_INGOT));
 		say("without guards: free " + out + ", the box in the office " + mine + " with " + gold + " of 5 bars");
 		check(out && mine && gold == 5, "that is not a rescue");
+	}
+
+	// ---------------------------------------------------------------- twenty rooms
+
+	private com.doctornowhere.war.Deep.Data d;
+
+	private void inspect(int room, String name) {
+		Vec3d at = com.doctornowhere.war.Deep.inside(d, room);
+		if (room < 0) look(at.x - 3, at.y + 0.1, at.z, at.x + 20, at.y + 1.5, at.z);
+		else {
+			int side = room % 10 < 5 ? 1 : -1; // from the door, into the room
+			look(at.x, at.y + 0.1, at.z + side * 2.6, at.x - 1.5, at.y + 0.6, at.z - side * 4);
+		}
+		settle(20);
+		shot(name);
+	}
+
+	private void deep() {
+		server(p -> Captivity.release(p));
+		run("gamemode creative", "effect give @s minecraft:night_vision infinite 0 true");
+		server(p -> {
+			DnConfig.get().war.hangars = 9;
+			d = com.doctornowhere.war.Deep.nearest(War.get(), p.getX(), p.getZ(), 3, true);
+			DnConfig.get().war.hangars = 1;
+		});
+		check(d != null, "there is none");
+		run("dn war do hangar");
+		boolean built = false;
+		int s = 0;
+		for (; s < 90 && !built; s++) {
+			context.waitTicks(20);
+			built = ask(p -> d.ready);
+		}
+		say("built after " + s + " s at " + d.x + " " + d.y + " " + d.z + ", home of " + d.who + ", " + java.util.Arrays.toString(ask(p -> com.doctornowhere.war.Deep.plan(d, War.get().map.seed))));
+		check(built, "it is never built");
+		BlockPos e = ask(p -> com.doctornowhere.war.Deep.entry(War.get(), d));
+		look(e.getX() - 12, e.getY() + 7, e.getZ() - 12, d.x - 12, e.getY() + 2, d.z);
+		settle(60);
+		shot("deep_door");
+		int hy = ask(p -> War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, d.x + 20, d.z + 12));
+		look(d.x + 26, hy + 4, d.z + 4, d.x + 20, hy + 2, d.z + 27);
+		settle(40);
+		shot("deep_hangar");
+		inspect(-1, "deep_corridor");
+		inspect(-2, "deep_corridor_low");
+		look(d.x + 55.5, d.y + 0.1, d.z + 0.5, d.x + 60, d.y - 3, d.z + 2);
+		settle(10);
+		shot("deep_stairs");
+		// down the stairs on foot, by the shape of them: every step can be stood on
+		var plan = ask(p -> com.doctornowhere.war.Deep.plan(d, War.get().map.seed));
+		for (int i = 0; i < 20; i++) inspect(i, "deep_" + String.format("%02d_", i) + plan[i].name().toLowerCase());
+		int seen = ask(p -> d.seen.size());
+		// fuel in the generator, then the switch
+		int power = 0, command = 0, vault = 0;
+		for (int i = 0; i < 20; i++) {
+			if (plan[i] == com.doctornowhere.war.Deep.Room.POWER) power = i;
+			if (plan[i] == com.doctornowhere.war.Deep.Room.COMMAND) command = i;
+			if (plan[i] == com.doctornowhere.war.Deep.Room.VAULT) vault = i;
+		}
+		int pw = power, cm = command, vt = vault;
+		boolean shut = ask(p -> !open(vt));
+		server(p -> {
+			BlockPos g = new BlockPos(d.x + 1 + pw % 5 * 10 + 5, d.y, d.z + (pw < 5 ? -12 : 2) + 5);
+			var b = War.get().world.getBlockState(g);
+			say("  the generator: " + b);
+			War.get().world.setBlockState(g, b.with(com.doctornowhere.block.WarBlocks.Generator.FUEL, 2));
+		});
+		context.waitTicks(60);
+		boolean lit = ask(p -> d.power);
+		run("effect clear @s minecraft:night_vision");
+		inspect(-1, "deep_light");
+		server(p -> {
+			BlockPos l = new BlockPos(d.x + 1 + cm % 5 * 10 + 5, d.y - 8, d.z + (cm % 10 < 5 ? -11 : 11));
+			var b = War.get().world.getBlockState(l);
+			say("  the switch: " + b);
+			War.get().world.setBlockState(l, b.with(net.minecraft.state.property.Properties.POWERED, true));
+		});
+		context.waitTicks(60);
+		boolean opened = ask(p -> open(vt));
+		inspect(vt, "deep_vault_open");
+		int loot = ask(p -> {
+			int n = 0;
+			for (BlockPos q : BlockPos.iterate(d.x, d.y - 10, d.z - 12, d.x + 54, d.y + 4, d.z + 12)) if (War.get().world.getBlockEntity(q) instanceof net.minecraft.block.entity.LootableContainerBlockEntity c) for (int i = 0; i < c.size(); i++) if (!c.getStack(i).isEmpty()) n++;
+			return n;
+		});
+		int lives = ask(p -> War.get().world.getEntitiesByClass(SoldierEntity.class, new net.minecraft.util.math.Box(d.x, d.y - 12, d.z - 13, d.x + 55, d.y + 5, d.z + 13), x -> true).size());
+		say("rooms seen " + seen + ", light " + lit + ", vault " + (shut ? "shut" : "open") + " -> " + (opened ? "open" : "shut") + ", " + loot + " stacks in boxes, " + lives + " people");
+		check(seen >= 18 && lit && shut && opened && loot > 30, "something down there is not right");
+	}
+
+	private boolean open(int vt) {
+		var b = War.get().world.getBlockState(new BlockPos(d.x + 1 + vt % 5 * 10 + 5, d.y - 9, d.z + (vt % 10 < 5 ? -2 : 2)));
+		return b.isOf(net.minecraft.block.Blocks.IRON_DOOR) && b.get(net.minecraft.state.property.Properties.OPEN);
+	}
+
+	private void helicopter() {
+		run("gamemode survival");
+		com.doctornowhere.entity.VehicleEntity v = null;
+		if (d != null) v = ask(p -> War.get().world.getEntitiesByClass(com.doctornowhere.entity.VehicleEntity.class, new net.minecraft.util.math.Box(d.x, d.y, d.z + 10, d.x + 40, d.y + 60, d.z + 45), x -> x.kind() == com.doctornowhere.entity.VehicleEntity.Kind.HELICOPTER).stream().findFirst().orElse(null));
+		boolean there = v != null;
+		var h = v != null ? v : ask(p -> {
+			var x = com.doctornowhere.entity.VehicleEntity.spawn(War.get().world, Mc.pos(p).add(0, 1, 5), com.doctornowhere.entity.VehicleEntity.Kind.HELICOPTER, Faction.FREE_CAMPS, 0);
+			x.grounded(0.2F);
+			return x;
+		});
+		server(p -> p.networkHandler.requestTeleport(h.getX() + 3, h.getY() + 0.2, h.getZ() - 6, 30, 0));
+		settle(40);
+		shot("heli_found");
+		// what it wants
+		run("give @s doctor_nowhere:scrap_metal 32", "give @s doctor_nowhere:fuel 2");
+		int scrap = 0;
+		for (int i = 0; i < 30 && ask(p -> h.health()) < 170; i++, scrap++) {
+			server(p -> {
+				for (int k = 0; k < 9; k++) if (p.getInventory().getStack(k).isOf(com.doctornowhere.item.ModItems.SCRAP_METAL)) p.getInventory().setSelectedSlot(k);
+				h.interact(p, net.minecraft.util.Hand.MAIN_HAND);
+			});
+			context.waitTicks(1);
+		}
+		server(p -> {
+			for (int k = 0; k < 9; k++) if (p.getInventory().getStack(k).isOf(com.doctornowhere.item.ModItems.FUEL)) p.getInventory().setSelectedSlot(k);
+			h.interact(p, net.minecraft.util.Hand.MAIN_HAND);
+			p.getInventory().clear();
+			h.interact(p, net.minecraft.util.Hand.MAIN_HAND);
+		});
+		context.waitTicks(10);
+		boolean in = ask(p -> p.getVehicle() == h);
+		double y0 = ask(p -> h.getY()), x0 = ask(p -> h.getX()), z0 = ask(p -> h.getZ());
+		context.waitTicks(200);
+		shot("heli_rotor");
+		// out of the hangar first, then up
+		context.getInput().holdKey(o -> o.jumpKey);
+		context.waitTicks(12);
+		context.getInput().releaseKey(o -> o.jumpKey);
+		context.getInput().holdKey(o -> o.forwardKey);
+		context.waitTicks(70);
+		shot("heli_out");
+		context.getInput().holdKey(o -> o.jumpKey);
+		context.waitTicks(100);
+		shot("heli_climb");
+		context.waitTicks(60);
+		context.getInput().releaseKey(o -> o.jumpKey);
+		context.waitTicks(100);
+		shot("heli_fly");
+		double far = Math.hypot(ask(p -> h.getX()) - x0, ask(p -> h.getZ()) - z0), up = ask(p -> h.getY()) - y0;
+		float hull = ask(p -> h.health());
+		context.getInput().holdKey(o -> o.leftKey);
+		context.waitTicks(40);
+		context.getInput().releaseKey(o -> o.leftKey);
+		shot("heli_turn");
+		context.getInput().releaseKey(o -> o.forwardKey);
+		context.waitTicks(80);
+		// and down again
+		context.getInput().holdKey(o -> o.sprintKey);
+		boolean down = false;
+		for (int i = 0; i < 60 && !down; i++) {
+			context.waitTicks(10);
+			down = ask(p -> h.isOnGround() || h.isTouchingWater());
+		}
+		context.getInput().releaseKey(o -> o.sprintKey);
+		context.waitTicks(20);
+		shot("heli_down");
+		float after = ask(p -> h.health());
+		float me = ask(p -> p.getHealth());
+		say(String.format("in the hangar %s, %d pieces of scrap, aboard %s, flew %.0f blocks and %.0f up, hull %.0f, down %s, hull %.0f, pilot %.0f", there, scrap, in, far, up, hull, down, after, me));
+		check(in && far > 60 && up > 20 && down && after > 60, "that is not flying");
+		// shot down
+		server(p -> h.fuel(2400));
+		context.getInput().holdKey(o -> o.jumpKey);
+		context.waitTicks(260);
+		context.getInput().releaseKey(o -> o.jumpKey);
+		server(p -> h.hurt(9999, null));
+		boolean out = false;
+		for (int i = 0; i < 60 && !out; i++) {
+			context.waitTicks(10);
+			out = ask(p -> p.getVehicle() == null);
+			if (i == 2) shot("heli_hit");
+		}
+		context.waitTicks(30);
+		say("shot down: out " + out + ", alive " + ask(p -> p.isAlive()) + ", health " + ask(p -> p.getHealth()));
+		check(out && ask(p -> p.isAlive()), "nobody walks away from it");
+		shot("heli_wreck");
 	}
 }

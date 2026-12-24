@@ -97,10 +97,11 @@ public final class Deep {
 		d.cz = cz;
 		d.closed = true;
 		Random r = new Random(WarMap.mix(war.map.seed + 733, cx, cz));
-		if (r.nextInt(4) > 0) for (int i = 0; i < 40; i++) {
+		if (r.nextInt(4) > 0) for (int i = 0; i < 24; i++) {
 			int x = cx * GRID + 150 + r.nextInt(GRID - 300), z = cz * GRID + 150 + r.nextInt(GRID - 300);
 			if (war.map.near(x, z, 240) != null || war.map.near(x + LONG, z, 240) != null || WarMap.wild(x, z)) continue;
 			int g = war.map.surface(war.world, x, z), low = 999;
+			if (g < 68) continue;
 			for (int u = 0; u <= LONG; u += 13) for (int v = -14; v <= 14; v += 14) low = Math.min(low, war.map.surface(war.world, x + u, z + v));
 			if (low < 66 || g - low > 9) continue;
 			boolean rail = false;
@@ -111,19 +112,20 @@ public final class Deep {
 			d.z = z;
 			d.closed = false;
 			d.who = Who.values()[r.nextInt(10) < 1 ? 0 : 1 + r.nextInt(3)].name();
-			d.hangar = r.nextInt(9) == 0;
+			d.hangar = r.nextInt(100) < 11 * DnConfig.get().war.hangars;
 			break;
 		}
 		war.save.deep.put(cx + " " + cz, d);
 		return d.closed ? null : d;
 	}
 
-	/** The nearest one within so many squares. */
-	public static Data nearest(War war, double x, double z, int squares) {
+	/** The nearest one within so many squares, or the nearest one with something under nets beside it. */
+	public static Data nearest(War war, double x, double z, int squares, boolean hangar) {
 		Data best = null;
 		int cx = Math.floorDiv((int) x, GRID), cz = Math.floorDiv((int) z, GRID);
 		for (int i = -squares; i <= squares; i++) for (int j = -squares; j <= squares; j++) {
 			Data d = in(war, cx + i, cz + j);
+			if (hangar && (d == null || !d.hangar)) continue;
 			if (d != null && (best == null || Math.hypot(d.x - x, d.z - z) < Math.hypot(best.x - x, best.z - z))) best = d;
 		}
 		return best;
@@ -253,6 +255,7 @@ public final class Deep {
 						b.set(u, -1 - i, v, Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING, first ? Direction.WEST : Direction.EAST));
 						for (int k = -2 - i; k > -10; k--) b.set(u, k, v, b.wall(u, k, v));
 					}
+					if (i < 5) for (int k = -9; k <= 0; k++) b.set(u, k, 0, b.wall(u, k, 0));
 					if (i == 4) for (int v = -2; v <= 2; v++) for (int q = u + 1; q <= u + 2; q++) {
 						b.set(q, -6, v, Blocks.SMOOTH_STONE);
 						for (int k = -5; k < -1; k++) b.set(q, k, v, Blocks.AIR);
@@ -288,7 +291,7 @@ public final class Deep {
 		b.set(du, h + 4, v0 + 5, Blocks.REDSTONE_LAMP);
 		int m = v0 + 5;
 		// how far from the back wall: 0 is against it
-		java.util.function.IntUnaryOperator q = x -> back - side * -1 * 0 + (side < 0 ? x : -x);
+		java.util.function.IntUnaryOperator q = x -> back + (side < 0 ? x : -x);
 		switch (kind) {
 			case GUARD -> {
 				for (int u = u0 + 2; u <= u0 + 8; u += 2) b.set(u, h, q.applyAsInt(0), ModBlocks.SANDBAGS);
@@ -377,6 +380,8 @@ public final class Deep {
 			case COMMAND -> {
 				for (int u = u0 + 3; u <= u0 + 7; u++) for (int x = 3; x < 6; x++) b.set(u, h, q.applyAsInt(x), (u + x) % 3 == 0 ? Blocks.GREEN_CARPET.getDefaultState() : Blocks.DARK_OAK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP));
 				for (int u = u0 + 2; u <= u0 + 8; u++) for (int l = 1; l < 3; l++) b.set(u, h + l, q.applyAsInt(-1), (u + l) % 4 == 0 ? Blocks.CYAN_TERRACOTTA : Blocks.GREEN_TERRACOTTA);
+				b.set(u0 + 5, h, q.applyAsInt(0), Blocks.IRON_BLOCK);
+				b.set(u0 + 5, h + 1, q.applyAsInt(0), Blocks.LEVER.getDefaultState().with(Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.FLOOR));
 				b.fill(u0 + 9, h, q.applyAsInt(1), Loot.Kind.OFFICE, 4);
 				if (w(b, u0 + 9, h, q.applyAsInt(1)) instanceof LootableContainerBlockEntity c) c.setStack(20, Loot.plans());
 			}
@@ -404,7 +409,7 @@ public final class Deep {
 					b.set(u, h - 2, v, Blocks.MUD);
 					if (b.r.nextInt(6) == 0) b.set(u, h, v, Blocks.LILY_PAD);
 				}
-				b.set(du, h - 1, dv - side * -1, Blocks.SMOOTH_STONE);
+				b.set(du, h - 1, dv + side, Blocks.SMOOTH_STONE);
 				b.fill(u0 + 5, h - 1, q.applyAsInt(1), Loot.Kind.BUNKER, 6);
 			}
 			case HALL -> {
@@ -445,29 +450,36 @@ public final class Deep {
 			Direction f = Direction.getFacing(n[0] - p[0], 0, n[1] - p[1]);
 			b.set(p[0], h, p[1], Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING, f));
 			if (h > 0) b.set(p[0], h - 1, p[1], Blocks.STONE_BRICKS);
-			if (h % 6 == 3) b.set(-12, h + 2, 0, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, false));
-			for (int a = -12; a <= -11; a++) for (int v = -1; v <= 1; v++) if (!(h % 6 == 5 && a == -12 && v == 0)) b.set(a, h, v, b.wall(a, h, v));
+			if (h % 6 == 3 && h + 2 < tall - 1) b.set(-13, h + 2, 0, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, false));
+			for (int a = -13; a <= -10; a++) for (int v = -2; v <= 2; v++) if (!(h % 6 == 5 && a == -13 && v == 0)) b.set(a, h, v, b.wall(a, h, v));
 		}
-		int[] top = ring[i % ring.length];
 		// the last step, and the room on top of it
 		for (int a = -14; a <= -9; a++) for (int v = -3; v <= 3; v++) {
 			boolean way = false;
-			for (int k = 1; k < 5; k++) way |= ring[Math.floorMod(i - k, ring.length)][0] == a && ring[Math.floorMod(i - k, ring.length)][1] == v;
+			for (int k = 1; k < 6; k++) way |= ring[Math.floorMod(i - k, ring.length)][0] == a && ring[Math.floorMod(i - k, ring.length)][1] == v;
 			if (!way) b.set(a, tall - 1, v, Blocks.SMOOTH_STONE);
 		}
 		// out: whichever side has air
+		int[] best = null;
+		int least = 999;
 		for (int[] q : new int[][]{{-15, 0, -1, 0}, {-12, -4, 0, -1}, {-12, 4, 0, 1}}) {
-			BlockPos out = b.at(q[0] + q[2] * 2, tall, q[1] + q[3] * 2);
-			if (!b.w.getBlockState(out).isAir() && !b.w.getBlockState(out).isReplaceable() && q[2] == 0 && q[3] < 0) continue;
+			int in = 0;
+			for (int k = 1; k < 7; k++) for (int l = 0; l < 3; l++) if (b.w.getBlockState(b.at(q[0] + q[2] * k, tall + l, q[1] + q[3] * k)).isOpaqueFullCube()) in++;
+			for (int k = 1; k < 5; k++) if (!b.w.getBlockState(b.at(q[0] + q[2] * k, tall - 2, q[1] + q[3] * k)).isOpaqueFullCube()) in++;
+			if (in < least) {
+				least = in;
+				best = q;
+			}
+		}
+		for (int[] q : new int[][]{best}) {
 			Direction f = Direction.getFacing(q[2], 0, q[3]);
 			b.door(q[0], tall, q[1], f.getOpposite(), Blocks.IRON_DOOR, false);
 			for (int s : new int[]{-1, 1}) b.w.setBlockState(b.at(q[0] + q[2] * s, tall + 1, q[1] + q[3] * s).offset(f.rotateYClockwise()), Blocks.LEVER.getDefaultState().with(Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.WALL).with(Properties.HORIZONTAL_FACING, s > 0 ? f : f.getOpposite()), FLAGS);
 			for (int k = 1; k < 9; k++) for (int s = -1; s <= 1; s++) { // dug out, down to the door
 				BlockPos p = b.at(q[0] + q[2] * k + q[3] * s, tall, q[1] + q[3] * k + q[2] * s);
 				for (int l = 0; l < 6; l++) if (Growth.natural(b.w.getBlockState(p.up(l)))) b.w.setBlockState(p.up(l), Blocks.AIR.getDefaultState(), FLAGS);
-				if (k < 5) b.w.setBlockState(p.down(), Blocks.GRAVEL.getDefaultState(), FLAGS);
+				if (k < 5) for (int l = 1; l < 6 && (l == 1 || Growth.natural(b.w.getBlockState(p.down(l))) && !b.w.getBlockState(p.down(l)).isOpaqueFullCube()); l++) b.w.setBlockState(p.down(l), (l == 1 ? Blocks.GRAVEL : Blocks.COARSE_DIRT).getDefaultState(), FLAGS);
 			}
-			break;
 		}
 		b.set(-12, tall + 6, 0, Blocks.IRON_CHAIN);
 		b.set(-12, tall + 7, 0, Blocks.IRON_CHAIN);
@@ -484,13 +496,13 @@ public final class Deep {
 			for (int h = -1; h > -8; h--) if (h == -1 || !b.w.getBlockState(b.at(u, g + h, v)).isOpaqueFullCube()) b.set(u, g + h, v, h == -1 ? Blocks.SMOOTH_STONE : Blocks.DIRT);
 			int roof = 8 - Math.abs(u - 20) / 3;
 			if (side) for (int h = 0; h < roof; h++) b.set(u, g + h, v, (u + v) % 5 == 0 ? Blocks.IRON_BLOCK : Blocks.GRAY_CONCRETE);
-			b.set(u, g + roof, v, (u * 3 + v * 5) % 7 < 3 ? Blocks.MOSS_BLOCK : (u + v) % 3 == 0 ? Blocks.OAK_LEAVES.getDefaultState().with(Properties.PERSISTENT, true).getBlock() : Blocks.GREEN_WOOL);
+			b.set(u, g + roof, v, (u * 3 + v * 5) % 7 < 3 ? Blocks.MOSS_BLOCK : (u + v) % 3 == 0 ? Blocks.GREEN_CONCRETE : Blocks.GREEN_WOOL);
 		}
 		b.fill(12, g, 34, Loot.Kind.WORKSHOP, 6);
 		b.fill(28, g, 34, Loot.Kind.WORKSHOP, 6);
 		b.set(28, g, 32, ModBlocks.GENERATOR);
 		VehicleEntity v = VehicleEntity.spawn(b.w, Vec3d.ofBottomCenter(b.at(20, g, 27)).add(0, 0.1, 0), VehicleEntity.Kind.HELICOPTER, Faction.FREE_CAMPS, 180);
-		if (v != null) v.ground(0.25F);
+		if (v != null) v.grounded(0.2F);
 	}
 
 	// ---------------------------------------------------------------- the lights, and whoever turns them off
@@ -514,10 +526,24 @@ public final class Deep {
 		return floor * 10 + (v < 0 ? 0 : 5) + Math.min(4, (int) ((u - 1) / PITCH));
 	}
 
+	/** Only the ones that have been worked out already. */
+	private static Data known(War war, double x, double z) {
+		Data best = null;
+		for (Data d : war.save.deep.values()) if (!d.closed && Math.abs(d.x - x) < 400 && Math.abs(d.z - z) < 400 && (best == null || Math.hypot(d.x - x, d.z - z) < Math.hypot(best.x - x, best.z - z))) best = d;
+		return best;
+	}
+
 	static void second(War war) {
 		if (!DnConfig.get().war.deepBunkers) return;
+		int asked = 0;
 		for (ServerPlayerEntity p : war.world.getPlayers()) {
-			Data d = nearest(war, p.getX(), p.getZ(), 1);
+			for (int k = 0; k < 9 && asked == 0; k++) { // one square a second, so that nobody notices the sums
+				int cx = Math.floorDiv(p.getBlockX() + (k % 3 - 1) * 400, GRID), cz = Math.floorDiv(p.getBlockZ() + (k / 3 - 1) * 400, GRID);
+				if (war.save.deep.containsKey(cx + " " + cz)) continue;
+				in(war, cx, cz);
+				asked++;
+			}
+			Data d = known(war, p.getX(), p.getZ());
 			if (d == null) continue;
 			double far = Math.hypot(p.getX() - d.x - 20, p.getZ() - d.z);
 			if (!d.ready && far < 130 && loaded(war, d)) {
@@ -543,6 +569,7 @@ public final class Deep {
 					Net.sound(p, "engine_generator", p.getEyePos(), 1F, 0.8F);
 				} else Net.sound(p, "creak", p.getEyePos(), 1F, 0.6F);
 			}
+			vault(war, d);
 			int room = room(d, p.getX(), p.getY(), p.getZ());
 			Integer was = INSIDE.put(p.getId(), room);
 			if (room == -2 || was != null && was == room) continue;
@@ -563,6 +590,10 @@ public final class Deep {
 			};
 			if (n >= 0) p.sendMessage(Text.literal(story[n]).formatted(Formatting.GRAY, Formatting.ITALIC), false);
 			else if (k == Room.VAULT) p.sendMessage(Text.literal("Whoever closed this did not mean to come back for it.").formatted(Formatting.GRAY, Formatting.ITALIC), false);
+			if (k == Room.COMMAND) {
+				Data h = nearest(war, d.x, d.z, 3, true);
+				if (h != null) p.sendMessage(Text.literal("There is a cross on the big map, in red pencil, and one word: \"bird\". x " + (h.x + 20) + ", z " + (h.z + 26) + ".").formatted(Formatting.GOLD), false);
+			}
 			if (k == Room.HALL && d.who.equals(Who.SOMETHING.name())) wake(war, d, p);
 			if (d.seen.size() == 20) {
 				com.doctornowhere.survival.Life.reward(p, 30);
@@ -576,6 +607,39 @@ public final class Deep {
 			l.forEach(net.minecraft.entity.Entity::discard);
 			return true;
 		});
+	}
+
+	private static int find(War war, Data d, Room k) {
+		Room[] all = plan(d, war.map.seed);
+		for (int i = 0; i < all.length; i++) if (all[i] == k) return i;
+		return 0;
+	}
+
+	/** The switch is in the command room, and it wants electricity. */
+	private static void vault(War war, Data d) {
+		int c = find(war, d, Room.COMMAND), v = find(war, d, Room.VAULT);
+		BlockPos lever = new BlockPos(d.x + 1 + c % 5 * PITCH + 5, d.y + (c < 10 ? 0 : -9) + 1, d.z + (c % 10 < 5 ? -11 : 11)), door = new BlockPos(d.x + 1 + v % 5 * PITCH + 5, d.y + (v < 10 ? 0 : -9), d.z + (v % 10 < 5 ? -2 : 2));
+		BlockState l = war.world.getBlockState(lever), b = war.world.getBlockState(door);
+		if (!l.isOf(Blocks.LEVER) || !b.isOf(Blocks.IRON_DOOR)) return;
+		boolean open = l.get(Properties.POWERED) && d.power;
+		if (l.get(Properties.POWERED) && !d.power) for (ServerPlayerEntity p : war.world.getPlayers()) if (p.squaredDistanceTo(Vec3d.ofCenter(lever)) < 16) p.sendMessage(Text.literal("Nothing. There is no electricity."), true);
+		if (b.get(Properties.OPEN) == open) return;
+		war.world.setBlockState(door, b.with(Properties.OPEN, open), FLAGS);
+		BlockState t = war.world.getBlockState(door.up());
+		if (t.isOf(Blocks.IRON_DOOR)) war.world.setBlockState(door.up(), t.with(Properties.OPEN, open), FLAGS);
+		for (ServerPlayerEntity p : war.world.getPlayers()) if (p.squaredDistanceTo(Vec3d.ofCenter(door)) < 70 * 70) {
+			Net.sound(p, "creak", Vec3d.ofCenter(door), 4F, 0.5F);
+			if (open) p.sendMessage(Text.literal("Somewhere on this floor, something very heavy turns.").formatted(Formatting.GRAY, Formatting.ITALIC), false);
+		}
+	}
+
+	/** What people say about them, where they say anything. */
+	public static boolean rumor(ServerPlayerEntity p, War war) {
+		if (!DnConfig.get().war.deepBunkers) return false;
+		Data d = nearest(war, p.getX(), p.getZ(), 1, false);
+		if (d == null || !war.person(p).deep.add(d.cx + " " + d.cz)) return false;
+		p.sendMessage(Text.literal("\"There is a steel door on a hill. My brother went in to see what they had left.\" He draws it on your hand: x " + (d.x - 12) + ", z " + d.z + ".").formatted(Formatting.GRAY), false);
+		return true;
 	}
 
 	private static Vec3d middle(Data d, int i) {

@@ -206,6 +206,8 @@ public final class DnConfig {
 		public boolean monstersOutsideTowns = true;
 		/** Two floors and twenty rooms, a long way from everything. */
 		public boolean deepBunkers = true;
+		/** How many of them have a hangar beside them. At 1 it is one in nine, and there are not many bunkers. */
+		public double hangars = 1.0;
 		public boolean nests = true;
 		/** Footprints, tire marks and trails, which people and monsters can follow. */
 		public boolean tracks = true;

@@ -1053,6 +1053,12 @@ public final class Captivity {
 		return me.jail < 0 ? "free" : "prisoner of " + Faction.at(me.jailSide).id + " since day " + me.jailDay + ", tries " + me.jailTries + ", cell " + me.solitary + (c == null ? ", no camp" : ", " + (c.build >= 0 ? "being built" : hour(war.world) + ", " + c.guards.size() + " guards, " + c.prisoners.size() + " others, " + (int) far(p, c.c) + " from the middle, tunnel " + c.c.d.dug + " of " + Compound.LENGTH + ", earth " + c.c.d.earth + ", boards " + c.c.d.boards)) + (h == null ? "" : ", hunted by " + h.men.size() + " and " + h.dogs.size() + " dogs, " + h.left + " s left" + (h.lost > 0 ? ", trail lost" : ""));
 	}
 
+	/** Out of there without another word. For the tests, and for whoever runs the server. */
+	public static void release(ServerPlayerEntity p) {
+		War war = War.get();
+		if (war != null && held(p)) free(war, p, war.person(p), "The gate is open.", true);
+	}
+
 	public static Compound compound(ServerPlayerEntity p) {
 		Camp c = CAMPS.get(War.get().person(p).jail);
 		return c == null ? null : c.c;

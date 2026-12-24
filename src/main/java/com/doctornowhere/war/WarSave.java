@@ -83,6 +83,8 @@ public final class WarSave {
 		public Map<String, Integer> standing = new HashMap<>();
 		public Map<String, Long> wanted = new HashMap<>();
 		public Set<Integer> seen = new TreeSet<>(), heard = new TreeSet<>();
+		/** Bunkers somebody has told him about. */
+		public Set<String> deep = new TreeSet<>();
 		public Set<String> scenes = new TreeSet<>();
 		public Set<Integer> notes = new TreeSet<>();
 		public int home = -1, warnings;

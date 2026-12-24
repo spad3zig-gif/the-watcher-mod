@@ -105,6 +105,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Fire spreads", () -> c.war.fireSpreads, v -> c.war.fireSpreads = v),
 				toggle("Monsters outside towns", () -> c.war.monstersOutsideTowns, v -> c.war.monstersOutsideTowns = v),
 				toggle("Nests", () -> c.war.nests, v -> c.war.nests = v),
+				toggle("Big old bunkers", () -> c.war.deepBunkers, v -> c.war.deepBunkers = v),
+				number("Helicopters beside them", new double[]{0, 0.5, 1, 3, 9}, "x", () -> c.war.hangars, v -> c.war.hangars = v),
 				toggle("Tracks and trails", () -> c.war.tracks, v -> c.war.tracks = v),
 				toggle("Towns and roads (new chunks)", () -> c.structures.towns, v -> c.structures.towns = v))));
 		pages.add(new Page("Bullets, wounds and looting", List.of(
