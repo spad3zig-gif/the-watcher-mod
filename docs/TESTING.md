@@ -1,3 +1,25 @@
+# What was tested in 0.23.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `RailTests` and in `CampaignTests` ("old tricks" and "plans").
+
+| What | How | Result |
+|---|---|---|
+| A line | From one city to the next, 1,193 rails | Laid without a gap, over six bridges and through six cuttings, never steeper than one in eight |
+| Riding | From one station to the other in a coach | It leaves when the board says so, runs at up to 0.65 blocks a tick and arrives |
+| A gap by day | Rails taken out in front of a train | It sees it, stops, goes back; a crew comes and repairs it. The same by hand with rails |
+| A gap at night | The same in the dark | RAILNIGHT |
+| A charge | Under the rails and with a wire | The engine goes off the line; an empty car in front takes the charge instead |
+| An armored train | Eight soldiers beside the line | It shoots at them |
+| Driving, and a raid | By a player | The engine obeys and stops; a goods train gives up what it carries |
+| An army on a train | Watched from station to station | It gets out at the front after 330 seconds instead of walking |
+| Old tricks | 24 battles, with and without them | The side that has one wins 15 to 20 of them. Each trick can also fail |
+| War plans | All nine, one after the other | Each is started by a general, does what it should and ends |
+| The map | Opened with a gap and a train on it | Lines, gaps and trains are drawn |
+| Everything from before | RAILOLD |
+| With 152 mods | RAILPACK |
+
+**Not tested:** frames a second on a real gaming PC, and two people in one train on two computers.
+
 # What was tested in 0.22.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `MissionTests`. A test player goes to where the needle points, does what the panel says, and has more health than anybody should.
