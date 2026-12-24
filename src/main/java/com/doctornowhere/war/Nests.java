@@ -105,7 +105,7 @@ public final class Nests {
 			if (n.stage >= 3 && w.getRandom().nextInt(n.stage == 4 ? 220 : 420) == 0) {
 				Site t = null;
 				for (Site o : war.map.sites) if (!war.town(o).overrun && o.size() != Size.BIG && (n.stage == 4 || o.size() == Size.VILLAGE) && o.distance(n.x, n.z) < 700 && !war.occupied().contains(o.id())) t = o;
-				if (t != null && war.save.towns.values().stream().filter(x -> x.overrun).count() < 40) war.overrun(t);
+				if (t != null && war.save.towns.values().stream().filter(x -> x.overrun).count() < 40 && Horde.of(t) == null) war.overrun(t);
 			}
 		}
 		for (ServerPlayerEntity p : w.getPlayers()) {
@@ -414,6 +414,6 @@ public final class Nests {
 	/** A piece of a heart left in a town brings them there. */
 	static void bait(War war, SoldierEntity near) {
 		Site s = war.map.byId(near.site);
-		if (s != null) war.overrun(s);
+		if (s != null && !Horde.start(war, s, 1)) war.overrun(s);
 	}
 }

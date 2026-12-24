@@ -26,7 +26,16 @@ import java.util.UUID;
 
 /** Explosions, fire, gas and the light of flares. */
 public final class Blast {
-	private record Glow(ServerWorld world, BlockPos at) {}
+	private record Glow(ServerWorld world, BlockPos at, java.util.List<BlockPos> low) {
+		void out(BlockPos p) {
+			if (world.getBlockState(p).isOf(Blocks.LIGHT)) world.setBlockState(p, Blocks.AIR.getDefaultState());
+		}
+
+		void out() {
+			out(at);
+			low.forEach(this::out);
+		}
+	}
 
 	private static final Map<UUID, Glow> LIGHTS = new HashMap<>();
 
@@ -104,22 +113,33 @@ public final class Blast {
 		w.spawnEntity(c);
 	}
 
-	/** Moves the light of a flare along with it. */
+	/** Moves the light of a flare along with it. What falls on the ground under it stays where it is. */
 	public static void light(ServerWorld w, Vec3d at, Entity of) {
-		dark(of);
+		Glow g = LIGHTS.get(of.getUuid());
 		BlockPos p = BlockPos.ofFloored(at);
+		if (g != null && g.at.equals(p)) return;
+		if (g != null) g.out(g.at);
 		if (!w.getBlockState(p).isAir()) return;
 		w.setBlockState(p, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 15));
-		LIGHTS.put(of.getUuid(), new Glow(w, p));
+		java.util.List<BlockPos> low = g == null ? new java.util.ArrayList<>() : g.low;
+		if (g == null) for (int[] o : DnConfig.get().performance.lowEnd ? new int[][]{{0, 0}} : new int[][]{{0, 0}, {12, 0}, {-12, 0}, {0, 12}, {0, -12}}) {
+			int x = p.getX() + o[0], z = p.getZ() + o[1];
+			if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
+			BlockPos q = new BlockPos(x, w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) + 4, z);
+			if (q.getY() > p.getY() + 8 || p.getY() - q.getY() > 40 || !w.getBlockState(q).isAir()) continue;
+			w.setBlockState(q, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 14));
+			low.add(q);
+		}
+		LIGHTS.put(of.getUuid(), new Glow(w, p, low));
 	}
 
 	public static void dark(Entity of) {
 		Glow g = LIGHTS.remove(of.getUuid());
-		if (g != null && g.world.getBlockState(g.at).isOf(Blocks.LIGHT)) g.world.setBlockState(g.at, Blocks.AIR.getDefaultState());
+		if (g != null) g.out();
 	}
 
 	public static void allDark() {
-		for (Glow g : LIGHTS.values()) if (g.world.getBlockState(g.at).isOf(Blocks.LIGHT)) g.world.setBlockState(g.at, Blocks.AIR.getDefaultState());
+		for (Glow g : LIGHTS.values()) g.out();
 		LIGHTS.clear();
 	}
 }

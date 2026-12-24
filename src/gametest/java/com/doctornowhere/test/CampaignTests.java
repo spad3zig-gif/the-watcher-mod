@@ -1450,7 +1450,6 @@ public class CampaignTests implements FabricClientGameTest {
 			check(through < 0 || c.city(t.id()).wall < 1, "it fell and still stands");
 			check(most <= 0.56, "they got to the hall over the wall");
 			double was = c.city(t.id()).wall;
-			c.city(t.id()).materials = Math.max(c.city(t.id()).materials, 300); // a siege can use up every stone they had
 			c.skip(12);
 			check(c.besieged(t.id()) || c.city(t.id()).wall > was || was >= 100, "nobody mends the wall");
 			return s + ". Twelve minutes later the wall is back to " + (int) c.city(t.id()).wall + "%";
@@ -1808,10 +1807,6 @@ public class CampaignTests implements FabricClientGameTest {
 		double food = ask(p -> own.food);
 		as(me, "faction give");
 		check(ask(p -> own.food) > food + 10, "the bread is not in the stores");
-		server(p -> { // a clearing: nobody puts tents up between trees
-			for (int x = -30; x <= 30; x++) for (int z = -30; z <= 30; z++) if (Math.hypot(x, z) > 2) for (int y = -2; y < 22; y++)
-				War.get().world.setBlockState(net.minecraft.util.math.BlockPos.ofFloored(own.x + x, own.y + y, own.z + z), (y == -1 ? net.minecraft.block.Blocks.GRASS_BLOCK : y < 0 ? net.minecraft.block.Blocks.DIRT : net.minecraft.block.Blocks.AIR).getDefaultState(), 2 | 16);
-		});
 		as(me, "faction banner");
 		check(ask(p -> p.getInventory().contains(x -> x.isOf(net.minecraft.item.Items.RED_BANNER))), "no red banner");
 		as(me, "army raise 16");
