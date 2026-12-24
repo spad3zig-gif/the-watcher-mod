@@ -336,6 +336,7 @@ public abstract class Mission {
 
 	/** A camp: tents in a half circle, a fire, a wall of sandbags, people at the fire and people walking round it. */
 	protected void camp(int tents, int people) {
+		props.clearing(place.x, place.z, 15);
 		double face = Math.atan2(from.z() - place.z, from.x() - place.x);
 		props.fire(place.x, place.z);
 		for (int i = 0; i < tents; i++) {

@@ -43,6 +43,7 @@ final class Dark {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 9);
 			VehicleEntity v = VehicleEntity.hulk(w, place.add(0, 0.2, 0), VehicleEntity.Kind.HULK, side, r.nextInt(360), 14);
 			if (v != null) things.add(v);
 			for (int i = 0; i < 16; i++) {
@@ -97,6 +98,7 @@ final class Dark {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 12);
 			BlockPos c = props.mast(place.x, place.z, 17);
 			for (int i = 0; i < 3; i++) {
 				Vec3d g = around(place, i * 2.09, 7);
@@ -328,6 +330,7 @@ final class Dark {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 9);
 			for (int i = 0; i < 14; i++) {
 				double a = i / 14.0 * Math.PI * 2;
 				props.on(place.x + Math.cos(a) * 5, place.z + Math.sin(a) * 5, Blocks.BLACK_CANDLE.getDefaultState().with(net.minecraft.state.property.Properties.CANDLES, 1 + i % 4).with(net.minecraft.state.property.Properties.LIT, true));
@@ -413,6 +416,7 @@ final class Dark {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 10);
 			c = props.hut(BlockPos.ofFloored(ground(place.x, place.z)), 6, 5, Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, false);
 			for (int a = -6; a <= 6; a++) for (int b = -2; b <= 2; b++) if (Math.abs(a) < 6) for (int k = 0; k < 3; k++) if (a == 0 && Math.abs(b) < 3 && b != 1) props.put(c.add(a, k, b), Blocks.STRIPPED_SPRUCE_LOG);
 			props.put(c.add(3, 0, -3), Blocks.SMOOTH_STONE);
@@ -465,7 +469,8 @@ final class Dark {
 			for (int i = 0; i < 3; i++) {
 				Vec3d g = around(place, a + Math.PI + (i - 1) * 1.1, 24);
 				if (!loaded(g, 8)) continue;
-				BlockPos h = props.hut(BlockPos.ofFloored(g), 3, 3, i % 2 == 0 ? Blocks.OAK_PLANKS : Blocks.BRICKS, Blocks.SPRUCE_PLANKS, true);
+				props.clearing(g.x, g.z, 6);
+				BlockPos h = props.hut(BlockPos.ofFloored(ground(g.x, g.z)), 3, 3, i % 2 == 0 ? Blocks.OAK_PLANKS : Blocks.BRICKS, Blocks.SPRUCE_PLANKS, true);
 				props.lamp(g.x + 3.5, g.z + 5.5);
 				for (int k = 0; k < (i == 2 ? 2 : 3); k++) {
 					SoldierEntity s = friend(Role.CIVILIAN, Vec3d.ofBottomCenter(h).add(k - 1, 0, 0));

@@ -33,6 +33,7 @@ final class Front {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 13);
 			props.ring(place.x, place.z, 5, ModBlocks.SANDBAGS, Math.atan2(from.z() - place.z, from.x() - place.x));
 			props.tent(place.x, place.z - 1, net.minecraft.util.math.Direction.SOUTH, Blocks.GREEN_WOOL);
 			props.barrel(place.x + 3, place.z + 2, Loot.Kind.BARRACKS);
@@ -97,6 +98,7 @@ final class Front {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 12);
 			props.ring(place.x, place.z, 6, ModBlocks.SANDBAGS, 0.7);
 			props.lamp(place.x + 2, place.z + 2);
 			for (int k = 0; k < 6; k++) props.put(BlockPos.ofFloored(place).up(k), Blocks.SPRUCE_FENCE);
