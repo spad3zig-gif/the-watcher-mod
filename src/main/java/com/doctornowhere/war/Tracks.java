@@ -214,7 +214,7 @@ public final class Tracks {
 	private static void scent(ServerWorld w, long now) {
 		for (ServerPlayerEntity p : w.getPlayers()) {
 			if (p.isCreative() || p.isSpectator() || com.doctornowhere.event.HorrorDirector.get().data(p).safe) continue;
-			for (WatcherEntity e : w.getEntitiesByClass(WatcherEntity.class, p.getBoundingBox().expand(90, 30, 90), x -> x.isAlive() && x.instinct() == null && !x.isHunting() && x.squaredDistanceTo(p) > 14 * 14 && x.creature.ordinal() > 4)) {
+			for (WatcherEntity e : w.getEntitiesByClass(WatcherEntity.class, p.getBoundingBox().expand(90, 30, 90), x -> x.isAlive() && !x.isHunting() && x.squaredDistanceTo(p) > 14 * 14 && x.creature.ordinal() > 4)) {
 				Vec3d to = follow(p.getUuid(), Mc.pos(e), now);
 				if (to != null) e.getNavigation().startMovingTo(to.x, to.y, to.z, 1.0);
 			}

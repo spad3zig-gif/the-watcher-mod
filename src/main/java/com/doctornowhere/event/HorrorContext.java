@@ -105,17 +105,6 @@ public record HorrorContext(HorrorDirector director, ServerPlayerEntity player, 
 		if (!director.mayAppear(player, c)) return null;
 		double min = Math.max(minDist, DnConfig.get().creature(c).minimumDistanceFromPlayer);
 		double max = Math.max(maxDist, min + 2);
-		// what is really there comes from somewhere: out of sight, and a good way off
-		boolean real = shared && DnConfig.get().monsters.realistic && !com.doctornowhere.dream.DreamWorld.isIn(player) && (mode == WatcherEntity.Mode.WATCH || mode == WatcherEntity.Mode.STALK || mode == WatcherEntity.Mode.HUNT);
-		if (real && min > 8) for (int i = 0; i < 40; i++) {
-			double far = Mc.isOutside(player) ? Math.max(30, min) + random().nextDouble() * 26 : min + random().nextDouble() * (max - min + 8);
-			Vec3d at = Mc.around(player, i < 20 ? angle + (random().nextDouble() * 2 - 1) * (spread + 25) : random().nextInt(360), far);
-			if (!world().isChunkLoaded((int) Math.floor(at.x) >> 4, (int) Math.floor(at.z) >> 4)) continue;
-			if (Mc.isOutside(player)) at = new Vec3d(at.x, world().getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z)), at.z);
-			if (Math.abs(at.y - player.getY()) > 26) continue;
-			Optional<Vec3d> spot = Mc.standNear(world(), at, c.height);
-			if (spot.isPresent() && !Mc.watched(world(), spot.get().add(0, c.height * 0.7, 0))) return director.spawn(player, c, spot.get(), mode, seconds * 20, true);
-		}
 		for (int i = 0; i < 28; i++) {
 			Vec3d at = Mc.around(player, angle + (random().nextDouble() * 2 - 1) * spread, min + random().nextDouble() * (max - min));
 			if (!world().isChunkLoaded((int) Math.floor(at.x) >> 4, (int) Math.floor(at.z) >> 4)) continue;

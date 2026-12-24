@@ -2,8 +2,7 @@ package com.doctornowhere.client.render;
 
 import com.doctornowhere.DoctorNowhereMod;
 import com.doctornowhere.client.model.CreatureMesh;
-import com.doctornowhere.client.model.BeastMotion;
-import com.doctornowhere.client.model.BeastPoser;
+import com.doctornowhere.client.model.CreaturePoser;
 import com.doctornowhere.entity.Creature;
 import com.doctornowhere.entity.WatcherEntity;
 import net.minecraft.client.model.ModelPart;
@@ -28,13 +27,11 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 	private final Identifier texture;
 	private final Identifier clean;
 	private final Identifier glow;
-	private final double[][] feet;
 
 	public CreatureRenderer(EntityRendererFactory.Context ctx, Creature creature) {
 		super(ctx, new EntityModel<CreatureRenderState>(new ModelPart(List.of(), Map.of())) { }, creature == Creature.DAYSTAR ? 0F : creature.width * 0.5F);
 		this.creature = creature;
 		this.mesh = CreatureMesh.load(creature);
-		this.feet = BeastPoser.feet(mesh, creature);
 		this.texture = DoctorNowhereMod.id("textures/entity/" + creature.id + ".png");
 		this.clean = DoctorNowhereMod.id("textures/entity/" + creature.id + "_clean.png");
 		this.glow = DoctorNowhereMod.id("textures/entity/" + creature.id + "_glow.png");
@@ -54,43 +51,13 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		state.speaking = entity.isSpeaking();
 		state.hunting = entity.isHunting();
 		state.offset = entity.getId() * 37 % 200;
-		if (!(entity.motion instanceof BeastMotion)) entity.motion = new BeastMotion();
-		BeastMotion b = (BeastMotion) entity.motion;
-		b.seed = entity.getId();
-		b.scale = Math.max(0.1F, state.baseScale);
-		b.land = state.land = entity.land();
-		b.speaking = state.speaking;
-		b.hunts = state.hunting;
-		String name = entity.named();
-		state.scars = name.isEmpty() ? 0 : Math.max(1, Math.min(9, name.charAt(name.length() - 1) - '0'));
-		state.over = entity.over();
-		state.motion = b;
-		boolean flat = entity.low() && !entity.over() && !entity.clinging();
-		int act = entity.isDead() ? BeastMotion.DEAD : entity.isFeeding() && !entity.real() ? BeastMotion.FEED : entity.busyWith();
-		b.update(entity.age + tickProgress, state.x, state.y, state.z, state.bodyYaw, state.relativeHeadYaw, state.pitch, entity.crouching() || entity.isSneaking() ? 1 : 0, flat ? 1 : 0, entity.clinging() ? 1 : 0, entity.over() ? 1 : 0, act, entity.beat(), BeastPoser.stride(creature), BeastPoser.run(creature), feet,
-				entity.isPeering() || entity.over() || entity.clinging() || state.squaredDistanceToCamera > 48 * 48 ? null : (x, z, y) -> ground(entity, x, z, y));
-	}
-
-	/** The top of whatever is there to stand on, close to the height it is standing at. */
-	private static double ground(WatcherEntity e, double x, double z, double y) {
-		net.minecraft.world.World w = e.getEntityWorld();
-		for (int i = 1; i >= -1; i--) {
-			net.minecraft.util.math.BlockPos p = net.minecraft.util.math.BlockPos.ofFloored(x, y + i - 0.01, z);
-			var shape = w.getBlockState(p).getCollisionShape(w, p);
-			if (shape.isEmpty()) continue;
-			double top = p.getY() + shape.getMax(net.minecraft.util.math.Direction.Axis.Y);
-			if (top <= y + 0.95) return top;
-		}
-		return y;
 	}
 
 	@Override
 	public void render(CreatureRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
 		if (state.fade < 0.02F) return;
-		BeastMotion motion = state.motion;
-		float[] root = BeastPoser.pose(mesh, creature, motion);
+		CreaturePoser.pose(mesh, creature, state);
 		float[] bent = mesh.bend();
-		if (root[5] > 0) root[1] -= (mesh.lowest(bent, root[3], root[4]) + root[1] + 0.04F) * root[5];
 		int color = (int) (255 * state.fade) << 24 | 0xFFFFFF;
 		int light = state.light;
 		Identifier texture = getTexture(state);
@@ -98,22 +65,8 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		float pull = state.leaving ? 1 - state.fade : 0;
 		matrices.push();
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - state.bodyYaw));
-		matrices.scale((1 - pull * 0.7F) * state.baseScale, (1 + pull * 0.45F) * state.baseScale, (1 - pull * 0.7F) * state.baseScale);
-		if (motion.over > 0.01F) { // hanging from the ceiling, back down
-			matrices.translate(0, 0.95F * motion.over, 0);
-			matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180 * motion.over));
-		}
-		if (motion.cling > 0.01F) { // up a wall, belly against it
-			matrices.translate(0, 0.35F * motion.cling, -creature.width * 0.42F * motion.cling);
-			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90 * motion.cling));
-		}
-		matrices.translate(root[0], root[1], root[2]);
-		if (root[4] != 0) matrices.multiply(RotationAxis.POSITIVE_Z.rotation(root[4]));
-		if (root[3] != 0) matrices.multiply(RotationAxis.POSITIVE_X.rotation(root[3]));
-		queue.submitCustom(matrices, state.fade > 0.99F ? RenderLayers.entityCutoutNoCull(texture) : RenderLayers.entityTranslucent(texture), (entry, to) -> {
-			if (state.land == 0 && state.scars == 0) mesh.draw(bent, false, entry, to, color, light);
-			else mesh.drawCoat(bent, state.land, state.scars, root[3], entry, to, color >>> 24, light);
-		});
+		matrices.scale(1 - pull * 0.7F, 1 + pull * 0.45F, 1 - pull * 0.7F);
+		queue.submitCustom(matrices, state.fade > 0.99F ? RenderLayers.entityCutoutNoCull(texture) : RenderLayers.entityTranslucent(texture), (entry, to) -> mesh.draw(bent, false, entry, to, color, light));
 		if (mesh.glows()) queue.submitCustom(matrices, RenderLayers.eyes(glow), (entry, to) -> mesh.draw(bent, true, entry, to, color, FULL_BRIGHT));
 		matrices.pop();
 	}

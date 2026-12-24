@@ -111,7 +111,7 @@ public final class HorrorDirector {
 	}
 
 	public List<WatcherEntity> watchers() {
-		watchers.removeIf(w -> w.isRemoved() || w.isDead());
+		watchers.removeIf(WatcherEntity::isRemoved);
 		return watchers;
 	}
 
@@ -142,7 +142,7 @@ public final class HorrorDirector {
 		rifts.tick(s);
 		if (now % 20 != 0) return;
 		illusions.tick(s);
-		watchers.removeIf(w -> w.isRemoved() || w.isDead());
+		watchers.removeIf(WatcherEntity::isRemoved);
 		for (ServerPlayerEntity p : List.copyOf(s.getPlayerManager().getPlayerList())) {
 			if (p.isAlive() && !p.isSpectator()) second(p, now);
 		}
@@ -420,13 +420,11 @@ public final class HorrorDirector {
 
 	public WatcherEntity spawn(ServerPlayerEntity target, Creature c, Vec3d at, WatcherEntity.Mode mode, int lifeTicks, boolean shared) {
 		ServerWorld world = Mc.world(target);
-		boolean real = shared && DnConfig.get().monsters.realistic && !com.doctornowhere.dream.DreamWorld.isIn(target) && (mode == WatcherEntity.Mode.WATCH || mode == WatcherEntity.Mode.STALK || mode == WatcherEntity.Mode.HUNT);
 		if (DnConfig.get().multiplayer.sharedScares) shared = true;
 		WatcherEntity w = ModEntities.type(c).create(world, SpawnReason.EVENT);
 		if (w == null) return null;
 		w.refreshPositionAndAngles(at.x, at.y, at.z, 0, 0);
 		w.assign(target, shared ? null : target.getUuid(), mode, lifeTicks);
-		if (real) w.awaken().arrives(target);
 		if (!world.spawnEntity(w)) return null;
 		watchers.add(w);
 		appearances.computeIfAbsent(target.getUuid(), k -> new EnumMap<>(Creature.class)).merge(c, 1, Integer::sum);

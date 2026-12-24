@@ -312,15 +312,9 @@ public final class Life {
 		t.site = s.id();
 		t.day = war.day();
 		int k = r.nextInt(8);
-		WarSave.Old beast = r.nextInt(5) == 0 ? com.doctornowhere.war.Legends.wanted(war, s) : null;
 		List<Site> near = war.map.neighbors(s);
 		Site o = near.isEmpty() ? null : near.get(r.nextInt(near.size()));
-		if (beast != null) {
-			task(t, "old", "kill " + beast.name + ", which has taken " + beast.kills + " people", 1);
-			t.target = beast.id;
-			t.x = beast.x;
-			t.z = beast.z;
-		} else if (k == 0) task(t, "bread", "bring 6 bread to the board", 6);
+		if (k == 0) task(t, "bread", "bring 6 bread to the board", 6);
 		else if (k == 1) task(t, "scrap", "bring 10 scrap metal to the board", 10);
 		else if (k == 2) task(t, "guard", "stand guard in town for three minutes", 180);
 		else if (k == 3 && o != null) {
@@ -338,23 +332,13 @@ public final class Life {
 			t.z = (int) (s.z() + Math.sin(a) * (s.size().radius + 90));
 		}
 		war.person(p).task = t;
-		say(p, "Work: " + t.text + "." + (t.kind.equals("missing") ? " Last seen near " + t.x + ", " + t.z + "." : t.kind.equals("old") ? " It keeps to the country around " + t.x + ", " + t.z + ". Do not go alone." : ""));
+		say(p, "Work: " + t.text + "." + (t.kind.equals("missing") ? " Last seen near " + t.x + ", " + t.z + "." : ""));
 	}
 
 	private static void task(WarSave.Task t, String kind, String text, int need) {
 		t.kind = kind;
 		t.text = text;
 		t.need = need;
-	}
-
-	/** Money, in the hand or at their feet. */
-	public static void reward(ServerPlayerEntity p, int emeralds) {
-		while (emeralds > 0) {
-			ItemStack e = new ItemStack(Items.EMERALD, Math.min(64, emeralds));
-			emeralds -= e.getCount();
-			if (!p.giveItemStack(e)) p.dropItem(e, false);
-		}
-		Net.sound(p, "minecraft:entity.experience_orb.pickup", p.getEyePos(), 0.6F, 0.8F);
 	}
 
 	/** Hands in whatever can be carried. */
@@ -652,8 +636,7 @@ public final class Life {
 		if (!watched(p, war) && p.getRandom().nextInt(4) == 0 && war.world.isDay()) {
 			p.sendMessage(Text.literal("Nobody kept watch.").formatted(Formatting.GRAY, Formatting.ITALIC), true);
 			Creature[] c = {Creature.THE_REMNANT, Creature.THE_TENANT, Creature.THE_UNDERSTUDY};
-			WatcherEntity in = new HorrorContext(d, p, d.data(p)).spawn(c[p.getRandom().nextInt(3)], 3, 7, 0, 60, WatcherEntity.Mode.WATCH, 20, true);
-			if (in != null) in.staged();
+			new HorrorContext(d, p, d.data(p)).spawn(c[p.getRandom().nextInt(3)], 3, 7, 0, 60, WatcherEntity.Mode.WATCH, 20, true);
 			return;
 		}
 		if (p.getRandom().nextInt(w.sanity < 40 ? 3 : 5) == 0) nightmare(p, war);

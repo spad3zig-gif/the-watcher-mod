@@ -44,7 +44,7 @@ import static net.minecraft.server.command.CommandManager.literal;
 final class WarCommand {
 	private WarCommand() {}
 
-	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker", "old", "raidnest", "pack");
+	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker");
 
 	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
 		return literal("war").requires(op)
@@ -171,18 +171,6 @@ final class WarCommand {
 				n.age = 8;
 				n.stage = 3;
 				war.save.nests.add(n);
-			}
-			case "old" -> {
-				com.doctornowhere.entity.WatcherEntity m = com.doctornowhere.war.Legends.now(war, p);
-				return m == null ? 0 : ok(s, m.named().replaceFirst("\\|.*", "") + ", " + m.creature.displayName + ".");
-			}
-			case "raidnest" -> {
-				WarSave.Nest n = Nests.near(war, p.getX(), p.getZ(), 400);
-				if (n == null) return ok(s, "There is no nest near here. /dn war do nest makes one.");
-				return com.doctornowhere.war.NestRaid.start(war, p, n) ? ok(s, "They are on their way to " + (int) com.doctornowhere.war.NestRaid.current().rally().x + " " + (int) com.doctornowhere.war.NestRaid.current().rally().z + ".") : ok(s, "Nobody near here would go.");
-			}
-			case "pack" -> {
-				return ok(s, Nests.hunt(p, war, 1) + " of them.");
 			}
 			case "convoy" -> Roads.convoy(war, Mc.standNear(war.world, Mc.around(p, 0, 24), 3F).orElse(Mc.around(p, 0, 24)));
 			case "refugees" -> Roads.refugees(war, Mc.around(p, 0, 12), false);

@@ -49,15 +49,6 @@ public final class Mc {
 		return p.getEntityWorld().raycast(new RaycastContext(p.getEyePos(), to, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, p)).getType() == HitResult.Type.MISS;
 	}
 
-	/** Whether anybody would see something appear here. */
-	public static boolean watched(ServerWorld w, Vec3d at) {
-		for (ServerPlayerEntity p : w.getPlayers()) {
-			if (p.isSpectator() || p.squaredDistanceTo(at) > 120 * 120) continue;
-			if (p.getRotationVec(1F).dotProduct(at.subtract(p.getEyePos()).normalize()) > 0.25 && clearLine(p, at)) return true;
-		}
-		return false;
-	}
-
 	public static boolean isOutside(ServerPlayerEntity p) {
 		return p.getEntityWorld().isSkyVisible(p.getBlockPos());
 	}

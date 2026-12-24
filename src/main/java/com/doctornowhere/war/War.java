@@ -398,8 +398,6 @@ public final class War {
 		if (day() != save.day) newDay();
 		Roads.second(this);
 		Nests.second(this);
-		Legends.second(this);
-		NestRaid.second(this);
 		Wilds.second(this);
 		Fires.second(this);
 		com.doctornowhere.survival.Deeds.second(this);
@@ -439,7 +437,6 @@ public final class War {
 		if (d > save.moonDay) save.moonDay = d + 3 + r.nextInt(6);
 		for (Faction f : Faction.ALL) if (save.sides[f.ordinal()].returns == d) comeBack(f);
 		com.doctornowhere.survival.Life.newDay(this);
-		Legends.newDay(this);
 		Dawn.show(this);
 		save.yesterday.clear();
 		save.towns.forEach((k, t) -> save.yesterday.put(k, t.overrun ? -2 : t.owner));

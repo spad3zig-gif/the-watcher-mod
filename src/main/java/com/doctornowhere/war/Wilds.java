@@ -122,8 +122,7 @@ public final class Wilds {
 		if (spot.isEmpty()) return;
 		WatcherEntity m = HorrorDirector.get().spawn(p, w.getRandom().nextBoolean() ? Creature.THE_MAW : Creature.HOLLOW_SWARM, spot.get(), WatcherEntity.Mode.WATCH, 20 * 70, true);
 		if (m == null) return;
-		if (m.real()) m.meal(20 * 45);
-		else m.feed(20 * 45);
+		m.feed(20 * 45);
 		Net.sound(p, "crunch", Mc.pos(c), 1.2F, 0.8F);
 		Roads.later(20 * 44, () -> { // and when it has finished there is less of them
 			if (!c.isRemoved()) c.discard();

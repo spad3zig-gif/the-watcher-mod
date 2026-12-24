@@ -22,7 +22,6 @@ public final class DnConfig {
 	public Progression progression = new Progression();
 	public Map<String, CreatureSettings> creatures = new LinkedHashMap<>();
 	public Environment environment = new Environment();
-	public Monsters monsters = new Monsters();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
@@ -60,21 +59,6 @@ public final class DnConfig {
 		public boolean chatCommunication = true;
 		public boolean environmentalEvents = true;
 		public boolean majorEvents = true;
-	}
-
-	/** How the ones that are really there behave. */
-	public static final class Monsters {
-		/** They see, hear, smell, get tired, lose you, look for you and die. Off: they behave as they did before version 0.20. */
-		public boolean realistic = true;
-		public boolean packs = true;
-		/** Different ones in snow, swamps, forests and deserts. */
-		public boolean byLand = true;
-		/** Old ones with a name and a price on their head. */
-		public boolean oldOnes = true;
-		/** Armies going into nests, and taking you along. */
-		public boolean nestRaids = true;
-		/** Seconds a dead one stays where it fell. */
-		public int bodiesStay = 180;
 	}
 
 	public static final class Environment {
@@ -440,8 +424,6 @@ public final class DnConfig {
 		war.soldierInjuries = clamp(war.soldierInjuries, 0, 1);
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
 		if (campaign == null) campaign = new Campaign();
-		if (monsters == null) monsters = new Monsters();
-		monsters.bodiesStay = (int) clamp(monsters.bodiesStay, 5, 1200);
 		campaign.sanitize();
 		if (survival == null) survival = new Survival();
 		if (graphics == null) graphics = new Graphics();
