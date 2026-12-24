@@ -138,6 +138,8 @@ public final class DnConfig {
 		public boolean showFormations = true, battleReport = true;
 		/** Officers say their orders out loud, and call for help on the radio. */
 		public boolean officerVoices = true;
+		/** Their people say something back. */
+		public boolean soldiersAnswer = true;
 		/** How many tanks and trucks each side may have on the ground in a battle in the open. 0 for none. */
 		public int vehiclesPerSide = 2;
 		// performance
@@ -164,6 +166,8 @@ public final class DnConfig {
 		public double siegeLength = 1.0;
 		/** Armies away from home need supplies, and somebody has to bring them. */
 		public boolean supplyLines = true;
+		/** Villagers of the game itself ring their bell and go inside when there is shooting. */
+		public boolean villagersHide = true;
 		// diplomacy
 		/** How much sides talk to each other. 0: nobody ever makes peace. */
 		public double diplomacy = 1.0;
@@ -175,6 +179,10 @@ public final class DnConfig {
 		public boolean playerCommand = false;
 		/** Players start sides of their own: /faction */
 		public boolean playerFactions = false;
+		/** Whoever hates such a faction enough goes and looks for its base. */
+		public boolean baseRaids = true;
+		/** Tents and people at the bases of such factions. */
+		public boolean baseTents = true;
 		public double promotionSpeed = 1.0;
 		public int playerFactionLimit = 6;
 
