@@ -95,7 +95,7 @@ public final class CampaignCommand {
 					Faction f = ArmyCommand.find(k, StringArgumentType.getString(c, "faction"));
 					if (f == null) return Text.literal("There is no side by that name.");
 					WarMap.Site at = k.war.map.nearest(s.getPosition().x, s.getPosition().z);
-					Army a = k.raise(f, at, IntegerArgumentType.getInteger(c, "people"));
+					Army a = k.raise(f, at, IntegerArgumentType.getInteger(c, "people"), true);
 					return army(k, a);
 				})))))
 				.then(literal("send").requires(admin).then(argument("id", IntegerArgumentType.integer(1)).then(argument("town", StringArgumentType.greedyString()).suggests((c, b) -> CommandSource.suggestMatching(near(c.getSource()), b)).executes(c -> read(c.getSource(), (k, s) -> {
@@ -126,7 +126,7 @@ public final class CampaignCommand {
 	/** Two armies out of nothing, facing each other. */
 	public static Engagement fight(Campaign c, Faction f, int n, Faction g, int m, Vec3d from, double look) {
 		WarMap.Site s = c.war.map.nearest(from.x, from.z);
-		Army a = c.raise(f, s, n), b = c.raise(g, s, m);
+		Army a = c.raise(f, s, n, true), b = c.raise(g, s, m, true); // as many as somebody has typed
 		double x = from.x + Math.cos(look) * 48, z = from.z + Math.sin(look) * 48, side = look + Math.PI / 2; // seen from the side, both lines at once
 		a.x = x - Math.cos(side) * 30;
 		a.z = z - Math.sin(side) * 30;
@@ -144,7 +144,7 @@ public final class CampaignCommand {
 
 	private static Text armies(Campaign c, ServerCommandSource s) {
 		List<Army> l = new ArrayList<>(c.save.armies);
-		l.removeIf(a -> a.garrison);
+		l.removeIf(a -> !a.fights());
 		Vec3d p = s.getPosition();
 		l.sort(Comparator.comparingDouble(a -> Math.hypot(a.x - p.x, a.z - p.z)));
 		MutableText t = Text.literal(l.size() + " armies, the nearest first:").formatted(Formatting.GOLD);
@@ -195,7 +195,7 @@ public final class CampaignCommand {
 		City k = c.city(s.id());
 		StringBuilder b = new StringBuilder();
 		for (City.District d : City.District.values()) if (k.of(d) > 0) b.append(b.isEmpty() ? "" : ", ").append(k.of(d)).append(" ").append(d.name().toLowerCase(java.util.Locale.ROOT));
-		return Text.literal(s.name() + ", ").formatted(Formatting.GOLD).append(side(c.war.town(s).owner)).append(grey("\n" + k.kind() + " with " + (int) k.people + " people and homes for " + (int) k.housing + ". Prosperity " + (int) k.prosperity + ", damage " + (int) k.damage + ", garrison strength " + (int) c.war.town(s).strength + ".\nFood for " + (int) (k.food / Math.max(1, k.people)) + " days, materials " + (int) k.materials + ", " + (int) k.recruits + " recruits.\nBlocks: " + b + (k.building >= 0 ? ". Building " + City.District.values()[k.building].name().toLowerCase(java.util.Locale.ROOT) : "") + ".\n" + c.growth.about(s) + "."));
+		return Text.literal(s.name() + ", ").formatted(Formatting.GOLD).append(side(c.war.town(s).owner)).append(grey("\n" + k.kind() + " with " + (int) k.people + " people and homes for " + (int) k.housing + ". Prosperity " + (int) k.prosperity + ", damage " + (int) k.damage + ", garrison strength " + (int) c.war.town(s).strength + ".\nFood for " + (int) (k.food / Math.max(1, k.people)) + " days, materials " + (int) k.materials + ", " + (int) k.recruits + " recruits.\nBlocks: " + b + (k.building >= 0 ? ". Building " + City.District.values()[k.building].name().toLowerCase(java.util.Locale.ROOT) : "") + ".\n" + c.growth.about(s) + "." + (c.walled(s) ? "\nThe wall stands at " + (int) k.wall + "%" + (k.breaches.isEmpty() ? "" : ", with " + k.breaches.size() + (k.breaches.size() == 1 ? " hole" : " holes") + " in it") + "." : "")));
 	}
 
 	private static Text build(Campaign c, ServerCommandSource s, int n) {
@@ -219,7 +219,7 @@ public final class CampaignCommand {
 			towns++;
 			people += c.city(s.id()).people;
 		}
-		for (Army a : c.save.armies) if (a.faction == f.ordinal() && !a.garrison) {
+		for (Army a : c.save.armies) if (a.faction == f.ordinal() && a.fights()) {
 			armies++;
 			men += a.size();
 		}

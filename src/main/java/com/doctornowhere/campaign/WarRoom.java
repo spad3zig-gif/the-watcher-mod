@@ -61,7 +61,7 @@ public final class WarRoom {
 			people += c.city(s.id()).people;
 		}
 		List<Army> own = new ArrayList<>();
-		for (Army a : c.save.armies) if (a.faction == f.ordinal() && !a.garrison) {
+		for (Army a : c.save.armies) if (a.faction == f.ordinal() && a.fights()) {
 			men += a.size();
 			own.add(a);
 		}
@@ -84,6 +84,9 @@ public final class WarRoom {
 			t.addProperty("damage", (int) k.damage);
 			t.addProperty("recruits", (int) k.recruits);
 			t.addProperty("building", c.growth.about(here));
+			if (c.walled(here)) t.addProperty("wall", (int) k.wall);
+			t.addProperty("bread", (int) Math.round(100 * Supply.dear(here, true)));
+			t.addProperty("goods", (int) Math.round(100 * Supply.dear(here, false)));
 			o.add("town", t);
 		}
 		own.sort(Comparator.comparingDouble(a -> Math.hypot(a.x - p.getX(), a.z - p.getZ())));
@@ -97,11 +100,24 @@ public final class WarRoom {
 			k.addProperty("fit", a.fit());
 			k.addProperty("morale", (int) a.morale());
 			k.addProperty("wheels", a.wheels());
+			k.addProperty("supplies", (int) a.supplies);
 			k.addProperty("led", q == null ? "nobody" : q.name + ", " + q.known());
 			k.addProperty("doing", a.engagement >= 0 && c.fight(a.engagement) != null ? "fighting at " + c.fight(a.engagement).name : a.order == Army.Order.MARCH && to != null ? "marching to " + to.name() : a.order == Army.Order.RETREAT ? "falling back" : a.order == Army.Order.SERVE ? "with their leader" : at == null ? "in camp" : "in camp near " + at.name());
 			armies.add(k);
 		}
 		o.add("armies", armies);
+		JsonArray columns = new JsonArray();
+		if (mine != null || all) for (Army a : c.save.armies) if (a.cargo != null && a.faction == f.ordinal()) {
+			WarMap.Site to = war.map.byId(a.target);
+			Army who = c.army(a.feeds);
+			columns.add((a.cargo.equals(Supply.ARMY) ? "Bread and rounds" : a.cargo.equals(Supply.FOOD) ? "Food" : "Goods to sell") + " for " + (who != null ? "the " + who.name : to == null ? "somebody" : to.name()) + ", " + a.fit() + " guards" + (a.engagement >= 0 ? ", under attack" : a.length > 0 ? ", " + (int) Math.min(99, 100 * a.travelled / a.length) + "% of the way" : ""));
+		}
+		o.add("columns", columns);
+		CampaignSave.Own own2 = PlayerFactions.of(c, p);
+		if (own2 != null) {
+			o.addProperty("leads", PlayerFactions.leads(own2, p));
+			if (own2.base) o.addProperty("base", "Your base: " + own2.folk + " people waiting, food for " + (int) (own2.food / Math.max(1, own2.folk * 0.06) / 30) + " days.");
+		}
 		JsonArray fights = new JsonArray();
 		List<Engagement> known = new ArrayList<>();
 		for (Engagement e : c.save.fights) {
@@ -115,6 +131,8 @@ public final class WarRoom {
 			k.addProperty("name", e.name);
 			k.addProperty("far", (int) Math.hypot(e.x - p.getX(), e.z - p.getZ()));
 			k.addProperty("time", e.steps * 2 / 60);
+			if (e.site >= 0 && c.walled(war.map.byId(e.site))) k.addProperty("about", e.wall > 0 ? "The wall stands at " + (int) Math.ceil(e.wall) + "%." : "The wall is open.");
+			else if (e.land != null && e.site < 0) k.addProperty("about", "On " + e.land.words() + ".");
 			for (boolean first : new boolean[]{true, false}) {
 				Engagement.Side s = e.side(first);
 				JsonObject t = new JsonObject();

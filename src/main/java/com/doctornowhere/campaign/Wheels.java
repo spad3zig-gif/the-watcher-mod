@@ -19,7 +19,7 @@ final class Wheels {
 		};
 	}
 
-	private static boolean motored(Faction f) {
+	static boolean motored(Faction f) {
 		return switch (f.look()) {
 			case FORSAKEN, HEARTHLESS, ALDER_RANGERS -> false;
 			default -> true;

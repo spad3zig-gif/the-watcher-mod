@@ -152,6 +152,10 @@ public final class Talk {
 			o.add(new String[]{"Ask about the war", "dn act news"});
 		}
 		o.add(new String[]{"Buy a ride to another town", "dn act convoy " + s.getId()});
+		if (com.doctornowhere.campaign.Campaign.get() != null) {
+			o.add(new String[]{"Sell them food or materials", "dn act goods " + s.getId()});
+			o.add(new String[]{"Guard a supply column", "dn act escort " + s.getId()});
+		}
 		if (p.getInventory().contains(st -> st.isOf(com.doctornowhere.item.ModItems.NOTE) && com.doctornowhere.item.Attach.text(st, "kind").equals("plans"))) o.add(new String[]{"Hand over battle plans", "dn act plans " + s.getId()});
 		o.add(new String[]{"Leave", ""});
 		open(p, s, text, o);

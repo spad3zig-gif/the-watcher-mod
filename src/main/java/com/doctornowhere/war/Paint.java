@@ -65,6 +65,11 @@ public final class Paint {
 		after = new java.util.ArrayList<>();
 	}
 
+	/** All of it, when it is only being thought about. */
+	public java.util.Map<BlockPos, BlockState> plan() {
+		return wanted;
+	}
+
 	/** What has to change, in the order somebody would do it: clear the ground, then from the bottom up, walls before what hangs on them. */
 	public java.util.List<java.util.Map.Entry<BlockPos, BlockState>> steps() {
 		java.util.List<java.util.Map.Entry<BlockPos, BlockState>> out = new java.util.ArrayList<>();

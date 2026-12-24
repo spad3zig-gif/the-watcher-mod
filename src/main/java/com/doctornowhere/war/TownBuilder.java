@@ -58,6 +58,11 @@ public final class TownBuilder {
 		b.lot(l);
 	}
 
+	/** The wall and nothing else. */
+	static void walls(Paint p, Site site, int y, int x0, int z0, int x1, int z1) {
+		if (site.size() != Size.VILLAGE) new TownBuilder(p, site, y).wall(x0, z0, x1, z1);
+	}
+
 	/** Everything of this town that shows in the window. */
 	public static void draw(Paint p, Site site, int y, int x0, int z0, int x1, int z1) {
 		TownBuilder b = new TownBuilder(p, site, y);

@@ -13,6 +13,8 @@ public final class Plot {
 	public int kind, side, floors = 1;
 	public long seed;
 	public int state = BUILDING;
+	/** Whether there is a street to it. */
+	public boolean paved;
 
 	public TownPlan.Kind kind() {
 		return TownPlan.Kind.values()[Math.floorMod(kind, TownPlan.Kind.values().length)];

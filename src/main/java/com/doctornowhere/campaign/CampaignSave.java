@@ -34,6 +34,11 @@ public final class CampaignSave {
 		public List<String> invited = new ArrayList<>();
 		public double x, z;
 		public int capital = -1;
+		/** Whether they have a place of their own, what there is to eat in it, and how many people have come to live there. */
+		public boolean base;
+		public int y;
+		public double food;
+		public int folk;
 		public long founded;
 	}
 

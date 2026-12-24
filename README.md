@@ -4,7 +4,7 @@ Open-world horror and war for **Minecraft Java 1.21.11 (Fabric)**. Mod id `docto
 
 Fifteen factions fight a war that never stops, and the monsters are winning ground in between. You wake up in a wrecked convoy at dusk with a pistol, six rounds and a torn map.
 
-**Status: version 0.16.0, the first stage of the warfare overhaul** ([what it does and how to change it](docs/CAMPAIGN.md), [what was tested](docs/TESTING.md), [how it is built](docs/CAMPAIGN_ARCHITECTURE.md), [changes](CHANGELOG.md)). GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
+**Status: version 0.17.0, the warfare overhaul** ([what it does and how to change it](docs/CAMPAIGN.md), [what was tested](docs/TESTING.md), [how it is built](docs/CAMPAIGN_ARCHITECTURE.md), [changes](CHANGELOG.md)). GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
 
 **Towns, roads and the convoy only appear in land nobody has explored yet, so start a new world.** Give Minecraft 6 to 8 GB of memory for big battles.
 
@@ -37,6 +37,7 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 | `/campaign`, `/campaign armies`, `battles`, `city`, `history`, `faction <side>` | anyone | The state of the war: who marches, who fights, how a town is doing |
 | `/campaign set <setting> <value>`, `raise`, `send`, `fight`, `skip`, `detail` | op | Change it. See [docs/CAMPAIGN.md](docs/CAMPAIGN.md) |
 | `/army`, `/faction` | anyone, once an admin allows it | Lead soldiers, or a side of your own. Off at first |
+| **K** | anyone | The war room: armies, battles, treaties, history and your own orders |
 | `/dn kick <player>` | admin | A real kick. No horror event ever calls it |
 
 ## The war
