@@ -53,6 +53,7 @@ public final class Engagement {
 	public transient boolean town;
 	transient long moved;
 	public transient long spoke;
+	transient long told;
 
 	public Side side(boolean first) {
 		return first ? a : b;

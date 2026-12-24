@@ -229,6 +229,10 @@ public final class Campaign {
 	void say(Engagement e, Engagement.Side s, String text, boolean big) {
 		String how = settings().announcements;
 		if (how.equals("off") || how.equals("few") && !big) return;
+		if (!big) { // not every thought anybody has
+			if (ticks - e.told < 170) return;
+			e.told = ticks;
+		}
 		for (ServerPlayerEntity p : world.getPlayers()) if (Math.hypot(p.getX() - e.x, p.getZ() - e.z) < (big ? 220 : 120)) p.sendMessage(Text.literal("[" + War.title(Faction.at(s.faction)).replaceFirst("^The ", "") + "] ").styled(t -> t.withColor(bright(War.color(Faction.at(s.faction))))).append(Text.literal(text).formatted(Formatting.GRAY)), false);
 	}
 
