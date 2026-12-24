@@ -84,6 +84,7 @@ public final class Diplomacy {
 
 	private boolean fighting(int a, int b) {
 		for (Engagement e : c.save.fights) if (!e.over && (e.a.faction == a && e.b.faction == b || e.a.faction == b && e.b.faction == a)) return true;
+		for (com.doctornowhere.war.Battle o : c.war.battles.values()) if (o.attacker.ordinal() == a && c.war.owner(o.site).ordinal() == b || o.attacker.ordinal() == b && c.war.owner(o.site).ordinal() == a) return true; // nobody signs anything in the middle of it
 		return false;
 	}
 
