@@ -621,11 +621,14 @@ public class PrisonTests implements FabricClientGameTest {
 		context.waitTicks(12);
 		context.getInput().releaseKey(o -> o.jumpKey);
 		context.getInput().holdKey(o -> o.forwardKey);
-		context.waitTicks(70);
+		context.waitTicks(55);
+		context.getInput().releaseKey(o -> o.forwardKey);
+		context.waitTicks(25);
 		shot("heli_out");
 		context.getInput().holdKey(o -> o.jumpKey);
 		context.waitTicks(100);
 		shot("heli_climb");
+		context.getInput().holdKey(o -> o.forwardKey);
 		context.waitTicks(60);
 		context.getInput().releaseKey(o -> o.jumpKey);
 		context.waitTicks(100);
