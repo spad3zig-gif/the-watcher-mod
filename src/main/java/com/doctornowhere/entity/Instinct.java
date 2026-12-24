@@ -531,8 +531,9 @@ public final class Instinct {
 		me.getLookControl().lookAt(prey, 24, 24);
 		crept++;
 		if (n.ceiling() && !looked && d > 4.5 && d < 20 && me.getEntityWorld().getTime() > hung && roofed(Mc.pos(me)) && roofed(Mc.pos(prey))) {
+			boolean first = hung == 0;
 			hung = me.getEntityWorld().getTime() + 300;
-			if (random().nextInt(3) > 0) hang(w);
+			if (first || random().nextInt(3) > 0) hang(w);
 			if (me.over()) return;
 		}
 		// seen, and close enough to make it: no reason to hide any longer
