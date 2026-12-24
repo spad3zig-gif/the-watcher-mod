@@ -251,7 +251,10 @@ public final class Siegeworks {
 			Vec3d from = gun.getEntityPos().add(0, 2, 0);
 			for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(from) < 200 * 200) Net.sound(p, "cannon", from, 10F, 1F);
 			w.spawnParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y, from.z, 12, 0.3, 0.2, 0.3, 0.05);
-		} else for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(at) < 180 * 180) Net.sound(p, "shell_whistle", at.add(0, 8, 0), 6F, 1F);
+		} else {
+			Vec3d far = new Vec3d(site.x() + Math.cos(angle) * (site.size().radius + 90), y + 6, site.z() + Math.sin(angle) * (site.size().radius + 90)); // from somewhere behind the trees
+			for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(at) < 180 * 180) Net.sound(p, "blast_far", far, 8F, 1.2F);
+		}
 		Roads.later(gun != null ? 4 : 14, () -> {
 			if (open) return;
 			Blast.against(w, at, 1.8F);

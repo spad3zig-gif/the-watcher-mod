@@ -24,6 +24,9 @@ public final class Detachment {
 		Formation formation;
 		/** Every man for himself, for as long as somebody is right on top of them. */
 		int loose, running, late;
+		/** Who has found something to be behind, and where. */
+		final Map<Integer, Vec3d> behind = new java.util.HashMap<>();
+		long looked = -1000;
 
 		Body(Army army, Squad squad) {
 			this.army = army;
@@ -169,9 +172,22 @@ public final class Detachment {
 			}
 		}
 		int n = b.men.size(), i = 0, there = 0, able = 0;
+		boolean hide = low && c.settings().landMatters && c.load.level() < 3;
+		if (!hide) b.behind.clear();
+		else if (w.getTime() - b.looked > 120) { // now and then, and not all of them in the same tick
+			b.looked = w.getTime() + w.getRandom().nextInt(20);
+			b.behind.clear();
+			int k = 0;
+			for (Integer id : b.men.keySet()) {
+				Vec3d slot = place(b, k++, n), v = slot == null ? null : Land.cover(c, slot, b.face);
+				if (v != null && b.behind.values().stream().noneMatch(o -> o.squaredDistanceTo(v) < 0.9)) b.behind.put(id, v);
+			}
+		}
 		if (b.loose > 0) b.loose--;
-		for (SoldierEntity s : b.men.values()) {
+		for (Map.Entry<Integer, SoldierEntity> e : b.men.entrySet()) {
+			SoldierEntity s = e.getValue();
 			Vec3d at = place(b, i++, n);
+			if (b.behind.containsKey(e.getKey())) at = b.behind.get(e.getKey());
 			if (at == null || s.stance() == SoldierEntity.DOWN || s.stance() == SoldierEntity.SURRENDER) continue;
 			able++;
 			double d = Math.hypot(s.getX() - at.x, s.getZ() - at.z);
@@ -185,6 +201,13 @@ public final class Detachment {
 			s.station(at, d > 9 ? pace * 1.25 : pace);
 		}
 		return able == 0 ? 1 : there / (double) able;
+	}
+
+	/** How many of them are behind something just now. */
+	int hidden() {
+		int n = 0;
+		for (Body b : bodies) for (Map.Entry<Integer, Vec3d> e : b.behind.entrySet()) if (b.men.get(e.getKey()) != null && b.men.get(e.getKey()).squaredDistanceTo(e.getValue()) < 2.5) n++;
+		return n;
 	}
 
 	// ---------------------------------------------------------------- on the road

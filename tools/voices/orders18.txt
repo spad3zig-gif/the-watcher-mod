@@ -1,0 +1,106 @@
+# who, then: what | said by a man | said by a woman. high: take the high ground. cover: get behind something. dark: at night, quietly. wall: shell the wall. breach: the wall is open. cut: nothing is coming up the road any more.
+@collectors
+high|Take the elevation. Mark it on the map as ours.|Up the slope! The office wants a better view!
+cover|Behind something solid. Damaged units are not refunded.|Get into cover! That is an instruction, not advice!
+dark|Night collection. Lamps off, and no talking.|Quiet now. They are asleep, and we have the list.
+wall|Demolition order approved. Bring that wall down.|Keep hitting the wall! Same place, every time!
+breach|The wall is open! All units, proceed inside!|There is the door! Through it, all of you!
+cut|No deliveries for two days. Somebody will answer for this.|The depot is not sending. Count your rounds.
+@forsaken
+high|Climb, children. It likes to see us from up there.|Up the hill. Sing all the way up.
+cover|Hide your faces. Hide them behind the stones.|Behind the trees, little ones. Do not breathe so loud.
+dark|Now it is dark. Now it can walk with us.|Hush. The dark is on our side. It always was.
+wall|Knock, and keep knocking. They will let us in.|Hit the wall again. It wants to hear them behind it.
+breach|The door is open! It has opened the door for us!|Inside! Go inside and wake them all!
+cut|Nobody brings us bread any more. Good. Be hungry.|We have nothing left to eat. It says that is all right.
+@free_camps
+high|Get up that hill! It is a lot easier shooting down!|Come on, up the hill! Last one up digs!
+cover|Get behind something! A tree, a rock, I do not care!|Heads down! Find something and stay behind it!
+dark|Quiet, everybody. We are going in while they are asleep.|No lights, no talking. Hold on to the one in front.
+wall|Keep hitting that wall! It is starting to go!|Same spot! Hit the same spot again!
+breach|It is down! The wall is down! Go, go!|There is a hole! Everybody through the hole!
+cut|There is nothing coming up the road. Share what you have.|That was the last of the bread. Make it last.
+@ninth_division
+high|Take that ridge! I want guns up there now!|High ground, high ground! Move it, move it!
+cover|Hard cover! Find it or dig it!|Get your heads down! Use the dead ground!
+dark|Night assault. Weapons tight, no lights.|Lights out. We go in silent and we go in fast.
+wall|Guns on the wall! One point of aim, fire for effect!|Put another one in the same hole!
+breach|Breach is open! Assault, assault, assault!|We have a breach! First squad, through the gap!
+cut|Supply line is cut. Watch your ammunition.|Nothing is getting through on the road. Make every round count.
+@lantern_guard
+high|Take the hill, and light a lamp on it!|Up there! Let them see our light for miles!
+cover|Behind the walls! Shade your lamps!|Get out of the open! Cover your lights!
+dark|Shutter every lamp. Tonight we walk without them.|I hate this as much as you do. Lights out, and follow me.
+wall|Keep at that wall! We will be through before dark!|One more on the wall! I can see light through it!
+breach|The wall is open! Bring the lamps, and go in!|There is a gap! Stay together, and go through!
+cut|The oil carts are not coming. Burn one lamp in three.|Nobody has come up the road. Save your oil.
+@salt_republic
+high|Get up that hill! It is the best property out here!|Take the high ground! It is worth every penny!
+cover|Get behind something! You are expensive!|Take cover! Nobody pays for heroes!
+dark|We do this one off the books. No lights.|Quietly now. The best business is done at night.
+wall|Keep paying into that wall! It will give!|Another one! The wall is nearly sold!
+breach|We are open for business! Through the wall!|The gap is open! First ones in get first pick!
+cut|Our wagons are not getting through. Ration everything.|No deliveries. We are living on savings now.
+@hollow_crown
+high|To the top of that hill, and plant the colours!|Take the heights! Let the crown be seen there!
+cover|Take shelter! There is no shame in it today!|Behind the stones! The King needs you alive!
+dark|There is no honour in this. We go at night all the same.|Cloaks over your armour. Not a word until we are there.
+wall|Bring down their wall, in the name of the King!|Strike it again! No wall stands against the crown!
+breach|The wall is broken! Forward, for the crown!|Through the breach! Colours to the front!
+cut|The road to the throne is cut. We have what we carry.|No bread from the capital. Stand, all the same.
+@vesper_institute
+high|Move uphill, please. The advantage is about thirty percent.|Get to the higher ground. The numbers are very clear.
+cover|Behind cover, please. I am not treating the same person twice.|Get behind something! You are all bleeding too easily!
+dark|We proceed in darkness. Their reactions are slower now.|Lights off. Breathe slowly, and walk slowly.
+wall|Concentrate on the wall. It is already showing cracks.|Again, at the same point. It is failing!
+breach|The barrier has failed! Go in, quickly!|We have an opening! Medics behind the first group!
+cut|We are not being supplied. Reduce every dose by half.|No supplies today. Use what is in the bags.
+@ironmouth_union
+high|Up the heap! Everybody on top of that hill!|Get up there! Dig in at the top!
+cover|Get behind something thick! Iron, stone, anything!|Down! Get your heads down, all of you!
+dark|Night shift! Lamps off, boots wrapped!|Quiet as the pit after closing. Follow me.
+wall|Bring that wall down! It is only stone!|Drill it, hammer it, blow it open!
+breach|She is through! Everybody in, before they fill it!|The wall is down! In you go, all shifts!
+cut|No coal and no bread. The line is cut.|Nothing is coming down the line. Eat half, and save half.
+@pale_road
+high|Up there. You can see the whole road from it.|Take the hill! We always camp on the hill!
+cover|Off the road! Get off the road and get down!|Into the ditch! Keep your heads low!
+dark|We know these roads in the dark. They do not.|No fires tonight. Walk where I walk.
+wall|Keep at it! Every wall has a road through it!|Hit it again! We are going straight through!
+breach|There is the way in! Follow me!|The road is open! Right through the wall!
+cut|The wagons have not come. Somebody is on our road.|We have been cut off. Make your water last.
+@drowned_fleet
+high|Up on the high deck! Take that hill!|Get above them! Nobody drowns up there!
+cover|Below decks! Get behind something!|Heads down! Broadside coming!
+dark|Muffle the oars. We go in on the night tide.|No lamps. Let them think it is only the sea.
+wall|Broadside on that wall! And again!|Hole her below the waterline! Keep firing!
+breach|She is holed! Board them! Board them!|The wall is sinking! In, all hands!
+cut|No supply ship today. Half rations.|We are becalmed. Nothing in, and nothing out.
+@hearthless
+high|Up. Up, where the smoke goes.|Climb. I can smell them from up there.
+cover|Behind the wood. Do not let them see your teeth.|Lie down in the ashes. Lie very still.
+dark|The fires are out. Now we may eat.|Softly. They leave their windows open.
+wall|Crack it open. Everything good is inside.|Scratch at it. Keep scratching. It will give.
+breach|The oven is open! In! In!|There is a hole, and it is warm in there!
+cut|There is nothing left. Look at each other. No. Not yet.|No food has come. We are used to that.
+@black_orchard
+high|Up the hill! Best soil is at the top!|Get to the high field! Quickly, now!
+cover|Down behind the hedge! Stay low!|Get in among the trees! Keep still!
+dark|We pick at night, when it is cool. Not a sound.|Leave the lanterns. We know every row by heart.
+wall|Keep pulling at it! Every stump comes out in the end!|Hit it at the roots! It is loose!
+breach|The gate is off its hinges! In, all of you!|There is a gap in the fence! Through it!
+cut|The carts have stopped. Eat what you find.|Nothing from the farms this week. Go easy on it.
+@alder_rangers
+high|The ridge. Take it, and do not show yourselves against the sky.|Up through the trees. Whoever has the ridge has the day.
+cover|Pick a trunk, and be part of it.|Down. Behind the roots. Wait for them.
+dark|This is our time. No lights, no words.|Night is worth a hundred of us. Move softly.
+wall|I do not like walls. Bring it down.|Same stone, every shot. It will come loose.
+breach|There is the gap. In quick, and spread out.|It is open. Do not stop in the hole.
+cut|The trail is watched. Nothing is getting to us.|No packs came up tonight. Live off the woods.
+@glass_eye
+high|You will want to be on that hill in ten minutes. Trust me.|Take the hill. We need to see all of them.
+cover|Get behind something. We already know where they will aim.|Out of sight, please. All of you.
+dark|They cannot see what we can see. Go in now.|Lights off. The night belongs to us.
+wall|The weak point is marked. Keep hitting it.|We have the drawings of that wall. There. Again.
+breach|The wall is open, exactly on time. Go.|There is your way in. You have about four minutes.
+cut|Our couriers are not arriving. That was not in the report.|The road behind us has gone quiet. Save everything.
