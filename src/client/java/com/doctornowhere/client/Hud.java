@@ -159,6 +159,10 @@ public final class Hud {
 	/** Which way, and how far. A thin line at the top that leans towards it. */
 	private static void point(DrawContext g, TextRenderer font, MinecraftClient mc, int w) {
 		double dx = ClientWar.pointX - mc.player.getX(), dz = ClientWar.pointZ - mc.player.getZ();
+		if (dx * dx + dz * dz < 9) { // there
+			ClientWar.pointName = null;
+			return;
+		}
 		float turn = MathHelper.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - mc.player.getYaw());
 		int cx = w / 2, y = 6, x = cx + (int) (MathHelper.clamp(turn / 90F, -1, 1) * 60);
 		g.fill(cx - 60, y + 3, cx + 61, y + 4, 0x50E8DCC4);
