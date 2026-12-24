@@ -1,5 +1,26 @@
 # Changes
 
+## 0.19.0
+- **Soldiers who remember you.** Whoever has fought beside you and lived keeps a name and a history. They greet you, tell others where you were together, and you hear about it if one of them falls. Page "People" in the war room (K).
+- **You can see what an army has.** Armor learned by a side shows on its soldiers, from bare webbing to full plates with a pack and a radio, and it helps them. Old hands wear a scarf and ribbons. Soldiers in good gear do not go out with a pistol any more.
+- **Helicopters belong to armies.** Some sides have one or two. They come in over a battle for a minute, and one that is shot down is gone from that army.
+- **Soldiers answer.** 120 new recordings in the voices of all sides: yes, no, people down, there they are.
+- **Bases of players get noticed.** A side that hates yours sends people to look for your flag. Fight them off, or lose half of the people and most of the food. Your base gets tents for whoever joins, and they walk around in it. (Player sides are still off until an admin allows them.)
+- **Armies drill at home**, up to a point, and hand out better armor there.
+- **The villagers of the game itself** ring their bell and go inside when there is shooting nearby, and their golems go for raiders.
+- New switches under J: "Soldiers answer", "Their bases get raided", "Tents at their bases", "Villagers hide from battles".
+
+## 0.18.2
+- **In a battle each bullet of a soldier does far less to you**: a rifle bullet in an unarmored chest costs one heart instead of two and a half. This counts in and around a town that is being fought over and in battles in the open, with Big Battles too. Outside of battles the damage is the same as in 0.18.1.
+- **Far fewer injuries from soldiers**: about 8 of 100 bullets that hit you leave a wound, and about 3 of 100 in a battle. It was 30.
+- Players still hurt and injure each other as before.
+- All of it is on its own page under J now: "Bullets, wounds and looting".
+
+## 0.18.1
+- **Looting is fine.** Nobody in a town minds when you open their chests: no shooting, no warning, no worse standing. Shooting their people and sabotage still make them angry. `lootingAngers` brings the old rule back.
+- **Soldiers' bullets hurt players far less**: 15% of what they did, and less than half of the hits leave a wound. Machine guns on vehicles count as well. Players hurt each other exactly as much as before, and so do shells and monsters. `soldierDamage` changes it.
+- Both can be changed under J.
+
 ## 0.18.0 - stage 2, second part
 **New**
 - **The ground matters.** Hills, woods, rivers and the dark change how a battle goes, and officers do something about it: they keep a hill when they have one and go round it when they do not, spread out in the woods, wait behind a river. On the ground people who are holding look for a tree or a rock to be behind.
@@ -15,6 +36,7 @@
 **Fixed**
 - `/campaign fight` and `/campaign raise` give exactly as many people as were asked for, up to 1,000, whatever `maxArmySize` says.
 - "Soldiers per side in towns" can be set up to 60 on the settings screen.
+- Two sides with a treaty who were ordered to fight by an admin only stood and looked at each other. Now the treaty is off. And nobody signs one in the middle of a battle in a town.
 
 ## 0.17.0 - stage 2, first part
 **New**

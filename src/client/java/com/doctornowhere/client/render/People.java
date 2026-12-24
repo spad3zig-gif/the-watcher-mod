@@ -100,6 +100,14 @@ public final class People {
 		return color >>> 24 == 255 ? RenderLayers.entityCutoutNoCull(texture) : RenderLayers.entityTranslucent(texture);
 	}
 
+	/** Something over what they have on, bent the way they are. */
+	static void wear(Part what, Part body, int limbs, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay) {
+		what.mesh.copy(body.mesh);
+		float[] b = what.mesh.bend();
+		long hidden = hidden(what.mesh, limbs);
+		queue.submitCustom(matrices, layer(what.texture, 0xFFFFFFFF), (entry, to) -> what.mesh.draw(b, 0, hidden, entry, to, 0xFFFFFFFF, light, overlay));
+	}
+
 	/** Both halves of somebody, already posed (the pose is on the body). Returns where the right hand ended up. */
 	static Matrix4f draw(Part body, Part head, String face, int limbs, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int color) {
 		head.mesh.copy(body.mesh);

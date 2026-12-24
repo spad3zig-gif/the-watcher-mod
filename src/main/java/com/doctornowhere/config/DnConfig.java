@@ -110,6 +110,14 @@ public final class DnConfig {
 		public boolean fireSpreads = true;
 		/** How much players hurt each other. */
 		public double playerDamage = 0.5;
+		/** How much soldiers and their machine guns hurt players with bullets. 1 is as much as they hurt each other. */
+		public double soldierDamage = 0.15;
+		/** The same while a battle is going on around the player, where there are a hundred times as many of them. */
+		public double battleDamage = 0.06;
+		/** How many of the soldiers' bullets do more to a player than hurt: bleeding, bones, a bullet that stays in. Fewer in a battle, by as much as the damage. */
+		public double soldierInjuries = 0.08;
+		/** Towns mind when somebody opens their chests. */
+		public boolean lootingAngers = false;
 		public boolean monstersOutsideTowns = true;
 		public boolean nests = true;
 		/** Footprints, tire marks and trails, which people and monsters can follow. */
@@ -138,6 +146,8 @@ public final class DnConfig {
 		public boolean showFormations = true, battleReport = true;
 		/** Officers say their orders out loud, and call for help on the radio. */
 		public boolean officerVoices = true;
+		/** Their people say something back. */
+		public boolean soldiersAnswer = true;
 		/** How many tanks and trucks each side may have on the ground in a battle in the open. 0 for none. */
 		public int vehiclesPerSide = 2;
 		// performance
@@ -164,6 +174,8 @@ public final class DnConfig {
 		public double siegeLength = 1.0;
 		/** Armies away from home need supplies, and somebody has to bring them. */
 		public boolean supplyLines = true;
+		/** Villagers of the game itself ring their bell and go inside when there is shooting. */
+		public boolean villagersHide = true;
 		// diplomacy
 		/** How much sides talk to each other. 0: nobody ever makes peace. */
 		public double diplomacy = 1.0;
@@ -175,6 +187,10 @@ public final class DnConfig {
 		public boolean playerCommand = false;
 		/** Players start sides of their own: /faction */
 		public boolean playerFactions = false;
+		/** Whoever hates such a faction enough goes and looks for its base. */
+		public boolean baseRaids = true;
+		/** Tents and people at the bases of such factions. */
+		public boolean baseTents = true;
 		public double promotionSpeed = 1.0;
 		public int playerFactionLimit = 6;
 
@@ -403,6 +419,9 @@ public final class DnConfig {
 		war.armySize = (int) clamp(war.armySize, 4, 60);
 		war.battleFrequency = clamp(war.battleFrequency, 0.1, 10);
 		war.playerDamage = clamp(war.playerDamage, 0, 1);
+		war.soldierDamage = clamp(war.soldierDamage, 0, 2);
+		war.battleDamage = clamp(war.battleDamage, 0, 2);
+		war.soldierInjuries = clamp(war.soldierInjuries, 0, 1);
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
 		if (campaign == null) campaign = new Campaign();
 		campaign.sanitize();

@@ -55,7 +55,7 @@ public final class Officer {
 		int most = 0;
 		String s = "steady";
 		int[] v = {aggression, caution, bravery, intelligence, adaptability, 100 - discipline, 100 - loyalty, 100 - experience};
-		String[] w = {"aggressive", "careful", "fearless", "clever", "quick to change his mind", "undisciplined", "looking out for himself", "green"};
+		String[] w = {"aggressive", "careful", "fearless", "clever", "quick to change plans", "undisciplined", "only out for number one", "green"};
 		for (int i = 0; i < v.length; i++) if (v[i] > most && v[i] > 68) {
 			most = v[i];
 			s = w[i];

@@ -125,6 +125,7 @@ public final class CampaignCommand {
 
 	/** Two armies out of nothing, facing each other. */
 	public static Engagement fight(Campaign c, Faction f, int n, Faction g, int m, Vec3d from, double look) {
+		Campaign.off(f, g);
 		WarMap.Site s = c.war.map.nearest(from.x, from.z);
 		Army a = c.raise(f, s, n, true), b = c.raise(g, s, m, true); // as many as somebody has typed
 		double x = from.x + Math.cos(look) * 48, z = from.z + Math.sin(look) * 48, side = look + Math.PI / 2; // seen from the side, both lines at once

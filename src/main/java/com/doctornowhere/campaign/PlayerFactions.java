@@ -146,8 +146,8 @@ public final class PlayerFactions {
 
 	// ---------------------------------------------------------------- a flag, and a place to put it
 
-	/** Their color as near as wool gets to it, and the emblem on top. */
-	static net.minecraft.item.ItemStack banner(Campaign c, CampaignSave.Own o) {
+	/** The dye that comes closest to their color. */
+	static net.minecraft.util.DyeColor dye(CampaignSave.Own o) {
 		net.minecraft.util.DyeColor best = net.minecraft.util.DyeColor.WHITE;
 		double least = 1e9;
 		for (net.minecraft.util.DyeColor d : net.minecraft.util.DyeColor.values()) {
@@ -158,6 +158,12 @@ public final class PlayerFactions {
 				best = d;
 			}
 		}
+		return best;
+	}
+
+	/** Their color as near as wool gets to it, and the emblem on top. */
+	static net.minecraft.item.ItemStack banner(Campaign c, CampaignSave.Own o) {
+		net.minecraft.util.DyeColor best = dye(o);
 		boolean light = (o.color >> 16 & 255) * 0.3 + (o.color >> 8 & 255) * 0.59 + (o.color & 255) * 0.11 > 140;
 		net.minecraft.util.DyeColor ink = light ? net.minecraft.util.DyeColor.BLACK : net.minecraft.util.DyeColor.WHITE;
 		String[] on = switch (EMBLEMS[Math.floorMod(o.emblem, EMBLEMS.length)]) {
@@ -201,6 +207,7 @@ public final class PlayerFactions {
 		if (s != null) return "Too close to " + s.name() + ". Find somewhere of your own.";
 		if (!c.world.isSkyVisible(p.getBlockPos().up())) return "It has to be under the open sky.";
 		if (!com.doctornowhere.survival.Life.pay(p, net.minecraft.item.Items.EMERALD, 16)) return "It takes 16 emeralds: tents, tools, and a flag.";
+		c.camp.tear(o, true); // whatever stood at the old place
 		var f = p.getHorizontalFacing();
 		o.x = p.getBlockX() + f.getOffsetX() * 2 + 0.5;
 		o.z = p.getBlockZ() + f.getOffsetZ() * 2 + 0.5;

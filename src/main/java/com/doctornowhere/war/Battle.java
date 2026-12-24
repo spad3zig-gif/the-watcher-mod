@@ -251,6 +251,7 @@ public final class Battle {
 			SoldierEntity s = SoldierEntity.spawn(w, spot.get(), attacker, roster.get((joined + i) % roster.size()), site.id());
 			if (s == null) continue;
 			s.attacker = true;
+			War.dress(s);
 			if (leader == null) leader = s;
 			s.leader = leader;
 			s.orders = shut() ? works.camp(joined) : points.get(Math.min(points.size() - 1, i % 3 == 0 ? points.size() - 1 : 0));

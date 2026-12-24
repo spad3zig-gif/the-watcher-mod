@@ -257,6 +257,27 @@ public final class War {
 		if (killed && u.isOf(ModItems.UNIFORM)) Attach.put(u, "blood", Attach.number(u, "blood") + 1);
 	}
 
+	/** Whether there is a battle going on around here, in a town or in the open. */
+	public boolean inBattle(double x, double z) {
+		for (Battle b : battles.values()) if (b.site.distance(x, z) < b.site.size().radius + 110) return true; // and the trenches outside
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c != null) for (var e : c.save.fights) if (!e.over && Math.hypot(e.x - x, e.z - z) < 140) return true;
+		return false;
+	}
+
+	/** How much of a soldier's bullet a player feels. */
+	static double softened(Entity p) {
+		var cfg = com.doctornowhere.config.DnConfig.get().war;
+		War war = current;
+		return war != null && p.getEntityWorld() == war.world && war.inBattle(p.getX(), p.getZ()) ? Math.min(cfg.soldierDamage, cfg.battleDamage) : cfg.soldierDamage;
+	}
+
+	/** How likely one of their bullets is to do more to a player than hurt. */
+	static double wounds(Entity p) {
+		var cfg = com.doctornowhere.config.DnConfig.get().war;
+		return cfg.soldierInjuries * (cfg.soldierDamage <= 0 ? 0 : softened(p) / cfg.soldierDamage);
+	}
+
 	public static void crimeVehicle(VehicleEntity v, ServerPlayerEntity p) {
 		if (current == null || v.kind() == VehicleEntity.Kind.TRUCK || angryVehicle(v, p)) return;
 		current.outrage(p, v.faction(), 600);
@@ -573,8 +594,15 @@ public final class War {
 		if (spot.isEmpty() || Math.abs(spot.get().y - at.y) > 6) return false;
 		SoldierEntity e = SoldierEntity.spawn(world, spot.get(), f, role, s.id());
 		if (e == null) return false;
+		dress(e);
 		g.people.add(e.getUuid());
 		return true;
+	}
+
+	/** As well as their side can. */
+	static void dress(SoldierEntity e) {
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c != null && e.role().fights) e.outfit(c.realm(e.faction().ordinal()).level(com.doctornowhere.campaign.Realm.Tech.ARMOR) / 2, false);
 	}
 
 	public static void died(SoldierEntity s, Entity by) {
@@ -633,6 +661,7 @@ public final class War {
 
 	public Battle startBattle(Site s, Faction by) {
 		if (battles.containsKey(s.id())) return battles.get(s.id());
+		if (by != null) com.doctornowhere.campaign.Campaign.off(by, owner(s));
 		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
 		com.doctornowhere.campaign.Engagement e = null;
 		if (c != null && !town(s).overrun) { // somebody's army, and not people out of the air
@@ -644,7 +673,9 @@ public final class War {
 			e.town = true;
 			return b;
 		}
-		Battle b = new Battle(this, s, by == null ? aggressor(s) : by);
+		if (by == null) by = aggressor(s);
+		com.doctornowhere.campaign.Campaign.off(by, owner(s));
+		Battle b = new Battle(this, s, by);
 		battles.put(s.id(), b);
 		return b;
 	}
@@ -820,9 +851,17 @@ public final class War {
 	}
 
 	private static void cargo(ServerWorld w, Vec3d at, Loot.Kind kind) {
-		var spot = Mc.standNear(w, at, 1F);
-		BlockPos p = spot.map(BlockPos::ofFloored).orElse(BlockPos.ofFloored(at));
-		if (!w.getBlockState(p).isReplaceable()) return;
+		BlockPos p = null;
+		for (int i = 0; i < 25 && p == null; i++) { // beside it, if there is something just here
+			int k = i == 0 ? 12 : i <= 12 ? i - 1 : i;
+			p = Mc.standNear(w, at.add(k % 5 - 2, 0, k / 5 - 2), 1F).map(BlockPos::ofFloored).filter(o -> Math.abs(o.getY() - at.y) < 6 && w.getBlockState(o).isReplaceable()).orElse(null);
+		}
+		for (int i = 0; i < 9 && p == null; i++) { // on top of whatever is there, then
+			int x = (int) Math.floor(at.x) + i % 3 * 2 - 2, z = (int) Math.floor(at.z) + i / 3 * 2 - 2;
+			BlockPos o = new BlockPos(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+			if (Math.abs(o.getY() - at.y) < 6 && w.getBlockState(o).isReplaceable()) p = o;
+		}
+		if (p == null) return;
 		w.setBlockState(p, Blocks.BARREL.getDefaultState());
 		if (w.getBlockEntity(p) instanceof net.minecraft.block.entity.BarrelBlockEntity c) {
 			java.util.Random r = new java.util.Random(w.getRandom().nextLong());
@@ -906,6 +945,7 @@ public final class War {
 
 	/** Used by the chest rule: somebody opened what belongs to the town. */
 	public void theft(ServerPlayerEntity p, BlockPos at) {
+		if (!com.doctornowhere.config.DnConfig.get().war.lootingAngers) return; // it is how people get on in this world
 		Site s = siteAt(p);
 		if (s == null || town(s).overrun || p.isCreative()) return;
 		if (person(p).home == s.id() && person(p).standing.getOrDefault(owner(s).id, 0) >= 60) return;

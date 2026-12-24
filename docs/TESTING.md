@@ -1,21 +1,59 @@
-# What was tested in 0.17.0
+# What was tested in 0.18.2
+
+| What | How | Result |
+|---|---|---|
+| A soldier's bullet | A rifle bullet in an unarmored chest, 200 times outside of a battle and 200 times in a village that is being fought over | 5.1 health outside, 2.0 in the battle |
+| Injuries from it | The same bullets | A wound 8 times in 200 outside, 5 times in 200 in the battle |
+| Another player's bullet | The same, 30 times each | 17.0 health and a wound every time, in a battle or not |
+| Knowing that there is a battle | In a village, in the open field, and somewhere else | Right each time, and over when the battle is |
+| Around it | The start of a game, friends joining, guns and armor, looting, new monsters, injuries, going down, the injury screen, a battle in a village, in a city and in the open | All passed |
+
+# What was tested in 0.18.1
+
+| What | How | Result |
+|---|---|---|
+| Looting | A chest in a town, a soldier three blocks away looking at it, and the player opens it | Nothing happens: nobody wants to shoot, and the standing stays at 0. With the old rule switched on, the same soldier minds, and it is -10 |
+| Soldiers' bullets | The same rifle bullet in an unarmored chest, 30 times from a soldier and 30 times from another player | 5.1 health from the soldier (it was 34 before) and 17.0 from the player (as before). A wound 5 to 14 times in 30 (three runs), and 30 times in 30 |
+| Around it | The start of a game, friends joining, guns and armor, new monsters, injuries, going down, the injury screen, a battle in a village, a battle in a city | All passed |
+
+Everything below is from 0.18.0 and was not run again for this.
+
+# What was tested in 0.18.0
 
 Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, 4 GB for the game, **no graphics card**: the picture is drawn by the processor). Tests: `src/gametest`, results on the `ci-results` branch. The numbers are from those runs and not from a gaming PC.
 
-## New in 0.17.0, implemented and tested
+## New in 0.18.0, implemented and tested
 | What | How | Result |
 |---|---|---|
-| Towns build | Several buildings at once at a real town, one more while somebody watched | Three found room at once, and one went up block by block |
-| They leave your things alone | One plank on each of 52 free squares around the town | All 52 left alone, all planks still there |
-| Damage is repaired | 14 blocks shot out of a new building, 18 out of one where a player had been at work | 14 of 14 put back, and 0 of 18 |
-| Sides talk | Two hours of war at once, twice | 23 to 28 truces, 12 to 15 trades, 3 to 7 alliances, up to 4 betrayals, about 130 battles |
-| Allies | An ally and a stranger next to the same battle | The ally joins, the stranger does not; a broken alliance leaves a grudge |
-| Tanks in the open | 300 against 300, with vehicles on both sides | 2 or 3 on the field at a time; they drive, can be destroyed, and a lost one is gone from its army |
-| Spoken orders | All 15 sides, all orders | 300 recordings, each with its words; heard in a battle |
-| The war room | All six pages, with a battle going on | Opens, shows it, updates itself |
-| After closing and opening | The clock of the war | Goes on where it was. In 0.16 it started over, and no new armies came for a long time |
+| Officers and the ground | 400 decisions each in the same battle on different ground | They go round the enemy 169 times on level ground and 377 times when he stands on a hill; open order 46 times in fields and 254 in the woods; they hold 49 times on level ground and 373 times on top of a hill |
+| The hill itself | 24 even battles | With ten blocks between them the side on top won 22 |
+| Cover | 70 against 70 in front of a player | Up to 32 people behind a tree or a stone at once |
+| A wall | A city with shut gates and a player watching | The gates have bars, the attackers shoot at the wall, it fell after 81 seconds, 82 blocks were gone, and they came in through the hole. Up to 4 people of the town stood on top of it |
+| Repairs | After the siege | All blocks put back except the one a player had put into the hole |
+| A wall nobody sees | A siege by the numbers | Through the wall after 8 to 11 minutes, the hole is there when you arrive |
+| Supply columns | One to an army of 80 | Its supplies went from 20 to 80. Taken by somebody else, they went there instead |
+| Prices | Full cellars and empty ones | Food costs 0.72 to 0.74 of the usual and 1.49 to 1.53 |
+| Selling and guarding | At an official | Goods sold, a column guarded to its end and paid |
+| People in the new houses | Four new buildings | Streets to them, and people living there |
+| Your own side | Flag, base, food, soldiers, gifts, truce, trade | 20 people came to the base, 16 of them could be raised, and an opinion of -60 became +50 after 124 emeralds |
+| Spoken orders | All 15 sides | 480 recordings, each with its words |
 
-The words of the 300 recordings were checked by a program that writes down what it hears (the worst got 80% of its words right). Nobody has listened to all of them.
+The words of the recordings were checked by a program that writes down what it hears (the worst got 80% of its words right). Nobody has listened to all of them.
+
+## Found and repaired on the way
+| What | |
+|---|---|
+| Two sides with a treaty, ordered to fight with `/campaign fight` | They only looked at each other. Now whatever they had agreed on is off |
+| A wall with something in the way at the first spot | Nobody went up at all. Now they look for another one |
+| `/campaign fight` with more than 300 a side | Was cut to 300 without a word. Now it is as many as you type |
+
+## From 0.17.0, run again
+| What | How | Result |
+|---|---|---|
+| Towns build, repair, and leave your things alone | A plank on each of 52 free squares, blocks shot out of buildings | All planks still there; 14 of 14 blocks put back, and none where a player had been at work |
+| Sides talk | An hour of war at once | 28 truces, 11 trade deals, 5 alliances made or ended, 1 betrayal |
+| Tanks in the open | 300 against 300, with vehicles on both sides | They drive, can be destroyed, and a lost one is gone from its army |
+| The war room | All six pages, with a battle going on | Opens, shows it, updates itself |
 
 ## From 0.16.0, run again
 | What | How | Result |
@@ -38,10 +76,11 @@ The words of the 300 recordings were checked by a program that writes down what 
 | A damaged save | Half a file | Starts over, keeps the old file as `.broken` |
 | Two hours of war | All at once | 126 battles, 42 of 361 towns changed hands, 115 things learned, 4 commanders killed and replaced, populations hold |
 | Settings | Nonsense in every kind of field | Put right |
-| Everything from before | The older war tests (31 parts) and horror tests | All passed. On the first run a passenger of a convoy was run over by an army's vehicle; that was repaired, and the ride (once in peace, once with an ambush) and the echo test after it passed on the build that was sent |
-| All 152 mods of the pack together with it | A new world, new buildings, treaties, tanks, spoken orders, three players, the map, the war room | It loads and runs, nothing failed |
+| Everything from before | The older war tests (31 parts) and horror tests | All passed |
+| All 152 mods of the pack together with it | A new world, officers, three players, new buildings, the ground, a wall, supply columns, a base, spoken orders, the map, the war room | It loads and runs, nothing failed |
 | A crash found on the way | A commander killed inside a town while his people were being counted brought the server down | Fixed, and run again |
-| Big Battles 1.1.1 | Its test with a small battle, with this version | Passed. The tests with a city and a village, and those of Relations 1.1, were still running when this was sent |
+| Big Battles 1.2.0 | Small, a village, a city, 200 a side with 40 on the ground, and 1,000 a side | All five passed. 1,000 a side: 100 against 101 on the ground at once, 11.4 ms a tick on average and 17.7 at worst. The battles with 50 a side took 14 and 15 minutes |
+| Relations 1.1.0 | Its own test | Passed |
 
 ## Speed
 | Battle | Cost |
@@ -63,11 +102,12 @@ Memory in use was between 600 and 1,080 MB. The save file has about 200 kB.
 - Long sessions: the longest test is about half an hour, plus the two hours at once above.
 
 ## Partly there
-- Cities: new buildings go up outside the old town. Nobody moves into them yet, and the old streets stay as they are.
+- Cities: new buildings go up outside the old town. The old streets stay as they are.
+- Longer sieges need Big Battles to be away: with it installed the wall is open from the start, because the trench goes up to it.
 - Tanks and trucks fight in the open. Aircraft and ships only come to battles in towns.
 - Orders are spoken; officers do not answer each other yet.
 - The war room's buttons run the same commands as the chat. The test looked at every page but did not press every button.
-- Player factions: everything in the table above, no banners or bases.
+- Player factions: everything in the tables above. Nobody attacks your base yet.
 
 ## Planned
 See "What is next" in [CAMPAIGN.md](CAMPAIGN.md).

@@ -1,4 +1,4 @@
-# The campaign (0.18.0)
+# The campaign (0.19.0)
 
 Every side in the war has real armies now. This page is for players and for whoever runs the server.
 
@@ -18,6 +18,12 @@ Every side in the war has real armies now. This page is for players and for whoe
 - **Supplies**: an army has up to 100% and uses it up when it is away from its own towns and while it fights. Below about 45% it fights worse, below 24% it goes home.
 - **Columns**: a truck and six to ten guards, marked on the map. They feed armies, bring food to hungry towns, and carry goods between sides that trade.
 - **Tanks and trucks** belong to armies. Up to two a side are on the field in front of you; the rest count behind it.
+- **Helicopters**: the Collectors, the Ninth Division, the Free Camps, the Eye, the Vesper Institute and the Salt Republic can have one or two with an army of 110 or more, once their industry is good enough. They come over a battle for about a minute.
+- **Gear**: what a side has learned about armor shows on its soldiers. Armies at home are drilled and get better things little by little.
+- **People you know**: whoever fights within 45 blocks of you and lives remembers it, up to three of them a battle. Look them up in the war room, page "People".
+- **Raids on bases**: a side that is at war with a side of players and thinks badly of it sends 30 to 50 people along the roads to its flag. The members are told when they set out. With soldiers of yours at the flag it comes to a battle. With nobody there, half of the people leave, most of the food is gone and half of the tents come down.
+- **Tents**: up to eight, one for about every five people, on flat wild ground 11 to 36 blocks from the flag, and never within two blocks of anything built.
+- **Villagers of the game itself** go inside when there is shooting within 130 blocks or raiders are close.
 - **Factions** spend what their towns make on arms, armor, medicine, supply, fortification, industry and farming.
 - **The map** shows armies you could know about as small flags, and battles as crossed blades. Hover over one to read about it.
 
@@ -96,7 +102,7 @@ Old worlds work: towns, owners and people you know stay as they were, and cities
 ## Known limits
 - New buildings stand outside the old town. The old streets inside the walls stay as they are.
 - With Big Battles installed the wall is open from the start, because its trenches go up to it, and the gates stay open.
-- Other sides do not attack the base of a side that players started. They fight for towns.
+- Raiders at a base of players do not break blocks on purpose. Shells still do, unless that is switched off.
 - Aircraft and ships still only come to battles in towns.
 - A battle in the open shows its front line, up to the number of soldiers you allow. The others are numbers until there is room for them.
 - Sides make treaties among themselves, but not with sides that players started; those make their own with `/faction ally`.
@@ -105,9 +111,6 @@ Old worlds work: towns, owners and people you know stay as they were, and cities
 - The server decides everything, so only the server's settings count.
 
 ## What is next
-1. Training, promotions and veterans you get to know.
-2. Better equipment you can see as a side learns to make it.
-3. Aircraft that belong to an army.
-4. Attacks on player bases, and more ways to run a side of your own.
-5. Villagers of the game itself in all of this.
-6. More speed, and checks with other mods.
+1. The monsters: how they move, hunt and appear, kinds for every kind of land, and nights when they come for a whole city.
+2. Strategies out of real wars, prison camps, trains, ships and harbors.
+3. Missions for a squad, squad roles, skills that grow, locked armories, old bunkers, wrecks to repair, land to buy.

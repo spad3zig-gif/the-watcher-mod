@@ -103,11 +103,16 @@ public class DnConfigScreen extends Screen {
 				number("How often", RATES, "x", () -> c.war.battleFrequency, v -> c.war.battleFrequency = v),
 				toggle("Shells destroy blocks", () -> c.war.blockDamage, v -> c.war.blockDamage = v),
 				toggle("Fire spreads", () -> c.war.fireSpreads, v -> c.war.fireSpreads = v),
-				number("Players hurt each other", new double[]{0, 0.25, 0.5, 1}, "x", () -> c.war.playerDamage, v -> c.war.playerDamage = v),
 				toggle("Monsters outside towns", () -> c.war.monstersOutsideTowns, v -> c.war.monstersOutsideTowns = v),
 				toggle("Nests", () -> c.war.nests, v -> c.war.nests = v),
 				toggle("Tracks and trails", () -> c.war.tracks, v -> c.war.tracks = v),
 				toggle("Towns and roads (new chunks)", () -> c.structures.towns, v -> c.structures.towns = v))));
+		pages.add(new Page("Bullets, wounds and looting", List.of(
+				number("Players hurt each other", new double[]{0, 0.25, 0.5, 1}, "x", () -> c.war.playerDamage, v -> c.war.playerDamage = v),
+				number("Soldiers' bullets hurt you", new double[]{0.05, 0.15, 0.3, 0.5, 1}, "x", () -> c.war.soldierDamage, v -> c.war.soldierDamage = v),
+				number("And in a battle", new double[]{0.03, 0.06, 0.1, 0.15, 0.3, 1}, "x", () -> c.war.battleDamage, v -> c.war.battleDamage = v),
+				number("Their bullets injure you", new double[]{0, 0.03, 0.08, 0.15, 0.3, 1}, "x", () -> c.war.soldierInjuries, v -> c.war.soldierInjuries = v),
+				toggle("Looting makes towns angry", () -> c.war.lootingAngers, v -> c.war.lootingAngers = v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),
@@ -118,6 +123,7 @@ public class DnConfigScreen extends Screen {
 				choice("Formations", new String[]{"auto", "line", "wedge", "flank", "encircle", "skirmish"}, () -> c.campaign.formations, v -> c.campaign.formations = v),
 				choice("Announcements", new String[]{"all", "few", "off"}, () -> c.campaign.announcements, v -> c.campaign.announcements = v),
 				toggle("Officers speak", () -> c.campaign.officerVoices, v -> c.campaign.officerVoices = v),
+				toggle("Soldiers answer", () -> c.campaign.soldiersAnswer, v -> c.campaign.soldiersAnswer = v),
 				number("Tanks and trucks a side", new double[]{0, 1, 2, 3, 5}, "", () -> c.campaign.vehiclesPerSide, v -> c.campaign.vehiclesPerSide = (int) v),
 				toggle("Names of squad leaders", () -> c.campaign.showFormations, v -> c.campaign.showFormations = v),
 				toggle("Numbers during a battle", () -> c.campaign.battleReport, v -> c.campaign.battleReport = v),
@@ -128,7 +134,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Hills, woods and dark matter", () -> c.campaign.landMatters, v -> c.campaign.landMatters = v),
 				toggle("Walls must be broken", () -> c.campaign.sieges, v -> c.campaign.sieges = v),
 				number("Walls last", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.campaign.siegeLength, v -> c.campaign.siegeLength = v),
-				toggle("Supply columns", () -> c.campaign.supplyLines, v -> c.campaign.supplyLines = v))));
+				toggle("Supply columns", () -> c.campaign.supplyLines, v -> c.campaign.supplyLines = v),
+				toggle("Villagers hide from battles", () -> c.campaign.villagersHide, v -> c.campaign.villagersHide = v))));
 		pages.add(new Page("Cities and players in charge", List.of(
 				number("Cities grow", RATES, "x", () -> c.campaign.cityGrowth, v -> c.campaign.cityGrowth = v),
 				number("Largest city", new double[]{10000, 30000, 60000, 100000}, "", () -> c.campaign.maxPopulation, v -> c.campaign.maxPopulation = (int) v),
@@ -141,6 +148,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Players earn ranks", () -> c.campaign.playerRanks, v -> c.campaign.playerRanks = v),
 				toggle("Players lead soldiers", () -> c.campaign.playerCommand, v -> c.campaign.playerCommand = v),
 				toggle("Players start factions", () -> c.campaign.playerFactions, v -> c.campaign.playerFactions = v),
+				toggle("Their bases get raided", () -> c.campaign.baseRaids, v -> c.campaign.baseRaids = v),
+				toggle("Tents at their bases", () -> c.campaign.baseTents, v -> c.campaign.baseTents = v),
 				number("Promotions", new double[]{0.5, 1, 2, 5}, "x", () -> c.campaign.promotionSpeed, v -> c.campaign.promotionSpeed = v))));
 		pages.add(new Page("Surviving", List.of(
 				toggle("Injuries", () -> c.survival.injuries, v -> c.survival.injuries = v),
