@@ -620,7 +620,7 @@ public class ClientTests implements FabricClientGameTest {
 			game.getServer().runOnServer(s -> {
 				ServerPlayerEntity p = player(s);
 				p.setHealth(20);
-				check(HorrorDirector.get().spawn(p, k, new Vec3d(p.getX(), p.getY(), p.getZ() + 9), k == Creature.THE_TENANT ? WatcherEntity.Mode.WATCH : WatcherEntity.Mode.HUNT, 900, true) != null, k.id + " did not spawn");
+				check(HorrorDirector.get().spawn(p, k, new Vec3d(p.getX(), p.getY(), p.getZ() + 9), WatcherEntity.Mode.HUNT, 900, true) != null, k.id + " did not spawn");
 			});
 			// they hit hard enough to kill in two or three blows, so stop at the first
 			float hp = 20;
