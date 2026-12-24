@@ -834,7 +834,7 @@ public final class Campaign {
 		return g;
 	}
 
-	private int standing(WarMap.Site s) {
+	int standing(WarMap.Site s) {
 		double k = switch (s.size()) {
 			case VILLAGE -> 22;
 			case CITY -> 85;
