@@ -109,7 +109,10 @@ public final class Field {
 	private void numbers(boolean first) {
 		Detachment d = first ? a : b;
 		int share = share(first), n = d.alive();
-		if (n < share - 4) bring(first);
+		if (n < share - 4) {
+			bring(first);
+			if (n < share * 0.6) bring(first); // they are here again after somebody has come back
+		}
 		else if (n > share * 1.3 + 4) {
 			Body far = null;
 			double most = -1;

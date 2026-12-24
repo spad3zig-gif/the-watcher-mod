@@ -206,7 +206,8 @@ public class CampaignTests implements FabricClientGameTest {
 		TestWorldSave save;
 		int[] keep = new int[8];
 		Map<Integer, String> before = new HashMap<>();
-		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
+		boolean pack = Boolean.getBoolean("watcher.skipDedicated"); // beside other people's mods
+		try (TestSingleplayerContext g = pack ? Worlds.create(context) : context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
 			w.setSeed("4242");
 			w.setCheatsEnabled(true);
 		}).create()) {
@@ -236,6 +237,12 @@ public class CampaignTests implements FabricClientGameTest {
 			part("reinforcements", this::help);
 			part("players", this::players);
 			part("the map", this::map);
+			if (pack) {
+				say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
+				say("with the whole pack: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
+				context.waitTicks(40);
+				Runtime.getRuntime().halt(failed.isEmpty() ? 0 : 1);
+			}
 			part("before the restart", () -> {
 				clear();
 				go();
@@ -628,7 +635,8 @@ public class CampaignTests implements FabricClientGameTest {
 			context.waitTicks(100);
 			check(ask(p -> e.over || e.steps > steps), "it stands still while nobody is there");
 			go();
-			context.waitTicks(130);
+			for (int k = 0; k < 24 && ask(p -> lent(War.get().world).size()) <= 20; k++) context.waitTicks(20); // the land comes back first
+			context.waitTicks(40);
 			Census back = ask(p -> census(p, e));
 			say("back " + i + ": " + back);
 			if (ask(p -> e.over)) break;

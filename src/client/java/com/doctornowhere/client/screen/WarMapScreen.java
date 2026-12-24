@@ -268,6 +268,16 @@ public class WarMapScreen extends Look {
 		g.fill(x + 7, y + 12, x + 14, y + 20, 0xFF3E5468);
 		g.fill(x + 6, y + 12, x + 8, y + 20, INK);
 		g.drawText(textRenderer, "Border", x + 20, y + 12, 0xFFA89C88, false);
+		if (o.has("armies")) {
+			g.fill(x + 70, y, x + 71, y + 9, INK);
+			g.fill(x + 71, y, x + 78, y + 5, 0xFF9A4A3A);
+			g.drawText(textRenderer, "Army", x + 84, y, 0xFFA89C88, false);
+			for (int i = 0; i < 8; i++) {
+				g.fill(x + 70 + i, y + 12 + i, x + 72 + i, y + 13 + i, 0xFFC8B48C);
+				g.fill(x + 70 + i, y + 19 - i, x + 72 + i, y + 20 - i, 0xFFC8B48C);
+			}
+			g.drawText(textRenderer, "Battle", x + 84, y + 12, 0xFFA89C88, false);
+		}
 		g.fill(x + 1, y + 24, x + 13, y + 32, 0xFF350806);
 		for (int c = 0; c < 3; c++) g.fill(x + 3 + c * 3, y + 25, x + 5 + c * 3, y + 31, 0xFF120505);
 		g.drawText(textRenderer, "Monster nest", x + 20, y + 24, 0xFFA89C88, false);
