@@ -483,7 +483,8 @@ public final class War {
 		}
 		TownPlan plan = TownPlan.of(s);
 		int made = 0;
-		boolean fighting = battles.containsKey(s.id());
+		Battle now = battles.get(s.id());
+		boolean early = now != null && now.early(), fighting = now != null && !early;
 		// the people who are always there
 		for (Role role : new Role[]{Role.TRADER, Role.OFFICIAL, Role.DOCTOR, Role.CIVILIAN}) {
 			int want = switch (role) {
@@ -505,7 +506,7 @@ public final class War {
 		int want = fighting ? 0 : soldiersFor(s);
 		if (f == Faction.FORSAKEN) want = Math.max(3, want * 2 / 3);
 		List<Role> roster = SoldierEntity.WarRoster.valueOf(s.size().name()).roles;
-		for (int n = soldiers; n < want && made < 5; n++) {
+		for (int n = soldiers; n < want && made < (early ? 12 : 5); n++) {
 			Role role = roster.get(n % roster.size());
 			TownPlan.Lot l = plan.lots.get(world.getRandom().nextInt(plan.lots.size()));
 			boolean up = role == Role.SNIPER && plan.first(TownPlan.Kind.TOWER) != null;

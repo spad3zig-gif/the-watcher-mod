@@ -997,7 +997,17 @@ public class CampaignTests implements FabricClientGameTest {
 		settle(60);
 		for (int i = 0; i < 20 && !ask(p -> e.town); i++) context.waitTicks(20);
 		check(ask(p -> e.town && War.get().battles.containsKey(id)), "nobody came to fight for the town");
-		for (int i = 0; i < 110 && ask(p -> e.a.dead + e.b.dead) < 3 && !ask(p -> e.over); i++) context.waitTicks(20);
+		for (int i = 0; i < 110 && ask(p -> e.a.dead + e.b.dead) < 3 && !ask(p -> e.over); i++) {
+			context.waitTicks(20);
+			if (i % 15 == 0) say("siege " + i + " s: " + ask(p -> {
+				int a = 0, d = 0;
+				for (Entity x : War.get().world.iterateEntities()) if (x instanceof SoldierEntity q && q.site == id && q.isAlive() && q.role().fights) {
+					if (q.attacker) a++;
+					else d++;
+				}
+				return a + " attackers and " + d + " defenders here, each worth " + String.format("%.1f and %.1f", War.get().battles.containsKey(id) ? War.get().battles.get(id).weight(true) : 0, War.get().battles.containsKey(id) ? War.get().battles.get(id).weight(false) : 0) + "; " + e.a.dead + " and " + e.b.dead + " dead";
+			}));
+		}
 		shot("town_siege");
 		check(ask(p -> e.a.dead + e.b.dead) >= 3, "nobody falls in the town");
 		int gone = ask(p -> e.a.dead + e.b.dead), at = ask(p -> size(Campaign.get(), e.a) + e.a.dead), of = ask(p -> e.a.started + e.a.arrived);
@@ -1086,6 +1096,10 @@ public class CampaignTests implements FabricClientGameTest {
 			for (City k : c.save.cities.values()) kinds.merge(k.kind(), 1, Integer::sum);
 			out.add("two hours: " + battles + " battles, " + changed + " towns in other hands, " + over + " overrun, " + (int) people + " people became " + (int) now + ", " + won + " things learned, " + kinds);
 			for (CampaignSave.Event e : c.save.history.subList(Math.max(0, c.save.history.size() - 12), c.save.history.size())) out.add("  " + e.text());
+			long dead = c.save.history.stream().filter(e -> e.kind().equals("command")).count();
+			out.add(dead + " commanders were killed, and others took over");
+			check(dead > 0, "no commander ever dies");
+			for (Army a : c.save.armies) check(a.size() == 0 || c.officer(a.commander) != null, "nobody leads the " + a.name);
 			check(battles > 3, "hardly any war: " + battles);
 			check(won > 0, "nobody learns anything");
 			check(now > people * 0.8, "people die out: " + people + " became " + now);
