@@ -1,1 +1,0 @@
-{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "doctor_nowhere:track"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]}

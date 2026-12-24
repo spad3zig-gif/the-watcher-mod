@@ -34,10 +34,6 @@ public final class Engagement {
 		public int next;
 		/** What they have said out loud already: 1 the hill, 2 cover, 4 the dark, 8 the road behind them. */
 		public int said;
-		/** What their commander has remembered from a book, since which step, how far it has got, and whether the others have fallen for it. */
-		public Tactic tactic;
-		public int since, stage, until;
-		public boolean caught, thought;
 		/** One of their officers has just said no. */
 		public transient boolean grumble;
 	}
@@ -64,8 +60,6 @@ public final class Engagement {
 	public transient Field field;
 	/** Being fought in a town in front of a player, by {@link com.doctornowhere.war.Battle}. */
 	public transient boolean town;
-	/** Until which step the defenders are still looking for their boots. */
-	public int surprise;
 	transient boolean asked;
 	transient long moved;
 	public transient long spoke;
@@ -158,7 +152,7 @@ public final class Engagement {
 			Side s = side(first);
 			s.armies.removeIf(i -> c.army(i) == null);
 			if (--s.next <= 0) {
-				s.next = s.tactic != null ? 2 : 6 + r.nextInt(5);
+				s.next = 6 + r.nextInt(5);
 				think(c, first, r);
 			}
 		}
@@ -217,9 +211,6 @@ public final class Engagement {
 				if (!storm) p *= 0.3;
 			} else p *= storm(t) ? 1.15 : 0.24;
 		}
-		p *= Tactic.hits(this, s);
-		cover *= Tactic.stands(this, t);
-		if (s.tactic == Tactic.BARRAGE) cover *= 0.84;
 		double how = storm ? 1.3 : s.action == Action.HOLD ? 0.85 : s.action == Action.WITHDRAW ? 0.45 : 1;
 		if (t.action == Action.PRESS) how *= 1.12;
 		t.owed += p * quality(c, s) / quality(c, t) * how * 0.0034 * pace / cover * (0.7 + r.nextDouble() * 0.6);
@@ -328,21 +319,6 @@ public final class Engagement {
 			Formation only = Formation.of(fixed);
 			s.formation = only != null && only != Formation.COLUMN ? only : Mind.formation(o, f, now, s.formation, r);
 			s.action = Mind.action(o, now, r);
-			if (c.settings().tactics && steps >= 2) {
-				if (s.tactic == null && !s.thought) {
-					s.thought = steps > 26; // twice he may look at it, and then it is what it is
-					s.tactic = plan(c, s, first, o, now, r);
-					if (s.tactic != null) {
-						s.thought = true;
-						s.since = steps;
-						s.stage = s.until = 0;
-						s.caught = false;
-						c.say(this, s, o.name + ": \"" + s.tactic.order + "\"", true);
-						c.record("tactic", o.name + " at " + name + ": " + s.tactic.title.toLowerCase(java.util.Locale.ROOT) + ", " + s.tactic.example + ".");
-					}
-				}
-				if (s.tactic != null) s.tactic.steer(c, this, s, side(!first), o, now, r);
-			}
 		}
 		if (s.formation != was) s.changes++;
 		boolean fresh = s.formation != was || steps < 12;
@@ -395,15 +371,8 @@ public final class Engagement {
 		if (s.action == Action.WITHDRAW && before != Action.WITHDRAW) c.speak(this, s, "back", false);
 		if (s.action == Action.PRESS && before != Action.PRESS) c.speak(this, s, "press", false);
 		if (s.formation != was && steps > 3 && c.speak(this, s, voice(s.formation), false) == null && !c.settings().officerVoices) c.say(this, s, o.name + ": \"" + order(s.formation) + "\"", false);
-		if (s.action == Action.WITHDRAW && before != Action.WITHDRAW && s.tactic == null) c.say(this, s, o.name + " has given the order to fall back.", true);
+		if (s.action == Action.WITHDRAW && before != Action.WITHDRAW) c.say(this, s, o.name + " has given the order to fall back.", true);
 		if (s.action == Action.PRESS && before != Action.PRESS) c.say(this, s, who(f) + " are attacking with everything they have.", false);
-	}
-
-	private Tactic plan(Campaign c, Side s, boolean first, Officer o, Situation now, Random r) {
-		if (!first && site >= 0 && steps < 6 && Plans.dug(c, site)) return Tactic.DEPTH;
-		double fed = 0;
-		for (Army m : c.armies(s)) fed = Math.max(fed, m.garrison ? 80 : m.supplies);
-		return Tactic.think(this, s, first, o, now, fed, r);
 	}
 
 	/** What he has noticed. Each thing once. */
@@ -471,7 +440,7 @@ public final class Engagement {
 			Side s = side(first);
 			int fit = count(c, first);
 			boolean gone = fit == 0 || s.empty > 5 || !town && s.morale < 23 && steps > 15 && (wall <= 0 || first) || !town && fit < (s.started + s.arrived) * 0.13;
-			if (s.action == Action.WITHDRAW && !town && !Tactic.pretends(this, s)) {
+			if (s.action == Action.WITHDRAW && !town) {
 				if (++s.leaving > 9) gone = true;
 			} else s.leaving = 0;
 			if (gone) {

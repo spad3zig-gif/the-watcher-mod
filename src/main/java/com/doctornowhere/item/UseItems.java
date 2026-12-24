@@ -203,54 +203,6 @@ public final class UseItems {
 		@SuppressWarnings("deprecation")
 		public void appendTooltip(ItemStack stack, TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent display, java.util.function.Consumer<Text> text, net.minecraft.item.tooltip.TooltipType type) {
 			text.accept(Text.literal("Use it on a parked tank, then leave").formatted(Formatting.GRAY));
-			text.accept(Text.literal("On rails: goes off under the first wheels").formatted(Formatting.GRAY));
-			text.accept(Text.literal("Crouch on rails: with a wire, for you to set off").formatted(Formatting.GRAY));
-		}
-
-		@Override
-		public ActionResult useOnBlock(ItemUsageContext c) {
-			if (!c.getWorld().getBlockState(c.getBlockPos()).isOf(com.doctornowhere.block.ModBlocks.TRACK)) return super.useOnBlock(c);
-			if (!(c.getPlayer() instanceof ServerPlayerEntity p)) return ActionResult.SUCCESS;
-			if (!com.doctornowhere.rail.Rails.plant(p, c.getBlockPos(), p.isSneaking())) return ActionResult.FAIL;
-			c.getStack().decrementUnlessCreative(1, p);
-			return ActionResult.SUCCESS;
-		}
-	}
-
-	/** A length of rail, and the sleepers for it. */
-	public static class Rails extends Item {
-		public Rails(Settings s) {
-			super(s);
-		}
-
-		@Override
-		@SuppressWarnings("deprecation")
-		public void appendTooltip(ItemStack stack, TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent display, java.util.function.Consumer<Text> text, net.minecraft.item.tooltip.TooltipType type) {
-			text.accept(Text.literal("Use it at a gap in a railway line").formatted(Formatting.GRAY));
-		}
-
-		@Override
-		public ActionResult useOnBlock(ItemUsageContext c) {
-			if (!(c.getPlayer() instanceof ServerPlayerEntity p)) return ActionResult.SUCCESS;
-			if (com.doctornowhere.rail.Rails.mend(p, c.getBlockPos())) c.getStack().decrementUnlessCreative(1, p);
-			return ActionResult.SUCCESS;
-		}
-	}
-
-	/** A wooden box with a handle. */
-	public static class Exploder extends Item {
-		public Exploder(Settings s) {
-			super(s);
-		}
-
-		@Override
-		public ActionResult use(net.minecraft.world.World world, net.minecraft.entity.player.PlayerEntity user, net.minecraft.util.Hand hand) {
-			if (!(user instanceof ServerPlayerEntity p)) return ActionResult.SUCCESS;
-			boolean any = com.doctornowhere.rail.Rails.push(p);
-			p.getItemCooldownManager().set(p.getStackInHand(hand), 20);
-			com.doctornowhere.network.Net.sound(p, "minecraft:block.lever.click", p.getEyePos(), 1F, 0.6F);
-			if (!any) p.sendMessage(Text.literal("Nothing is wired to it, or you are too far away."), true);
-			return ActionResult.SUCCESS;
 		}
 	}
 

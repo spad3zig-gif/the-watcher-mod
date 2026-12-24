@@ -14,7 +14,6 @@ public class AllTests implements FabricClientGameTest {
 		new BeastTests().runTest(c);
 		new SiegeTests().runTest(c);
 		new MissionTests().runTest(c);
-		new com.doctornowhere.rail.RailTests().runTest(c);
 		new CampaignTests().runTest(c);
 		new WarTests().runTest(c);
 		new ClientTests().runTest(c);

@@ -32,7 +32,7 @@ public final class ModItems {
 	public static Item PISTOL, SHOTGUN, RIFLE, SNIPER, ROUNDS, SHELLS, SNIPER_ROUNDS, ROCKETS, FLARES, FUEL;
 	public static Item SCRAP_METAL, KEVLAR_FIBER, CERAMIC_PLATE, COMPOSITE_CORE, GUN_PARTS;
 	public static Item BANDAGE, SPLINT, PAINKILLERS, PLIERS;
-	public static Item WAR_MAP, RADIO, CAMCORDER, WALKIE_TALKIE, NOTE, TAPE, BONE_PICK, NEST_PIECE, UNIFORM, CHARGE, MOLOTOV, COMBAT_KNIFE, CLEAVER, HOOK_AXE, TRUCK_KEY, DOG_WHISTLE, RAILS, EXPLODER;
+	public static Item WAR_MAP, RADIO, CAMCORDER, WALKIE_TALKIE, NOTE, TAPE, BONE_PICK, NEST_PIECE, UNIFORM, CHARGE, MOLOTOV, COMBAT_KNIFE, CLEAVER, HOOK_AXE, TRUCK_KEY, DOG_WHISTLE;
 
 	/** Armor by tier: scrap, kevlar, plated, heavy; helmet, vest, legs, boots. */
 	public static final Item[][] ARMOR = new Item[4][4];
@@ -92,8 +92,6 @@ public final class ModItems {
 		NEST_PIECE = item("nest_piece", UseItems.NestPiece::new, new Item.Settings().maxCount(1).fireproof());
 		UNIFORM = item("uniform", UseItems.Uniform::new, new Item.Settings().maxCount(1));
 		CHARGE = item("charge", UseItems.Charge::new, new Item.Settings().maxCount(4));
-		RAILS = item("track", UseItems.Rails::new, new Item.Settings().maxCount(32));
-		EXPLODER = item("exploder", UseItems.Exploder::new, new Item.Settings().maxCount(1));
 		MOLOTOV = item("molotov", UseItems.Molotov::new, new Item.Settings().maxCount(8));
 		COMBAT_KNIFE = item("combat_knife", KnifeItem::new, new Item.Settings().sword(ToolMaterial.IRON, 2F, -1.4F));
 		CLEAVER = item("cleaver", Item::new, new Item.Settings().sword(ToolMaterial.DIAMOND, 6F, -2.8F));

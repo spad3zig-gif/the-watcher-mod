@@ -55,11 +55,6 @@ final class WarCommand {
 					if (wrong != null) c.getSource().sendError(net.minecraft.text.Text.literal(wrong));
 					return wrong == null ? 1 : 0;
 				})))
-				.then(literal("rail").then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(com.doctornowhere.rail.RailCommand.ALL, b)).executes(c -> {
-					String said = War.get() == null ? "There is no war here." : com.doctornowhere.rail.RailCommand.run(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "what"));
-					c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(said), false);
-					return 1;
-				})))
 				.then(literal("goto").then(argument("size", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(List.of("village", "city", "big"), b)).executes(c -> go(c.getSource(), StringArgumentType.getString(c, "size"), null))
 						.then(argument("faction", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Faction.ALL).map(f -> f.id), b)).executes(c -> go(c.getSource(), StringArgumentType.getString(c, "size"), Faction.byId(StringArgumentType.getString(c, "faction")))))))
 				.then(literal("soldier").then(argument("faction", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Faction.ALL).map(f -> f.id), b))

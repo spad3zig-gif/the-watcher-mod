@@ -45,12 +45,7 @@ public class VehicleEntity extends Entity {
 		/** Burnt out. Nobody is coming back for them. */
 		HULK(120, 2.4F, 2.0F, 0), HULK_TANK(600, 3.2F, 2.2F, 0),
 		/** On a parachute. */
-		CRATE(60, 1.2F, 1.2F, 0),
-		LOCO(500, 2.4F, 3.0F, 0), TENDER(300, 2.2F, 2.2F, 0), BOXCAR(200, 2.4F, 2.7F, 0), COACH(200, 2.4F, 2.7F, 0), FLATCAR(150, 2.2F, 1.2F, 0), GUNWAGON(700, 2.4F, 2.6F, 0), HANDCAR(40, 1.8F, 1.5F, 0);
-
-		public boolean rails() {
-			return ordinal() >= LOCO.ordinal();
-		}
+		CRATE(60, 1.2F, 1.2F, 0);
 
 		public boolean dead() {
 			return this == HULK || this == HULK_TANK;
@@ -80,11 +75,6 @@ public class VehicleEntity extends Entity {
 	public boolean attacker;
 	/** On its way somewhere with people in the back, and not to be driven by them. */
 	public boolean convoy;
-	/** Part of a train: which line it is on. Whoever runs the line moves it. */
-	public boolean onRails;
-	public int train = -1;
-	/** How often somebody will still find something in it. */
-	public int stores;
 	/** Put together again by somebody, and his to drive. */
 	public boolean ours;
 	/** What has gone into a wreck: scrap, parts, plates, fuel. */
@@ -178,7 +168,7 @@ public class VehicleEntity extends Entity {
 
 	private boolean seats() {
 		Kind k = kind();
-		return k == Kind.TRUCK || k == Kind.GUN_NEST || k == Kind.MORTAR || k == Kind.ANTI_AIR || k == Kind.TRAIN || k.rails() && k != Kind.TENDER && !falling();
+		return k == Kind.TRUCK || k == Kind.GUN_NEST || k == Kind.MORTAR || k == Kind.ANTI_AIR || k == Kind.TRAIN;
 	}
 
 	/** Known on both sides: a soldier is at the wheel. */
@@ -190,7 +180,7 @@ public class VehicleEntity extends Entity {
 
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
-		return !kind().dead() && kind() != Kind.CRATE && getPassengerList().size() < (kind() == Kind.TRUCK ? convoy ? 6 : 4 : kind() == Kind.TRAIN ? 6 : seats(kind()));
+		return !kind().dead() && kind() != Kind.CRATE && getPassengerList().size() < (kind() == Kind.TRUCK ? convoy ? 6 : 4 : kind() == Kind.TRAIN ? 6 : 1);
 	}
 
 	@Override
@@ -204,29 +194,9 @@ public class VehicleEntity extends Entity {
 				if (!(e instanceof SoldierEntity)) i++;
 			}
 		}
-		if (kind().rails() && !(passenger instanceof SoldierEntity)) { // the ones who live here sit at the other end
-			i = 0;
-			for (Entity e : getPassengerList()) {
-				if (e == passenger) break;
-				if (!(e instanceof SoldierEntity)) i++;
-			}
-		} else if (kind() == Kind.COACH || kind() == Kind.BOXCAR || kind() == Kind.FLATCAR) {
-			int k = 0;
-			for (Entity e : getPassengerList()) {
-				if (e == passenger) break;
-				if (e instanceof SoldierEntity) k++;
-			}
-			i = Math.max(0, seats(kind()) - 1 - k);
-		}
 		Vec3d seat = convoy ? passenger instanceof SoldierEntity ? new Vec3d(0.45, 0.05, 0.5) : new Vec3d(i % 2 == 0 ? -0.5 : 0.5, 0.85, -1.0 - i / 2 * 0.75) : switch (kind()) {
 			case TRUCK -> new Vec3d(i % 2 == 0 ? 0.45 : -0.45, i < 2 ? 0.55 : 0.75, i < 2 ? 0.55 : -1.1);
 			case TRAIN -> new Vec3d(i % 2 == 0 ? 0.6 : -0.6, 0.4, -2 + i);
-			case LOCO -> new Vec3d(i % 2 == 0 ? -0.5 : 0.5, 0.75, -1.9);
-			case COACH -> new Vec3d(i % 2 == 0 ? 0.55 : -0.55, 0.62, 2.1 - i / 2 * 1.1);
-			case BOXCAR -> new Vec3d(i % 2 == 0 ? 0.55 : -0.55, 0.55, 0.5 - i / 2 * 0.95);
-			case FLATCAR -> new Vec3d(i % 2 == 0 ? 0.1 : -0.75, 0.62, 1.7 - i / 2 * 1.3);
-			case GUNWAGON -> new Vec3d(i % 2 == 0 ? 0.35 : -0.35, i == 0 ? 1.6 : 1.45, i == 0 ? 0.6 : -0.7 - i * 0.5);
-			case HANDCAR -> new Vec3d(i % 2 == 0 ? 0.35 : -0.35, 0.62, i < 2 ? 0.62 : -0.62);
 			case GUN_NEST, ANTI_AIR -> new Vec3d(0, 0.1, -0.9);
 			case TANK -> new Vec3d(-0.32, 1.35, -0.25); // half out of the hatch
 			default -> new Vec3d(0, 0.1, -0.8);
@@ -269,16 +239,6 @@ public class VehicleEntity extends Entity {
 			com.doctornowhere.item.Attach.put(key, "fuel", fuel);
 			if (!p.giveItemStack(key)) p.dropItem(key, false);
 			discard();
-			return ActionResult.SUCCESS;
-		}
-		if (kind().rails()) {
-			if (falling()) return search(p) ? ActionResult.SUCCESS : ActionResult.PASS;
-			if (!seats() || kind() == Kind.HANDCAR || kind() == Kind.GUNWAGON || p.isSneaking() || !canAddPassenger(p)) return ActionResult.PASS;
-			String to = com.doctornowhere.rail.Rails.climb(p, this);
-			if (to != null) {
-				p.startRiding(this);
-				p.sendMessage(Text.literal(to), true);
-			}
 			return ActionResult.SUCCESS;
 		}
 		if (seats() && canAddPassenger(p) && !p.isSneaking()) {
@@ -331,92 +291,6 @@ public class VehicleEntity extends Entity {
 		return true;
 	}
 
-	private static int seats(Kind k) {
-		return switch (k) {
-			case LOCO -> 2;
-			case COACH -> 10;
-			case BOXCAR, FLATCAR -> 6;
-			case GUNWAGON, HANDCAR -> 4;
-			case TENDER -> 0;
-			default -> 1;
-		};
-	}
-
-	/** Going through what has fallen out. */
-	private boolean search(ServerPlayerEntity p) {
-		if (stores <= 0 || age <= hands) return false;
-		hands = age + 14;
-		stores--;
-		ItemStack s = com.doctornowhere.rail.Rails.stores(this);
-		p.swingHand(Hand.MAIN_HAND, true);
-		p.sendMessage(Text.literal(s.getCount() + " " + s.getName().getString() + (stores == 0 ? ". That was all of it." : "")), true);
-		if (!p.giveItemStack(s)) p.dropItem(s, false);
-		return true;
-	}
-
-	// ---------------------------------------------------------------- on rails
-
-	public void railTo(double x, double y, double z, float yaw, float pitch) {
-		if (falling()) return;
-		setVelocity(x - getX(), y - getY(), z - getZ());
-		setPosition(x, y, z);
-		setYaw(yaw);
-		setPitch(pitch);
-	}
-
-	private Vec3d slide;
-	private double drop;
-	private float turned;
-
-	/** Off the line, to one side. @param roll how far it goes over; @param aside in blocks; @param turn how far it swings round; @param on how much further it slides */
-	public void derail(float roll, double aside, float turn, double on) {
-		if (falling()) return;
-		Vec3d f = Vec3d.fromPolar(0, getYaw());
-		slide = new Vec3d(-f.z, 0, f.x).multiply(aside / 16).add(f.multiply(on / 9));
-		turned = turn / 16;
-		dataTracker.set(BARREL, roll);
-		dataTracker.set(FALLING, true);
-		drop = 0;
-		reload = 16;
-	}
-
-	/** Coming to rest. */
-	private void lie(ServerWorld w) {
-		if (reload > 0 && slide != null) {
-			reload--;
-			setYaw(getYaw() + turned);
-			setPosition(getX() + slide.x, getY(), getZ() + slide.z);
-			w.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 0.5, getZ(), 2, 1.2, 0.2, 1.2, 0.02);
-		}
-		double floor = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ());
-		if (getY() > floor + 0.05 && Math.abs(getY() - floor) < 40) {
-			drop = Math.min(0.9, drop + 0.05);
-			setPosition(getX(), Math.max(floor, getY() - drop), getZ());
-		} else if (getY() < floor && floor - getY() < 1.5) setPosition(getX(), Math.min(floor, getY() + 0.2), getZ());
-		if (kind() == Kind.LOCO && age % 3 == 0) w.spawnParticles(ParticleTypes.CLOUD, getX(), getY() + 1, getZ(), 2, 1, 0.4, 1, 0.03);
-		if (age % 11 == 0) w.spawnParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 2, 1, 0.3, 1, 0.02);
-	}
-
-	/** The cannon on an armored car, with somebody in it. */
-	public void wagon(ServerWorld w) {
-		if (age % 20 < 5) look(w);
-		if (reload > 0) reload -= 5;
-		if (target == null) {
-			dataTracker.set(TURRET, turret() + MathHelper.clamp(MathHelper.wrapDegrees(getYaw() - turret()), -6, 6));
-			return;
-		}
-		Vec3d f = Vec3d.fromPolar(0, getYaw()), gun = Mc.pos(this).add(f.multiply(1.0)).add(0, 2.25, 0), d = Mc.pos(target).add(0, 0.8, 0).subtract(gun);
-		float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), off = MathHelper.wrapDegrees(yaw - turret());
-		dataTracker.set(TURRET, turret() + MathHelper.clamp(off, -12, 12));
-		dataTracker.set(BARREL, MathHelper.clamp((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))) - 2, -20, 8));
-		if (Math.abs(off) > 6 || reload > 0) return;
-		reload = 130 + random.nextInt(60);
-		Vec3d dir = d.normalize(), from = gun.add(dir.multiply(2.6));
-		ShellEntity.launch(w, this, from, dir.add((random.nextDouble() - 0.5) * 0.05, 0.02, (random.nextDouble() - 0.5) * 0.05).normalize().multiply(2.6), ShellEntity.Kind.TANK);
-		w.spawnParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y, from.z, 12, 0.2, 0.2, 0.2, 0.05);
-		for (ServerPlayerEntity o : w.getPlayers()) if (o.squaredDistanceTo(this) < 200 * 200) Net.sound(o, "cannon", from, 9F, 0.95F);
-	}
-
 	public void fuel(int f) {
 		fuel = f;
 	}
@@ -434,11 +308,6 @@ public class VehicleEntity extends Entity {
 			return;
 		}
 		ServerWorld w = (ServerWorld) getEntityWorld();
-		if (kind().rails()) {
-			if (!onRails) discard(); // from a save, or left behind by a line that is not there any more
-			else if (falling()) lie(w);
-			return;
-		}
 		if (falling()) {
 			crash(w);
 			return;
@@ -820,10 +689,6 @@ public class VehicleEntity extends Entity {
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
-		if (kind().rails()) {
-			if (train >= 0 && !falling()) com.doctornowhere.rail.Rails.hit(this, amount, source.getAttacker(), source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_EXPLOSION));
-			return true;
-		}
 		if (source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_EXPLOSION)) hurt(kind() == Kind.TANK || kind() == Kind.WARSHIP ? amount * 2.2F : amount * 1.6F, source.getAttacker());
 		else if (source.getAttacker() instanceof PlayerEntity && kind() != Kind.TANK && kind() != Kind.WARSHIP && kind() != Kind.PARKED) hurt(amount * 0.3F, source.getAttacker());
 		return true;
@@ -836,7 +701,7 @@ public class VehicleEntity extends Entity {
 
 	@Override
 	public boolean isCollidable(Entity e) {
-		return kind() == Kind.PARKED || kind() == Kind.TRAIN || kind().dead() || kind().rails() && falling();
+		return kind() == Kind.PARKED || kind() == Kind.TRAIN || kind().dead();
 	}
 
 	@Override

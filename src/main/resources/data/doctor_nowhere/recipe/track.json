@@ -1,1 +1,0 @@
-{"type": "minecraft:crafting_shaped", "category": "misc", "key": {"I": "minecraft:iron_ingot", "P": "#minecraft:planks"}, "pattern": ["IPI", "IPI", "IPI"], "result": {"id": "doctor_nowhere:track", "count": 8}}

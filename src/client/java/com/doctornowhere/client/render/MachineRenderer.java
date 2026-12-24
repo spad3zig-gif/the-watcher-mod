@@ -61,7 +61,7 @@ public final class MachineRenderer {
 
 		@Override
 		protected boolean canBeCulled(VehicleEntity e) {
-			return e.kind() != VehicleEntity.Kind.WARSHIP && e.kind() != VehicleEntity.Kind.TRAIN && !e.kind().rails();
+			return e.kind() != VehicleEntity.Kind.WARSHIP && e.kind() != VehicleEntity.Kind.TRAIN;
 		}
 
 		@Override
@@ -78,7 +78,6 @@ public final class MachineRenderer {
 			if (s.kind == VehicleEntity.Kind.HELICOPTER) m.turn("rotor", 0, turn, 0);
 			else m.turn("rotor", 0, 0, turn);
 			m.turn("tail", turn * 1.6F, 0, 0);
-			if (s.kind == VehicleEntity.Kind.HANDCAR) m.turn("barrel", 0.32F * MathHelper.sin(s.spin * 0.021F), 0, 0);
 			float[] bent = m.bend();
 			int light = s.light, scorched = dead ? 158 : (int) (255 * (1 - s.broken * 0.45F)), grey = 0xFF000000 | scorched << 16 | scorched << 8 | scorched;
 			// the side's color, faded by weather
@@ -87,12 +86,7 @@ public final class MachineRenderer {
 			Identifier texture = DoctorNowhereMod.id("textures/entity/vehicles/" + name + ".png");
 			matrices.push();
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - s.yaw));
-			if (s.kind.rails() && s.falling) { // off the line, and leaning
-				float over = Math.min(1, s.age / 14F), roll = s.barrel * over;
-				matrices.translate(0, 0.55F * Math.min(1, Math.abs(roll) / 70F), 0);
-				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
-				matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(roll * 0.12F));
-			} else if (dead) { // over on its side, or down on one axle
+			if (dead) { // over on its side, or down on one axle
 				float side = Math.min(1.1F, Math.abs(s.barrel) / 90F * 1.1F);
 				matrices.translate(0, side - (Math.abs(s.barrel) < 30 ? 0.12F : 0), 0);
 				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(s.barrel));

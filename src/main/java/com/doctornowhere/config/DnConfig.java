@@ -24,7 +24,6 @@ public final class DnConfig {
 	public Environment environment = new Environment();
 	public Monsters monsters = new Monsters();
 	public Missions missions = new Missions();
-	public Rail rail = new Rail();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
@@ -62,20 +61,6 @@ public final class DnConfig {
 		public boolean chatCommunication = true;
 		public boolean environmentalEvents = true;
 		public boolean majorEvents = true;
-	}
-
-	/** Trains between the cities, and the war about them. */
-	public static final class Rail {
-		/** Lines are laid, in new worlds and in old ones, but never through anything somebody has built. */
-		public boolean enabled = true;
-		/** How fast they go. 1 is what an engine of 1915 could do with six cars. */
-		public double speed = 1.0;
-		/** Armies take the train where there is one. */
-		public boolean armies = true;
-		/** The other side sends people with charges. */
-		public boolean sabotage = true;
-		/** Times how long a crew needs for one rail. */
-		public double repairs = 1.0;
 	}
 
 	/** Work for a squad, and what people get better at. */
@@ -236,8 +221,6 @@ public final class DnConfig {
 		// the ground, walls and roads
 		/** Hills, woods, rivers and the dark change how a battle goes and what officers do about it. */
 		public boolean landMatters = true;
-		/** Whole sides make plans, and officers in a battle remember things that have worked before. */
-		public boolean warPlans = true, tactics = true;
 		/** Walls have to be broken open first, holes stay until somebody has filled them in, and gates are shut. */
 		public boolean sieges = true;
 		/** How long a wall lasts. */
@@ -324,6 +307,10 @@ public final class DnConfig {
 		public boolean mist = true;
 		public boolean shafts = false;
 		public boolean grain = true;
+		/** The places people wake up in look like a tape that somebody has found. */
+		public boolean foundFootage = true;
+		/** With black bars left and right, the way televisions used to be. */
+		public boolean tapeSquare = false;
 		/** Gunshots roll over the hills, caves and halls echo, walls muffle. */
 		public boolean echo = true;
 		/** Which version of these settings this file knows about. */

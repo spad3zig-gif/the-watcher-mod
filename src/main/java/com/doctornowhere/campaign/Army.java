@@ -42,19 +42,8 @@ public final class Army {
 	public double load, trouble;
 	public int feeds = -1, reward;
 
-	/** The line whose train it is waiting for or sitting in, or -1; the station it got in at, and since when. */
-	public int rail = -1, railFrom = -1;
-	public long railSince;
-
-	/** The town it is sitting in front of without attacking it, or -1. */
-	public int rings = -1;
-	/** Eight people, two hundred fires. */
-	public boolean decoy;
-	/** On its way in the dark, to somebody who is asleep. */
-	public boolean quiet;
-
 	/** The road it is on, worked out again after loading. */
-	public transient double[][] path;
+	transient double[][] path;
 	public transient double length;
 	/** Its people on the road, while somebody can see them. */
 	public transient Detachment seen;
@@ -63,7 +52,7 @@ public final class Army {
 
 	/** Whether they have come to fight, and not to hold a wall or to carry bread. */
 	public boolean fights() {
-		return !garrison && !carriers && !decoy;
+		return !garrison && !carriers;
 	}
 
 	public int size() {
