@@ -115,6 +115,7 @@ public final class WarSave {
 	}
 
 	public Map<Integer, Town> towns = new HashMap<>();
+	public Map<Integer, com.doctornowhere.rail.Rail> rails = new java.util.TreeMap<>();
 	public Side[] sides = new Side[0];
 	public List<Nest> nests = new ArrayList<>();
 	public List<Old> old = new ArrayList<>();

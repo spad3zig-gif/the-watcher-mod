@@ -659,6 +659,7 @@ public final class Campaign {
 			release(a);
 			return;
 		}
+		if (com.doctornowhere.rail.Rails.carries(this, a)) return;
 		if (a.path == null) path(a);
 		a.travelled += pace(a);
 		double[] q = at(a, a.travelled);
@@ -686,7 +687,7 @@ public final class Campaign {
 		if (a.travelled >= a.length - 1 || left < 10) release(a);
 	}
 
-	void release(Army a) {
+	public void release(Army a) {
 		a.engagement = -1;
 		a.order = Army.Order.REST;
 		a.route = new ArrayList<>();
@@ -1304,7 +1305,10 @@ public final class Campaign {
 					fill(a, n);
 				}
 			} else {
-				if (settings().supplyLines) a.supplies = Math.max(0, a.supplies - 5 * (1 - 0.08F * r.level(Realm.Tech.SUPPLY)));
+				// near a station of their own they are fed out of the cars; far from one every loaf comes on somebody's back
+				double railhead = com.doctornowhere.rail.Rails.on() ? com.doctornowhere.rail.Rails.railhead(war, f, a.x, a.z) : 700;
+				float need = railhead < 520 ? 0.5F : railhead < 1100 ? 1 : 1.35F;
+				if (settings().supplyLines) a.supplies = Math.max(0, a.supplies - 5 * need * (1 - 0.08F * r.level(Realm.Tech.SUPPLY)));
 				if (a.supplies < 10) for (Squad q : a.squads) q.morale = Math.max(10, q.morale - 6);
 			}
 		}
