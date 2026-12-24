@@ -444,7 +444,7 @@ public class GiantEntity extends PathAwareEntity {
 			return true;
 		}
 		float all = getMaxHealth();
-		int was = (int) (before / all * 4), now = (int) (getHealth() / all * 4);
+		int was = MathHelper.ceil(before / all * 4), now = MathHelper.ceil(getHealth() / all * 4);
 		if (firm == 0) legs += shell ? (int) (amount * 0.6F) : 0;
 		if ((now < was || legs > 700) && act() != KNEEL) kneel(w);
 		return true;
