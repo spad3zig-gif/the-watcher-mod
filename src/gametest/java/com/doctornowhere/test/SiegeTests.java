@@ -99,6 +99,10 @@ public class SiegeTests implements FabricClientGameTest {
 		for (int i = 0; i < 24 && !context.computeOnClient(c -> c.worldRenderer.isTerrainRenderComplete()); i++) context.waitTicks(10);
 	}
 
+	private double ms() {
+		return game.getServer().computeOnServer(s -> s.getAverageTickTime() * 1.0);
+	}
+
 	private void reset() {
 		if (ask(p -> com.doctornowhere.war.Horde.current() != null)) return; // in the middle of one
 		server(p -> {
@@ -370,7 +374,7 @@ public class SiegeTests implements FabricClientGameTest {
 			context.waitTicks(20);
 			most = Math.max(most, ask(p -> (int) HorrorDirector.get().watchers().size()));
 			if (i % 20 == 5) {
-				say("  " + ask(p -> h.describe()) + String.format(", %.1f ms", game.getServer().computeOnServer(s -> s.getAverageTickTime() * 1.0)));
+				say("  " + ask(p -> h.describe()) + String.format(", %.1f ms", ms()));
 				over(20, 15);
 				shot("wall_" + i);
 			}
