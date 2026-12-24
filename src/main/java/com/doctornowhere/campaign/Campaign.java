@@ -59,6 +59,7 @@ public final class Campaign {
 	public final Diplomacy talks;
 	public final Veterans people;
 	public final Villagers villages;
+	public final Camp camp;
 
 	private Campaign(War war) {
 		this.war = war;
@@ -80,6 +81,7 @@ public final class Campaign {
 		talks = new Diplomacy(this);
 		people = new Veterans(this);
 		villages = new Villagers(this);
+		camp = new Camp(this);
 		for (WarMap.Site s : war.map.sites) {
 			City c = save.cities.computeIfAbsent(s.id(), k -> City.found(s));
 			if (c.districts == null || c.districts.length < City.District.values().length) c.districts = java.util.Arrays.copyOf(c.districts == null ? new int[0] : c.districts, City.District.values().length);
@@ -111,6 +113,7 @@ public final class Campaign {
 		for (Engagement e : c.save.fights) if (e.field != null) e.field.leave();
 		for (Army a : c.save.armies) if (a.seen != null) a.seen.leave();
 		Guard.run("building sites", c.growth::stop);
+		Guard.run("tents", c.camp::stop);
 		c.save.steps = c.ticks;
 		String json = c.save.toJson();
 		c.writer.shutdown();
@@ -346,6 +349,7 @@ public final class Campaign {
 		for (Army a : save.armies) if (a.seen != null) a.seen.tick();
 		mourn();
 		Guard.run("building sites", () -> growth.tick(ticks));
+		Guard.run("tents", () -> camp.tick(ticks));
 		if (ticks % 20 == 0) second();
 		if (ticks % STEP == 0) due.addAll(save.fights);
 		long until = System.nanoTime() + (long) (settings().backgroundMicros * 1000L / Math.max(1, load.level()));
@@ -384,6 +388,7 @@ public final class Campaign {
 		PlayerFactions.second(this);
 		Guard.run("people who are remembered", people::second);
 		Guard.run("villages", villages::second);
+		Guard.run("tents", camp::second);
 		for (Army a : List.copyOf(save.armies)) {
 			if (a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			watch(a);
@@ -1010,7 +1015,7 @@ public final class Campaign {
 
 	// ---------------------------------------------------------------- near and far
 
-	private double nearest(double x, double z) {
+	double nearest(double x, double z) {
 		double d = 1e9;
 		for (ServerPlayerEntity p : world.getPlayers()) if (!p.isSpectator() && p.isAlive()) d = Math.min(d, Math.hypot(p.getX() - x, p.getZ() - z));
 		return d;
@@ -1258,6 +1263,7 @@ public final class Campaign {
 		}
 		if (somebody && ticks - a.idleSince < 3600) return; // they will have to get past them first
 		o.folk /= 2;
+		camp.tear(o, false);
 		o.food *= 0.4;
 		a.supplies = Math.min(100, a.supplies + 40);
 		a.raids = -1;
