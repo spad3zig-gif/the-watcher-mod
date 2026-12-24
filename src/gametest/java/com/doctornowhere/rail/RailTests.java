@@ -208,7 +208,7 @@ public class RailTests implements FabricClientGameTest {
 			settle(40);
 			shot("post");
 		}
-		say(bridges + " places on legs, " + deep + " in cuttings, " + posts + " guard posts; " + say2());
+		say(bridges + " places on legs, " + deep + " in cuttings, " + posts + " guard posts, " + String.format("%.1f ms at most for sixteen rails", Rails.slowest) + "; " + say2());
 	}
 
 	/** Goes there and waits until it has been laid. */

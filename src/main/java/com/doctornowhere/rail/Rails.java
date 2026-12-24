@@ -75,6 +75,8 @@ public final class Rails {
 	private static final Map<Long, List<SoldierEntity>> POSTS = new HashMap<>();
 	private static final Map<Long, Long> MANNED = new HashMap<>();
 	private static long clock;
+	/** The longest any sixteen rails have taken, in milliseconds. */
+	public static double slowest;
 
 	private Rails() {}
 
@@ -92,14 +94,14 @@ public final class Rails {
 
 	// ---------------------------------------------------------------- the lines
 
-	public static List<Rail> all(War war) {
+	public static java.util.Collection<Rail> all(War war) {
 		if (war.save.rails.isEmpty()) for (Line.Link l : Line.links(war.map)) {
 			Rail r = new Rail();
 			r.id = l.id();
 			r.length = Math.max(80, l.length() - l.a().size().radius - l.b().size().radius - 148);
 			war.save.rails.put(l.id(), r);
 		}
-		return new ArrayList<>(war.save.rails.values());
+		return war.save.rails.values();
 	}
 
 	public static Rail rail(War war, int id) {
@@ -108,7 +110,7 @@ public final class Rails {
 	}
 
 	public static Line.Link link(War war, Rail r) {
-		return Line.link(war.map, r.id);
+		return r.link != null ? r.link : (r.link = Line.link(war.map, r.id));
 	}
 
 	/** The line itself, once somebody has worked out where it goes. */
@@ -192,7 +194,9 @@ public final class Rails {
 					return;
 				}
 				spent++;
+				long began = System.nanoTime();
 				r.works.build(s, r::broken);
+				slowest = Math.max(slowest, (System.nanoTime() - began) / 1e6);
 				r.built.add(s);
 			}
 			if (spent > 0) return;
