@@ -236,6 +236,10 @@ public class CampaignTests implements FabricClientGameTest {
 			part("on the road", this::road);
 			part("reinforcements", this::help);
 			part("players", this::players);
+			part("new houses", this::houses);
+			part("treaties", this::treaties);
+			part("tanks in the open", this::wheels);
+			part("spoken orders", this::orders);
 			part("the map", this::map);
 			if (pack) {
 				say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
@@ -306,6 +310,7 @@ public class CampaignTests implements FabricClientGameTest {
 					return b.toString();
 				});
 				say(text);
+				check(ask(p -> Campaign.get().save.clock) >= file[0].clock && file[0].clock > 60 && file[0].steps > 1000, "the clock starts again: " + file[0].clock);
 				settle(60);
 				context.waitTicks(260);
 				check(ask(p -> Campaign.get().fight(keep[0]) == null || Campaign.get().fight(keep[0]).field != null || Campaign.get().fight(keep[0]).over), "the battle in front of the player did not go on");
@@ -1100,6 +1105,197 @@ public class CampaignTests implements FabricClientGameTest {
 		check(!s.startsWith("0 "), "no armies on the map");
 	}
 
+	/** Outside the walls, block by block, and never on what somebody else has built. */
+	private void houses() {
+		clear();
+		int id = ask(p -> {
+			WarMap.Site best = null;
+			for (WarMap.Site s : War.get().map.sites) if (s.size() == WarMap.Size.CITY && !War.get().town(s).overrun && !War.get().owner(s).hostileToStrangers() && (best == null || s.distance(p.getX(), p.getZ()) < best.distance(p.getX(), p.getZ()))) best = s;
+			return best.id();
+		});
+		WarMap.Site s = ask(p -> War.get().map.byId(id));
+		int y = ask(p -> War.get().map.height(War.get().world, s));
+		run("campaign set buildingSpeed 6");
+		look(s.x(), y + 60, s.z() + 1, s.x(), y, s.z() - 60);
+		settle(120);
+		int first = ask(p -> Campaign.get().growth.now(s, 3));
+		List<com.doctornowhere.campaign.Plot> plots = ask(p -> List.copyOf(Campaign.get().city(id).plots));
+		say(s.name() + ": " + first + " new buildings at once: " + ask(p -> {
+			StringBuilder b = new StringBuilder();
+			for (var q : plots) {
+				int n = 0;
+				for (var at : net.minecraft.util.math.BlockPos.iterate(s.x() + q.i * 16 - 6, q.y, s.z() + q.j * 16 - 6, s.x() + q.i * 16 + 6, q.y + 9, s.z() + q.j * 16 + 6)) if (!War.get().world.getBlockState(at).isAir()) n++;
+				b.append(q.kind()).append(" at ").append(q.i).append(",").append(q.j).append(" level ").append(q.y).append(" with ").append(n).append(" blocks; ");
+				check(n > 60, "there is hardly anything there: " + q.kind() + " " + n);
+			}
+			return b.toString();
+		}));
+		check(first >= 2, "only " + first + " buildings found a place");
+		// somebody lives next door: one plank is enough, and one that has been cut down is too
+		Set<Integer> taken = new HashSet<>();
+		server(p -> {
+			ServerWorld w = War.get().world;
+			for (int i = -8; i <= 8; i++) for (int j = -8; j <= 8; j++) {
+				int a = i, b = j;
+				if (Math.hypot(i * 16, j * 16) < s.size().radius + 13 || Math.hypot(i * 16, j * 16) > s.size().radius + 58 || (i + j) % 2 != 0 || Campaign.get().city(id).plots.stream().anyMatch(q -> q.i == a && q.j == b)) continue;
+				int x = s.x() + i * 16 + 3, z = s.z() + j * 16 - 2;
+				if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
+				w.setBlockState(new net.minecraft.util.math.BlockPos(x, w.getTopY(Heightmap.Type.WORLD_SURFACE, x, z), z), net.minecraft.block.Blocks.OAK_PLANKS.getDefaultState());
+				taken.add(i * 100 + j);
+			}
+		});
+		int more = ask(p -> Campaign.get().growth.now(s, 5));
+		check(ask(p -> Campaign.get().city(id).plots.stream().noneMatch(q -> taken.contains(q.i * 100 + q.j))), "it built over somebody's planks");
+		check(ask(p -> {
+			for (int k : taken) {
+				int i = Math.round(k / 100F), j = k - i * 100, x = s.x() + i * 16 + 3, z = s.z() + j * 16 - 2;
+				if (!War.get().world.getBlockState(new net.minecraft.util.math.BlockPos(x, War.get().world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1, z)).isOf(net.minecraft.block.Blocks.OAK_PLANKS)) return false;
+			}
+			return true;
+		}), "somebody's planks are gone");
+		say(more + " more, and " + taken.size() + " places left alone because of one plank");
+		var q0 = ask(p -> Campaign.get().city(id).plots.stream().filter(q -> q.kind().building()).findFirst().orElse(null));
+		look(s.x() + q0.i * 16 + 22, q0.y + 13, s.z() + q0.j * 16 + 24, s.x() + q0.i * 16, q0.y + 3, s.z() + q0.j * 16);
+		settle(60);
+		shot("houses");
+		// one while we watch
+		server(p -> Campaign.get().city(id).owed.add(City.District.HOMES.ordinal()));
+		int have = ask(p -> Campaign.get().city(id).plots.size());
+		for (int i = 0; i < 20 && ask(p -> Campaign.get().city(id).plots.size()) == have; i++) context.waitTicks(20);
+		if (ask(p -> Campaign.get().city(id).plots.size()) > have) {
+			var q = ask(p -> Campaign.get().city(id).plots.get(have));
+			look(s.x() + q.i * 16 + 17, q.y + 8, s.z() + q.j * 16 + 19, s.x() + q.i * 16, q.y + 2, s.z() + q.j * 16);
+			context.waitTicks(230);
+			boolean half = q.state == com.doctornowhere.campaign.Plot.BUILDING;
+			shot("house_half");
+			for (int i = 0; i < 90 && q.state == com.doctornowhere.campaign.Plot.BUILDING; i++) context.waitTicks(20);
+			shot("house_done");
+			say("one went up while somebody watched: half way " + half + ", then " + q.state);
+			check(half && q.state == com.doctornowhere.campaign.Plot.STANDING, "it was never finished: " + q.state);
+			check(ask(p -> net.minecraft.util.math.BlockPos.stream(s.x() + q.i * 16 - 8, q.y, s.z() + q.j * 16 - 8, s.x() + q.i * 16 + 8, q.y + 14, s.z() + q.j * 16 + 8).noneMatch(at -> War.get().world.getBlockState(at).isOf(net.minecraft.block.Blocks.SCAFFOLDING))), "the scaffolding is still up");
+		} else say("no room left to watch one go up");
+		// a shell, and somebody who puts it right again; but not where a player has been at work
+		var mine = ask(p -> Campaign.get().city(id).plots.stream().filter(q -> q.kind().building() && q != q0).findFirst().orElse(q0));
+		int[] gone = ask(p -> {
+			ServerWorld w = War.get().world;
+			int[] n = new int[2];
+			for (var q : List.of(q0, mine)) for (var at : net.minecraft.util.math.BlockPos.iterate(s.x() + q.i * 16 - 6, q.y + 1, s.z() + q.j * 16 - 6, s.x() + q.i * 16 + 6, q.y + 2, s.z() + q.j * 16)) if (w.getBlockState(at).isOpaqueFullCube()) {
+				w.setBlockState(at, net.minecraft.block.Blocks.AIR.getDefaultState());
+				n[q == q0 ? 0 : 1]++;
+			}
+			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIRT));
+			var hit = new net.minecraft.util.hit.BlockHitResult(new net.minecraft.util.math.Vec3d(s.x() + mine.i * 16, mine.y, s.z() + mine.j * 16), net.minecraft.util.math.Direction.UP, new net.minecraft.util.math.BlockPos(s.x() + mine.i * 16, mine.y - 1, s.z() + mine.j * 16), false);
+			net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, w, net.minecraft.util.Hand.MAIN_HAND, hit);
+			Campaign.get().growth.mend(s);
+			return n;
+		});
+		context.waitTicks(200);
+		int[] back = ask(p -> {
+			int[] n = new int[2];
+			for (var q : List.of(q0, mine)) for (var at : net.minecraft.util.math.BlockPos.iterate(s.x() + q.i * 16 - 6, q.y + 1, s.z() + q.j * 16 - 6, s.x() + q.i * 16 + 6, q.y + 2, s.z() + q.j * 16)) if (War.get().world.getBlockState(at).isOpaqueFullCube()) n[q == q0 ? 0 : 1]++;
+			return n;
+		});
+		say("of " + gone[0] + " blocks shot out, " + back[0] + " are back; where a player had been at work, " + back[1] + " of " + gone[1]);
+		check(back[0] >= gone[0] * 0.9, "nobody repairs anything");
+		check(q0 == mine || back[1] < gone[1] * 0.5, "they rebuilt what a player has changed");
+		run("campaign set buildingSpeed 1", "campaign city");
+	}
+
+	private void treaties() {
+		clear();
+		run("campaign pact lantern_guard salt_republic truce");
+		check(ask(p -> Campaign.peace(Faction.LANTERN_GUARD, Faction.SALT_REPUBLIC) && !Campaign.friends(Faction.LANTERN_GUARD, Faction.SALT_REPUBLIC)), "no truce");
+		run("campaign pact lantern_guard salt_republic alliance");
+		check(ask(p -> Campaign.friends(Faction.SALT_REPUBLIC, Faction.LANTERN_GUARD)), "no alliance");
+		// allies come, and people with a peace on the other side do not
+		String s = ask(p -> {
+			Campaign c = Campaign.get();
+			Army a = c.raise(Faction.LANTERN_GUARD, c.war.map.sites.get(0), 100), b = c.raise(Faction.IRONMOUTH_UNION, c.war.map.sites.get(0), 100), ally = c.raise(Faction.SALT_REPUBLIC, c.war.map.sites.get(0), 60), other = c.raise(Faction.PALE_ROAD, c.war.map.sites.get(0), 60);
+			a.x = b.x = 210000;
+			a.z = 200000;
+			b.z = 200060;
+			Engagement e = c.meet(a, b);
+			ally.x = other.x = 210020;
+			ally.z = other.z = 200010;
+			ally.order = other.order = Army.Order.MARCH;
+			ally.target = other.target = c.war.map.sites.get(0).id();
+			ally.route = new ArrayList<>(List.of(ally.target));
+			other.route = new ArrayList<>(List.of(ally.target));
+			c.skip(1);
+			return (e.a.armies.contains(ally.id) ? "the ally came" : "the ally stayed away") + ", " + (e.a.armies.contains(other.id) || e.b.armies.contains(other.id) ? "a stranger joined" : "strangers kept out");
+		});
+		say(s);
+		check(s.equals("the ally came, strangers kept out"), s);
+		run("campaign pact salt_republic lantern_guard betrayal");
+		check(ask(p -> !Campaign.peace(Faction.SALT_REPUBLIC, Faction.LANTERN_GUARD)), "still at peace after that");
+		check(ask(p -> Campaign.get().realm(Faction.LANTERN_GUARD.ordinal()).feeling[Faction.SALT_REPUBLIC.ordinal()]) < 0, "nobody minds being betrayed");
+		run("campaign treaties");
+	}
+
+	private static List<com.doctornowhere.entity.VehicleEntity> cars() {
+		List<com.doctornowhere.entity.VehicleEntity> out = new ArrayList<>();
+		for (Entity e : War.get().world.iterateEntities()) if (e instanceof com.doctornowhere.entity.VehicleEntity v && v.site == SoldierEntity.CAMPAIGN && !v.isRemoved()) out.add(v);
+		return out;
+	}
+
+	private void wheels() {
+		clear();
+		go();
+		run("campaign fight ninth_division 300 ironmouth_union 300");
+		Engagement e = ask(p -> last());
+		int[] had = ask(p -> new int[]{e.vehicles(Campaign.get(), true), e.vehicles(Campaign.get(), false)});
+		check(had[0] > 0 && had[1] > 0, "armies of 300 without a single truck");
+		for (int i = 0; i < 40 && ask(p -> cars().size()) < 2; i++) context.waitTicks(20);
+		int here = ask(p -> cars().size());
+		say(had[0] + " and " + had[1] + " vehicles, " + here + " of them on the field: " + ask(p -> cars().stream().map(v -> v.kind() + " of " + v.faction().id).toList()));
+		check(here >= 2 && here <= 4, here + " vehicles on the field");
+		server(p -> {
+			var v = cars().get(0);
+			double dx = v.getX() - p.getX(), dy = v.getY() - p.getY(), dz = v.getZ() - p.getZ();
+			p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+		});
+		context.waitTicks(30);
+		shot("tanks");
+		double[] at = ask(p -> cars().stream().flatMapToDouble(v -> java.util.stream.DoubleStream.of(v.getX(), v.getZ())).toArray());
+		context.waitTicks(200);
+		double[] to = ask(p -> cars().stream().flatMapToDouble(v -> java.util.stream.DoubleStream.of(v.getX(), v.getZ())).toArray());
+		double far = 0;
+		for (int i = 0; i + 1 < Math.min(at.length, to.length); i += 2) far = Math.max(far, Math.hypot(at[i] - to[i], at[i + 1] - to[i + 1]));
+		say("the one that went furthest went " + (int) far + " blocks in 10 s");
+		int sum = ask(p -> e.vehicles(Campaign.get(), true) + e.vehicles(Campaign.get(), false));
+		boolean one = ask(p -> {
+			if (e.over || cars().isEmpty()) return false;
+			cars().get(0).hurt(99999, null);
+			return true;
+		});
+		context.waitTicks(45);
+		if (one) check(ask(p -> e.over || e.vehicles(Campaign.get(), true) + e.vehicles(Campaign.get(), false) < sum), "one burns and nobody counts it");
+		Census c = ask(p -> census(p, e));
+		check(ask(p -> e.over) || c.adds(), "people went missing beside the tanks: " + c);
+		look(field[0] + 460, field[1] + 60, field[2], field[0], field[1], field[2]);
+		context.waitTicks(230);
+		check(ask(p -> cars().isEmpty()), "vehicles were left on the field");
+		say("after that " + ask(p -> e.vehicles(Campaign.get(), true)) + " and " + ask(p -> e.vehicles(Campaign.get(), false)) + " are left");
+	}
+
+	/** Every side has something to say, and says it. */
+	private void orders() {
+		List<String> missing = new ArrayList<>();
+		for (Faction f : Faction.ALL) for (String k : List.of("line", "wedge", "flank", "ring", "loose", "press", "back", "keep", "help", "come")) for (String sex : List.of("m", "f")) {
+			String key = "people_" + f.id + ".order_" + k + "1" + sex;
+			if (!com.doctornowhere.entity.Voices.exists(key) || com.doctornowhere.entity.Voices.ticks(key) < 8) missing.add(key);
+		}
+		check(missing.isEmpty(), missing.size() + " lines are missing: " + missing.subList(0, Math.min(4, missing.size())));
+		clear();
+		go();
+		run("campaign fight free_camps 80 pale_road 80");
+		context.waitTicks(420);
+		boolean on = ask(p -> last() != null && last().field != null);
+		check(on, "nobody is on the ground");
+		check(ask(p -> last().spoke) > 0, "nobody has said a word");
+		say("officers have spoken in this battle");
+	}
+
 	/** Whether it does anything by itself, and what it costs. */
 	private void war() {
 		clear();
@@ -1139,7 +1335,17 @@ public class CampaignTests implements FabricClientGameTest {
 			out.add(dead + " commanders were killed, and others took over");
 			check(dead > 0, "no commander ever dies");
 			for (Army a : c.save.armies) check(a.size() == 0 || c.officer(a.commander) != null, "nobody leads the " + a.name);
-			check(battles > 3, "hardly any war: " + battles);
+			Map<String, Integer> talks = new HashMap<>();
+			for (CampaignSave.Event e : c.save.history) if (List.of("truce", "trade", "treaty", "betrayal").contains(e.kind())) talks.merge(e.kind(), 1, Integer::sum);
+			out.add("agreements: " + talks);
+			for (Faction f : Faction.ALL) {
+				int allies = 0;
+				for (boolean a : c.realm(f.ordinal()).ally) if (a) allies++;
+				check(allies <= 2, War.title(f) + " have " + allies + " allies");
+				for (Faction g : Faction.ALL) check(Campaign.peace(f, g) == Campaign.peace(g, f), "peace is not the same for both");
+			}
+			check(talks.getOrDefault("truce", 0) > 0, "nobody ever makes peace");
+			check(battles > 20, "hardly any war: " + battles);
 			check(won > 0, "nobody learns anything");
 			check(now > people * 0.8, "people die out: " + people + " became " + now);
 			return out.toArray(new String[0]);

@@ -51,7 +51,8 @@ public final class Engagement {
 	public transient Field field;
 	/** Being fought in a town in front of a player, by {@link com.doctornowhere.war.Battle}. */
 	public transient boolean town;
-	transient long moved, spoke;
+	transient long moved;
+	public transient long spoke;
 
 	public Side side(boolean first) {
 		return first ? a : b;
