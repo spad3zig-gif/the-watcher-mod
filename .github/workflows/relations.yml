@@ -15,7 +15,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - name: The Watcher as released
-        run: mkdir -p libs out && curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/30c918e9e829ac8b9c73244ddfe751f0d1f0291b/the-watcher-try.jar" && ls -la libs
+        run: mkdir -p libs out && curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/7a959e0ef4644dc834be2a47ab1a43958911d134/the-watcher-try.jar" && ls -la libs
       - name: Build
         id: build
         run: chmod +x gradlew && set -o pipefail && ./gradlew build -x runGameTest -x runClientGameTest --stacktrace 2>&1 | tee out/build.log
