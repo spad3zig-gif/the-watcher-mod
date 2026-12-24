@@ -39,6 +39,8 @@ public final class DnCommand {
 					com.doctornowhere.mission.Missions.order(c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "order"));
 					return 1;
 				}))));
+		dispatcher.register(literal("land").executes(c -> land(c.getSource(), "")).then(literal("sell").executes(c -> land(c.getSource(), "sell")))
+				.then(literal("trust").then(argument("player", StringArgumentType.word()).suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(c.getSource().getPlayerNames(), b)).executes(c -> land(c.getSource(), "trust " + StringArgumentType.getString(c, "player"))))));
 		dispatcher.register(literal("skills").executes(c -> {
 			com.doctornowhere.mission.Skills.page(c.getSource().getPlayerOrThrow());
 			return 1;
@@ -133,6 +135,11 @@ public final class DnCommand {
 					c.getSource().sendFeedback(() -> Text.literal("Kicked " + name + "."), true);
 					return 1;
 				}))));
+	}
+
+	private static int land(ServerCommandSource s, String line) throws CommandSyntaxException {
+		com.doctornowhere.mission.Estates.act(s.getPlayerOrThrow(), line);
+		return 1;
 	}
 
 	private static int squad(ServerCommandSource s, String line) throws CommandSyntaxException {

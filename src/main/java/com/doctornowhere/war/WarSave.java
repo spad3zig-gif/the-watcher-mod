@@ -62,6 +62,13 @@ public final class WarSave {
 		public long rests = -1;
 	}
 
+	/** A square of ground that belongs to a player. */
+	public static final class Estate {
+		public int x, z, half, site, paid;
+		public String owner = "", name = "";
+		public List<String> friends = new ArrayList<>();
+	}
+
 	public static final class Task {
 		public String kind, text;
 		public int site, target = -1, need = 1, done;
@@ -111,6 +118,9 @@ public final class WarSave {
 	public Side[] sides = new Side[0];
 	public List<Nest> nests = new ArrayList<>();
 	public List<Old> old = new ArrayList<>();
+	public List<Estate> estates = new ArrayList<>();
+	/** Locked doors: the day somebody was let in, blew one open, or it was filled again. */
+	public Map<String, Long> armories = new HashMap<>();
 	public Map<String, Person> people = new HashMap<>();
 	public List<String> news = new ArrayList<>();
 	public Map<Integer, Integer> yesterday = new HashMap<>();

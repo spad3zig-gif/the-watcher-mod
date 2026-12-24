@@ -93,6 +93,9 @@ public final class Missions {
 		LAST.clear();
 		ORDERS.clear();
 		Squads.clear();
+		Estates.clear();
+		Drops.clear();
+		Armories.clear();
 	}
 
 	public static Mission of(ServerPlayerEntity p) {
@@ -344,13 +347,16 @@ public final class Missions {
 
 	public static void second(War war) {
 		Guard.run("squads", () -> Squads.second(war));
+		Guard.run("land", () -> Estates.second(war));
+		Guard.run("supply drops", () -> Drops.second(war));
+		Guard.run("armories", () -> Armories.second(war));
 		for (Mission m : List.copyOf(ON)) if (!Guard.run("the mission " + m.kind, m::tick)) {
 			for (ServerPlayerEntity p : m.crew()) Net.data(p, "mission", "{}");
 			m.drop();
 			ON.remove(m);
 		}
 		ON.removeIf(Mission::gone);
-		Guard.run("what missions leave behind", () -> Props.tidy(war, ON.stream().map(m -> m.props).toList()));
+		Guard.run("what missions leave behind", () -> Props.tidy(war, java.util.stream.Stream.concat(ON.stream().map(m -> m.props), Drops.props()).toList()));
 	}
 
 	public static void heard(Vec3d at, LivingEntity by, boolean silent) {
@@ -368,6 +374,7 @@ public final class Missions {
 			GunItem.Kind[] k = {GunItem.Kind.RIFLE, GunItem.Kind.SMG, GunItem.Kind.SHOTGUN, GunItem.Kind.MACHINE_GUN, GunItem.Kind.SNIPER, GunItem.Kind.MARKSMAN};
 			out.add(new ItemStack(ModItems.gun(k[r.nextInt(m.kind.pay > 110 ? 6 : 4)])));
 		}
+		if (m.kind.pay > 105 && r.nextInt(100) < 18) out.add(Armories.key());
 		out.add(new ItemStack(r.nextBoolean() ? ModItems.ROUNDS : ModItems.SHELLS, 24 + r.nextInt(24)));
 		if (r.nextInt(100) < 50) out.add(new ItemStack(ModItems.BANDAGE, 2 + r.nextInt(3)));
 		if (r.nextInt(100) < 35) out.add(new ItemStack(m.kind.pay > 110 ? ModItems.CERAMIC_PLATE : ModItems.KEVLAR_FIBER, 2 + r.nextInt(3)));
