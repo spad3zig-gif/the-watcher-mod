@@ -1,3 +1,13 @@
+# What was tested in 0.18.1
+
+| What | How | Result |
+|---|---|---|
+| Looting | A chest in a town, a soldier three blocks away looking at it, and the player opens it | Nothing happens: nobody wants to shoot, and the standing stays at 0. With the old rule switched on, the same soldier minds, and it is -10 |
+| Soldiers' bullets | The same rifle bullet in an unarmored chest, 30 times from a soldier and 30 times from another player | 5.1 health from the soldier (it was 34 before) and 17.0 from the player (as before). A wound 5 to 14 times in 30 (three runs), and 30 times in 30 |
+| Around it | The start of a game, friends joining, guns and armor, new monsters, injuries, going down, the injury screen, a battle in a village, a battle in a city | All passed |
+
+Everything below is from 0.18.0 and was not run again for this.
+
 # What was tested in 0.18.0
 
 Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, 4 GB for the game, **no graphics card**: the picture is drawn by the processor). Tests: `src/gametest`, results on the `ci-results` branch. The numbers are from those runs and not from a gaming PC.

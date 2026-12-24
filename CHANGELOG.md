@@ -1,9 +1,15 @@
 # Changes
 
+## 0.18.2
+- **In a battle each bullet of a soldier does far less to you**: a rifle bullet in an unarmored chest costs one heart instead of two and a half. This counts in and around a town that is being fought over and in battles in the open, with Big Battles too. Outside of battles the damage is the same as in 0.18.1.
+- **Far fewer injuries from soldiers**: about 8 of 100 bullets that hit you leave a wound, and about 3 of 100 in a battle. It was 30.
+- Players still hurt and injure each other as before.
+- All of it is on its own page under J now: "Bullets, wounds and looting".
+
 ## 0.18.1
 - **Looting is fine.** Nobody in a town minds when you open their chests: no shooting, no warning, no worse standing. Shooting their people and sabotage still make them angry. `lootingAngers` brings the old rule back.
-- **Soldiers' bullets hurt players far less**: 15% of what they did, and only about a third of the hits leave a wound. Machine guns on vehicles count as well. Players hurt each other exactly as much as before, and so do shells and monsters. `soldierDamage` changes it.
-- Both are on the page "The war" under J.
+- **Soldiers' bullets hurt players far less**: 15% of what they did, and less than half of the hits leave a wound. Machine guns on vehicles count as well. Players hurt each other exactly as much as before, and so do shells and monsters. `soldierDamage` changes it.
+- Both can be changed under J.
 
 ## 0.18.0 - stage 2, second part
 **New**
