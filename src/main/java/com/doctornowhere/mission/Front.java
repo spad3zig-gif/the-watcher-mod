@@ -33,12 +33,14 @@ final class Front {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 13);
 			props.ring(place.x, place.z, 5, ModBlocks.SANDBAGS, Math.atan2(from.z() - place.z, from.x() - place.x));
 			props.tent(place.x, place.z - 1, net.minecraft.util.math.Direction.SOUTH, Blocks.GREEN_WOOL);
 			props.barrel(place.x + 3, place.z + 2, Loot.Kind.BARRACKS);
 			Role[] of = {Role.OFFICER, Role.GUNNER, Role.REGULAR, Role.MEDIC};
 			for (int i = 0; i < 4; i++) {
-				SoldierEntity s = friend(of[i], around(place, i * 1.57 + 0.8, 3.6));
+				SoldierEntity s = null;
+				for (int k = 0; k < 8 && s == null; k++) s = friend(of[i], around(place, i * 1.57 + 0.8 + k * 0.35, k < 4 ? 3.8 : 6.5));
 				if (s != null) s.outfit(2, i == 0);
 			}
 			face = Math.atan2(place.z - from.z(), place.x - from.x());
@@ -97,6 +99,7 @@ final class Front {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 12);
 			props.ring(place.x, place.z, 6, ModBlocks.SANDBAGS, 0.7);
 			props.lamp(place.x + 2, place.z + 2);
 			for (int k = 0; k < 6; k++) props.put(BlockPos.ofFloored(place).up(k), Blocks.SPRUCE_FENCE);

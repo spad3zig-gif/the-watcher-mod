@@ -132,27 +132,24 @@ public final class Estates {
 		if (war == null || !DnConfig.get().missions.land) return;
 		Site s = war.siteAt(p);
 		StringBuilder t = new StringBuilder();
-		List<String[]> o = new ArrayList<>();
+		List<Missions.Card> all = new ArrayList<>();
+		List<String[]> foot = new ArrayList<>();
 		if (s != null && !war.angryTo(war.owner(s), p)) {
-			t.append("Bare ground, and nothing on it. What you build there is your own business. Nobody else can touch it, and the town leaves it alone.\n\n");
+			t.append("Bare ground, and nothing on it. What you build there is your own business. Nobody else can touch it, and the town leaves it alone.");
 			int i = 0;
 			for (Offer f : offers(war, s, p)) {
 				i++;
-				t.append(i).append(". ").append(f.half * 2 + 1).append(" by ").append(f.half * 2 + 1).append(", ").append(f.where).append(", at ").append(f.x).append(", ").append(f.z).append(": ").append(f.price).append(" emeralds.\n");
-				o.add(new String[]{"Buy number " + i + " (" + f.price + ")", "dn act land buy " + i});
-				o.add(new String[]{"Show me number " + i, "dn act land show " + i});
+				all.add(new Missions.Card((f.inside ? "Inside the walls, " : "Outside the walls, ") + (f.half * 2 + 1) + " by " + (f.half * 2 + 1), f.where.substring(f.where.indexOf("in the")).replaceFirst("^i", "I") + ", at " + f.x + ", " + f.z + ", " + (int) Math.hypot(f.x - p.getX(), f.z - p.getZ()) + " blocks from here.", f.price + " emeralds", "dn act land buy " + i));
+				foot.add(new String[]{"Show me where number " + i + " is", "dn act land show " + i});
 			}
-			if (i == 0) t.append("There is nothing for sale here just now.\n");
-		} else t.append("Land is sold in towns, by the official in the hall.\n");
-		List<WarSave.Estate> mine = of(p);
-		if (!mine.isEmpty()) t.append("\nYours:\n");
-		for (int i = 0; i < mine.size(); i++) {
-			WarSave.Estate e = mine.get(i);
+			if (i == 0) t.append(" There is nothing for sale here just now.");
+		} else t.append("Land is sold in towns, by the official in the hall.");
+		for (WarSave.Estate e : of(p)) {
 			Site x = war.map.byId(e.site);
-			t.append("- ").append(e.half * 2 + 1).append(" by ").append(e.half * 2 + 1).append(" at ").append(e.x).append(", ").append(e.z).append(x == null ? "" : ", " + x.name()).append(stands(war, e) ? "" : ". Nobody respects it at the moment").append(".\n");
+			all.add(new Missions.Card("Yours, " + (e.half * 2 + 1) + " by " + (e.half * 2 + 1), "At " + e.x + ", " + e.z + (x == null ? "" : ", " + x.name()) + (stands(war, e) ? "." : ". Nobody respects it at the moment."), "", "", -1, true));
 		}
-		o.add(new String[]{"Not now", ""});
-		Missions.page(p, "Land", t.toString().trim(), o);
+		foot.add(new String[]{"Not now", ""});
+		Missions.cards(p, "Land", t.toString(), all, foot);
 	}
 
 	public static void act(ServerPlayerEntity p, String line) {
