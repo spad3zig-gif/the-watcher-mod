@@ -1,0 +1,1 @@
+`rec3.py` recorded everybody's lines and `rec17.py` the officers' orders in `orders.txt`. Both need the models named in `eng.py` beside them; nothing here runs in the game. `put17.py` files the finished orders into the mod.

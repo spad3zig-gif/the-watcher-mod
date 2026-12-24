@@ -95,6 +95,11 @@ public final class HorrorDirector {
 		return illusions;
 	}
 
+	/** Everybody who has ever played here. */
+	public java.util.Collection<HorrorSave.PlayerData> everybody() {
+		return save.players.values();
+	}
+
 	public HorrorSave data() {
 		return save;
 	}

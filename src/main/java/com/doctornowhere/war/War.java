@@ -183,7 +183,7 @@ public final class War {
 	// ---------------------------------------------------------------- sides
 
 	public static boolean enemies(SoldierEntity a, SoldierEntity b) {
-		if (a == b || com.doctornowhere.campaign.Campaign.friends(a.faction(), b.faction()) || current != null && current.truce() || a.site == -2 || b.site == -2) return false;
+		if (a == b || com.doctornowhere.campaign.Campaign.peace(a.faction(), b.faction()) || current != null && current.truce() || a.site == -2 || b.site == -2) return false;
 		if (neutral(a) || neutral(b)) return false;
 		if (!a.role().fights && !b.role().fights) return false;
 		if (!b.role().fights) return a.attacker && a.faction().hostileToStrangers();
@@ -199,7 +199,7 @@ public final class War {
 	}
 
 	public static boolean sidesEnemies(Faction f, boolean attacker, int site, SoldierEntity s) {
-		return !com.doctornowhere.campaign.Campaign.friends(s.faction(), f) && !neutral(s) && s.site != -2 && (current == null || !current.truce());
+		return !com.doctornowhere.campaign.Campaign.peace(s.faction(), f) && !neutral(s) && s.site != -2 && (current == null || !current.truce());
 	}
 
 	/** Whether a soldier shoots at this player on sight. */
@@ -232,6 +232,7 @@ public final class War {
 		if (mine == f) return false;
 		if (disguise(p) == f && !close) return false;
 		if (attacking) return map.near(p.getX(), p.getZ(), 30) != null;
+		if (mine != null && com.doctornowhere.campaign.Campaign.peace(mine, f)) return w.standing.getOrDefault(f.id, 0) <= -50; // their people have shaken hands
 		if (mine != null && rivals(mine, f)) return true;
 		if (f.hostileToStrangers()) return true;
 		return w.standing.getOrDefault(f.id, 0) <= -50;
@@ -463,6 +464,23 @@ public final class War {
 				p.finish();
 			});
 		}
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c != null) c.growth.mend(s);
+	}
+
+	/** People of this town who can come and help build. */
+	public SoldierEntity[] hands(Site s, Vec3d at, int n) {
+		Garrison g = garrisons.get(s.id());
+		if (g == null) return new SoldierEntity[0];
+		List<SoldierEntity> out = new ArrayList<>();
+		for (UUID u : g.people) if (out.size() < n && world.getEntity(u) instanceof SoldierEntity e && e.isAlive() && e.role() == Role.CIVILIAN) out.add(e);
+		for (SoldierEntity e : out) e.post = at;
+		return out.toArray(new SoldierEntity[0]);
+	}
+
+	/** Somewhere to be when there is nothing to do. */
+	public Vec3d home(Site s) {
+		return new Vec3d(s.x() + world.getRandom().nextInt(17) - 7.5, map.height(world, s), s.z() + world.getRandom().nextInt(17) - 7.5);
 	}
 
 	private void fill(Site s, Garrison g) {
@@ -587,7 +605,7 @@ public final class War {
 	public Faction aggressor(Site s) {
 		List<Site> n = map.neighbors(s);
 		java.util.Collections.shuffle(n, new java.util.Random(world.getRandom().nextLong()));
-		for (Site o : n) if (!town(o).overrun && owner(o) != owner(s) && !owner(o).players() && !com.doctornowhere.campaign.Campaign.friends(owner(o), owner(s))) return owner(o);
+		for (Site o : n) if (!town(o).overrun && owner(o) != owner(s) && !owner(o).players() && !com.doctornowhere.campaign.Campaign.peace(owner(o), owner(s))) return owner(o);
 		List<Faction> all = new ArrayList<>(List.of(Faction.ALL));
 		all.removeIf(f -> f == owner(s) || save.sides[f.ordinal()].returns >= 0 || !rivals(f, owner(s)));
 		return all.isEmpty() ? Faction.COLLECTORS : all.get(world.getRandom().nextInt(all.size()));

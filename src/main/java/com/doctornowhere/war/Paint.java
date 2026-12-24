@@ -28,6 +28,8 @@ public final class Paint {
 	private final int x0, z0, x1, z1;
 	/** What it should look like, kept aside until {@link #finish}; null when drawing straight into the world. */
 	private final java.util.Map<BlockPos, BlockState> wanted;
+	/** What goes into chests and onto signs once they are there; null when that is nobody's business. */
+	private java.util.List<Runnable> after;
 
 	public Paint(StructureWorldAccess w, int x0, int z0, int x1, int z1) {
 		this(w, x0, z0, x1, z1, false);
@@ -56,6 +58,28 @@ public final class Paint {
 		if (!in(x, z)) return;
 		if (wanted != null) wanted.put(new BlockPos(x, y, z), s);
 		else w.setBlockState(m.set(x, y, z), s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+	}
+
+	/** Everything is only noted down, to be built later by {@link #steps}, chests and signs included. */
+	public void remember() {
+		after = new java.util.ArrayList<>();
+	}
+
+	/** What has to change, in the order somebody would do it: clear the ground, then from the bottom up, walls before what hangs on them. */
+	public java.util.List<java.util.Map.Entry<BlockPos, BlockState>> steps() {
+		java.util.List<java.util.Map.Entry<BlockPos, BlockState>> out = new java.util.ArrayList<>();
+		if (wanted == null) return out;
+		for (var e : wanted.entrySet()) if (w.getBlockState(e.getKey()) != e.getValue()) out.add(java.util.Map.entry(e.getKey(), e.getValue()));
+		out.sort(java.util.Comparator.comparingInt((java.util.Map.Entry<BlockPos, BlockState> e) -> e.getValue().isAir() ? -1000 - e.getKey().getY() : e.getKey().getY() * 2 + (e.getValue().isOpaqueFullCube() ? 0 : 1))
+				.thenComparingInt(e -> e.getKey().getX() + e.getKey().getZ()).thenComparingInt(e -> e.getKey().getX()));
+		return out;
+	}
+
+	/** Fills the chests and writes the signs that stand by now. */
+	public void settle() {
+		if (after == null) return;
+		after.forEach(Runnable::run);
+		after.clear();
 	}
 
 	/** Puts back what is gone. Anything that is there now stays, whoever put it there. */
@@ -171,7 +195,12 @@ public final class Paint {
 		for (int i = 0; i < slots.length; i++) slots[i] = r.nextInt(27); // taken whether or not it is drawn here
 		if (!in(x, z)) return;
 		set(x, y, z, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, facing));
-		if (wanted == null && w.getBlockEntity(m.set(x, y, z)) instanceof ChestBlockEntity c) {
+		if (after != null) after.add(() -> stock(x, y, z, slots, items));
+		else if (wanted == null) stock(x, y, z, slots, items);
+	}
+
+	private void stock(int x, int y, int z, int[] slots, List<ItemStack> items) {
+		if (w.getBlockEntity(m.set(x, y, z)) instanceof ChestBlockEntity c && c.isEmpty()) {
 			for (int i = 0; i < slots.length; i++) {
 				int s = slots[i];
 				while (!c.getStack(s).isEmpty()) s = (s + 1) % 27;
@@ -194,7 +223,12 @@ public final class Paint {
 	}
 
 	private void text(int x, int y, int z, String... lines) {
-		if (wanted != null || !(w.getBlockEntity(m.set(x, y, z)) instanceof SignBlockEntity s)) return;
+		if (after != null) after.add(() -> write(x, y, z, lines));
+		else if (wanted == null) write(x, y, z, lines);
+	}
+
+	private void write(int x, int y, int z, String... lines) {
+		if (!(w.getBlockEntity(m.set(x, y, z)) instanceof SignBlockEntity s)) return;
 		// written as saved data: while a chunk is being made a sign does not yet know which world it is in
 		var t = s.getText(true);
 		for (int i = 0; i < Math.min(4, lines.length); i++) t = t.withMessage(i, Text.literal(lines[i]));
