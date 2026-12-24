@@ -776,6 +776,7 @@ public class WarTests implements FabricClientGameTest {
 
 	/** Somebody takes what is in a chest of the town, with a soldier looking on. */
 	private void looting() {
+		Vec3d back = ask(p -> Mc.pos(p)); // commands go to whoever is nearest to the middle of the world, and that has to stay the same person
 		WarMap.Site s = ask(p -> {
 			WarMap.Site best = null;
 			for (WarMap.Site q : War.get().map.sites) if (!War.get().town(q).overrun && !War.get().owner(q).hostileToStrangers() && (best == null || q.distance(p.getX(), p.getZ()) < best.distance(p.getX(), p.getZ()))) best = q;
@@ -822,6 +823,8 @@ public class WarTests implements FabricClientGameTest {
 			if (angry) check(wanted > 0 && think < 0, "nobody was looking, so this shows nothing");
 			else check(wanted == 0 && think == 0, "they mind that somebody has opened a chest");
 		}
+		server(p -> p.networkHandler.requestTeleport(back.x, back.y, back.z, 0, 0));
+		context.waitTicks(40);
 	}
 
 	/** The same bullet from a soldier and from another player. */
