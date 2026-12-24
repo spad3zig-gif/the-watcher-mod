@@ -1,3 +1,28 @@
+# What was tested in 0.20.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The tests are in `src/gametest`, those of the monsters in `BeastTests`.
+
+| What | How | Result |
+|---|---|---|
+| Noticing | In the dark, 26 blocks behind its back, sneaking. Then a shot | It has no idea. After the shot it turns its head at once, comes to look, then stalks |
+| A hunt | A maw sent from 34 blocks away at somebody standing still in the open | It stalks, charges, lifts an arm and strikes, 11 to 19 seconds after it was sent. It never jumps from one place to another |
+| Stepping aside | Two steps to the side when an arm goes up, 5 times in a row, 4 runs | 5, 5, 5 and 4 blows went past |
+| Pain | A kennel hit hard | It staggers, runs 13 to 17 blocks away and comes back |
+| Dying | Killed on the spot | It falls, the body stays, and is gone after the time in the settings |
+| A house | Somebody inside behind a wooden door | It comes to the door, pounds on it, breaks it and crawls in on its hands, 13 to 20 seconds after the start (a door holds twice as long now) |
+| Climbing | Somebody on a pillar seven blocks up | It climbs up |
+| Ceilings | A room, back turned | It crawls along the ceiling and drops |
+| Leaving | One that is sent away | Walks off and is gone after 14 to 29 seconds, without ever dissolving |
+| Soldiers | A kennel against five soldiers | It goes for them; 3 to 5 of them are left |
+| A pack | Four maws | They spread up to 179 degrees around the player, and never more than two strike at once |
+| All fifteen | Each of them sent after a player for eight seconds | They all come, with their own way of doing it, and nothing breaks |
+| Snow, swamp, forest, desert | Three monsters in each | They look different in every one |
+| Old ones | One called, killed, and paid for | Larger and stronger, 30 and 37 emeralds, and it is in the news. A kennel that took enough people got a name |
+| A raid on a nest | From the call on the radio to the money | Twelve soldiers gather, march, hold against the waves, burn the hole out in about a minute, and pay |
+| The old behavior | "Monsters act like animals" switched off | As it was before |
+
+**Not tested:** frames a second on a real gaming PC, and real friends on a server. The machines that run the tests draw 7 to 15 frames a second whatever is on the screen.
+
 # What was tested in 0.19.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The tests are in `src/gametest`.
