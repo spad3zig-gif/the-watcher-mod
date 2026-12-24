@@ -188,14 +188,13 @@ public class SiegeTests implements FabricClientGameTest {
 				});
 				context.waitTicks(1);
 			}
-			// a few things to be behind
 			server(p -> {
-				for (int[] t : new int[][]{{-14, 20}, {12, 24}, {-22, 6}, {20, 4}, {-9, 38}, {17, 42}, {2, -16}, {-18, -12}, {24, -20}, {-30, 28}, {32, 30}}) fill(t[0], 0, t[1], t[0] + 2, 4, t[1] + 1, net.minecraft.block.Blocks.MOSSY_COBBLESTONE);
 				p.networkHandler.requestTeleport(fx + 0.5, fy + 0.1, fz + 0.5, 0, 0);
 			});
 			settle(40);
 			server(p -> say("the field is at " + fx + " " + fy + " " + fz + ", top " + War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, fx, fz) + " and " + War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, fx, fz + 80) + ", " + War.get().world.getBiome(new BlockPos(fx, fy, fz)).getIdAsString()));
 			part("a giant", this::giant);
+			part("in its hand", this::hand);
 			part("the other one", this::ditcher);
 			part("the signs", this::signs);
 			part("the wall", this::wall);
@@ -237,6 +236,7 @@ public class SiegeTests implements FabricClientGameTest {
 			double dx = g.getX() - p.getX(), dy = g.getY() + g.getHeight() * 0.55 - p.getEyeY(), dz = g.getZ() - p.getZ();
 			p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
 		});
+		if (name == null) return;
 		context.waitTicks(2);
 		shot(name);
 	}
@@ -294,6 +294,33 @@ public class SiegeTests implements FabricClientGameTest {
 			watch(g, "steeple_falls_" + i);
 		}
 		check(ask(p -> g.isDead() && !g.isRemoved()), "it does not lie there");
+	}
+
+	private void hand() {
+		run("gamemode survival");
+		var g = giant(com.doctornowhere.entity.GiantEntity.Kind.THE_STEEPLE, 26);
+		float before = health();
+		boolean held = false, hit = false;
+		Set<Integer> did = new java.util.TreeSet<>();
+		for (int i = 0; i < 400 && !held; i++) {
+			context.waitTicks(3);
+			did.add(ask(p -> g.act()));
+			held = ask(p -> p.getVehicle() == g);
+			if (i % 10 == 0 && !held) watch(g, i == 20 ? "over_you" : null);
+		}
+		if (held) {
+			context.waitTicks(14);
+			shot("in_its_hand");
+			double up = ask(p -> p.getY() - fy);
+			context.waitTicks(80);
+			hit = health() < before;
+			say("it picked the player up, " + String.format("%.1f", up) + " blocks high, and threw them: " + ask(p -> p.getVehicle() == null) + ", health " + before + " -> " + health());
+			check(ask(p -> p.getVehicle() == null), "it never lets go");
+		}
+		say("it did " + did + ", health " + before + " -> " + health());
+		server(p -> g.discard());
+		check(held, "it never gets hold of anybody");
+		check(hit || health() < before, "it does not hurt");
 	}
 
 	private void ditcher() {

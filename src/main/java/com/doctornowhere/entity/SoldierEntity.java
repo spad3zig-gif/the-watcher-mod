@@ -822,7 +822,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 					}
 					if (lost > 200) setTarget(null);
 					else getNavigation().startMovingTo(to.x, to.y, to.z, 1.2);
-				} else if (d < (t instanceof GiantEntity ? 14 : 6) && !gun.scatter()) {
+				} else if (d < (t instanceof GiantEntity ? 11 : 6) && !gun.scatter()) {
 					Vec3d away = Mc.pos(SoldierEntity.this).subtract(Mc.pos(t)).multiply(1, 0, 1).normalize().multiply(6);
 					getNavigation().startMovingTo(getX() + away.x, getY(), getZ() + away.z, 1.1);
 				} else if (random.nextInt(3) == 0) {

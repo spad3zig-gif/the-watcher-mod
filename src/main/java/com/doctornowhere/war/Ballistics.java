@@ -224,7 +224,7 @@ public final class Ballistics {
 		if (e instanceof com.doctornowhere.entity.GiantEntity g) {
 			com.doctornowhere.entity.GiantEntity.Where at = g.struck(eye, dir);
 			float a = kind.monster * kept * at.counts * (shooter instanceof PlayerEntity ? 1F : 0.35F) * (kind.scatter() ? (float) Math.max(0.3, falloff(kind, dist)) : 1);
-			g.hit(at, a);
+			g.hit(at, a, shooter instanceof PlayerEntity);
 			d[0] += a;
 			return;
 		}
