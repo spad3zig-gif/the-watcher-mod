@@ -228,7 +228,7 @@ public final class Trench {
 
 	/** Takes away what is above the ground there: grass, and the odd tree. */
 	private void clear(int x, int g, int z) {
-		int top = Math.min(g + 26, w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z));
+		int top = Math.min(g + 26, w.getTopY(Heightmap.Type.WORLD_SURFACE, x, z)); // with the snow on the leaves
 		for (int y = g + 1; y < Math.max(g + 2, top); y++) {
 			BlockState s = w.getBlockState(new BlockPos(x, y, z));
 			if (s.isAir()) continue;
@@ -377,14 +377,14 @@ public final class Trench {
 			if (Math.abs(q[0]) > half + 9 || q[1] < -TRACK - 5 || q[1] > end + 30) continue;
 			int g = ground(x, z);
 			if (g < -900) continue;
-			int top = Math.min(g + 30, w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z));
+			int top = Math.min(g + 30, w.getTopY(Heightmap.Type.WORLD_SURFACE, x, z));
 			if (top <= g + 2 || !tree(x, z)) continue;
 			boolean trunk = w.getBlockState(new BlockPos(x, g + 1, z)).isIn(BlockTags.LOGS);
 			boolean between = q[1] > 6 && q[1] < (both ? ACROSS - 6 : end);
 			int keep = trunk ? !between ? r.nextInt(2) : r.nextInt(3) == 0 ? 3 + r.nextInt(4) : r.nextInt(3) : 0;
 			for (int y = g + 1 + keep; y < top; y++) {
 				BlockState s = w.getBlockState(new BlockPos(x, y, z));
-				if (leaf(s) || s.isIn(BlockTags.LOGS) || s.isOf(Blocks.VINE) || s.isOf(Blocks.SNOW)) set(x, y, z, Blocks.AIR.getDefaultState());
+				if (leaf(s) || s.isIn(BlockTags.LOGS) || s.isOf(Blocks.VINE) || s.isOf(Blocks.SNOW) && y > g + 1) set(x, y, z, Blocks.AIR.getDefaultState());
 			}
 		}
 		for (double d : new double[]{9.5, 12}) for (double s = -half - 3; s <= half + 3; s += 0.7) {
