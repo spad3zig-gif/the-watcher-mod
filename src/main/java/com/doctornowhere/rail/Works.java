@@ -118,6 +118,8 @@ public final class Works {
 		int from = section * SECTION, to = Math.min(l.n, from + SECTION);
 		careful = false;
 		for (int i = from; i < to; i += 5) careful |= w.getChunk(l.xs[i] >> 4, l.zs[i] >> 4).getInhabitedTime() > 20 * 60 * 25;
+		deep.clear();
+		for (int i = from; i < to; i++) tunnel(i);
 		// every column near it, and the rail it belongs to
 		Map<Long, double[]> near = new HashMap<>();
 		int lo = Math.max(0, from - WIDE), hi = Math.min(l.n, to + WIDE);
@@ -148,13 +150,18 @@ public final class Works {
 		}
 	}
 
-	/** High up, or over water: no earth is moved, it stands on legs. */
+	/** No earth is moved here, it stands on legs. */
 	boolean timber(int i) {
-		int g = ground(l.xs[i], l.zs[i]);
-		return l.ys[i] - 1 - g > 5 || wet(l.xs[i], g + 1, l.zs[i]) || wet(l.xs[i], g, l.zs[i]);
+		return l.timber[i];
 	}
 
+	private final Map<Integer, Boolean> deep = new HashMap<>();
+
 	private boolean tunnel(int i) {
+		return deep.computeIfAbsent(i, this::roofed);
+	}
+
+	private boolean roofed(int i) {
 		int x = l.xs[i], y = l.ys[i], z = l.zs[i];
 		return !soft(x, y + 6, z) && !soft(x, y + 8, z);
 	}
