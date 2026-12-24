@@ -24,6 +24,9 @@ public final class Detachment {
 		Formation formation;
 		/** Every man for himself, for as long as somebody is right on top of them. */
 		int loose, running, late;
+		/** Who has found something to be behind, and where. */
+		final Map<Integer, Vec3d> behind = new java.util.HashMap<>();
+		long looked = -1000;
 
 		Body(Army army, Squad squad) {
 			this.army = army;
@@ -169,9 +172,22 @@ public final class Detachment {
 			}
 		}
 		int n = b.men.size(), i = 0, there = 0, able = 0;
+		boolean hide = low && c.settings().landMatters && c.load.level() < 3;
+		if (!hide) b.behind.clear();
+		else if (w.getTime() - b.looked > 120) { // now and then, and not all of them in the same tick
+			b.looked = w.getTime() + w.getRandom().nextInt(20);
+			b.behind.clear();
+			int k = 0;
+			for (Integer id : b.men.keySet()) {
+				Vec3d slot = place(b, k++, n), v = slot == null ? null : Land.cover(c, slot, b.face);
+				if (v != null && b.behind.values().stream().noneMatch(o -> o.squaredDistanceTo(v) < 0.9)) b.behind.put(id, v);
+			}
+		}
 		if (b.loose > 0) b.loose--;
-		for (SoldierEntity s : b.men.values()) {
+		for (Map.Entry<Integer, SoldierEntity> e : b.men.entrySet()) {
+			SoldierEntity s = e.getValue();
 			Vec3d at = place(b, i++, n);
+			if (b.behind.containsKey(e.getKey())) at = b.behind.get(e.getKey());
 			if (at == null || s.stance() == SoldierEntity.DOWN || s.stance() == SoldierEntity.SURRENDER) continue;
 			able++;
 			double d = Math.hypot(s.getX() - at.x, s.getZ() - at.z);
@@ -187,12 +203,20 @@ public final class Detachment {
 		return able == 0 ? 1 : there / (double) able;
 	}
 
+	/** How many of them are behind something just now. */
+	int hidden() {
+		int n = 0;
+		for (Body b : bodies) for (Map.Entry<Integer, Vec3d> e : b.behind.entrySet()) if (b.men.get(e.getKey()) != null && b.men.get(e.getKey()).squaredDistanceTo(e.getValue()) < 2.5) n++;
+		return n;
+	}
+
 	// ---------------------------------------------------------------- on the road
 
 	/** The part of an army that a player beside the road can see. */
 	static Detachment onTheRoad(Campaign c, Army a) {
 		Detachment d = new Detachment(c, a);
-		d.up();
+		if (a.order == Army.Order.REST) d.pitch();
+		else d.up();
 		return d.bodies.isEmpty() ? null : d;
 	}
 
@@ -201,8 +225,12 @@ public final class Detachment {
 
 	private void wheels() {
 		if (ride == null || !ride.isRemoved()) return;
-		if (ride.health() <= 0) Wheels.lost(c, marching, ride.kind() == com.doctornowhere.entity.VehicleEntity.Kind.TANK);
+		var burnt = ride;
 		ride = null;
+		if (burnt.health() <= 0) {
+			Wheels.lost(c, marching, burnt.kind() == com.doctornowhere.entity.VehicleEntity.Kind.TANK);
+			if (marching.cargo != null) com.doctornowhere.war.Roads.later(1, () -> Supply.spilled(c, marching, Mc.pos(burnt), true));
+		}
 	}
 
 	/** As many squads as there is room for, one behind the other. Those whose bit of road is not there yet come later. */
@@ -219,10 +247,25 @@ public final class Detachment {
 		}
 	}
 
+	/** Round their fires, wherever they have stopped for the night. */
+	private void pitch() {
+		int room = Math.min(c.room() - c.active() + (marching.seen == this ? alive() : 0), Math.max(10, c.room() / 2)) - alive();
+		for (Squad q : marching.squads) {
+			if (room < 8 || bodies.size() >= 6) return;
+			if (q.shown) continue;
+			int i = bodies.size();
+			double a = i * 1.05 + marching.id, far = 9 + i % 2 * 5;
+			q.formation = Formation.RESERVE;
+			int k = show(marching, q, marching.x + Math.cos(a) * far, marching.z + Math.sin(a) * far, a + Math.PI, room);
+			if (k == 0) return;
+			room -= k;
+		}
+	}
+
 	private void follow() {
 		wheels();
 		double[] p = c.at(marching, marching.travelled - 12 - bodies.size() * 13);
-		if (ride == null && !bodies.isEmpty() && marching.tanks + marching.trucks > 0 && c.settings().vehiclesPerSide > 0 && c.load.level() < 3) {
+		if (ride == null && !bodies.isEmpty() && marching.tanks + marching.trucks > 0 && (marching.cargo != null || c.settings().vehiclesPerSide > 0 && c.load.level() < 3)) {
 			Vec3d at = Wheels.room(c, p[0], p[1]);
 			if (at != null) ride = Wheels.spawn(c, marching, marching.tanks > 0, at, p[2], false);
 		}
@@ -299,6 +342,20 @@ public final class Detachment {
 		}
 		age++;
 		int every = c.load.every(c.settings().aiInterval);
+		if (marching.order == Army.Order.REST) {
+			if (age % 20 == 0) count();
+			if (age % 60 == 0) pitch();
+			for (int i = 0; i < bodies.size(); i++) if ((age + i * 7) % (every * 4) == 0) {
+				Body b = bodies.get(i);
+				if (b.fighting()) b.loose = Math.max(b.loose, 3);
+				form(b, 0.9, false);
+			}
+			if (age % 30 == 0) {
+				int y = c.ground(marching.x, marching.z);
+				if (y != Integer.MIN_VALUE) w.spawnParticles(net.minecraft.particle.ParticleTypes.CAMPFIRE_COSY_SMOKE, marching.x, y + 0.3, marching.z, 2, 0.2, 0.1, 0.2, 0.01);
+			}
+			return;
+		}
 		if (age % 20 == 0) count();
 		if (age % 40 == 0) up();
 		if (age % 20 == 11) follow();

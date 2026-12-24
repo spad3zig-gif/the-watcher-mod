@@ -200,12 +200,51 @@ public final class Field {
 			double go = switch (s.action) {
 				case ADVANCE -> gap > 17 ? 0.95 : 0;
 				case PRESS -> gap > 5 ? 1.5 : 0;
-				case HOLD -> 0;
+				case HOLD -> crest(first);
 				case WITHDRAW -> -1.7;
 			} * s.formation.speed;
 			if (first) e.lineA = MathHelper.clamp(e.lineA + go, -70, 60);
 			else e.lineB = MathHelper.clamp(e.lineB - go, -60, 70);
 		}
+	}
+
+	private final double[] crest = {Double.NaN, Double.NaN};
+	private int surveyed = -1000;
+
+	/** Whoever stands still would rather do it on top of something. @return which way to go to get there */
+	private double crest(boolean first) {
+		if (!c.settings().landMatters) return 0;
+		if (age - surveyed > 400) {
+			surveyed = age;
+			for (int k = 0; k < 2; k++) {
+				double line = k == 0 ? e.lineA : e.lineB, back = k == 0 ? -1 : 1, best = line, most = -1e9;
+				for (int i = -3; i <= 6; i++) {
+					double f = line + back * i * 3, h = 0;
+					int n = 0;
+					for (int j = -2; j <= 2; j++) {
+						double[] p = at(f, j * 9);
+						int y = c.ground(p[0], p[1]);
+						if (y == Integer.MIN_VALUE) continue;
+						h += y;
+						n++;
+					}
+					if (n < 4) continue;
+					double v = h / n - Math.abs(i) * 0.25;
+					if (v > most) {
+						most = v;
+						best = f;
+					}
+				}
+				crest[k] = best;
+			}
+		}
+		double to = crest[first ? 0 : 1], line = first ? e.lineA : e.lineB, d = (to - line) * (first ? 1 : -1);
+		return Double.isNaN(to) || Math.abs(d) < 1.5 ? 0 : Math.signum(d) * 0.7;
+	}
+
+	/** For the tests and for whoever is watching: people behind trees and stones. */
+	public int hidden() {
+		return a.hidden() + b.hidden();
 	}
 
 	private void move(Detachment d, Body k, int i, boolean first) {
@@ -248,7 +287,7 @@ public final class Field {
 		double dx = to[0] - k.x, dz = to[1] - k.z, left = Math.hypot(dx, dz), step = c.load.every(c.settings().aiInterval) / 20.0 * 3.4 * pace;
 		k.face = face;
 		if (s.action == Action.PRESS && Math.abs(their - line) < 9 && fighting) k.loose = Math.max(k.loose, 6);
-		double there = d.form(k, pace, wait || s.action == Action.HOLD && k.formation == Formation.LINE && fighting);
+		double there = d.form(k, pace, wait || s.action == Action.HOLD && k.running == 0 && (fighting || k.formation == Formation.LINE || k.formation == Formation.SKIRMISH));
 		if (wait || left < 0.6) return;
 		if (there < 0.5 && ++k.late < 8 && k.running == 0) return; // nobody is left behind, up to a point
 		k.late = 0;

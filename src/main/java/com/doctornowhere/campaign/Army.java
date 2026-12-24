@@ -31,6 +31,10 @@ public final class Army {
 	/** The player who gives it its orders, or null. */
 	public String player;
 	public long idleSince;
+	/** For a supply column: what it carries and how much, which army it is for, who walks beside it and for how much, and how far along the road somebody is waiting. */
+	public String cargo, escort;
+	public double load, trouble;
+	public int feeds = -1, reward;
 
 	/** The road it is on, worked out again after loading. */
 	transient double[][] path;
@@ -39,6 +43,11 @@ public final class Army {
 	public transient Detachment seen;
 	/** Not on the road before this tick: the ones who were in the battle are still walking off. */
 	transient long shy;
+
+	/** Whether they have come to fight, and not to hold a wall or to carry bread. */
+	public boolean fights() {
+		return !garrison && cargo == null;
+	}
 
 	public int size() {
 		int n = 0;

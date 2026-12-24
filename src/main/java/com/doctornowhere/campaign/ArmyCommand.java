@@ -117,6 +117,18 @@ public final class ArmyCommand {
 					o.members.put(id, "officer");
 					return null;
 				}))
+				.then(literal("banner").executes(c -> run(c, false, (k, p) -> {
+					CampaignSave.Own o = PlayerFactions.of(k, p);
+					if (o == null) return "You do not belong to one.";
+					if (!com.doctornowhere.survival.Life.pay(p, net.minecraft.item.Items.EMERALD, 1)) return "It costs an emerald.";
+					p.getInventory().offerOrDrop(PlayerFactions.banner(k, o));
+					return "";
+				})))
+				.then(literal("base").executes(c -> run(c, false, (k, p) -> led(k, p, o -> PlayerFactions.base(k, o, p)))))
+				.then(literal("give").executes(c -> run(c, false, ArmyCommand::give)))
+				.then(literal("truce").then(side().executes(c -> run(c, false, (k, p) -> led(k, p, o -> pact(k, o, p, StringArgumentType.getString(c, "side"), false))))))
+				.then(literal("trade").then(side().executes(c -> run(c, false, (k, p) -> led(k, p, o -> pact(k, o, p, StringArgumentType.getString(c, "side"), true))))))
+				.then(literal("gift").then(argument("emeralds", IntegerArgumentType.integer(1, 640)).then(side().executes(c -> run(c, false, (k, p) -> gift(k, p, StringArgumentType.getString(c, "side"), IntegerArgumentType.getInteger(c, "emeralds")))))))
 				.then(literal("claim").executes(c -> run(c, false, (k, p) -> led(k, p, o -> PlayerFactions.claim(k, o, p)))))
 				.then(literal("disband").executes(c -> run(c, false, (k, p) -> led(k, p, o -> {
 					PlayerFactions.disband(k, o);
@@ -180,6 +192,59 @@ public final class ArmyCommand {
 		if (k < 40) return War.title(f) + " do not know you well enough. Their opinion of you is " + k + " and it would have to be 40.";
 		c.ally(Faction.at(o.slot), f, true);
 		return null;
+	}
+
+	/** A truce, or open roads as well. */
+	private static String pact(Campaign c, CampaignSave.Own o, ServerPlayerEntity p, String name, boolean trade) {
+		Faction f = find(c, name), us = Faction.at(o.slot);
+		if (f == null || f == us) return "There is no side by that name.";
+		if (Campaign.friends(us, f)) return "You are allies already.";
+		String word = trade ? "trade" : "truce";
+		if (f.players()) {
+			CampaignSave.Own t = PlayerFactions.by(c, f);
+			if (o.invited.remove(word + ":" + t.slot)) {
+				if (trade) c.talks.trade(us, f);
+				else c.talks.truce(us, f, false);
+				return null;
+			}
+			if (!t.invited.contains(word + ":" + o.slot)) t.invited.add(word + ":" + o.slot);
+			ServerPlayerEntity l = c.war.server.getPlayerManager().getPlayer(UUID.fromString(t.leader));
+			if (l != null) l.sendMessage(Text.literal(o.name + (trade ? " want to trade with you. " : " want a truce. ")).append(button("Agree", "/faction " + word + " " + o.name, "")), false);
+			return said(p, "Asked. They have to agree.");
+		}
+		if (c.war.save.sides[f.ordinal()].returns >= 0) return War.title(f) + " are gone.";
+		int k = c.war.person(p).standing.getOrDefault(f.id, 0) / 2 + c.realm(f.ordinal()).feeling[o.slot], need = (trade ? 15 : -15) + (f.hostileToStrangers() ? 30 : 0);
+		if (k < need) return War.title(f) + " will not hear of it. Their opinion of you is " + k + " and it would have to be " + need + ". Presents help: /faction gift";
+		if (trade) c.talks.trade(us, f);
+		else c.talks.truce(us, f, Campaign.peace(us, f));
+		return null;
+	}
+
+	/** Emeralds change people's minds, up to a point. */
+	private static String gift(Campaign c, ServerPlayerEntity p, String name, int n) {
+		CampaignSave.Own o = PlayerFactions.of(c, p);
+		Faction f = find(c, name);
+		if (o == null) return "You do not belong to one.";
+		if (f == null || f.ordinal() == o.slot) return "There is no side by that name.";
+		if (!com.doctornowhere.survival.Life.pay(p, net.minecraft.item.Items.EMERALD, n)) return "You do not have " + n + " emeralds.";
+		Realm r = c.realm(f.ordinal());
+		r.treasury += n;
+		int was = r.feeling[o.slot], by = (int) Math.ceil(n * 0.9 * (was > 40 ? 0.35 : was > 0 ? 0.7 : 1));
+		r.feeling[o.slot] = Math.min(75, Math.max(was, was + by));
+		return said(p, War.title(f) + " have taken it. Their opinion of you was " + was + " and is " + r.feeling[o.slot] + " now.");
+	}
+
+	/** Whatever they can eat out of somebody's hand goes into the stores. */
+	private static String give(Campaign c, ServerPlayerEntity p) {
+		CampaignSave.Own o = PlayerFactions.of(c, p);
+		if (!PlayerFactions.home(o, p.getX(), p.getZ())) return "Do that at your base. /faction base";
+		var s = p.getMainHandStack();
+		var food = s.get(net.minecraft.component.DataComponentTypes.FOOD);
+		if (food == null) return "Hold something they can eat.";
+		int n = s.getCount();
+		o.food += n * Math.max(1, food.nutrition()) * 0.5;
+		s.decrement(n);
+		return said(p, "The stores have food for " + (int) (o.food / Math.max(1, o.folk * 0.06) * 40 / 1200) + " days now, for " + o.folk + " people. More of them come while there is plenty.");
 	}
 
 	private static String who(Campaign c, String uuid) {
@@ -274,7 +339,7 @@ public final class ArmyCommand {
 		if (with(c, p) != null) return "You have people with you already. /army dismiss";
 		n = Math.min(n, most);
 		Army from = null;
-		for (Army a : c.save.armies) if (!a.garrison && a.faction == f.ordinal() && a.engagement < 0 && a.player == null && a.fit() > n && Math.hypot(a.x - p.getX(), a.z - p.getZ()) < 260 && (from == null || Math.hypot(a.x - p.getX(), a.z - p.getZ()) < Math.hypot(from.x - p.getX(), from.z - p.getZ()))) from = a;
+		for (Army a : c.save.armies) if (a.fights() && a.faction == f.ordinal() && a.engagement < 0 && a.player == null && a.fit() > n && Math.hypot(a.x - p.getX(), a.z - p.getZ()) < 260 && (from == null || Math.hypot(a.x - p.getX(), a.z - p.getZ()) < Math.hypot(from.x - p.getX(), from.z - p.getZ()))) from = a;
 		Army mine;
 		if (from != null) mine = c.split(from, n);
 		else {
@@ -349,7 +414,7 @@ public final class ArmyCommand {
 		for (WarMap.Site s : c.war.map.sites) if (s.name().equalsIgnoreCase(town.trim())) to = s;
 		if (to == null) return "There is no town by that name.";
 		Army best = null;
-		for (Army a : c.save.armies) if (!a.garrison && a.faction == f.ordinal() && a.engagement < 0 && a.order != Army.Order.SERVE && a.fit() > 7 && a.size() <= Ranks.people(Ranks.rank(c, p)) && (best == null || to.distance(a.x, a.z) < to.distance(best.x, best.z))) best = a;
+		for (Army a : c.save.armies) if (a.fights() && a.faction == f.ordinal() && a.engagement < 0 && a.order != Army.Order.SERVE && a.fit() > 7 && a.size() <= Ranks.people(Ranks.rank(c, p)) && (best == null || to.distance(a.x, a.z) < to.distance(best.x, best.z))) best = a;
 		if (best == null) return "There is no army you may give orders to that is free.";
 		String no = c.send(best, to, Army.Order.MARCH);
 		if (no != null) return no;
@@ -360,8 +425,15 @@ public final class ArmyCommand {
 	private static String raise(Campaign c, ServerPlayerEntity p, int n) {
 		CampaignSave.Own o = PlayerFactions.of(c, p);
 		if (!PlayerFactions.trusted(o, p)) return "Only the leader and officers of a side that players started can do that.";
+		if (PlayerFactions.home(o, p.getX(), p.getZ())) { // the ones who have come to the flag
+			if (o.folk < 8) return "Only " + o.folk + " people have come to your flag so far. They come while there is food: /faction give";
+			n = Math.min(Math.min(n, o.folk), c.settings().maxArmySize);
+			o.folk -= n;
+			Army a = c.volunteers(Faction.at(o.slot), o.x, o.z, n);
+			return said(p, "The " + a.name + " is ready, " + a.size() + " strong. /army send <town>");
+		}
 		WarMap.Site s = c.war.map.near(p.getX(), p.getZ(), 30);
-		if (s == null || c.war.owner(s).ordinal() != o.slot) return "Do that in one of your own towns.";
+		if (s == null || c.war.owner(s).ordinal() != o.slot) return "Do that in one of your own towns, or at your base.";
 		City k = c.city(s.id());
 		if (k.recruits < 8) return "Only " + (int) k.recruits + " people in " + s.name() + " are ready. It gets more with time, food and barracks.";
 		n = (int) Math.min(Math.min(n, k.recruits), c.settings().maxArmySize);
@@ -385,7 +457,7 @@ public final class ArmyCommand {
 			towns++;
 			people += c.city(s.id()).people;
 		}
-		for (Army a : c.save.armies) if (a.faction == o.slot && !a.garrison) men += a.size();
+		for (Army a : c.save.armies) if (a.faction == o.slot && a.fights()) men += a.size();
 		Realm r = c.realm(o.slot);
 		List<String> allies = new ArrayList<>();
 		for (Faction k : Faction.EVERY) if (k != f && Campaign.friends(f, k)) allies.add(War.title(k));

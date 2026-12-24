@@ -78,6 +78,15 @@ public final class Acts {
 				if (war.save.news.isEmpty()) say(p, "\"Nothing has fallen today. Yet.\"");
 				for (int i = Math.max(0, war.save.news.size() - 5); i < war.save.news.size(); i++) say(p, "- " + war.save.news.get(i));
 			}
+			case "sell" -> {
+				String[] b = rest.trim().split(" ");
+				try {
+					SoldierEntity o = b.length == 2 ? Talk.near(p, Integer.parseInt(b[0])) : null;
+					return o != null && !o.hates(p) && com.doctornowhere.campaign.Supply.sell(p, o, b[1]);
+				} catch (NumberFormatException e) {
+					return false;
+				}
+			}
 			case "convoy_to" -> {
 				String[] b = rest.trim().split(" ");
 				try {
@@ -123,6 +132,15 @@ public final class Acts {
 			case "convoy" -> {
 				if (s.role() != Role.OFFICIAL) return false;
 				com.doctornowhere.war.Convoys.ask(war, p, s);
+			}
+			case "goods" -> {
+				if (s.role() != Role.OFFICIAL || s.hates(p)) return false;
+				com.doctornowhere.campaign.Supply.goods(p, s);
+			}
+			case "escort" -> {
+				if (s.role() != Role.OFFICIAL || s.hates(p)) return false;
+				String wrong = com.doctornowhere.campaign.Supply.escort(p, s);
+				if (wrong != null) say(p, wrong);
 			}
 			case "plans" -> Life.plans(p, s);
 			case "heal", "mark", "favor" -> Life.heal(p, s, what);

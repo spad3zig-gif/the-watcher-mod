@@ -195,7 +195,9 @@ public final class Loot {
 		if (site != null) dear = 1 + (100 - war.town(site).supply) / 100 * 1.6 + (war.winter() ? 0.6 : 0);
 		int size = site == null ? 0 : site.size().ordinal();
 		java.util.Random r = new java.util.Random(random.nextLong());
-		int food = (int) Math.ceil(2 * dear);
+		double bread = dear * com.doctornowhere.campaign.Supply.dear(site, true); // and what the town has in its cellars just now
+		dear *= com.doctornowhere.campaign.Supply.dear(site, false);
+		int food = (int) Math.max(1, Math.round(2 * bread));
 		if (s.site == -2) { // the black market: stolen, and dear
 			sell(o, 40, Items.DIAMOND, 3, new ItemStack(ModItems.COMPOSITE_CORE), 1);
 			sell(o, 24, new ItemStack(ModItems.CERAMIC_PLATE, 2), 2);
