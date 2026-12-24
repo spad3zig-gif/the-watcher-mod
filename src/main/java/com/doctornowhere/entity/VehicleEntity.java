@@ -765,6 +765,10 @@ public class VehicleEntity extends Entity {
 		double a = Math.toRadians(getYaw());
 		Vec3d v = new Vec3d(-Math.sin(a) * steer, ground && climb < 0.02 ? -0.08 : climb, Math.cos(a) * steer);
 		setVelocity(v);
+		if (rotor > 0.4F && !ground) for (BlockPos b : BlockPos.iterate(BlockPos.ofFloored(getBoundingBox().getMinPos().add(v.x * 2 - 0.4, v.y, v.z * 2 - 0.4)), BlockPos.ofFloored(getBoundingBox().getMaxPos().add(v.x * 2 + 0.4, 0.6, v.z * 2 + 0.4)))) if (w.getBlockState(b).isIn(net.minecraft.registry.tag.BlockTags.LEAVES)) {
+			w.breakBlock(b, false); // twigs do not stop it, trunks do
+			steer *= 0.985;
+		}
 		move(MovementType.SELF, v);
 		onLanding(); // nobody falls who sits in it
 		if (horizontalCollision && Math.abs(steer) > 0.2) {
