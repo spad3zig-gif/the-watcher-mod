@@ -640,6 +640,7 @@ public final class War {
 
 	public Battle startBattle(Site s, Faction by) {
 		if (battles.containsKey(s.id())) return battles.get(s.id());
+		if (by != null) com.doctornowhere.campaign.Campaign.off(by, owner(s));
 		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
 		com.doctornowhere.campaign.Engagement e = null;
 		if (c != null && !town(s).overrun) { // somebody's army, and not people out of the air
@@ -651,7 +652,9 @@ public final class War {
 			e.town = true;
 			return b;
 		}
-		Battle b = new Battle(this, s, by == null ? aggressor(s) : by);
+		if (by == null) by = aggressor(s);
+		com.doctornowhere.campaign.Campaign.off(by, owner(s));
+		Battle b = new Battle(this, s, by);
 		battles.put(s.id(), b);
 		return b;
 	}
@@ -827,9 +830,17 @@ public final class War {
 	}
 
 	private static void cargo(ServerWorld w, Vec3d at, Loot.Kind kind) {
-		var spot = Mc.standNear(w, at, 1F);
-		BlockPos p = spot.map(BlockPos::ofFloored).orElse(BlockPos.ofFloored(at));
-		if (!w.getBlockState(p).isReplaceable()) return;
+		BlockPos p = null;
+		for (int i = 0; i < 25 && p == null; i++) { // beside it, if there is something just here
+			int k = i == 0 ? 12 : i <= 12 ? i - 1 : i;
+			p = Mc.standNear(w, at.add(k % 5 - 2, 0, k / 5 - 2), 1F).map(BlockPos::ofFloored).filter(o -> Math.abs(o.getY() - at.y) < 6 && w.getBlockState(o).isReplaceable()).orElse(null);
+		}
+		for (int i = 0; i < 9 && p == null; i++) { // on top of whatever is there, then
+			int x = (int) Math.floor(at.x) + i % 3 * 2 - 2, z = (int) Math.floor(at.z) + i / 3 * 2 - 2;
+			BlockPos o = new BlockPos(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+			if (Math.abs(o.getY() - at.y) < 6 && w.getBlockState(o).isReplaceable()) p = o;
+		}
+		if (p == null) return;
 		w.setBlockState(p, Blocks.BARREL.getDefaultState());
 		if (w.getBlockEntity(p) instanceof net.minecraft.block.entity.BarrelBlockEntity c) {
 			java.util.Random r = new java.util.Random(w.getRandom().nextLong());

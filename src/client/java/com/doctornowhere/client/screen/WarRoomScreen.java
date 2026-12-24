@@ -247,7 +247,7 @@ public class WarRoomScreen extends Look {
 				}
 			}
 			case 6 -> {
-				JsonArray a = o.getAsJsonArray("people");
+				JsonArray a = o.getAsJsonArray("known");
 				if (a.isEmpty()) text(g, is("member") ? "Nobody has made a name for themselves yet." : "You do not know anybody here.", x, y, w, FADED);
 				for (var e : a) {
 					if (y > y0 + h - 26) break;

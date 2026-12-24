@@ -160,6 +160,11 @@ public final class Campaign {
 	}
 
 	/** Whether two sides are not shooting at each other just now, for whatever reason. */
+	/** Somebody wants these two to fight, so whatever they had agreed on is off. Two sides with a truce would only look at each other. */
+	public static void off(Faction a, Faction b) {
+		if (a != b && current != null && peace(a, b)) current.talks.end(a, b, false);
+	}
+
 	public static boolean peace(Faction a, Faction b) {
 		if (a == b) return true;
 		Campaign c = current;
