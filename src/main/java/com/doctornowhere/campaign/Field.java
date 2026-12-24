@@ -114,7 +114,7 @@ public final class Field {
 			Body far = null;
 			double most = -1;
 			for (Body k : d.bodies) {
-				if (k.fighting() && d.bodies.size() > 2) continue;
+				if (k.fighting() && d.bodies.size() > 2 && n < share * 1.7) continue; // unless there is no other way
 				double q = 1e9;
 				for (ServerPlayerEntity p : c.world.getPlayers()) q = Math.min(q, Math.hypot(p.getX() - k.x, p.getZ() - k.z));
 				if (q > most) {

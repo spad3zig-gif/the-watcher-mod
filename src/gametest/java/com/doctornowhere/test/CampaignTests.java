@@ -221,6 +221,8 @@ public class CampaignTests implements FabricClientGameTest {
 			});
 			part("settings", this::settings);
 			part("shapes", this::shapes);
+			part("an hour of war", this::war);
+			part("a town", this::town);
 			part("organisation", this::organisation);
 			part("officers", this::officers);
 			part("numbers", this::numbers);
@@ -228,13 +230,12 @@ public class CampaignTests implements FabricClientGameTest {
 			part("the open field", this::field);
 			part("to and fro", this::toAndFro);
 			part("less when it is slow", this::slower);
+			part("a thousand a side", this::thousand);
 			part("formations on the ground", this::formations);
 			part("on the road", this::road);
 			part("reinforcements", this::help);
 			part("players", this::players);
-			part("a town", this::town);
 			part("the map", this::map);
-			part("an hour of war", this::war);
 			part("before the restart", () -> {
 				clear();
 				go();
@@ -373,6 +374,7 @@ public class CampaignTests implements FabricClientGameTest {
 	}
 
 	private void organisation() {
+		DnConfig.get().campaign.maxArmySize = 1000;
 		say(ask(p -> {
 			Campaign c = Campaign.get();
 			StringBuilder b = new StringBuilder("tiers:");
@@ -670,6 +672,45 @@ public class CampaignTests implements FabricClientGameTest {
 		run("campaign detail 5");
 	}
 
+	/** The most there can be, with ten more battles going on elsewhere. */
+	private void thousand() {
+		clear();
+		DnConfig.get().campaign.maxArmySize = 1000;
+		go();
+		for (int most : new int[]{70, 150, 250}) {
+			run("campaign set maxActiveSoldiers " + most);
+			clear();
+			server(p -> {
+				for (int i = 0; i < 10; i++) far(200, 200, i);
+			});
+			run("campaign fight ironmouth_union 1000 drowned_fleet 1000");
+			Engagement e = ask(p -> last());
+			context.waitTicks(300);
+			double sum = 0, worst = 0;
+			int n = 0, seen = 0;
+			for (int i = 0; i < 20; i++) {
+				context.waitTicks(20);
+				double m = ms();
+				sum += m;
+				worst = Math.max(worst, m);
+				n++;
+				Census c = ask(p -> census(p, e));
+				seen = Math.max(seen, c.ground);
+				check(ask(p -> e.over) || c.adds(), "at " + most + ": " + c);
+			}
+			int entities = ask(p -> {
+				int k = 0;
+				for (Entity x : War.get().world.iterateEntities()) k++;
+				return k;
+			});
+			long used = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / 1048576;
+			say("1000 against 1000 with at most " + most + " on the ground, and ten battles of 200 against 200 elsewhere: " + seen + " on the ground, " + entities + " entities in all, " + String.format("%.1f ms a tick on average, %.1f at worst, ", sum / n, worst) + used + " MB in use, " + ask(p -> "the campaign itself " + Campaign.get().load.microsPerTick() + " microseconds a tick"));
+			shot("thousand_" + most);
+		}
+		run("campaign set maxActiveSoldiers 90");
+		clear();
+	}
+
 	/** Every shape, with people in it and nobody to fight. */
 	private void formations() {
 		clear();
@@ -939,7 +980,7 @@ public class CampaignTests implements FabricClientGameTest {
 		clear();
 		int id = ask(p -> {
 			Campaign c = Campaign.get();
-			for (WarMap.Site s : c.war.map.sites) if (s.size() == WarMap.Size.VILLAGE && !c.war.town(s).overrun && !c.war.owner(s).hostileToStrangers() && s.distance(p.getX(), p.getZ()) < 4000) return s.id();
+			for (WarMap.Site s : c.war.map.sites) if (s.size() == WarMap.Size.CITY && !c.war.town(s).overrun && !c.war.owner(s).hostileToStrangers() && s.distance(p.getX(), p.getZ()) < 9000) return s.id();
 			return -1;
 		});
 		WarMap.Site s = ask(p -> War.get().map.byId(id));
@@ -956,7 +997,17 @@ public class CampaignTests implements FabricClientGameTest {
 		settle(60);
 		for (int i = 0; i < 20 && !ask(p -> e.town); i++) context.waitTicks(20);
 		check(ask(p -> e.town && War.get().battles.containsKey(id)), "nobody came to fight for the town");
-		for (int i = 0; i < 110 && ask(p -> e.a.dead + e.b.dead) < 3 && !ask(p -> e.over); i++) context.waitTicks(20);
+		for (int i = 0; i < 110 && ask(p -> e.a.dead + e.b.dead) < 3 && !ask(p -> e.over); i++) {
+			context.waitTicks(20);
+			if (i % 15 == 0) say("siege " + i + " s: " + ask(p -> {
+				int a = 0, d = 0;
+				for (Entity x : War.get().world.iterateEntities()) if (x instanceof SoldierEntity q && q.site == id && q.isAlive() && q.role().fights) {
+					if (q.attacker) a++;
+					else d++;
+				}
+				return a + " attackers and " + d + " defenders here, each worth " + String.format("%.1f and %.1f", War.get().battles.containsKey(id) ? War.get().battles.get(id).weight(true) : 0, War.get().battles.containsKey(id) ? War.get().battles.get(id).weight(false) : 0) + "; " + e.a.dead + " and " + e.b.dead + " dead";
+			}));
+		}
 		shot("town_siege");
 		check(ask(p -> e.a.dead + e.b.dead) >= 3, "nobody falls in the town");
 		int gone = ask(p -> e.a.dead + e.b.dead), at = ask(p -> size(Campaign.get(), e.a) + e.a.dead), of = ask(p -> e.a.started + e.a.arrived);
@@ -1013,7 +1064,7 @@ public class CampaignTests implements FabricClientGameTest {
 	/** Whether it does anything by itself, and what it costs. */
 	private void war() {
 		clear();
-		look(field[0] + 2, field[1] + 120, field[2], field[0], field[1], field[2]);
+		if (field != null) look(field[0] + 2, field[1] + 120, field[2], field[0], field[1], field[2]);
 		context.waitTicks(20);
 		String[] s = ask(p -> {
 			Campaign c = Campaign.get();
@@ -1047,6 +1098,7 @@ public class CampaignTests implements FabricClientGameTest {
 			for (CampaignSave.Event e : c.save.history.subList(Math.max(0, c.save.history.size() - 12), c.save.history.size())) out.add("  " + e.text());
 			check(battles > 3, "hardly any war: " + battles);
 			check(won > 0, "nobody learns anything");
+			check(now > people * 0.8, "people die out: " + people + " became " + now);
 			return out.toArray(new String[0]);
 		});
 		for (String k : s) say(k);

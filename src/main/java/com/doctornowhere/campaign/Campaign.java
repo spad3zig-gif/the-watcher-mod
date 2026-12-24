@@ -683,7 +683,7 @@ public final class Campaign {
 	void ended(Engagement e, boolean first) {
 		Engagement.Side win = e.side(first), lose = e.side(!first);
 		WarMap.Site s = e.site >= 0 ? war.map.byId(e.site) : null;
-		say(e, win, s == null ? War.title(Faction.at(win.faction)) + " have the field." : first ? War.title(Faction.at(win.faction)) + " have taken " + s.name() + "." : s.name() + " has held.", true);
+		if (s == null || !e.town) say(e, win, s == null ? War.title(Faction.at(win.faction)) + " have the field." : first ? War.title(Faction.at(win.faction)) + " have taken " + s.name() + "." : s.name() + " has held.", true); // in front of players the battle says so itself
 		record("battle", War.title(Faction.at(win.faction)) + " beat " + War.title(Faction.at(lose.faction)) + " at " + e.name + ". " + (e.a.dead + e.b.dead) + " dead, " + (e.a.hurt + e.b.hurt) + " wounded.");
 		Ranks.battle(this, e, first);
 		realm(win.faction).battlesWon++;
@@ -858,12 +858,15 @@ public final class Campaign {
 		Engagement e = b.campaign;
 		Engagement.Side side = s.attacker ? e.a : s.role().fights && s.faction().ordinal() == e.b.faction ? e.b : null;
 		if (side == null) return;
+		double w = b.weight(side == e.a);
+		int n = (int) w + (c.random.nextDouble() < w - (int) w ? 1 : 0), least = Math.max(3, (side.started + side.arrived) / 12), have = e.count(c, side == e.a);
 		for (int id : side.armies) {
 			Army a = c.army(id);
 			if (a == null) continue;
-			for (Squad q : a.squads) for (int i = 0; i < q.size(); i++) if (Trooper.wound(q.men.get(i)) == 0) {
-				e.fall(c, side, q, i, false);
-				return;
+			for (Squad q : a.squads) for (int i = q.size() - 1; i >= 0 && n > 0 && have > least; i--) if (Trooper.wound(q.men.get(i)) == 0) {
+				e.fall(c, side, q, i, c.random.nextInt(3) == 0);
+				n--;
+				have--;
 			}
 		}
 	}

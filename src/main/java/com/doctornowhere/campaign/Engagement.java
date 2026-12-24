@@ -281,6 +281,7 @@ public final class Engagement {
 	}
 
 	private void judge(Campaign c, Random r) {
+		if (town) return; // that is for the people in it to decide
 		for (boolean first : new boolean[]{true, false}) {
 			Side s = side(first);
 			int fit = count(c, first);
