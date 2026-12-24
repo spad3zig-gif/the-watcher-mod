@@ -342,7 +342,7 @@ public class WatcherEntity extends PathAwareEntity {
 
 	/** Everything a real one does in a tick. */
 	private void live(ServerWorld world) {
-		flag(CLIMB, !over() && horizontalCollision && Nature.of(creature).climbs() && !getNavigation().isIdle());
+		flag(CLIMB, !over() && horizontalCollision && Nature.of(creature).climbs() && (instinct.climbing() || !getNavigation().isIdle()));
 		if (feeding > 0) {
 			feeding--;
 			getNavigation().stop();

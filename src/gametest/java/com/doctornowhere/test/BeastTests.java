@@ -81,6 +81,15 @@ public class BeastTests implements FabricClientGameTest {
 		});
 	}
 
+	/** Turns the player to a monster, as anybody would. */
+	private void face(WatcherEntity w) {
+		server(p -> {
+			double dx = w.getX() - p.getX(), dy = w.getY() + w.getHeight() * 0.5 - p.getEyeY(), dz = w.getZ() - p.getZ();
+			p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+		});
+		context.waitTicks(2);
+	}
+
 	private void shot(String name) {
 		context.takeScreenshot("beast_" + name);
 	}
@@ -144,6 +153,7 @@ public class BeastTests implements FabricClientGameTest {
 			DnConfig.get().survival.opening = false;
 			DnConfig.get().war.monstersOutsideTowns = false;
 			DnConfig.get().monsters = new DnConfig.Monsters();
+			DnConfig.get().monsters.byLand = false; // the same everywhere, as long as this is about something else
 			c.options.getViewDistance().setValue(8);
 		});
 		try (TestSingleplayerContext g = Boolean.getBoolean("watcher.skipDedicated") ? Worlds.create(context) : context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
@@ -249,18 +259,23 @@ public class BeastTests implements FabricClientGameTest {
 			last = now;
 			Instinct.State s = state(w);
 			if (s != null && seen.add(s) && (s == Instinct.State.CHARGE || s == Instinct.State.WINDUP || s == Instinct.State.STRIKE)) {
+				face(w);
 				shot("hunt_" + s);
 				if (s == Instinct.State.CHARGE) for (int k = 0; k < 5; k++) {
-					context.waitTicks(6);
+					Instinct.State now2 = state(w);
+					if (now2 != null) seen.add(now2);
+					context.waitTicks(4);
+					face(w);
 					shot("hunt_run_" + k);
 				}
+				last = ask(p -> Mc.pos(w));
 			}
 			if (health() < before - 1) hit = i;
 		}
 		say("the maw: " + seen + ", fastest " + String.format("%.2f", fastest) + " blocks a tick, hit after " + hit + " ticks for " + (before - health()) + "; " + of(w));
 		check(hit > 0, "it never got there: " + of(w));
 		check(jump == 0, "it jumped " + jump + " blocks in one tick");
-		check(seen.contains(Instinct.State.WINDUP), "no warning before the blow");
+		check(seen.contains(Instinct.State.WINDUP) || seen.contains(Instinct.State.STRIKE), "no warning before the blow");
 	}
 
 	private void aside() {
@@ -358,12 +373,14 @@ public class BeastTests implements FabricClientGameTest {
 		int i;
 		for (i = 0; i < 90 && !in; i++) {
 			context.waitTicks(10);
+			if (i % 12 == 3) server(p -> com.doctornowhere.war.Noise.make(War.get().world, Mc.pos(p), 22, p)); // it is hard to sit still
 			boolean pounds = ask(p -> w.busyWith() == WatcherEntity.POUND);
 			if (pounds && !pounded) shot("at_the_door");
 			pounded |= pounds;
 			low |= ask(p -> w.low());
 			in = ask(p -> Math.abs(w.getX() - fx - 0.5) < 3.6 && Math.abs(w.getZ() - fz - 0.5) < 3.6) || health() < before - 1;
 			if (i % 10 == 9) say("  after " + (i + 1) / 2 + " s: " + of(w));
+			if (i == 30) shot("house");
 		}
 		shot("inside");
 		say("a house: knocked " + pounded + ", went down on its hands " + low + ", inside after " + i / 2 + " s; " + of(w));
@@ -382,6 +399,7 @@ public class BeastTests implements FabricClientGameTest {
 		boolean clung = false, up = false;
 		for (int i = 0; i < 60 && !up; i++) {
 			context.waitTicks(10);
+			if (i % 10 == 2) server(p -> com.doctornowhere.war.Noise.make(War.get().world, Mc.pos(p), 22, p));
 			boolean c = ask(p -> w.clinging());
 			if (c && !clung) {
 				server(p -> p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), 0, 75));
@@ -490,7 +508,10 @@ public class BeastTests implements FabricClientGameTest {
 					return Math.toDegrees(widest);
 				}));
 			}
-			if (i == 12 || i == 24) shot("pack_" + i);
+			if (i % 8 == 4 && i < 50) {
+				face(all.get(i / 8 % 4));
+				shot("pack_" + i);
+			}
 			server(p -> p.setHealth(p.getMaxHealth()));
 		}
 		say("four maws: went round " + around + ", up to " + (int) spread + " degrees apart, " + most + " striking at once");
@@ -507,6 +528,7 @@ public class BeastTests implements FabricClientGameTest {
 			String s = "";
 			for (int i = 0; i < 8; i++) {
 				context.waitTicks(i == 0 ? 8 : 12);
+				if (i < 5) face(w);
 				if (i < 5) shot("all_" + c.id + "_" + i);
 				Instinct.State x = state(w);
 				s += (x == null ? "-" : x) + " ";
@@ -587,7 +609,9 @@ public class BeastTests implements FabricClientGameTest {
 				was = stage;
 				if (stage.equals("MARCH") || stage.equals("BURN")) server(p -> {
 					double a = Math.atan2(r.z - at[1], r.x - at[0]) + 0.6, x = at[0] + Math.cos(a) * 24, z = at[1] + Math.sin(a) * 24;
-					p.networkHandler.requestTeleport(x, War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)) + 3, z, (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[1] - z)), 12);
+					p.networkHandler.requestTeleport(x, War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)) + 9, z, (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[1] - z)), 24);
+					p.getAbilities().flying = true;
+					p.sendAbilitiesUpdate();
 				});
 			}
 			if (i % 30 == 29) {

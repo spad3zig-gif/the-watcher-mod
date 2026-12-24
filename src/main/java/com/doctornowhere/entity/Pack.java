@@ -48,6 +48,15 @@ public final class Pack {
 		return Mc.pos(prey).add(Math.cos(front + off) * r, 0, Math.sin(front + off) * r);
 	}
 
+	/** Where to go next to get there: round the outside, not past the one they are after. */
+	Vec3d way(WatcherEntity m, LivingEntity prey) {
+		Vec3d at = place(m, prey);
+		double now = Math.atan2(m.getZ() - prey.getZ(), m.getX() - prey.getX()), then = Math.atan2(at.z - prey.getZ(), at.x - prey.getX()), left = Math.IEEEremainder(then - now, Math.PI * 2);
+		if (Math.abs(left) < 0.75) return at;
+		double a = now + Math.signum(left) * 0.75, r = 19;
+		return Mc.pos(prey).add(Math.cos(a) * r, 0, Math.sin(a) * r);
+	}
+
 	boolean ready() {
 		for (WatcherEntity m : all) {
 			LivingEntity p = m.instinct().prey();
