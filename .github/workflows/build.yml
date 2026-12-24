@@ -34,7 +34,7 @@ jobs:
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Early ${{ github.sha }} (${{ job.status }})"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dev4-early
       - name: Client tests
-        env: { WATCHER_ONLY: "campaign:a base,raiders,before the restart,after the restart,the file", ALSOFT_DRIVERS: "null" }
+        env: { WATCHER_ONLY: "campaign:defaults,treaties,tanks in the open,spoken orders,the map,the war room,the land,the wall,supply lines,neighbors,a base,raiders,familiar faces,what they wear,helicopters,answers,a village,before the restart,the file,after the restart,switched off,a world from 0.15.1,a broken file", ALSOFT_DRIVERS: "null" }
         if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[early]')
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick

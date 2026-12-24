@@ -617,6 +617,7 @@ public class CampaignTests implements FabricClientGameTest {
 		run("campaign set maxActiveSoldiers 90");
 		go();
 		run("campaign pact ninth_division salt_republic truce", "campaign fight ninth_division 70 salt_republic 70"); // what they had agreed does not hold against that
+		check(ask(p -> War.get().inBattle(p.getX(), p.getZ()) && !War.get().inBattle(p.getX() + 900, p.getZ() + 900)), "standing in a battle does not count as being in one");
 		context.waitTicks(230);
 		Engagement e = ask(p -> last());
 		check(e != null, "there is no battle");
@@ -1925,9 +1926,9 @@ public class CampaignTests implements FabricClientGameTest {
 			a.travelled = Math.max(0, a.length - 40);
 			return new int[]{a.id};
 		});
-		for (int i = 0; i < 30 && ask(p -> own.folk == 20); i++) context.waitTicks(20);
+		for (int i = 0; i < 60 && ask(p -> Campaign.get().army(left[0]) != null && Campaign.get().army(left[0]).raids >= 0); i++) context.waitTicks(20); // somebody may still join in the meantime
 		say("nobody at home: 20 people became " + ask(p -> own.folk) + ", 100 food " + ask(p -> (int) own.food) + "; they are now " + ask(p -> Campaign.get().army(left[0]) == null ? "gone" : "at " + Campaign.get().army(left[0]).order));
-		check(ask(p -> own.folk == 10 && own.food < 60 && own.base), "nothing was taken");
+		check(ask(p -> own.folk >= 8 && own.folk <= 13 && own.food < 60 && own.base), "nothing was taken");
 		say("tents after that: " + ask(p -> own.tents.size()));
 		check(ask(p -> Campaign.get().army(left[0]) == null || Campaign.get().army(left[0]).raids < 0), "they never leave");
 		run("campaign set playerFactions off");
