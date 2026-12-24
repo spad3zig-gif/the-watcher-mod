@@ -23,6 +23,8 @@ public final class Army {
 	public List<Group> groups = new ArrayList<>();
 	public int tier = -1;
 	public int most, lost, kills;
+	/** What they have that drives. */
+	public int tanks, trucks;
 	/** The people inside a town's walls: here only for as long as the siege lasts. */
 	public boolean garrison;
 	public int engagement = -1;
@@ -42,6 +44,11 @@ public final class Army {
 		int n = 0;
 		for (Squad s : squads) n += s.size();
 		return n;
+	}
+
+	/** What drives, in words, or nothing. */
+	public String wheels() {
+		return tanks + trucks == 0 ? "" : (tanks > 0 ? tanks + (tanks == 1 ? " tank" : " tanks") : "") + (tanks > 0 && trucks > 0 ? " and " : "") + (trucks > 0 ? trucks + (trucks == 1 ? " truck" : " trucks") : "");
 	}
 
 	public int fit() {

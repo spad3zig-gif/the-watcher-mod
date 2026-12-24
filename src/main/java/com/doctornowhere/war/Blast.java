@@ -79,7 +79,7 @@ public final class Blast {
 	static void hole(ServerWorld w, Vec3d at) {
 		War war = War.get();
 		if (war == null || w != war.world) return;
-		WarMap.Site s = war.map.near(at.x, at.z, 0);
+		WarMap.Site s = war.map.near(at.x, at.z, 62); // and the newer houses outside the walls
 		if (s != null) war.town(s).wrecked = war.day();
 	}
 

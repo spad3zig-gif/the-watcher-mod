@@ -53,8 +53,10 @@ public final class Campaign {
 	private final ArrayDeque<Engagement> due = new ArrayDeque<>();
 	/** Commanders who have just been killed. */
 	private final ArrayDeque<Integer> fallen = new ArrayDeque<>();
-	private int nextCity, nextFaction;
+	private int nextCity, nextFaction, age;
 	private long ticks;
+	public final Growth growth;
+	public final Diplomacy talks;
 
 	private Campaign(War war) {
 		this.war = war;
@@ -66,11 +68,14 @@ public final class Campaign {
 			for (int i = 0; i < all.length; i++) all[i] = i < save.realms.length && save.realms[i] != null ? save.realms[i] : new Realm();
 			save.realms = all;
 		}
+		ticks = save.steps;
 		for (Realm r : save.realms) {
-			if (r.feeling.length < Faction.EVERY.length) r.feeling = java.util.Arrays.copyOf(r.feeling, Faction.EVERY.length);
-			if (r.ally.length < Faction.EVERY.length) r.ally = java.util.Arrays.copyOf(r.ally, Faction.EVERY.length);
-			if (r.tech.length < Realm.Tech.values().length) r.tech = java.util.Arrays.copyOf(r.tech, Realm.Tech.values().length);
+			r.room(Faction.EVERY.length);
+			if (r.lastRaised > ticks) r.lastRaised = ticks - 2400; // from before the clock was kept
 		}
+		for (Army a : save.armies) if (a.idleSince > ticks) a.idleSince = ticks;
+		growth = new Growth(this);
+		talks = new Diplomacy(this);
 		for (WarMap.Site s : war.map.sites) {
 			City c = save.cities.computeIfAbsent(s.id(), k -> City.found(s));
 			if (c.districts == null || c.districts.length < City.District.values().length) c.districts = java.util.Arrays.copyOf(c.districts == null ? new int[0] : c.districts, City.District.values().length);
@@ -101,6 +106,8 @@ public final class Campaign {
 		current = null;
 		for (Engagement e : c.save.fights) if (e.field != null) e.field.leave();
 		for (Army a : c.save.armies) if (a.seen != null) a.seen.leave();
+		Guard.run("building sites", c.growth::stop);
+		c.save.steps = c.ticks;
 		String json = c.save.toJson();
 		c.writer.shutdown();
 		try {
@@ -112,6 +119,7 @@ public final class Campaign {
 	}
 
 	public void write() {
+		save.steps = ticks;
 		String json = save.toJson();
 		writer.execute(() -> CampaignSave.write(file, json));
 	}
@@ -149,7 +157,22 @@ public final class Campaign {
 		return null;
 	}
 
-	/** Whether two sides have agreed not to shoot at each other. */
+	/** Whether two sides are not shooting at each other just now, for whatever reason. */
+	public static boolean peace(Faction a, Faction b) {
+		if (a == b) return true;
+		Campaign c = current;
+		if (c == null || !DnConfig.get().campaign.enabled) return false;
+		Realm r = c.save.realms[a.ordinal()];
+		int i = b.ordinal();
+		return r.ally[i] || r.truce[i] > c.save.clock || r.trade[i] > c.save.clock;
+	}
+
+	/** Whether one side lets the other's armies through. */
+	private boolean passes(Faction a, Faction b) {
+		return friends(a, b) || realm(a.ordinal()).trade[b.ordinal()] > save.clock;
+	}
+
+	/** Whether two sides fight for each other. */
 	public static boolean friends(Faction a, Faction b) {
 		if (a == b) return true;
 		Campaign c = current;
@@ -209,6 +232,46 @@ public final class Campaign {
 		for (ServerPlayerEntity p : world.getPlayers()) if (Math.hypot(p.getX() - e.x, p.getZ() - e.z) < (big ? 220 : 120)) p.sendMessage(Text.literal("[" + War.title(Faction.at(s.faction)).replaceFirst("^The ", "") + "] ").styled(t -> t.withColor(bright(War.color(Faction.at(s.faction))))).append(Text.literal(text).formatted(Formatting.GRAY)), false);
 	}
 
+	/**
+	 * An officer says it out loud. @param radio heard by everybody near through whatever is listening, and not across the field
+	 * @return the words, or null when nobody was there to hear them
+	 */
+	String speak(Engagement e, Engagement.Side s, String what, boolean radio) {
+		if (e.over || !settings().officerVoices || ticks - e.spoke < 90 && !radio) return null;
+		Faction f = Faction.at(s.faction).look();
+		Officer o = commander(s);
+		String key = com.doctornowhere.entity.Voices.next("people_" + f.id + ".order_" + what, o != null && o.id % 2 == 1 ? "f" : "m", world.getRandom());
+		if (key == null) return null;
+		net.minecraft.util.math.Vec3d from = null;
+		boolean heard = false;
+		for (ServerPlayerEntity p : world.getPlayers()) {
+			double d = Math.hypot(p.getX() - e.x, p.getZ() - e.z);
+			if (d > (radio ? 190 : 120)) continue;
+			if (from == null && !radio) from = mouth(e, s, p);
+			heard = true;
+			com.doctornowhere.entity.Voices.play(p, key, radio || from == null ? p.getEyePos().add(0.6, 0.2, 0.6) : from, radio ? 0.7F : from == null ? 0.5F : 3.2F, false);
+		}
+		if (!heard) return null;
+		e.spoke = ticks;
+		String words = com.doctornowhere.entity.Voices.words(key);
+		say(e, s, (o == null ? "Somebody" : o.name) + (radio ? " on the radio" : "") + ": \"" + words + "\"", radio);
+		return words;
+	}
+
+	/** The officer of that side who is nearest to whoever is listening. */
+	private net.minecraft.util.math.Vec3d mouth(Engagement e, Engagement.Side s, ServerPlayerEntity p) {
+		SoldierEntity best = null;
+		double least = 1e9;
+		for (var l : War.combatants(world)) if (l instanceof SoldierEntity q && q.isAlive() && q.role().fights && q.faction().ordinal() == s.faction && Math.hypot(q.getX() - e.x, q.getZ() - e.z) < 130) {
+			double d = q.squaredDistanceTo(p) * (q.hasCustomName() || q.role() == SoldierEntity.Role.OFFICER ? 0.2 : 1);
+			if (d < least) {
+				least = d;
+				best = q;
+			}
+		}
+		return best == null ? null : best.getEyePos();
+	}
+
 	static int bright(int c) {
 		int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255, most = Math.max(r, Math.max(g, b));
 		double k = most >= 160 ? 1 : 160.0 / Math.max(1, most);
@@ -228,11 +291,12 @@ public final class Campaign {
 	private void run() {
 		ticks++;
 		load.tick(war.server, settings().adaptive);
-		if (ticks < 40) return;
+		if (++age < 40) return;
 		// what somebody is looking at comes first
 		for (Engagement e : List.copyOf(save.fights)) if (e.field != null) e.field.tick();
 		for (Army a : save.armies) if (a.seen != null) a.seen.tick();
 		mourn();
+		Guard.run("building sites", () -> growth.tick(ticks));
 		if (ticks % 20 == 0) second();
 		if (ticks % STEP == 0) due.addAll(save.fights);
 		long until = System.nanoTime() + (long) (settings().backgroundMicros * 1000L / Math.max(1, load.level()));
@@ -254,6 +318,7 @@ public final class Campaign {
 		City c = city(s.id());
 		int was = c.level;
 		Economy.turn(c, s, t, realm(t.owner), settings(), besieged(s.id()));
+		if (c.level != was && c.last >= 0) growth.owe(c, City.District.values()[c.last]);
 		if (c.level != was && c.level % 25 == 0) record("growth", s.name() + " has grown to " + (int) c.people + " people.");
 	}
 
@@ -265,6 +330,8 @@ public final class Campaign {
 
 	/** Once a second: who is on the road, who has met whom, and who is being watched. */
 	private void second() {
+		save.clock++;
+		if (save.clock % 2 == 0) Guard.run("building sites", growth::second);
 		for (Army a : List.copyOf(save.armies)) {
 			if (a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			watch(a);
@@ -379,7 +446,12 @@ public final class Campaign {
 		List<Long> men = new ArrayList<>(n);
 		int training = Math.min(3, r.level(Realm.Tech.ARMS) / 2 + (Faction.at(a.faction).attitude == Faction.Attitude.SHOOT ? 1 : 0));
 		for (int i = 0; i < n; i++) men.add(Trooper.gear(Trooper.recruit(save.nextTrooper++, training, random), Math.min(7, r.level(Realm.Tech.ARMOR) + training)));
+		boolean fresh = a.size() == 0;
 		Organizer.enlist(a, men, save);
+		if (fresh && !a.garrison) {
+			a.tanks = (int) Math.round(Wheels.tanks(this, a) * (0.5 + random.nextDouble() * 0.5));
+			a.trucks = (int) Math.round(Wheels.trucks(this, a) * (0.5 + random.nextDouble() * 0.5));
+		}
 		sort(a);
 	}
 
@@ -414,7 +486,7 @@ public final class Campaign {
 			for (int n : roads.getOrDefault(k, List.of())) {
 				if (came.containsKey(n)) continue;
 				WarMap.Site s = war.map.byId(n);
-				if (n != to && !war.town(s).overrun && !friends(f, war.owner(s))) continue;
+				if (n != to && !war.town(s).overrun && !passes(f, war.owner(s))) continue;
 				came.put(n, k);
 				open.add(n);
 			}
@@ -505,7 +577,7 @@ public final class Campaign {
 		a.x = q[0];
 		a.z = q[1];
 		a.supplies = Math.max(0, a.supplies - 0.05F * (1 - 0.08F * realm(a.faction).level(Realm.Tech.SUPPLY)));
-		boolean hostile = !friends(Faction.at(a.faction), war.owner(to)) || war.town(to).overrun;
+		boolean hostile = !peace(Faction.at(a.faction), war.owner(to)) || war.town(to).overrun;
 		double left = to.distance(a.x, a.z);
 		if (a.order == Army.Order.MARCH && hostile && left < to.size().radius + 62) {
 			if (war.town(to).overrun) { // nobody to fight but what is in there, and they have brought enough
@@ -607,7 +679,7 @@ public final class Campaign {
 		for (Army a : save.armies) if (!a.garrison && a.engagement < 0 && a.order != Army.Order.REST && a.order != Army.Order.SERVE && a.fit() > 0) out.add(a);
 		for (int i = 0; i < out.size(); i++) for (int j = i + 1; j < out.size(); j++) {
 			Army a = out.get(i), b = out.get(j);
-			if (a.engagement >= 0 || b.engagement >= 0 || a.order == Army.Order.RETREAT && b.order == Army.Order.RETREAT || friends(Faction.at(a.faction), Faction.at(b.faction))) continue;
+			if (a.engagement >= 0 || b.engagement >= 0 || a.order == Army.Order.RETREAT && b.order == Army.Order.RETREAT || peace(Faction.at(a.faction), Faction.at(b.faction))) continue;
 			if (Math.abs(a.x - b.x) < 72 && Math.abs(a.z - b.z) < 72 && war.map.near(a.x, a.z, 30) == null) meet(a, b);
 		}
 	}
@@ -616,13 +688,19 @@ public final class Campaign {
 	private void reinforce(Engagement e) {
 		for (Army a : save.armies) {
 			if (a.garrison || a.engagement >= 0 || a.order == Army.Order.RETREAT || a.order == Army.Order.SERVE || a.fit() == 0) continue;
-			Engagement.Side s = a.faction == e.a.faction ? e.a : a.faction == e.b.faction ? e.b : null;
+			Engagement.Side s = with(a, e, true) ? e.a : with(a, e, false) ? e.b : null;
 			if (s == null || Math.hypot(a.x - e.x, a.z - e.z) > (e.site >= 0 ? war.map.byId(e.site).size().radius + 66 : 80) || a.order == Army.Order.REST) continue;
 			enter(e, s, a);
 			s.morale = Math.min(90, s.morale + 8);
 			for (int id : s.armies) if (army(id) != null) for (Squad q : army(id).squads) q.morale = Math.min(90, q.morale + 6);
-			say(e, s, "The " + a.name + " is here: " + a.fit() + " more.", true);
+			say(e, s, "The " + a.name + (a.faction == s.faction ? "" : " of " + War.title(Faction.at(a.faction))) + " is here: " + a.fit() + " more.", true);
 		}
+	}
+
+	/** Whether an army would fight on this side of a battle: its own, or its allies' as long as it has no peace with the others. */
+	private static boolean with(Army a, Engagement e, boolean first) {
+		int us = e.side(first).faction, them = e.side(!first).faction;
+		return a.faction == us || a.faction != them && friends(Faction.at(a.faction), Faction.at(us)) && !peace(Faction.at(a.faction), Faction.at(them));
 	}
 
 	/** Somebody has asked for help. The nearest army that has nothing better to do sets off. */
@@ -631,8 +709,8 @@ public final class Campaign {
 		Army best = null;
 		double least = 2600;
 		for (Army a : save.armies) {
-			if (a.garrison || a.faction != s.faction || a.engagement >= 0 || a.order != Army.Order.REST || a.player != null || a.fit() < 12) continue;
-			double d = Math.hypot(a.x - e.x, a.z - e.z);
+			if (a.garrison || !with(a, e, first) || a.engagement >= 0 || a.order != Army.Order.REST || a.player != null || a.fit() < 12) continue;
+			double d = Math.hypot(a.x - e.x, a.z - e.z) * (a.faction == s.faction ? 1 : 1.5);
 			if (d < least) {
 				least = d;
 				best = a;
@@ -640,11 +718,16 @@ public final class Campaign {
 		}
 		Officer o = commander(s);
 		WarMap.Site to = e.site >= 0 ? war.map.byId(e.site) : war.map.nearest(e.x, e.z);
+		speak(e, s, "help", true);
 		if (best == null || to == null || random.nextDouble() > settings().reinforcements) {
 			say(e, s, (o == null ? "Somebody" : o.name) + " has asked for help. Nobody can be spared.", false);
 			return;
 		}
-		if (send(best, to, Army.Order.MARCH) == null) say(e, s, (o == null ? "Somebody" : o.name) + " has asked for help. The " + best.name + " is on its way.", true);
+		if (send(best, to, Army.Order.MARCH) == null) {
+			Engagement.Side who = s;
+			com.doctornowhere.war.Roads.later(130, () -> speak(e, who, "come", true));
+			say(e, s, (o == null ? "Somebody" : o.name) + " has asked for help. The " + best.name + " is on its way.", true);
+		}
 	}
 
 	void kill(Engagement.Side s, Random r) {
@@ -703,6 +786,7 @@ public final class Campaign {
 		Ranks.battle(this, e, first);
 		realm(win.faction).battlesWon++;
 		realm(lose.faction).battlesLost++;
+		talks.fought(win.faction, lose.faction, e.a.dead + e.b.dead);
 		for (boolean w : new boolean[]{true, false}) for (int id : List.copyOf((w ? win : lose).armies)) {
 			Army a = army(id);
 			if (a == null) continue;
@@ -839,6 +923,19 @@ public final class Campaign {
 		return n;
 	}
 
+	/** A vehicle has burnt out in a town: the army that brought it has one less. */
+	public static void wrecked(com.doctornowhere.entity.VehicleEntity v) {
+		Campaign c = get();
+		if (c == null || v.site == SoldierEntity.CAMPAIGN) return; // those are counted where they fight
+		Battle b = c.war.battles.get(v.site);
+		if (b == null || b.campaign == null || !v.attacker) return;
+		boolean tank = v.kind() == com.doctornowhere.entity.VehicleEntity.Kind.TANK;
+		for (int id : b.campaign.a.armies) if (c.army(id) != null && (tank ? c.army(id).tanks : c.army(id).trucks) > 0) {
+			Wheels.lost(c, c.army(id), tank);
+			return;
+		}
+	}
+
 	/** Called for every soldier who dies, whoever he belonged to. */
 	public static void died(SoldierEntity s, Entity by) {
 		Campaign c = get();
@@ -917,6 +1014,7 @@ public final class Campaign {
 			return;
 		}
 		keep(f);
+		Guard.run("diplomacy", () -> talks.turn(f, random));
 		List<WarMap.Site> mine = new ArrayList<>();
 		for (WarMap.Site s : war.map.sites) if (war.owner(s) == f && !war.town(s).overrun) mine.add(s);
 		if (mine.isEmpty()) return;
@@ -954,6 +1052,7 @@ public final class Campaign {
 			}
 			if (safe) {
 				a.supplies = Math.min(100, a.supplies + 25);
+				Wheels.replace(this, a, r, random);
 				City c = city(s.id());
 				int room = Math.min(settings().maxArmySize, Math.max(a.most, 60)) - a.size(), n = (int) Math.min(room, Math.min(c.recruits, 40 * settings().recruitment));
 				if (n > 3 && a.order == Army.Order.REST) {
@@ -979,7 +1078,7 @@ public final class Campaign {
 		for (WarMap.Site s : mine) for (int id : roads.getOrDefault(s.id(), List.of())) {
 			WarMap.Site t = war.map.byId(id);
 			Faction them = war.owner(t);
-			if (friends(f, them) || war.battles.containsKey(id)) continue;
+			if (peace(f, them) || war.battles.containsKey(id)) continue;
 			boolean already = false;
 			for (Army k : save.armies) already |= k.faction == a.faction && k != a && k.target == id;
 			double there = war.town(t).overrun ? 10 : standing(t) * Math.max(0.15, war.town(t).strength / 100), odds = a.fit() / Math.max(1, there);
@@ -1028,6 +1127,7 @@ public final class Campaign {
 			k.addProperty("n", all || own ? a.size() : Math.max(10, Math.round(a.size() / 25F) * 25));
 			k.addProperty("name", a.name);
 			Officer c = officer(a.commander);
+			if (a.tanks + a.trucks > 0) k.addProperty("wheels", a.wheels());
 			k.addProperty("led", c == null ? "" : c.name + ", " + c.known());
 			WarMap.Site to = war.map.byId(a.target);
 			k.addProperty("doing", a.order == Army.Order.MARCH && to != null ? "marching to " + to.name() : a.order == Army.Order.RETREAT ? "falling back" : a.order == Army.Order.SERVE ? "with their leader" : "in camp");
@@ -1073,6 +1173,7 @@ public final class Campaign {
 		int battles = save.fights.size(), turns = 0;
 		for (int i = 0; i < minutes * 60; i++) {
 			ticks += 20;
+			save.clock++;
 			mourn();
 			for (Army a : List.copyOf(save.armies)) if (a.engagement < 0 && a.seen == null && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			contacts();

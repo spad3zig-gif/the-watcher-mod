@@ -19,7 +19,9 @@ public final class Engagement {
 		public List<Integer> armies = new ArrayList<>();
 		public Formation formation = Formation.LINE;
 		public Action action = Action.ADVANCE;
-		public int started, dead, hurt, arrived, changes, captured;
+		public int started, dead, hurt, arrived, changes, captured, wrecked;
+		/** Parts of a vehicle that have been shot off. */
+		public double rust;
 		public double morale = 72;
 		/** Fractions of a person who has not quite fallen yet. */
 		public double owed;
@@ -49,10 +51,30 @@ public final class Engagement {
 	public transient Field field;
 	/** Being fought in a town in front of a player, by {@link com.doctornowhere.war.Battle}. */
 	public transient boolean town;
-	transient long moved;
+	transient long moved, spoke;
 
 	public Side side(boolean first) {
 		return first ? a : b;
+	}
+
+	/** Tanks and trucks that are not standing in front of anybody, as people. */
+	private double iron(Campaign c, Side s) {
+		int t = 0, k = 0;
+		for (int id : s.armies) if (c.army(id) != null) {
+			t += c.army(id).tanks;
+			k += c.army(id).trucks;
+		}
+		if (field != null) {
+			t -= field.riding(s == a, true);
+			k -= field.riding(s == a, false);
+		}
+		return Wheels.worth(Math.max(0, t), Math.max(0, k));
+	}
+
+	public int vehicles(Campaign c, boolean first) {
+		int n = 0;
+		for (int id : side(first).armies) if (c.army(id) != null) n += c.army(id).tanks + c.army(id).trucks;
+		return n;
 	}
 
 	private List<Squad> squads(Campaign c, Side s) {
@@ -86,6 +108,8 @@ public final class Engagement {
 			if (s.reserve) rested += p;
 		}
 		for (Squad s : squads(c, them)) theirs += s.power();
+		mine += iron(c, me);
+		theirs += iron(c, them);
 		boolean town = site >= 0;
 		return new Situation(mine * quality(c, me) / (theirs * quality(c, them)), me.morale, them.morale, n, town ? 0.25 : 1 - rough() * 0.5, rough(), !first && town || !first && me.action == Action.HOLD, town, rested / mine, steps);
 	}
@@ -143,6 +167,7 @@ public final class Engagement {
 		if (mine.isEmpty() || theirs.isEmpty()) return;
 		double p = 0, cover = 0;
 		for (Squad q : mine) p += q.power() * q.formation.attack * (0.45 + q.morale / 130);
+		p += iron(c, s) * 0.8;
 		for (Squad q : theirs) cover += q.formation.defence;
 		cover /= theirs.size();
 		if (!first && site >= 0) p *= 1.12;
@@ -150,6 +175,15 @@ public final class Engagement {
 		double how = s.action == Action.PRESS ? 1.3 : s.action == Action.HOLD ? 0.85 : s.action == Action.WITHDRAW ? 0.45 : 1;
 		if (t.action == Action.PRESS) how *= 1.12;
 		t.owed += p * quality(c, s) / quality(c, t) * how * 0.0034 * pace / cover * (0.7 + r.nextDouble() * 0.6);
+		if (iron(c, t) > 0) {
+			t.rust += p * how * 0.00009 * pace * (0.4 + r.nextDouble() * 1.2);
+			for (; t.rust >= 1; t.rust--) for (int id : t.armies) {
+				Army m = c.army(id);
+				if (m == null || m.tanks + m.trucks == 0) continue;
+				Wheels.lost(c, m, m.trucks == 0 || m.tanks > 0 && r.nextInt(5) < 2);
+				break;
+			}
+		}
 		Officer o = c.commander(s);
 		while (t.owed >= 1 && !theirs.isEmpty()) {
 			t.owed--;
@@ -249,7 +283,10 @@ public final class Engagement {
 				q.morale = Math.min(90, q.morale + 6);
 				sent += q.size();
 			}
-			if (sent > 0) c.say(this, s, o.name + " sends in " + sent + " who have been waiting.", true);
+			if (sent > 0) {
+				c.speak(this, s, "keep", false);
+				c.say(this, s, o.name + " sends in " + sent + " who have been waiting.", true);
+			}
 		} else if (now.rested() < 0.05 && now.morale() > 40 && steps % 40 < 10) { // somebody has to get their breath back
 			Squad tired = null;
 			for (Squad q : squads(c, s)) if (!q.shown && !q.reserve && q.morale < 45 && (tired == null || q.morale < tired.morale)) tired = q;
@@ -259,13 +296,27 @@ public final class Engagement {
 			s.called = true;
 			c.help(this, first);
 		}
-		if (s.formation != was && steps > 3) c.say(this, s, o.name + ": \"" + order(s.formation) + "\"", false);
+		if (s.action == Action.WITHDRAW && before != Action.WITHDRAW) c.speak(this, s, "back", false);
+		if (s.action == Action.PRESS && before != Action.PRESS) c.speak(this, s, "press", false);
+		if (s.formation != was && steps > 3 && c.speak(this, s, voice(s.formation), false) == null && !c.settings().officerVoices) c.say(this, s, o.name + ": \"" + order(s.formation) + "\"", false);
 		if (s.action == Action.WITHDRAW && before != Action.WITHDRAW) c.say(this, s, o.name + " has given the order to fall back.", true);
 		if (s.action == Action.PRESS && before != Action.PRESS) c.say(this, s, who(f) + " are attacking with everything they have.", false);
 	}
 
 	private static String who(Faction f) {
 		return com.doctornowhere.war.War.title(f);
+	}
+
+	/** Which of an officer's lines goes with it. */
+	static String voice(Formation f) {
+		return switch (f) {
+			case WEDGE -> "wedge";
+			case FLANK -> "flank";
+			case ENCIRCLE -> "ring";
+			case SKIRMISH -> "loose";
+			case RESERVE, COLUMN -> "back";
+			default -> "line";
+		};
 	}
 
 	static String order(Formation f) {
