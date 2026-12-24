@@ -421,6 +421,18 @@ public final class Horde {
 		}
 	}
 
+	/** Somewhere to look at the wall from, inside it, with nothing in between. */
+	private Vec3d sight(Vec3d at, double back, double up) {
+		Vec3d first = null;
+		for (int i = 0; i < 40; i++) {
+			double a = angle + (i % 2 == 0 ? 1 : -1) * (0.05 + i / 2 % 7 * 0.05), h = up + i / 14 * 4;
+			Vec3d v = out(a, site.size().radius - back - i % 3 * 3).add(0, h, 0);
+			if (first == null) first = v.add(0, 8, 0);
+			if (w.getBlockState(BlockPos.ofFloored(v)).isAir() && w.raycast(new net.minecraft.world.RaycastContext(v, at, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent())).getPos().squaredDistanceTo(at) < 16) return v;
+		}
+		return first;
+	}
+
 	private boolean near(ServerPlayerEntity p, double reach) {
 		for (WatcherEntity b : beasts) if (b.isAlive() && b.squaredDistanceTo(p) < reach * reach) return true;
 		return false;
@@ -430,7 +442,7 @@ public final class Horde {
 		if (stage != Stage.WALL) return;
 		to(Stage.STREETS);
 		tell("The wall is down in the " + side(angle) + ". They are in the streets.", Formatting.DARK_RED);
-		Vec3d hole = out(angle, site.size().radius - 1.5).add(0, 3, 0), eye = out(angle + 0.12, site.size().radius - 24).add(0, 7, 0), low = out(angle + 0.06, site.size().radius - 17).add(0, 2.6, 0);
+		Vec3d hole = out(angle, site.size().radius - 1.5).add(0, 3, 0), eye = sight(hole, 23, 6), low = eye.lerp(hole, 0.32);
 		for (ServerPlayerEntity p : audience()) {
 			if (DnConfig.get().monsters.clips && !near(p, 14) && p.squaredDistanceTo(hole) > 10 * 10 && !p.hasVehicle()) new Scenes.Film().at(0, eye.x, eye.y, eye.z, hole.x, hole.y, hole.z).at(84, low.x, low.y, low.z, hole.x, hole.y + 1, hole.z)
 					.say(12, 78, "The wall is down", "Get them to the hall").sound(1, "blast").sound(26, "maw").play(p);
