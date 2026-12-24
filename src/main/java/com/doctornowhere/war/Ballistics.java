@@ -123,9 +123,13 @@ public final class Ballistics {
 	public static boolean maul(ServerWorld w, LivingEntity target, Entity by, float amount) {
 		float d = amount * (1 - stopsClaws(target));
 		if (target.isBlocking()) d *= 0.35F;
+		if (target instanceof ServerPlayerEntity p) d *= com.doctornowhere.mission.Skills.breach(p) * (float) com.doctornowhere.mission.Skill.ENDURANCE.less(p, 0.02);
 		target.timeUntilRegen = 0;
 		if (!target.damage(w, source(w, MAULED, by), d)) return false;
-		if (target instanceof ServerPlayerEntity p && d > 2) Injuries.mauled(p, d);
+		if (target instanceof ServerPlayerEntity p && d > 2) {
+			Injuries.mauled(p, d);
+			com.doctornowhere.mission.Skill.ENDURANCE.learn(p, 2);
+		}
 		return true;
 	}
 
@@ -158,6 +162,7 @@ public final class Ballistics {
 		boolean low = DnConfig.get().performance.lowEnd;
 		Vec3d muzzle = eye.add(look.multiply(1.5)).add(0, -0.2, 0);
 		heard(world, shooter, muzzle, kind, quiet);
+		com.doctornowhere.mission.Missions.heard(muzzle, shooter, quiet);
 		var r = shooter.getRandom();
 		if (kind.is(Trait.ROCKET) || kind.is(Trait.GAS) || kind.is(Trait.FLARE)) {
 			ShellEntity.Kind k = kind.is(Trait.ROCKET) ? ShellEntity.Kind.ROCKET : kind.is(Trait.GAS) ? ShellEntity.Kind.GAS : ShellEntity.Kind.FLARE;
@@ -265,6 +270,7 @@ public final class Ballistics {
 			if (amount <= 0) return;
 			// a limb never kills outright
 			if (part == Part.ARM || part == Part.LEG) amount = Math.min(amount, Math.max(0, p.getHealth() - 2F));
+			amount *= com.doctornowhere.mission.Skills.breach(p);
 		}
 		if (t instanceof VehicleEntity v) {
 			v.shot(shooter, kind, amount);
@@ -273,6 +279,7 @@ public final class Ballistics {
 		t.timeUntilRegen = 0;
 		if (t instanceof SoldierEntity s) s.struck(part, amount, kind.scatter() && d[1] > 2 || kind.is(Trait.HEAVY_PIERCE));
 		boolean hurt = t.damage(world, source(world, BULLET, shooter), Math.max(0.01F, amount));
+		if (hurt && shooter instanceof PlayerEntity q && (t instanceof WatcherEntity || t instanceof SoldierEntity x && !x.friendly(q) || t instanceof net.minecraft.entity.mob.Monster)) com.doctornowhere.mission.Skill.SHOOTING.learn(q, kind.scoped() ? 3 : kind.cooldown < 5 ? 0.4 : 1);
 		if (!(t instanceof LivingEntity l)) return;
 		if (hurt) {
 			if (dir != null) l.takeKnockback(kind.scatter() || kind.is(Trait.HEAVY_PIERCE) ? 0.5 : 0.12, -dir.x, -dir.z);
