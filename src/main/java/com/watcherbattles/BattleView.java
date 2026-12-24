@@ -26,6 +26,9 @@ public interface BattleView {
 	/** The direction they come from, seen from the middle of town. */
 	double battles$from();
 
+	/** They come round to the side where the ground is better. */
+	void battles$from(double angle);
+
 	int battles$age();
 
 	/** Attackers who have not been sent in yet. */

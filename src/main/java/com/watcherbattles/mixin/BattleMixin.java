@@ -14,6 +14,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -54,9 +55,11 @@ public abstract class BattleMixin implements BattleView {
 	private List<Vec3d> points;
 	@Shadow(remap = false)
 	@Final
+	@Mutable
 	private double from;
 	@Shadow(remap = false)
 	@Final
+	@Mutable
 	private boolean landed;
 	@Shadow(remap = false)
 	private int age;
@@ -194,6 +197,13 @@ public abstract class BattleMixin implements BattleView {
 	@Override
 	public double battles$from() {
 		return from;
+	}
+
+	@Override
+	public void battles$from(double angle) {
+		from = angle;
+		landed = true; // wherever there is a trench there is ground to drive on
+		if (points.size() > 1) points.set(0, new Vec3d(site.x() + Math.cos(angle) * (site.size().radius - 9), points.get(0).y, site.z() + Math.sin(angle) * (site.size().radius - 9))); // the gate they will be at
 	}
 
 	@Override

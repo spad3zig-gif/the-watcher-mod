@@ -353,6 +353,8 @@ public class BattlesTests implements FabricClientGameTest {
 			check(ask(q -> world(q).getEntitiesByClass(SoldierEntity.class, new Box(s.x() - 200, -64, s.z() - 200, s.x() + 200, 320, s.z() + 200), e -> ((Drilled) e).battles$station() != null).isEmpty()), "and everybody is let go afterwards");
 		} else {
 			check(attackers >= BattlesMod.size() * 0.7, BattlesMod.size() + " a side turn up");
+			on(q -> me(q).networkHandler.requestTeleport(s.x() + 8.5, War.get().map.height(War.get().world, s) + 6, s.z() + 8.5, 0, 0));
+			context.waitTicks(10);
 			run("dn war do win");
 			context.waitTicks(60);
 			check(ask(q -> !War.get().battles.containsKey(s.id())), "a command still ends it early");

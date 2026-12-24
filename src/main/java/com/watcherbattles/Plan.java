@@ -42,7 +42,10 @@ public final class Plan {
 	private final ServerWorld w;
 	private final WarMap.Site site;
 	private final Faction us, them;
-	private final Trench trench;
+	private Trench trench;
+	/** The sides of town that have been looked at, best first in the end. */
+	private final List<Trench> looked = new ArrayList<>();
+	private final java.util.Map<Trench, Double> marks = new java.util.HashMap<>();
 	private final List<Squad> squads = new ArrayList<>();
 	private final List<SoldierEntity> line = new ArrayList<>(), reserve = new ArrayList<>();
 	private final List<UUID> guns = new ArrayList<>();
@@ -65,7 +68,7 @@ public final class Plan {
 	}
 
 	static Plan make(BattleView b, Fight fight) {
-		if (!BattlesMod.settings().trenchesAndFormations || Double.isNaN(b.battles$from()) || !b.battles$dry()) return null;
+		if (!BattlesMod.settings().trenchesAndFormations || Double.isNaN(b.battles$from())) return null;
 		Plan[] out = new Plan[1];
 		Guard.run("a battle plan", () -> out[0] = new Plan(b, fight, new Trench(b.battles$world(), b.battles$site(), b.battles$from(), BattlesMod.size(), Ground.of(b.battles$site().id(), b.battles$from()))));
 		return out[0];
@@ -102,17 +105,28 @@ public final class Plan {
 	private void run(int age) {
 		if (clock % 160 == 1) tickets();
 		if (step == Step.SURVEYING) {
-			if (clock < 20 || clock % 10 != 0) return;
-			if (trench.ready()) {
-				if (trench.saved.dug && !trench.stands()) trench.saved.dug = false; // somebody has filled it in
-				step = trench.survey(us) ? Step.DIGGING : Step.NONE;
-				if (step == Step.DIGGING) tell("They are digging in outside the walls.", Formatting.GRAY);
-			} else if (clock > 500) step = Step.NONE;
-			if (step == Step.NONE) letGo();
+			if (clock > 4 && !survey()) return;
+			if (clock <= 4) return;
+			for (Trench t : looked.subList(0, Math.min(4, looked.size()))) {
+				if (marks.get(t) < 0.55) break;
+				if (t.saved.dug && !t.stands()) t.saved.dug = false; // somebody has filled it in
+				if (!t.survey(us)) continue;
+				trench = t;
+				step = Step.DIGGING;
+				b.battles$from(t.from);
+				tell("They are digging in outside the walls.", Formatting.GRAY);
+				break;
+			}
+			looked.clear();
+			marks.clear();
+			if (step == Step.SURVEYING) {
+				step = Step.NONE;
+				letGo();
+			}
 			return;
 		}
 		if (step == Step.DIGGING) {
-			if (!trench.dig(220)) return;
+			if (!trench.dig(400)) return;
 			Ground.keep(trench.saved);
 			step = Step.READY;
 		}
@@ -126,6 +140,20 @@ public final class Plan {
 		if (age >= nextWave) wave(age);
 		if (age % 10 == 0) for (Squad s : squads) if (s.count()) s.step(trench, w, age / 10, fallen, b.battles$points(), this::busy);
 		if (age % 20 == 0) second(age);
+	}
+
+	/** Looks at one side of town each tick, the one they are coming from first. @return whether that was enough */
+	private boolean survey() {
+		int n = looked.size();
+		double a = b.battles$from() + (n % 2 == 0 ? 1 : -1) * ((n + 1) / 2) * Math.PI / 12;
+		Trench t = n == 0 ? trench : new Trench(w, site, a, BattlesMod.size(), Ground.of(site.id(), a));
+		double mark = t.score() - (n + 1) / 2 * 0.006; // all else being equal, they do not go out of their way
+		looked.add(t);
+		marks.put(t, mark);
+		if (mark < 0.93 && n < 23) return false;
+		looked.sort((x, y) -> Double.compare(marks.get(y), marks.get(x)));
+		BattlesMod.LOGGER.info("The ground outside {}: {} of 100 at best, after looking at {} sides", site.name(), Math.round(marks.get(looked.get(0)) * 100), looked.size());
+		return true;
 	}
 
 	/** So that the far side of the field is not frozen while everybody watches from the walls. */
@@ -380,6 +408,7 @@ public final class Plan {
 		line.removeIf(s -> !s.isAlive());
 		reserve.removeIf(s -> !s.isAlive());
 		if (!fallen && age % 40 == 0 && (barrageUntil == 0 || barrageUntil - age > 240)) {
+			for (int i = line.size(); i < trench.saved.posts.size() + 2 && reserve.size() > b.battles$size() / 12; i++) line.add(reserve.remove(reserve.size() - 1)); // nobody leaves a gap
 			assign();
 			for (int i = 0; i < line.size(); i++) if (line.get(i).stance() != SoldierEntity.DOWN && !busy(line.get(i))) up(line.get(i), i, 1.25);
 		}
@@ -400,7 +429,10 @@ public final class Plan {
 			else regain();
 		}
 		if (fallen && counter == null && age > counterAt && reserve.size() + line.size() >= Math.max(4, b.battles$size() / 6)) counter(age);
-		if (counter != null && counter.count()) push(age);
+		if (counter != null) {
+			if (counter.count()) push(age);
+			else counter = null; // nobody left to go
+		}
 		if (!visited && BattlesMod.settings().monstersOnTheField && age > WHISTLE + 500 && age % 100 == 0) {
 			visited = r.nextInt(w.isNight() ? 4 : 12) == 0;
 			if (visited) visit();

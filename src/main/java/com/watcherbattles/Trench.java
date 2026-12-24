@@ -71,7 +71,7 @@ public final class Trench {
 		this.from = saved.dug ? saved.from : from;
 		this.saved = saved;
 		front = site.size().radius + OUT;
-		half = saved.dug && saved.half > 0 ? saved.half : site.size() == WarMap.Size.VILLAGE ? 14 : (site.size() == WarMap.Size.CITY ? 26 : 32) + soldiers / 8;
+		half = saved.dug && saved.half > 0 ? saved.half : site.size() == WarMap.Size.VILLAGE ? 14 : (site.size() == WarMap.Size.CITY ? 28 : 34) + soldiers / 6;
 		both = site.size() != WarMap.Size.VILLAGE;
 		r = new Random(site.seed() + (long) (this.from * 100));
 	}
@@ -192,6 +192,34 @@ public final class Trench {
 			if (!w.isChunkLoaded((int) Math.floor(site.x() + Math.cos(a) * q) >> 4, (int) Math.floor(site.z() + Math.sin(a) * q) >> 4)) return false;
 		}
 		return true;
+	}
+
+	/** How good the ground is on this side of town, from 0 to 1. */
+	double score() {
+		if (saved.dug) return stands() ? 2 : 0;
+		if (!ready()) return 0;
+		double bad = 0, all = 0, sum = 0;
+		List<Integer> hs = new ArrayList<>();
+		for (double d : both ? new double[]{-TRACK, -5, 0, 2, 5, 11, 17, 24, 31, ACROSS - 2, ACROSS + 1, ACROSS + TRACK} : new double[]{-TRACK, 0, 2, 5, 11, 17, 24, 30, 30 + TRACK}) {
+			int last = -999;
+			for (double s = -half; s <= half; s += 2) {
+				double a = from + s / front, q = front + d;
+				int g = ground(MathHelper.floor(site.x() + 0.5 + Math.cos(a) * q), MathHelper.floor(site.z() + 0.5 + Math.sin(a) * q));
+				double k = d >= 0 && d < 5 ? 2 : 1; // the trench itself matters most
+				all += k;
+				if (g < -900) bad += k;
+				else {
+					hs.add(g);
+					sum += g;
+					if (last > -900 && Math.abs(g - last) > 2) bad += k * 0.7;
+				}
+				last = g;
+			}
+		}
+		if (hs.isEmpty()) return 0;
+		double mean = sum / hs.size(), off = 0;
+		for (int g : hs) off += Math.max(0, Math.abs(g - mean) - 4);
+		return Math.max(0, 1 - bad / all - off / hs.size() * 0.06);
 	}
 
 	private void set(int x, int y, int z, BlockState s) {
@@ -343,19 +371,20 @@ public final class Trench {
 	private void field() {
 		int end = both ? 30 : 26;
 		// what shells leave of a wood
-		int reach = (int) Math.ceil(front + end + 6);
+		int reach = (int) Math.ceil(front + end + 31);
 		for (int x = site.x() - reach; x <= site.x() + reach; x++) for (int z = site.z() - reach; z <= site.z() + reach; z++) {
 			double[] q = where(x + 0.5, z + 0.5);
-			if (Math.abs(q[0]) > half + 3 || q[1] < 5 || q[1] > end + 4) continue;
+			if (Math.abs(q[0]) > half + 9 || q[1] < -TRACK - 5 || q[1] > end + 30) continue;
 			int g = ground(x, z);
 			if (g < -900) continue;
 			int top = Math.min(g + 30, w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z));
 			if (top <= g + 2 || !tree(x, z)) continue;
 			boolean trunk = w.getBlockState(new BlockPos(x, g + 1, z)).isIn(BlockTags.LOGS);
-			int keep = trunk ? r.nextInt(3) == 0 ? 3 + r.nextInt(4) : r.nextInt(3) : 0;
+			boolean between = q[1] > 6 && q[1] < (both ? ACROSS - 6 : end);
+			int keep = trunk ? !between ? r.nextInt(2) : r.nextInt(3) == 0 ? 3 + r.nextInt(4) : r.nextInt(3) : 0;
 			for (int y = g + 1 + keep; y < top; y++) {
 				BlockState s = w.getBlockState(new BlockPos(x, y, z));
-				if (leaf(s) || s.isIn(BlockTags.LOGS)) set(x, y, z, Blocks.AIR.getDefaultState());
+				if (leaf(s) || s.isIn(BlockTags.LOGS) || s.isOf(Blocks.VINE) || s.isOf(Blocks.SNOW)) set(x, y, z, Blocks.AIR.getDefaultState());
 			}
 		}
 		for (double d : new double[]{9.5, 12}) for (double s = -half - 3; s <= half + 3; s += 0.7) {
@@ -389,7 +418,7 @@ public final class Trench {
 	/** Ruts, where the trucks have been. */
 	private void road(double d) {
 		Set<Long> seen = new HashSet<>();
-		for (double s = -46; s <= 46; s += 0.5) for (double e = -4; e <= 4; e += 0.5) {
+		for (double s = -48; s <= 48; s += 0.5) for (double e = -4; e <= 4; e += 0.5) {
 			Vec3d p = at(s, d + e);
 			int x = MathHelper.floor(p.x), z = MathHelper.floor(p.z), g = ground(x, z);
 			if (g < -900 || !seen.add((long) x << 32 ^ z & 0xFFFFFFFFL)) continue;

@@ -394,6 +394,8 @@ public final class Fight {
 		if (age >= least()) {
 			if (!last) {
 				last = true;
+				b.battles$draft(Math.max(0, (int) (size * 0.7) - b.battles$left()));
+				relief((int) Math.max(2, Math.min(size, size * b.battles$war().town(site).strength / 100) - defenders));
 				tell("That was the last of the reserves, on both sides. Whoever breaks first now has lost.", Formatting.GOLD);
 			}
 			return;
