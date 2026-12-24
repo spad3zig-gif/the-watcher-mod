@@ -1,5 +1,14 @@
 # Changes
 
+## 0.21.0 - they come for the towns
+- **Sieges.** Some nights they come for a whole town. First there are signs: birds, dogs, tracks, lamps, a bell that is not from here. Then the gates shut and they are at the wall.
+- **Every kind has a job.** Some scream until the soldiers hold their ears, some break stone, some climb over, some dig under the wall and come up inside, some hunt through the streets, some take people.
+- **Giants.** The Steeple, 15 blocks tall, carries a church on its back. The Ditcher pulls itself through walls. They break the wall, step through houses, throw people around and pick them up. Each has one place where bullets count, goes down on its knees when its legs have had enough, and falls for real.
+- **Fighting in the streets.** People hide behind doors all over town. Doors hold while somebody stands by them. Lead them to the hall in the middle: every one that lives is money, and a town that falls is gone.
+- **Short films** when they arrive, when the wall comes down, when a giant falls and when the town has held. They never start when something is close to you, Space skips them, and there is a switch.
+- **Flares light the ground** under them now, everywhere in the mod, not only the air around them.
+- New under J, page "Monsters": sieges, how often, how many, giants, films.
+
 ## 0.20.0 - the monsters
 - **Monsters behave like animals that hunt.** They know only what they have seen, heard or smelled. Sneaking, darkness and standing still make you hard to see; running, shooting and bleeding give you away. They turn their heads at a noise and come to look, stalk you from behind cover, lose you, search, sniff at your tracks and look into windows, and give up in the end.
 - **They come from somewhere and go somewhere.** No more appearing and dissolving in front of you: they walk in from out of sight or dig themselves out of the ground, and leave on their own feet.
