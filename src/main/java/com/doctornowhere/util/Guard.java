@@ -16,6 +16,13 @@ public final class Guard {
 		return java.util.Set.copyOf(LAST.keySet());
 	}
 
+	/** The same with an answer. @param otherwise what it is when it fails */
+	public static <T> T get(String what, java.util.function.Supplier<T> r, T otherwise) {
+		java.util.concurrent.atomic.AtomicReference<T> out = new java.util.concurrent.atomic.AtomicReference<>(otherwise);
+		run(what, () -> out.set(r.get()));
+		return out.get();
+	}
+
 	/** @return false if it failed */
 	public static boolean run(String what, Runnable r) {
 		try {
