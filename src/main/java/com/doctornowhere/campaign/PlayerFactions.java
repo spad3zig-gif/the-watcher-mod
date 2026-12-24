@@ -144,6 +144,90 @@ public final class PlayerFactions {
 		c.record("faction", o.name + " is no more.");
 	}
 
+	// ---------------------------------------------------------------- a flag, and a place to put it
+
+	/** Their color as near as wool gets to it, and the emblem on top. */
+	static net.minecraft.item.ItemStack banner(Campaign c, CampaignSave.Own o) {
+		net.minecraft.util.DyeColor best = net.minecraft.util.DyeColor.WHITE;
+		double least = 1e9;
+		for (net.minecraft.util.DyeColor d : net.minecraft.util.DyeColor.values()) {
+			int a = d.getEntityColor(), x = (a >> 16 & 255) - (o.color >> 16 & 255), y = (a >> 8 & 255) - (o.color >> 8 & 255), z = (a & 255) - (o.color & 255);
+			double k = x * x * 0.8 + y * y * 1.4 + z * z * 0.8;
+			if (k < least) {
+				least = k;
+				best = d;
+			}
+		}
+		boolean light = (o.color >> 16 & 255) * 0.3 + (o.color >> 8 & 255) * 0.59 + (o.color & 255) * 0.11 > 140;
+		net.minecraft.util.DyeColor ink = light ? net.minecraft.util.DyeColor.BLACK : net.minecraft.util.DyeColor.WHITE;
+		String[] on = switch (EMBLEMS[Math.floorMod(o.emblem, EMBLEMS.length)]) {
+			case "cross" -> new String[]{"straight_cross", "border"};
+			case "stripes" -> new String[]{"small_stripes"};
+			case "circle" -> new String[]{"circle", "border"};
+			case "skull" -> new String[]{"skull"};
+			case "tower" -> new String[]{"stripe_center", "triangle_bottom", "stripe_top"};
+			case "star" -> new String[]{"flower", "border"};
+			case "wave" -> new String[]{"triangles_bottom", "stripe_middle"};
+			default -> new String[]{"border"};
+		};
+		var look = c.world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.BANNER_PATTERN);
+		var all = new net.minecraft.component.type.BannerPatternsComponent.Builder();
+		for (String s : on) look.getOptional(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.BANNER_PATTERN, net.minecraft.util.Identifier.ofVanilla(s))).ifPresent(e -> all.add(e, ink));
+		net.minecraft.item.ItemStack s = new net.minecraft.item.ItemStack(net.minecraft.block.BannerBlock.getForColor(best));
+		s.set(net.minecraft.component.DataComponentTypes.BANNER_PATTERNS, all.build());
+		s.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal("Banner of " + o.name).styled(t -> t.withItalic(false).withColor(Campaign.bright(o.color))));
+		return s;
+	}
+
+	/** A pole with the banner on it. Only where there is nothing yet. */
+	private static void raise(Campaign c, CampaignSave.Own o) {
+		var at = new net.minecraft.util.math.BlockPos.Mutable((int) Math.floor(o.x), o.y, (int) Math.floor(o.z));
+		for (int k = 0; k < 6; k++) if (!c.world.getBlockState(at.setY(o.y + k)).isReplaceable()) return;
+		for (int k = 0; k < 5; k++) c.world.setBlockState(at.setY(o.y + k), net.minecraft.block.Blocks.SPRUCE_FENCE.getDefaultState());
+		net.minecraft.item.ItemStack s = banner(c, o);
+		at.setY(o.y + 5);
+		c.world.setBlockState(at, ((net.minecraft.item.BlockItem) s.getItem()).getBlock().getDefaultState());
+		if (c.world.getBlockEntity(at) instanceof net.minecraft.block.entity.BannerBlockEntity b) {
+			b.readComponents(s);
+			b.markDirty();
+			c.world.updateListeners(at, c.world.getBlockState(at), c.world.getBlockState(at), 3);
+		}
+	}
+
+	/** Somewhere of their own that is not a town. @return what is wrong, or null */
+	static String base(Campaign c, CampaignSave.Own o, ServerPlayerEntity p) {
+		if (p.getEntityWorld() != c.world) return "Not here.";
+		WarMap.Site s = c.war.map.near(p.getX(), p.getZ(), 90);
+		if (s != null) return "Too close to " + s.name() + ". Find somewhere of your own.";
+		if (!c.world.isSkyVisible(p.getBlockPos().up())) return "It has to be under the open sky.";
+		if (!com.doctornowhere.survival.Life.pay(p, net.minecraft.item.Items.EMERALD, 16)) return "It takes 16 emeralds: tents, tools, and a flag.";
+		var f = p.getHorizontalFacing();
+		o.x = p.getBlockX() + f.getOffsetX() * 2 + 0.5;
+		o.z = p.getBlockZ() + f.getOffsetZ() * 2 + 0.5;
+		o.y = p.getBlockY();
+		o.base = true;
+		o.food = Math.max(o.food, 40);
+		raise(c, o);
+		c.record("faction", o.name + " have put up their flag.");
+		return null;
+	}
+
+	static boolean home(CampaignSave.Own o, double x, double z) {
+		return o != null && o.base && Math.hypot(o.x - x, o.z - z) < 48;
+	}
+
+	/** Every forty seconds: people hear that there is a flag, and bread. */
+	static void second(Campaign c) {
+		if (c.save.clock % 40 != 0) return;
+		for (CampaignSave.Own o : c.save.own) if (o.base) {
+			int towns = 0;
+			for (WarMap.Site s : c.war.map.sites) if (c.war.owner(s).ordinal() == o.slot && !c.war.town(s).overrun) towns++;
+			o.food = Math.max(0, o.food - o.folk * 0.06);
+			if (o.food > o.folk + 4 && o.folk < 24 + towns * 12) o.folk++;
+			else if (o.food <= 0 && o.folk > 0) o.folk--;
+		}
+	}
+
 	/** A town with nobody left in it belongs to whoever is brave enough to stay. */
 	static String claim(Campaign c, CampaignSave.Own o, ServerPlayerEntity p) {
 		WarMap.Site s = c.war.siteAt(p);

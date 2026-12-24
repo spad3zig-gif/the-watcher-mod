@@ -505,6 +505,7 @@ public final class War {
 			if (e.role().fights) soldiers++;
 			else have.merge(e.role(), 1, Integer::sum);
 		}
+		com.doctornowhere.campaign.Campaign k = com.doctornowhere.campaign.Campaign.get();
 		TownPlan plan = TownPlan.of(s);
 		int made = 0;
 		Battle now = battles.get(s.id());
@@ -517,7 +518,20 @@ public final class War {
 				case DOCTOR -> plan.all(TownPlan.Kind.CLINIC).size();
 				default -> (int) Math.max(2, Math.round((s.size() == Size.VILLAGE ? 5 : s.size() == Size.CITY ? 12 : 18) * crowdScale()));
 			};
+			List<Vec3d> out = k == null || fighting ? List.of() : k.growth.rooms(s, switch (role) { // and whoever has moved into the new houses
+				case DOCTOR -> new TownPlan.Kind[]{TownPlan.Kind.CLINIC};
+				case TRADER -> f.hostileToStrangers() ? new TownPlan.Kind[0] : new TownPlan.Kind[]{TownPlan.Kind.MARKET};
+				case OFFICIAL -> new TownPlan.Kind[0];
+				default -> new TownPlan.Kind[]{TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.WORKSHOP, TownPlan.Kind.GARDEN};
+			});
+			int base = want;
+			want += Math.min(role == Role.CIVILIAN ? DnConfig.get().performance.lowEnd ? 4 : 10 : 1, out.size());
 			for (int n = have.getOrDefault(role, 0); n < want && made < 4; n++) {
+				if (n >= base) {
+					if (put(s, g, f, role, out.get(n - base))) made++;
+					else break;
+					continue;
+				}
 				List<TownPlan.Lot> lots = plan.all(role == Role.TRADER ? (n >= plan.all(TownPlan.Kind.TRADER).size() ? new TownPlan.Kind[]{TownPlan.Kind.MARKET} : new TownPlan.Kind[]{TownPlan.Kind.TRADER}) : role == Role.OFFICIAL ? new TownPlan.Kind[]{TownPlan.Kind.HALL}
 						: role == Role.DOCTOR ? new TownPlan.Kind[]{TownPlan.Kind.CLINIC} : new TownPlan.Kind[]{TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.INN, TownPlan.Kind.WORKSHOP});
 				if (lots.isEmpty()) break;

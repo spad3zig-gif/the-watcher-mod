@@ -336,6 +336,7 @@ public final class Campaign {
 	private void second() {
 		save.clock++;
 		if (save.clock % 2 == 0) Guard.run("building sites", growth::second);
+		PlayerFactions.second(this);
 		for (Army a : List.copyOf(save.armies)) {
 			if (a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			watch(a);
@@ -408,7 +409,9 @@ public final class Campaign {
 
 	/** A few people who have decided to follow somebody. */
 	Army volunteers(Faction f, double x, double z, int n) {
-		Army a = create(f.ordinal(), -1, "1st " + War.title(f).replaceFirst("^The ", "") + " Army");
+		int count = 1;
+		for (Army o : save.armies) if (o.faction == f.ordinal() && o.fights()) count = Math.max(count, number(o.name) + 1);
+		Army a = create(f.ordinal(), -1, nth(count) + " " + War.title(f).replaceFirst("^The ", "") + " Army");
 		a.x = x;
 		a.z = z;
 		fill(a, n);
@@ -994,7 +997,7 @@ public final class Campaign {
 
 	/** An army on the road, or in camp. */
 	private void watch(Army a) {
-		boolean on = !a.garrison && a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT || a.order == Army.Order.SERVE);
+		boolean camp = a.order == Army.Order.REST && a.fights() && war.map.near(a.x, a.z, 46) == null, on = !a.garrison && a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT || a.order == Army.Order.SERVE || camp);
 		double d = on ? nearest(a.x, a.z) : 1e9;
 		if (a.seen == null) {
 			if (on && ticks > a.shy && d < settings().liveDistance * 0.85 && a.order != Army.Order.SERVE) a.seen = Detachment.onTheRoad(this, a);
@@ -1136,7 +1139,7 @@ public final class Campaign {
 		Economy.study(r, f);
 		for (Army a : save.armies) if (a.faction == f.ordinal() && a.engagement < 0 && a.cargo == null) {
 			WarMap.Site s = war.map.near(a.x, a.z, 40);
-			boolean safe = s != null && friends(f, war.owner(s)) && !war.town(s).overrun;
+			boolean safe = s != null && friends(f, war.owner(s)) && !war.town(s).overrun || f.players() && PlayerFactions.home(PlayerFactions.by(this, f), a.x, a.z);
 			for (Squad q : a.squads) {
 				q.morale = Math.min(84, q.morale + (safe ? 6 : 2));
 				for (int i = 0; i < q.size(); i++) {
@@ -1146,6 +1149,7 @@ public final class Campaign {
 			}
 			if (safe) {
 				a.supplies = Math.min(100, a.supplies + 25);
+				if (s == null) continue;
 				Wheels.replace(this, a, r, random);
 				City c = city(s.id());
 				int room = Math.min(settings().maxArmySize, Math.max(a.most, 60)) - a.size(), n = (int) Math.min(room, Math.min(c.recruits, 40 * settings().recruitment));

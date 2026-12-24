@@ -215,7 +215,8 @@ public final class Detachment {
 	/** The part of an army that a player beside the road can see. */
 	static Detachment onTheRoad(Campaign c, Army a) {
 		Detachment d = new Detachment(c, a);
-		d.up();
+		if (a.order == Army.Order.REST) d.pitch();
+		else d.up();
 		return d.bodies.isEmpty() ? null : d;
 	}
 
@@ -241,6 +242,21 @@ public final class Detachment {
 			double[] p = c.at(marching, marching.travelled - 5 - bodies.size() * 13);
 			q.formation = Formation.COLUMN;
 			int k = show(marching, q, p[0], p[1], p[2], room);
+			if (k == 0) return;
+			room -= k;
+		}
+	}
+
+	/** Round their fires, wherever they have stopped for the night. */
+	private void pitch() {
+		int room = Math.min(c.room() - c.active() + (marching.seen == this ? alive() : 0), Math.max(10, c.room() / 2)) - alive();
+		for (Squad q : marching.squads) {
+			if (room < 8 || bodies.size() >= 6) return;
+			if (q.shown) continue;
+			int i = bodies.size();
+			double a = i * 1.05 + marching.id, far = 9 + i % 2 * 5;
+			q.formation = Formation.RESERVE;
+			int k = show(marching, q, marching.x + Math.cos(a) * far, marching.z + Math.sin(a) * far, a + Math.PI, room);
 			if (k == 0) return;
 			room -= k;
 		}
@@ -326,6 +342,20 @@ public final class Detachment {
 		}
 		age++;
 		int every = c.load.every(c.settings().aiInterval);
+		if (marching.order == Army.Order.REST) {
+			if (age % 20 == 0) count();
+			if (age % 60 == 0) pitch();
+			for (int i = 0; i < bodies.size(); i++) if ((age + i * 7) % (every * 4) == 0) {
+				Body b = bodies.get(i);
+				if (b.fighting()) b.loose = Math.max(b.loose, 3);
+				form(b, 0.9, false);
+			}
+			if (age % 30 == 0) {
+				int y = c.ground(marching.x, marching.z);
+				if (y != Integer.MIN_VALUE) w.spawnParticles(net.minecraft.particle.ParticleTypes.CAMPFIRE_COSY_SMOKE, marching.x, y + 0.3, marching.z, 2, 0.2, 0.1, 0.2, 0.01);
+			}
+			return;
+		}
 		if (age % 20 == 0) count();
 		if (age % 40 == 0) up();
 		if (age % 20 == 11) follow();

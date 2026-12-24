@@ -71,6 +71,8 @@ public final class Growth {
 	private final Map<Integer, Site> going = new HashMap<>();
 	/** Towns that found nowhere to put anything, until this tick. */
 	private final Map<Integer, Long> full = new HashMap<>();
+	/** Stretches of street that somebody still has to lay. */
+	private final java.util.ArrayDeque<BlockPos> paving = new java.util.ArrayDeque<>();
 
 	Growth(Campaign c) {
 		this.c = c;
@@ -139,6 +141,10 @@ public final class Growth {
 			done(b);
 			going.remove(b.town.id());
 		}
+		for (WarMap.Site s : near) if (paving.isEmpty() && !c.war.battles.containsKey(s.id())) for (Plot q : c.city(s.id()).plots) if (q.state == Plot.STANDING && !q.paved && loaded(s, q)) { // from before there were streets
+			street(s, q, false);
+			break;
+		}
 		for (WarMap.Site s : near) if (!going.containsKey(s.id()) && !c.war.battles.containsKey(s.id()) && !c.war.town(s).overrun && !c.besieged(s.id())) start(s);
 	}
 
@@ -171,6 +177,7 @@ public final class Growth {
 	}
 
 	void tick(long ticks) {
+		if (ticks % 6 == 0 && !paving.isEmpty()) lay(paving.poll(), false);
 		if (going.isEmpty() || ticks % 4 != 0) return;
 		for (Site b : List.copyOf(going.values())) {
 			int n = Math.max(1, (int) Math.ceil(b.steps.size() * c.settings().buildingSpeed / 900));
@@ -342,6 +349,7 @@ public final class Growth {
 
 	private void stand(Site b) {
 		b.plot.state = Plot.STANDING;
+		street(b.town, b.plot, false);
 		b.paint.settle();
 		done(b);
 		City k = c.city(b.town.id());
@@ -368,6 +376,74 @@ public final class Growth {
 		for (SoldierEntity s : b.hands) if (s.isAlive()) s.post = c.war.home(b.town);
 	}
 
+	// ---------------------------------------------------------------- streets, and who lives there
+
+	/** From the new building to the nearest gate, along the same lines as the streets inside. */
+	private void street(WarMap.Site s, Plot q, boolean now) {
+		q.paved = true;
+		int cx = s.x() + q.i * P + 8, cz = s.z() + q.j * P + 8, r = s.size().radius + (s.size() == WarMap.Size.VILLAGE ? -4 : 1);
+		List<BlockPos> best = null;
+		for (int way = 0; way < 2; way++) { // to a gate in the north or south, or to one in the east or west
+			List<BlockPos> l = new ArrayList<>();
+			boolean first = Math.abs(q.i) > Math.abs(q.j) == (way == 0);
+			int gx = first ? s.x() + (cx < s.x() ? -r : r) : s.x() + 8, gz = first ? s.z() + 8 : s.z() + (cz < s.z() ? -r : r);
+			if (first) {
+				for (int z = cz; z != gz; z += Integer.signum(gz - z)) l.add(new BlockPos(cx, 0, z));
+				for (int x = cx; x != gx; x += Integer.signum(gx - x)) l.add(new BlockPos(x, 0, gz));
+			} else {
+				for (int x = cx; x != gx; x += Integer.signum(gx - x)) l.add(new BlockPos(x, 0, cz));
+				for (int z = cz; z != gz; z += Integer.signum(gz - z)) l.add(new BlockPos(gx, 0, z));
+			}
+			if (l.stream().anyMatch(b -> s.distance(b.getX(), b.getZ()) < r - 1)) continue; // not through the wall
+			if (best == null || l.size() < best.size()) best = l;
+		}
+		if (best == null) return;
+		for (BlockPos b : best) {
+			if (now) lay(b, true);
+			else if (paving.size() < 4000) paving.add(b);
+		}
+	}
+
+	/** One step of it, two blocks wide. Only over what grew there. */
+	private void lay(BlockPos b, boolean quiet) {
+		if (!w.isChunkLoaded(b.getX() >> 4, b.getZ() >> 4) || !w.isChunkLoaded(b.getX() + 1 >> 4, b.getZ() + 1 >> 4)) return;
+		WarMap.Site s = c.war.map.near(b.getX(), b.getZ(), 90);
+		if (s == null) return;
+		City k = c.city(s.id());
+		for (int n = 0; n < 4; n++) {
+			int x = b.getX() + n % 2, z = b.getZ() + n / 2, y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+			if (k.touched.contains(key(Math.floorDiv(x - s.x() + P / 2, P), Math.floorDiv(z - s.z() + P / 2, P)))) continue;
+			BlockPos on = new BlockPos(x, y - 1, z), over = on.up();
+			BlockState is = w.getBlockState(on), above = w.getBlockState(over);
+			long h = WarMap.mix(s.seed() + 9, x, z);
+			if (!is.getFluidState().isEmpty()) { // a few planks over a stream
+				if (is.isOf(Blocks.WATER)) w.setBlockState(on, Blocks.SPRUCE_PLANKS.getDefaultState());
+				continue;
+			}
+			if (Math.floorMod(h, 8) == 0 || !natural(is) || !natural(above) || !above.isReplaceable() || is.isIn(BlockTags.LOGS)) continue;
+			if (!above.isAir()) w.setBlockState(over, Blocks.AIR.getDefaultState());
+			w.setBlockState(on, (is.isIn(BlockTags.SAND) || is.isIn(BlockTags.BASE_STONE_OVERWORLD) ? Blocks.GRAVEL : Blocks.DIRT_PATH).getDefaultState());
+			if (is.isIn(BlockTags.SAND) && w.getBlockState(on.down()).isAir()) w.setBlockState(on, Blocks.SANDSTONE.getDefaultState());
+			if (!quiet && n == 0) w.playSound(null, on, net.minecraft.sound.SoundEvents.ITEM_SHOVEL_FLATTEN, SoundCategory.BLOCKS, 0.6F, 0.9F);
+		}
+		if (Math.floorMod(b.getX() + b.getZ(), 13) != 0) return; // a lamp now and then
+		int x = b.getX() + 3, z = b.getZ() + 3, y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+		BlockPos at = new BlockPos(x, y, z);
+		if (!w.isChunkLoaded(x >> 4, z >> 4) || !w.getBlockState(at.down()).isIn(BlockTags.DIRT) || w.getBlockState(at.down()).isOf(Blocks.DIRT_PATH) || !w.getBlockState(at).isReplaceable() || !w.getBlockState(at.up()).isAir() || !w.getBlockState(at.up(2)).isAir() || s.distance(x, z) < s.size().radius + 5) return;
+		if (k.touched.contains(key(Math.floorDiv(x - s.x() + P / 2, P), Math.floorDiv(z - s.z() + P / 2, P)))) return;
+		w.setBlockState(at, Blocks.SPRUCE_FENCE.getDefaultState());
+		w.setBlockState(at.up(), Blocks.SPRUCE_FENCE.getDefaultState());
+		w.setBlockState(at.up(2), Blocks.LANTERN.getDefaultState());
+	}
+
+	/** Rooms out here that somebody could live or work in. */
+	public List<net.minecraft.util.math.Vec3d> rooms(WarMap.Site s, TownPlan.Kind... kinds) {
+		List<net.minecraft.util.math.Vec3d> out = new ArrayList<>();
+		List<TownPlan.Kind> want = List.of(kinds);
+		for (Plot q : c.city(s.id()).plots) if (q.state == Plot.STANDING && want.contains(q.kind())) out.add(new net.minecraft.util.math.Vec3d(s.x() + q.i * P + 0.5, q.y, s.z() + q.j * P - 0.5));
+		return out;
+	}
+
 	/** After a battle: what is missing from the newer buildings, and nothing that anybody has touched. */
 	public void mend(WarMap.Site s) {
 		City k = c.city(s.id());
@@ -391,6 +467,7 @@ public final class Growth {
 			begin(s, q);
 			finish(s);
 			if (was != null) going.put(s.id(), was);
+			while (!paving.isEmpty()) lay(paving.poll(), true);
 			built++;
 		}
 		full.remove(s.id());
@@ -398,6 +475,7 @@ public final class Growth {
 	}
 
 	void stop() {
+		while (!paving.isEmpty()) lay(paving.poll(), true);
 		for (Site b : going.values()) {
 			b.paint.settle();
 			done(b);
