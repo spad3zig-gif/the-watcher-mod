@@ -61,7 +61,7 @@ public final class WarRoom {
 			people += c.city(s.id()).people;
 		}
 		List<Army> own = new ArrayList<>();
-		for (Army a : c.save.armies) if (a.faction == f.ordinal() && !a.garrison) {
+		for (Army a : c.save.armies) if (a.faction == f.ordinal() && a.fights()) {
 			men += a.size();
 			own.add(a);
 		}

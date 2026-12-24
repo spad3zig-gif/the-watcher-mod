@@ -274,7 +274,7 @@ public final class ArmyCommand {
 		if (with(c, p) != null) return "You have people with you already. /army dismiss";
 		n = Math.min(n, most);
 		Army from = null;
-		for (Army a : c.save.armies) if (!a.garrison && a.faction == f.ordinal() && a.engagement < 0 && a.player == null && a.fit() > n && Math.hypot(a.x - p.getX(), a.z - p.getZ()) < 260 && (from == null || Math.hypot(a.x - p.getX(), a.z - p.getZ()) < Math.hypot(from.x - p.getX(), from.z - p.getZ()))) from = a;
+		for (Army a : c.save.armies) if (a.fights() && a.faction == f.ordinal() && a.engagement < 0 && a.player == null && a.fit() > n && Math.hypot(a.x - p.getX(), a.z - p.getZ()) < 260 && (from == null || Math.hypot(a.x - p.getX(), a.z - p.getZ()) < Math.hypot(from.x - p.getX(), from.z - p.getZ()))) from = a;
 		Army mine;
 		if (from != null) mine = c.split(from, n);
 		else {
@@ -349,7 +349,7 @@ public final class ArmyCommand {
 		for (WarMap.Site s : c.war.map.sites) if (s.name().equalsIgnoreCase(town.trim())) to = s;
 		if (to == null) return "There is no town by that name.";
 		Army best = null;
-		for (Army a : c.save.armies) if (!a.garrison && a.faction == f.ordinal() && a.engagement < 0 && a.order != Army.Order.SERVE && a.fit() > 7 && a.size() <= Ranks.people(Ranks.rank(c, p)) && (best == null || to.distance(a.x, a.z) < to.distance(best.x, best.z))) best = a;
+		for (Army a : c.save.armies) if (a.fights() && a.faction == f.ordinal() && a.engagement < 0 && a.order != Army.Order.SERVE && a.fit() > 7 && a.size() <= Ranks.people(Ranks.rank(c, p)) && (best == null || to.distance(a.x, a.z) < to.distance(best.x, best.z))) best = a;
 		if (best == null) return "There is no army you may give orders to that is free.";
 		String no = c.send(best, to, Army.Order.MARCH);
 		if (no != null) return no;
@@ -385,7 +385,7 @@ public final class ArmyCommand {
 			towns++;
 			people += c.city(s.id()).people;
 		}
-		for (Army a : c.save.armies) if (a.faction == o.slot && !a.garrison) men += a.size();
+		for (Army a : c.save.armies) if (a.faction == o.slot && a.fights()) men += a.size();
 		Realm r = c.realm(o.slot);
 		List<String> allies = new ArrayList<>();
 		for (Faction k : Faction.EVERY) if (k != f && Campaign.friends(f, k)) allies.add(War.title(k));

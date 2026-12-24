@@ -201,8 +201,12 @@ public final class Detachment {
 
 	private void wheels() {
 		if (ride == null || !ride.isRemoved()) return;
-		if (ride.health() <= 0) Wheels.lost(c, marching, ride.kind() == com.doctornowhere.entity.VehicleEntity.Kind.TANK);
+		var burnt = ride;
 		ride = null;
+		if (burnt.health() <= 0) {
+			Wheels.lost(c, marching, burnt.kind() == com.doctornowhere.entity.VehicleEntity.Kind.TANK);
+			if (marching.cargo != null) com.doctornowhere.war.Roads.later(1, () -> Supply.spilled(c, marching, Mc.pos(burnt), true));
+		}
 	}
 
 	/** As many squads as there is room for, one behind the other. Those whose bit of road is not there yet come later. */
@@ -222,7 +226,7 @@ public final class Detachment {
 	private void follow() {
 		wheels();
 		double[] p = c.at(marching, marching.travelled - 12 - bodies.size() * 13);
-		if (ride == null && !bodies.isEmpty() && marching.tanks + marching.trucks > 0 && c.settings().vehiclesPerSide > 0 && c.load.level() < 3) {
+		if (ride == null && !bodies.isEmpty() && marching.tanks + marching.trucks > 0 && (marching.cargo != null || c.settings().vehiclesPerSide > 0 && c.load.level() < 3)) {
 			Vec3d at = Wheels.room(c, p[0], p[1]);
 			if (at != null) ride = Wheels.spawn(c, marching, marching.tanks > 0, at, p[2], false);
 		}

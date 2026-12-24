@@ -352,6 +352,7 @@ public final class Campaign {
 				continue;
 			}
 			reinforce(e);
+			if (settings().supplyLines) for (Engagement.Side s : new Engagement.Side[]{e.a, e.b}) for (int id : s.armies) if (army(id) != null && !army(id).garrison) army(id).supplies = Math.max(0, army(id).supplies - 0.03F * (1 - 0.08F * realm(s.faction).level(Realm.Tech.SUPPLY)));
 			if (e.site >= 0) siege(e);
 			else field(e);
 		}
@@ -382,12 +383,26 @@ public final class Campaign {
 
 	/** @param n how many, whatever the town can spare; the ones who are not there yet are the ones who have just been called up */
 	public Army raise(Faction f, WarMap.Site home, int n) {
-		n = Math.max(4, Math.min(settings().maxArmySize, n));
+		return raise(f, home, n, false);
+	}
+
+	/** @param asked whether somebody has asked for exactly so many, whatever an army may usually be */
+	public Army raise(Faction f, WarMap.Site home, int n, boolean asked) {
+		n = Math.max(4, Math.min(asked ? 1000 : settings().maxArmySize, n));
 		int count = 1;
 		for (Army a : save.armies) if (a.faction == f.ordinal() && !a.garrison) count = Math.max(count, number(a.name) + 1);
 		Army a = create(f.ordinal(), home.id(), nth(count) + " " + War.title(f).replaceFirst("^The ", "") + " Army");
 		fill(a, n);
 		record("army", "The " + a.name + " was raised at " + home.name() + ", " + a.size() + " strong.");
+		return a;
+	}
+
+	/** A handful of people and whatever they are told to carry. */
+	Army column(Faction f, WarMap.Site from, int n) {
+		Army a = create(f.ordinal(), from.id(), War.title(f).replaceFirst("^The ", "") + " supply column");
+		fill(a, n);
+		a.tanks = 0;
+		a.trucks = Wheels.motored(f) ? 1 : 0;
 		return a;
 	}
 
@@ -566,7 +581,7 @@ public final class Campaign {
 
 	/** Blocks in a second. */
 	double pace(Army a) {
-		return (a.order == Army.Order.RETREAT ? 3.2 : 2.6) * settings().marchSpeed * (0.7 + a.supplies * 0.003);
+		return (a.order == Army.Order.RETREAT ? 3.2 : a.cargo != null && a.escort == null ? 3 : 2.6) * settings().marchSpeed * (0.7 + a.supplies * 0.003);
 	}
 
 	private void march(Army a) {
@@ -581,6 +596,11 @@ public final class Campaign {
 		a.x = q[0];
 		a.z = q[1];
 		a.supplies = Math.max(0, a.supplies - 0.05F * (1 - 0.08F * realm(a.faction).level(Realm.Tech.SUPPLY)));
+		if (a.cargo != null) {
+			if (a.travelled >= a.length - 1 || to.distance(a.x, a.z) < to.size().radius + (a.feeds >= 0 ? 74 : 8)) Supply.arrived(this, a);
+			else Supply.ambush(this, a);
+			return;
+		}
 		boolean hostile = !peace(Faction.at(a.faction), war.owner(to)) || war.town(to).overrun;
 		double left = to.distance(a.x, a.z);
 		if (a.order == Army.Order.MARCH && hostile && left < to.size().radius + 62) {
@@ -652,9 +672,53 @@ public final class Campaign {
 		e.b.faction = war.town(s).owner;
 		enter(e, e.a, a);
 		enter(e, e.b, garrison(s));
-		for (Army o : save.armies) if (!o.garrison && o.engagement < 0 && o.faction == e.b.faction && o.order == Army.Order.REST && s.distance(o.x, o.z) < s.size().radius + 40) enter(e, e.b, o);
+		if (walled(s)) e.wall = city(s.id()).wall;
+		for (Army o : save.armies) if (o.fights() && o.engagement < 0 && o.faction == e.b.faction && o.order == Army.Order.REST && s.distance(o.x, o.z) < s.size().radius + 40) enter(e, e.b, o);
 		say(e, e.a, "The " + a.name + ", " + a.fit() + " strong, has reached " + s.name() + ".", true);
 		return e;
+	}
+
+	/** Whether there is a wall round it that somebody would have to get through first. */
+	public boolean walled(WarMap.Site s) {
+		return settings().sieges && s.size() != WarMap.Size.VILLAGE;
+	}
+
+	/** Night, for whoever is out in it. */
+	boolean dark() {
+		return world.isNight();
+	}
+
+	/** Has a look at the ground, somewhere else than on the main thread. */
+	void survey(Engagement e) {
+		if (!settings().landMatters) return;
+		try {
+			writer.execute(() -> {
+				Land l = Land.survey(world, e.x, e.z, e.heading);
+				war.server.execute(() -> e.land = l);
+			});
+		} catch (java.util.concurrent.RejectedExecutionException ignored) { } // the world is being closed
+	}
+
+	/** There is a hole in the wall. */
+	void breached(Engagement e, Random r) {
+		breach(war.map.byId(e.site), e.heading + Math.PI + (r.nextDouble() - 0.5) * 0.5, false);
+		e.wall = 0;
+		for (Engagement.Side s : new Engagement.Side[]{e.a, e.b}) for (int id : s.armies) if (army(id) != null) for (Squad q : army(id).squads) q.morale = Math.max(0, Math.min(90, q.morale + (s == e.a ? 9 : -7)));
+		speak(e, e.a, "breach", false);
+		say(e, e.a, "The wall of " + e.name + " is open.", true);
+	}
+
+	/** @param seen whether it has already happened in the world, or still has to */
+	public void breach(WarMap.Site s, double angle, boolean seen) {
+		City k = city(s.id());
+		k.wall = 0;
+		City.Breach b = new City.Breach();
+		b.angle = angle;
+		b.open = seen;
+		k.breaches.removeIf(o -> Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(Math.toDegrees(o.angle - angle))) < 12);
+		k.breaches.add(b);
+		while (k.breaches.size() > 4) k.breaches.remove(0);
+		record("siege", "The wall of " + s.name() + " was broken open.");
 	}
 
 	/** The people behind the walls: as many as the town can feed and has not lost lately. */
@@ -683,7 +747,7 @@ public final class Campaign {
 		for (Army a : save.armies) if (!a.garrison && a.engagement < 0 && a.order != Army.Order.REST && a.order != Army.Order.SERVE && a.fit() > 0) out.add(a);
 		for (int i = 0; i < out.size(); i++) for (int j = i + 1; j < out.size(); j++) {
 			Army a = out.get(i), b = out.get(j);
-			if (a.engagement >= 0 || b.engagement >= 0 || a.order == Army.Order.RETREAT && b.order == Army.Order.RETREAT || peace(Faction.at(a.faction), Faction.at(b.faction))) continue;
+			if (a.engagement >= 0 || b.engagement >= 0 || !a.fights() && !b.fights() || a.order == Army.Order.RETREAT && b.order == Army.Order.RETREAT || peace(Faction.at(a.faction), Faction.at(b.faction))) continue;
 			if (Math.abs(a.x - b.x) < 72 && Math.abs(a.z - b.z) < 72 && war.map.near(a.x, a.z, 30) == null) meet(a, b);
 		}
 	}
@@ -691,7 +755,7 @@ public final class Campaign {
 	/** Friends who have got there. */
 	private void reinforce(Engagement e) {
 		for (Army a : save.armies) {
-			if (a.garrison || a.engagement >= 0 || a.order == Army.Order.RETREAT || a.order == Army.Order.SERVE || a.fit() == 0) continue;
+			if (!a.fights() || a.engagement >= 0 || a.order == Army.Order.RETREAT || a.order == Army.Order.SERVE || a.fit() == 0) continue;
 			Engagement.Side s = with(a, e, true) ? e.a : with(a, e, false) ? e.b : null;
 			if (s == null || Math.hypot(a.x - e.x, a.z - e.z) > (e.site >= 0 ? war.map.byId(e.site).size().radius + 66 : 80) || a.order == Army.Order.REST) continue;
 			enter(e, s, a);
@@ -713,7 +777,7 @@ public final class Campaign {
 		Army best = null;
 		double least = 2600;
 		for (Army a : save.armies) {
-			if (a.garrison || !with(a, e, first) || a.engagement >= 0 || a.order != Army.Order.REST || a.player != null || a.fit() < 12) continue;
+			if (!a.fights() || !with(a, e, first) || a.engagement >= 0 || a.order != Army.Order.REST || a.player != null || a.fit() < 12) continue;
 			double d = Math.hypot(a.x - e.x, a.z - e.z) * (a.faction == s.faction ? 1 : 1.5);
 			if (d < least) {
 				least = d;
@@ -813,6 +877,18 @@ public final class Campaign {
 			a.player = null;
 			if (e.field != null) a.shy = ticks + 270;
 			if (a.garrison) continue;
+			if (a.cargo != null) {
+				if (w && a.size() > 2) { // shaken, and still on the road
+					WarMap.Site to = war.map.byId(a.target);
+					a.order = Army.Order.REST;
+					if (to != null && send(a, to, Army.Order.MARCH) == null) continue;
+				}
+				Army by = null;
+				if (!w) for (int k : win.armies) if (army(k) != null && army(k).fights()) by = army(k);
+				Supply.taken(this, a, by);
+				a.cargo = null;
+				a.escort = null;
+			}
 			if (w || a.size() == 0) release(a);
 			else home(a);
 			if (a.size() < 5) disband(a);
@@ -833,11 +909,12 @@ public final class Campaign {
 				if (war.owner(s).ordinal() == lose.faction || !first) war.resolve(s, Faction.at(e.a.faction), first, false);
 			}
 			if (g != null) disband(g);
+			if (walled(s)) c.wall = Math.max(0, Math.min(100, e.wall));
 			if (first) c.taken = war.day();
 		}
 	}
 
-	private void home(Army a) {
+	void home(Army a) {
 		WarMap.Site best = null;
 		for (WarMap.Site s : war.map.sites) if (war.owner(s).ordinal() == a.faction && !war.town(s).overrun && !besieged(s.id()) && (best == null || s.distance(a.x, a.z) < best.distance(a.x, a.z))) best = s;
 		release(a);
@@ -970,6 +1047,7 @@ public final class Campaign {
 				a.lost++;
 			}
 			s.army = -1;
+			if (a.cargo != null && a.fit() == 0) Supply.spilled(c, a, com.doctornowhere.util.Mc.pos(s), false);
 			return;
 		}
 		Battle b = c.war.battles.get(s.site);
@@ -1024,7 +1102,7 @@ public final class Campaign {
 		if (mine.isEmpty()) return;
 		Realm r = realm(f.ordinal());
 		int armies = 0;
-		for (Army a : save.armies) if (a.faction == f.ordinal() && !a.garrison) armies++;
+		for (Army a : save.armies) if (a.faction == f.ordinal() && a.fights()) armies++;
 		// enough people waiting in one place are an army
 		if (armies < settings().armiesPerFaction && ticks - r.lastRaised > 2400) {
 			WarMap.Site best = null;
@@ -1037,14 +1115,15 @@ public final class Campaign {
 				r.lastRaised = ticks;
 			}
 		}
-		for (Army a : List.copyOf(save.armies)) if (a.faction == f.ordinal() && !a.garrison && a.player == null && a.engagement < 0 && a.order == Army.Order.REST) orders(a, f, mine);
+		for (Army a : List.copyOf(save.armies)) if (a.faction == f.ordinal() && a.fights() && a.player == null && a.engagement < 0 && a.order == Army.Order.REST) orders(a, f, mine);
+		Guard.run("supply columns", () -> Supply.turn(this, f, mine, random));
 	}
 
 	/** Research, wounds and pay: what goes on whoever is in charge. */
 	private void keep(Faction f) {
 		Realm r = realm(f.ordinal());
 		Economy.study(r, f);
-		for (Army a : save.armies) if (a.faction == f.ordinal() && a.engagement < 0) {
+		for (Army a : save.armies) if (a.faction == f.ordinal() && a.engagement < 0 && a.cargo == null) {
 			WarMap.Site s = war.map.near(a.x, a.z, 40);
 			boolean safe = s != null && friends(f, war.owner(s)) && !war.town(s).overrun;
 			for (Squad q : a.squads) {
@@ -1063,12 +1142,15 @@ public final class Campaign {
 					c.recruits -= n;
 					fill(a, n);
 				}
-			} else if (a.supplies < 10) for (Squad q : a.squads) q.morale = Math.max(10, q.morale - 6);
+			} else {
+				if (settings().supplyLines) a.supplies = Math.max(0, a.supplies - 5 * (1 - 0.08F * r.level(Realm.Tech.SUPPLY)));
+				if (a.supplies < 10) for (Squad q : a.squads) q.morale = Math.max(10, q.morale - 6);
+			}
 		}
 	}
 
 	private void orders(Army a, Faction f, List<WarMap.Site> mine) {
-		if (a.fit() < Math.max(12, a.most * 0.45) || ticks - a.idleSince < 600) {
+		if (a.fit() < Math.max(12, a.most * 0.45) || ticks - a.idleSince < 600 || a.supplies < 24) {
 			if (a.home < 0) a.home = mine.get(random.nextInt(mine.size())).id();
 			WarMap.Site h = war.map.byId(a.home);
 			if (h != null && h.distance(a.x, a.z) > h.size().radius + 30) send(a, h, Army.Order.MARCH);
@@ -1100,7 +1182,7 @@ public final class Campaign {
 		for (Engagement e : save.fights) if (e.site == s.id() && !e.over) return e;
 		Faction f = by != null ? by : war.aggressor(s);
 		Army best = null;
-		for (Army a : save.armies) if (!a.garrison && a.faction == f.ordinal() && a.engagement < 0 && a.player == null && a.order != Army.Order.RETREAT && a.fit() >= 20 && s.distance(a.x, a.z) < 900 && (best == null || s.distance(a.x, a.z) < s.distance(best.x, best.z))) best = a;
+		for (Army a : save.armies) if (a.fights() && a.faction == f.ordinal() && a.engagement < 0 && a.player == null && a.order != Army.Order.RETREAT && a.fit() >= 20 && s.distance(a.x, a.z) < 900 && (best == null || s.distance(a.x, a.z) < s.distance(best.x, best.z))) best = a;
 		if (best == null) {
 			WarMap.Site from = s;
 			for (WarMap.Site n : war.map.neighbors(s)) if (war.owner(n) == f) from = n;
@@ -1128,6 +1210,7 @@ public final class Campaign {
 			k.addProperty("x", (int) a.x);
 			k.addProperty("z", (int) a.z);
 			k.addProperty("side", a.faction);
+			if (a.cargo != null) k.addProperty("cargo", a.cargo);
 			k.addProperty("n", all || own ? a.size() : Math.max(10, Math.round(a.size() / 25F) * 25));
 			k.addProperty("name", a.name);
 			Officer c = officer(a.commander);
@@ -1198,7 +1281,7 @@ public final class Campaign {
 	public String describe() {
 		int people = 0, men = 0, n = 0;
 		for (City c : save.cities.values()) people += (int) c.people;
-		for (Army a : save.armies) if (!a.garrison) {
+		for (Army a : save.armies) if (a.fights()) {
 			men += a.size();
 			n++;
 		}

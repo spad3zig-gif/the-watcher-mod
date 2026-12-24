@@ -794,6 +794,11 @@ public final class War {
 		}
 	}
 
+	/** What a supply column was carrying, when there was no truck to burn. */
+	public static void spill(ServerWorld w, Vec3d at) {
+		if (current != null) cargo(w, at, Loot.Kind.CONVOY);
+	}
+
 	private static void cargo(ServerWorld w, Vec3d at, Loot.Kind kind) {
 		var spot = Mc.standNear(w, at, 1F);
 		BlockPos p = spot.map(BlockPos::ofFloored).orElse(BlockPos.ofFloored(at));
