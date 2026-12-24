@@ -213,6 +213,7 @@ public final class Growth {
 			for (Plot q : k.plots) next = Math.min(next, Math.hypot(q.i - i, q.j - j));
 			cells.add(new int[]{i, j, (int) (f * 2 + toward * 70 + (k.plots.isEmpty() ? 0 : Math.min(6, next) * 14) + r.nextInt(12))});
 		}
+		java.util.Arrays.fill(why, 0);
 		cells.sort(Comparator.comparingInt(a -> a[2]));
 		int looked = 0;
 		for (int[] a : cells) {
@@ -221,9 +222,10 @@ public final class Growth {
 			q.j = a[1];
 			if (!loaded(s, q)) {
 				waiting = true;
+				why[0]++;
 				continue;
 			}
-			if (looked++ > 40) break;
+			if (looked++ > 70) break;
 			if (!wild(s, q)) continue;
 			q.side = own.ordinal();
 			q.seed = r.nextLong();
@@ -245,6 +247,9 @@ public final class Growth {
 		return null;
 	}
 
+	/** Why the last search found nothing, for the log. */
+	public final int[] why = new int[4];
+
 	/** Nothing but land here. Sets the level it can be built on. */
 	private boolean wild(WarMap.Site s, Plot q) {
 		int cx = s.x() + q.i * P, cz = s.z() + q.j * P;
@@ -256,7 +261,10 @@ public final class Growth {
 			int y = w.getTopY(Heightmap.Type.WORLD_SURFACE, x, z), top = y;
 			for (; y > top - 34; y--) { // down through trees and flowers
 				BlockState b = w.getBlockState(m.set(x, y - 1, z));
-				if (!b.getFluidState().isEmpty() || b.hasBlockEntity() || !natural(b)) return false;
+				if (!b.getFluidState().isEmpty() || b.hasBlockEntity() || !natural(b)) {
+					why[b.getFluidState().isEmpty() ? 2 : 1]++;
+					return false;
+				}
 				if (b.isOpaqueFullCube() && !b.isIn(BlockTags.LOGS) && !b.isIn(BlockTags.LEAVES)) break;
 			}
 			all[n++] = y;
@@ -264,7 +272,10 @@ public final class Growth {
 			hi = Math.max(hi, y);
 			for (int k = 2; k < 5; k++) if (!natural(w.getBlockState(m.set(x, y - k, z)))) return false; // a cellar somebody has dug
 		}
-		if (hi - lo > 5) return false;
+		if (hi - lo > 6) {
+			why[3]++;
+			return false;
+		}
 		java.util.Arrays.sort(all);
 		q.y = all[144];
 		Box box = new Box(cx - 9, lo - 6, cz - 9, cx + 10, hi + 16, cz + 10);
