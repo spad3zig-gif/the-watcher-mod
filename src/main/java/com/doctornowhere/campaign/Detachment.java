@@ -84,8 +84,12 @@ public final class Detachment {
 
 	private SoldierEntity stand(Body b, long t, Vec3d at, boolean leads) {
 		if (at == null) return null;
-		Vec3d spot = Mc.standNear(w, at, 2F).orElse(null);
-		if (spot == null || Math.abs(spot.y - at.y) > 5) return null;
+		Vec3d spot = Mc.standNear(w, at, 2F).filter(v -> Math.abs(v.y - at.y) <= 5).orElse(null);
+		if (spot == null) { // something is in the way just there: beside the others, then
+			int y = c.ground(b.x, b.z);
+			spot = y == Integer.MIN_VALUE ? null : Mc.standNear(w, new Vec3d(b.x, y, b.z), 5F).orElse(null);
+		}
+		if (spot == null) return null;
 		SoldierEntity s = SoldierEntity.spawn(w, spot, Faction.at(b.army.faction), Trooper.ROLES[Trooper.role(t)], SoldierEntity.CAMPAIGN);
 		if (s == null) return null;
 		s.army = b.army.id;

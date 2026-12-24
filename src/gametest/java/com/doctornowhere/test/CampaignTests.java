@@ -635,7 +635,8 @@ public class CampaignTests implements FabricClientGameTest {
 			context.waitTicks(100);
 			check(ask(p -> e.over || e.steps > steps), "it stands still while nobody is there");
 			go();
-			context.waitTicks(130);
+			for (int k = 0; k < 24 && ask(p -> lent(War.get().world).size()) <= 20; k++) context.waitTicks(20); // the land comes back first
+			context.waitTicks(40);
 			Census back = ask(p -> census(p, e));
 			say("back " + i + ": " + back);
 			if (ask(p -> e.over)) break;
