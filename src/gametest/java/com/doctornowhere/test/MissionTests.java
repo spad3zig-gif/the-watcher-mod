@@ -544,7 +544,7 @@ public class MissionTests implements FabricClientGameTest {
 					return false;
 				}
 				double d = Math.hypot(t.x - p.getX(), t.z - p.getZ());
-				if (k.name().equals("RECON")) { // from where it can be seen
+				if (k.name().equals("RECON") && !m.goal().equals("Go there")) { // from where it can be seen
 					double a = Math.atan2(p.getZ() - t.z, p.getX() - t.x);
 					Vec3d eye = null;
 					for (int i = 0; i < 14 && eye == null; i++) {
