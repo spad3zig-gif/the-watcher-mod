@@ -118,6 +118,7 @@ public final class War {
 		com.doctornowhere.mission.Missions.clear();
 		com.doctornowhere.rail.Rails.clear();
 		com.doctornowhere.prison.Captivity.clear();
+		Deep.clear();
 		Blast.allDark();
 		current.write();
 		current.land.close();
@@ -410,6 +411,7 @@ public final class War {
 		com.doctornowhere.mission.Missions.second(this);
 		com.doctornowhere.rail.Rails.second(this);
 		com.doctornowhere.prison.Captivity.second(this);
+		com.doctornowhere.util.Guard.run("deep", () -> Deep.second(this));
 		Wilds.second(this);
 		Fires.second(this);
 		com.doctornowhere.survival.Deeds.second(this);

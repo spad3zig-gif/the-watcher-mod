@@ -204,6 +204,8 @@ public final class DnConfig {
 		/** Towns mind when somebody opens their chests. */
 		public boolean lootingAngers = false;
 		public boolean monstersOutsideTowns = true;
+		/** Two floors and twenty rooms, a long way from everything. */
+		public boolean deepBunkers = true;
 		public boolean nests = true;
 		/** Footprints, tire marks and trails, which people and monsters can follow. */
 		public boolean tracks = true;

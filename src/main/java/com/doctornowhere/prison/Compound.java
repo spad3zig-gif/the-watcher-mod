@@ -166,7 +166,7 @@ public final class Compound {
 			if (!s.isAir() && s.getFluidState().isEmpty() && !s.isReplaceable() && !s.isIn(BlockTags.LEAVES) && !s.isIn(BlockTags.LOGS)) break;
 			w.setBlockState(p, Blocks.DIRT.getDefaultState(), FLAGS);
 		}
-		int k = Math.floorMod(x * 31 + z * 17 + x * z, 11);
+		int k = (int) Math.floorMod(WarMap.mix(83, x, z) >>> 11, 11L);
 		boolean square = Math.abs(u) <= 9 && v >= -3 && v <= 9, road = Math.abs(u) <= 2 && v > 9;
 		boolean inside = Math.abs(u) <= OUT_U && Math.abs(v) <= OUT_V;
 		w.setBlockState(new BlockPos(x, d.y - 1, z), (square || road ? k < 3 ? Blocks.GRAVEL : k < 7 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT : inside ? k < 6 ? Blocks.COARSE_DIRT : k < 9 ? Blocks.DIRT_PATH : Blocks.MUD : k < 3 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).getDefaultState(), FLAGS);

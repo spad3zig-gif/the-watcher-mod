@@ -121,6 +121,8 @@ public final class WarSave {
 
 	public Map<Integer, Town> towns = new HashMap<>();
 	public List<com.doctornowhere.prison.Compound.Data> jails = new ArrayList<>();
+	/** The big old bunkers, by the square of the map they are in. */
+	public Map<String, Deep.Data> deep = new java.util.HashMap<>();
 	public Map<Integer, com.doctornowhere.rail.Rail> rails = new java.util.TreeMap<>();
 	public Side[] sides = new Side[0];
 	public List<Nest> nests = new ArrayList<>();

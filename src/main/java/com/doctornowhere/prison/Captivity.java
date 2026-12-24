@@ -320,6 +320,12 @@ public final class Captivity {
 
 	private static void wake(ServerPlayerEntity p, War war, Camp c, WarSave.Person me) {
 		CARRIED.remove(p.getUuid());
+		c.guards.removeIf(s -> !s.isAlive() || s.isRemoved());
+		if (c.guards.size() < 5) { // somebody has been here since. There are always more of them
+			dismiss(c);
+			c.hour = null;
+			c.age = 0;
+		}
 		boolean first = me.jailTries == 0 && me.solitary == 0;
 		if (me.solitary > 0) put(p, c.c.spot(me.solitary % 2 == 0 ? -18 : -14, 1, 4), 0);
 		else put(p, c.c.spot(17, 1, 5), 90);
