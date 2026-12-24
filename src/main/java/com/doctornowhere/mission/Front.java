@@ -39,7 +39,8 @@ final class Front {
 			props.barrel(place.x + 3, place.z + 2, Loot.Kind.BARRACKS);
 			Role[] of = {Role.OFFICER, Role.GUNNER, Role.REGULAR, Role.MEDIC};
 			for (int i = 0; i < 4; i++) {
-				SoldierEntity s = friend(of[i], around(place, i * 1.57 + 0.8, 3.6));
+				SoldierEntity s = null;
+				for (int k = 0; k < 8 && s == null; k++) s = friend(of[i], around(place, i * 1.57 + 0.8 + k * 0.35, k < 4 ? 3.8 : 6.5));
 				if (s != null) s.outfit(2, i == 0);
 			}
 			face = Math.atan2(place.z - from.z(), place.x - from.x());
