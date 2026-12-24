@@ -23,6 +23,7 @@ public final class DnConfig {
 	public Map<String, CreatureSettings> creatures = new LinkedHashMap<>();
 	public Environment environment = new Environment();
 	public Monsters monsters = new Monsters();
+	public Missions missions = new Missions();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
@@ -62,6 +63,22 @@ public final class DnConfig {
 		public boolean majorEvents = true;
 	}
 
+	/** Work for a squad, and what people get better at. */
+	public static final class Missions {
+		public boolean enabled = true;
+		/** Times what the board says. */
+		public double pay = 1.0;
+		/** How many can go on at the same time on one server. */
+		public int atOnce = 4;
+		/** Soldiers of theirs come along when there are only one or two of you. */
+		public boolean helpers = true;
+		public boolean roles = true;
+		public boolean skills = true;
+		public double skillSpeed = 1.0;
+		/** The others in your squad in the corner of the screen. */
+		public boolean squadList = true;
+	}
+
 	/** How the ones that are really there behave. */
 	public static final class Monsters {
 		/** They see, hear, smell, get tired, lose you, look for you and die. Off: they behave as they did before version 0.20. */
@@ -73,6 +90,14 @@ public final class DnConfig {
 		public boolean oldOnes = true;
 		/** Armies going into nests, and taking you along. */
 		public boolean nestRaids = true;
+		/** Nights when they come for a whole town. */
+		public boolean sieges = true;
+		public double siegeFrequency = 1.0;
+		/** How many come, and how much the giants can take. */
+		public double siegeSize = 1.0;
+		public boolean giants = true;
+		/** Short films when the wall falls and when a giant does. */
+		public boolean clips = true;
 		/** Seconds a dead one stays where it fell. */
 		public int bodiesStay = 180;
 	}
@@ -441,7 +466,13 @@ public final class DnConfig {
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
 		if (campaign == null) campaign = new Campaign();
 		if (monsters == null) monsters = new Monsters();
+		if (missions == null) missions = new Missions();
+		missions.pay = clamp(missions.pay, 0.1, 10);
+		missions.atOnce = (int) clamp(missions.atOnce, 1, 12);
+		missions.skillSpeed = clamp(missions.skillSpeed, 0.1, 20);
 		monsters.bodiesStay = (int) clamp(monsters.bodiesStay, 5, 1200);
+		monsters.siegeFrequency = clamp(monsters.siegeFrequency, 0.05, 10);
+		monsters.siegeSize = clamp(monsters.siegeSize, 0.25, 4);
 		campaign.sanitize();
 		if (survival == null) survival = new Survival();
 		if (graphics == null) graphics = new Graphics();

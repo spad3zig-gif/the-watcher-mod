@@ -70,6 +70,8 @@ public final class Instinct {
 	private BlockPos barrier, entrance;
 	private long asked, hung;
 	Pack pack;
+	/** Where it has been sent, for as long as it has nobody in front of it. */
+	private Vec3d errand;
 	private boolean struck;
 
 	Instinct(WatcherEntity me, boolean bold) {
@@ -162,6 +164,7 @@ public final class Instinct {
 		if (p.isSprinting()) v *= 1.2;
 		Step s = STEPS.get(p.getUuid());
 		if (p instanceof ServerPlayerEntity && (s == null || s.speed < 0.02)) v *= 0.75;
+		if (p instanceof ServerPlayerEntity q) v *= com.doctornowhere.mission.Skills.shows(q);
 		return v;
 	}
 
@@ -192,7 +195,7 @@ public final class Instinct {
 				felt += 3 + 13 * (1 - d / far);
 			}
 			Step s = STEPS.get(p.getUuid());
-			double reach = s == null || s.speed < 0.03 ? 0 : p.isSneaking() ? 2.5 : p.isSprinting() ? 21 : 10;
+			double reach = s == null || s.speed < 0.03 ? 0 : (p.isSneaking() ? 2.5 : p.isSprinting() ? 21 : 10) * com.doctornowhere.mission.Skill.STEALTH.less(p, 0.03);
 			if (reach > 0 && d < (reach *= n.hearing() * (see ? 1 : 0.7))) {
 				felt += 2 + 7 * (1 - d / reach);
 				if (!see && (prey == null || prey == p)) last = around(Mc.pos(p), d * 0.12);
@@ -300,6 +303,23 @@ public final class Instinct {
 			case LEAVE -> leaving(w);
 		}
 		if (state == State.CHARGE || state == State.SEARCH || state == State.CHECK) barrier(w);
+	}
+
+	/** Whether it has somewhere to be: one of many tonight. */
+	public boolean sent() {
+		return errand != null;
+	}
+
+	public void errand(Vec3d to) {
+		errand = to;
+		bold = true;
+		hunches = 9;
+	}
+
+	/** It is over. */
+	public void goHome() {
+		errand = null;
+		leave();
 	}
 
 	// ---------------------------------------------------------------- moving
@@ -454,6 +474,12 @@ public final class Instinct {
 			to(State.LISTEN);
 			return;
 		}
+		if (errand != null) {
+			if (since % 15 == 1 && Math.hypot(errand.x - me.getX(), errand.z - me.getZ()) > 2.5 + me.getWidth()) go(errand, winded ? n.walk() * 1.6F : n.run() * 0.7F);
+			last = errand;
+			if (since % 4 == 0) barrier(w);
+			return;
+		}
 		if (goal == null || arrived(2.5) || since % 160 == 159 || me.getNavigation().isIdle() && since % 30 == 0) {
 			Vec3d scent = me.targetId() == null ? null : Tracks.follow(me.targetId(), Mc.pos(me), w.getTime());
 			ServerPlayerEntity whom = me.targetId() == null ? null : w.getPlayerByUuid(me.targetId()) instanceof ServerPlayerEntity p && fair(p) ? p : null;
@@ -511,8 +537,9 @@ public final class Instinct {
 		me.getLookControl().lookAt(prey, 24, 24);
 		crept++;
 		if (n.ceiling() && !looked && d > 4.5 && d < 20 && me.getEntityWorld().getTime() > hung && roofed(Mc.pos(me)) && roofed(Mc.pos(prey))) {
+			boolean first = hung == 0;
 			hung = me.getEntityWorld().getTime() + 300;
-			if (random().nextInt(3) > 0) hang(w);
+			if (first || random().nextInt(3) > 0) hang(w);
 			if (me.over()) return;
 		}
 		// seen, and close enough to make it: no reason to hide any longer
@@ -560,12 +587,17 @@ public final class Instinct {
 				low(true);
 				me.flag(WatcherEntity.OVER, true);
 				me.setNoGravity(true);
+				overFor = 0;
+				held = false;
 				me.getNavigation().stop();
 				me.noise("crawl", 0.6F, 1F, 18);
 			}
 			return;
 		}
 	}
+
+	private int overFor;
+	private boolean held;
 
 	private void letGo() {
 		me.flag(WatcherEntity.OVER, false);
@@ -576,8 +608,9 @@ public final class Instinct {
 	void crawlOver(ServerWorld w) {
 		Vec3d to = prey != null && seesPrey ? Mc.pos(prey) : last;
 		BlockPos above = BlockPos.ofFloored(me.getX(), me.getY() + me.getHeight() + 0.3, me.getZ());
-		boolean holds = !w.getBlockState(above).getCollisionShape(w, above).isEmpty(), air = me.getVelocity().y > 0.05 && since < 400;
-		if (to == null || state == State.LEAVE || state == State.STAGGER || !holds && !air && me.age % 4 == 0) {
+		boolean holds = !w.getBlockState(above).getCollisionShape(w, above).isEmpty();
+		held |= holds;
+		if (to == null || state == State.LEAVE || state == State.STAGGER || ++overFor > 400 || !holds && (held || overFor > 45)) {
 			letGo();
 			return;
 		}
@@ -591,6 +624,7 @@ public final class Instinct {
 			return;
 		}
 		Vec3d v = way.normalize().multiply(frozen > 0 ? 0 : 0.11);
+		if (!held) v = Vec3d.ZERO; // up first
 		me.setVelocity(v.x, holds ? 0.03 : 0.24, v.z);
 		me.turn(to, 9);
 	}
@@ -633,6 +667,12 @@ public final class Instinct {
 		if (me.special(w, prey, d, seesPrey)) return;
 		boolean turn = pack == null || pack.may(me);
 		if (d < reach + 0.7 + me.speedNow() * 2 && Math.abs(prey.getY() - me.getY()) < me.getHeight() + 0.8 && cooldown == 0 && turn && seesPrey) {
+			float off = Math.abs(MathHelper.wrapDegrees(Mc.yawTo(Mc.pos(me), Mc.pos(prey)) - me.getYaw()));
+			if (off > 42) { // round to you first
+				me.getNavigation().stop();
+				me.turn(Mc.pos(prey), n.turn() * 1.3F);
+				return;
+			}
 			if (pack != null) pack.strikes(me);
 			to(State.WINDUP);
 			return;
@@ -795,6 +835,11 @@ public final class Instinct {
 
 	void leave() {
 		if (state == State.LEAVE) return;
+		if (errand != null && nerve > 0) { // not before it is over
+			to(State.PROWL);
+			aware = Math.min(aware, 20);
+			return;
+		}
 		if (me.over()) letGo();
 		to(State.LEAVE);
 		if (pack != null) pack.leaves(me);

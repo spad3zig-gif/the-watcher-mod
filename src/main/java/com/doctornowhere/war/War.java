@@ -115,6 +115,7 @@ public final class War {
 		if (current == null) return;
 		com.doctornowhere.campaign.Campaign.stop();
 		for (Garrison g : current.garrisons.values()) current.dismiss(g);
+		com.doctornowhere.mission.Missions.clear();
 		Blast.allDark();
 		current.write();
 		current.land.close();
@@ -344,6 +345,7 @@ public final class War {
 				if (!all.isEmpty()) {
 					all.addAll(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(SoldierEntity.class), LivingEntity::isAlive));
 					all.addAll(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(WatcherEntity.class), LivingEntity::isAlive));
+					all.addAll(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(com.doctornowhere.entity.GiantEntity.class), LivingEntity::isAlive));
 				}
 				NEAR.put(sw, all);
 				PESTS.put(sw, all.isEmpty() ? List.of() : new ArrayList<>(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(net.minecraft.entity.mob.MobEntity.class), War::pest)));
@@ -354,6 +356,7 @@ public final class War {
 		Wilds.tick(w);
 		com.doctornowhere.util.Guard.run("tracks", () -> Tracks.tick(w));
 		Convoys.tick(w);
+		com.doctornowhere.util.Guard.run("a siege of monsters", () -> Horde.tick(w));
 		if (t % 20 == 9) com.doctornowhere.util.Guard.run("ruins", () -> Ruins.second(w));
 		if (!w.save.waiting) {
 			for (Battle b : List.copyOf(w.battles.values())) b.tick();
@@ -400,6 +403,7 @@ public final class War {
 		Nests.second(this);
 		Legends.second(this);
 		NestRaid.second(this);
+		com.doctornowhere.mission.Missions.second(this);
 		Wilds.second(this);
 		Fires.second(this);
 		com.doctornowhere.survival.Deeds.second(this);
@@ -647,7 +651,7 @@ public final class War {
 		nextBattle.keySet().removeIf(k -> !here.contains(k));
 		for (int id : here) {
 			Site s = map.byId(id);
-			if (s == null || battles.containsKey(id) || town(s).overrun) continue;
+			if (s == null || battles.containsKey(id) || town(s).overrun || Horde.of(s) != null) continue;
 			Random r = world.getRandom();
 			long at = nextBattle.computeIfAbsent(id, k -> now + 20L * 60 * 3 + (long) (r.nextInt(20 * 60 * 9) / Math.max(0.1, DnConfig.get().war.battleFrequency)));
 			if (now < at || truce() || !DnConfig.get().war.battles) continue;

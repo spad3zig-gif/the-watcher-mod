@@ -37,6 +37,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry.getInstance().register(com.doctornowhere.war.Ballistics.TRACER, sprites -> (type, world, x, y, z, vx, vy, vz, random) -> new com.doctornowhere.client.render.TracerParticle(world, x, y, z, vx, vy, vz, sprites.getSprite(random)));
 		net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(com.doctornowhere.DoctorNowhereMod.MOD_ID).ifPresent(m -> net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(com.doctornowhere.DoctorNowhereMod.id("bleak"), m, net.minecraft.text.Text.literal("The Watcher: bleak world"), net.fabricmc.fabric.api.resource.ResourcePackActivationType.DEFAULT_ENABLED));
+		for (com.doctornowhere.entity.GiantEntity.Kind k : com.doctornowhere.entity.GiantEntity.Kind.values()) EntityRendererRegistry.register(ModEntities.giant(k), ctx -> new com.doctornowhere.client.render.GiantRenderer(ctx, k));
 		for (Creature c : Creature.values()) EntityRendererRegistry.register(ModEntities.type(c), ctx -> new CreatureRenderer(ctx, c));
 		EntityRendererRegistry.register(ModEntities.SURVIVOR, ctx -> new com.doctornowhere.client.render.PersonRenderer<>(ctx, "survivor"));
 		EntityRendererRegistry.register(ModEntities.GUARD, ctx -> new com.doctornowhere.client.render.PersonRenderer<>(ctx, "survivor_guard"));
