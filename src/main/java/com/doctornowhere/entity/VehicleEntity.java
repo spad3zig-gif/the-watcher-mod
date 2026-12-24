@@ -291,7 +291,7 @@ public class VehicleEntity extends Entity {
 				p.sendMessage(Text.literal("Fuel: " + fuel / 24 + "%"), true);
 			} else if (s.isOf(ModItems.SCRAP_METAL) && health() < kind().health) {
 				s.decrement(1);
-				dataTracker.set(HEALTH, Math.min(kind().health, health() + (float) (20 / com.doctornowhere.mission.Skill.MECHANICS.less(p, 0.05))));
+				dataTracker.set(HEALTH, Math.min(kind().health, health() + (float) ((heli ? 9 : 20) / com.doctornowhere.mission.Skill.MECHANICS.less(p, 0.05))));
 				p.sendMessage(Text.literal((heli ? "Hull: " : "Armor: ") + (int) (health() / kind().health * 100) + "%"), true);
 			} else if (heli && health() < kind().health * 0.5F) {
 				p.sendMessage(Text.literal("Hull: " + (int) (health() / kind().health * 100) + "%. It will not fly like this. Scrap metal, a lot of it, until half of it holds."), true);
