@@ -324,6 +324,10 @@ public final class DnConfig {
 		public boolean mist = true;
 		public boolean shafts = false;
 		public boolean grain = true;
+		/** The places people wake up in look like a tape that somebody has found. */
+		public boolean foundFootage = true;
+		/** With black bars left and right, the way televisions used to be. */
+		public boolean tapeSquare = false;
 		/** Gunshots roll over the hills, caves and halls echo, walls muffle. */
 		public boolean echo = true;
 		/** Which version of these settings this file knows about. */
