@@ -1,3 +1,21 @@
+# What was tested in 0.21.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `SiegeTests`.
+
+| What | How | Result |
+|---|---|---|
+| The Steeple | Sent at six soldiers in a field | It walks, stamps, sweeps and picks people up, at most 0.3 blocks a tick. 3 to 5 of the six are left after half a minute |
+| Its weak place | A rifle at the leg and at the bell | The bell takes four times as much. It goes down on its knees when the legs have had enough, about 55 rifle bullets into the bell kill it, it falls and lies there |
+| In its hand | A player standing in front of it | Lifted 8 to 9 blocks up, held for three seconds, thrown, and hurt by it |
+| The Ditcher | A stone wall between it and six soldiers | It digs through: 48 to 60 of 156 stones are left |
+| The signs | A siege in a city, sped up six times | Birds, dogs, tracks, lamps, the bell, gates shut, 12 people hidden in 3 houses |
+| The wall | Watched without helping | It stands for about two minutes. At most 13 monsters at once, 4 to 6 ms a tick |
+| The people | Going into three houses and walking to the hall | Up to four follow from each house, 4 to 9 arrive |
+| It holds | Ended by hand | Paid 40 to 81 emeralds, the film, the news |
+| A village | The same without a wall or a giant | They come at once, and fewer of them |
+| It is lost | Ended by hand | The town is overrun |
+| Films | Pictures of each | The giant against the evening sky, the wall coming down, the town that held |
+
 # What was tested in 0.19.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The tests are in `src/gametest`.
