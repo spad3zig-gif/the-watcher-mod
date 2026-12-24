@@ -20,6 +20,8 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | Old ones | One called, killed, and paid for | Larger and stronger, 30 and 37 emeralds, and it is in the news. A kennel that took enough people got a name |
 | A raid on a nest | From the call on the radio to the money | Twelve soldiers gather, march, hold against the waves, burn the hole out in about a minute, and pay |
 | The old behavior | "Monsters act like animals" switched off | As it was before |
+| Everything from before | All older tests again: the war (27 minutes), the horror and the dream, armies and battles (36 minutes) | All passed but two parts of the last one, and both were the test's fault: a town had used up every stone it had in the siege and could not mend its wall, and a base had been put into thick forest, where nobody puts up tents. With stones and a clearing both pass |
+| With 152 mods | The armies and battles part, in the full pack | Passed |
 
 **Not tested:** frames a second on a real gaming PC, and real friends on a server. The machines that run the tests draw 7 to 15 frames a second whatever is on the screen.
 
