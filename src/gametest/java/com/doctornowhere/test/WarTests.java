@@ -863,8 +863,6 @@ public class WarTests implements FabricClientGameTest {
 
 	private void bullets() {
 		Vec3d back = ask(p -> Mc.pos(p));
-		friend("Shooter");
-		context.waitTicks(20);
 		float[][] got = new float[4][];
 		boolean[] in = new boolean[3];
 		for (int battle = 0; battle < 2; battle++) {
@@ -877,7 +875,15 @@ public class WarTests implements FabricClientGameTest {
 			Vec3d v = Vec3d.ofBottomCenter(stage());
 			in[battle] = ask(p -> War.get().inBattle(p.getX(), p.getZ()));
 			got[battle] = hits(v, false, 200);
+			friend("Shooter"); // and gone again before the next command, which is for whoever is nearest to the middle of the world
+			context.waitTicks(20);
 			got[battle + 2] = hits(v, true, 30);
+			server(p -> {
+				var e = p.getEntityWorld().getServer().getPlayerManager().getPlayer("Shooter");
+				if (e != null) p.getEntityWorld().getServer().getPlayerManager().remove(e);
+				p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+			});
+			context.waitTicks(5);
 			if (battle == 1) {
 				int id = s.id();
 				run("dn war do win");
@@ -887,9 +893,6 @@ public class WarTests implements FabricClientGameTest {
 		}
 		System.out.printf("[war-test] a rifle bullet in the chest, from a soldier: %.1f health and %d wounds in 200; in a battle %.1f and %d. From a player: %.1f and %d in 30; in a battle %.1f and %d%n", got[0][0], (int) got[0][1], got[1][0], (int) got[1][1], got[2][0], (int) got[2][1], got[3][0], (int) got[3][1]);
 		server(p -> {
-			var e = p.getEntityWorld().getServer().getPlayerManager().getPlayer("Shooter");
-			if (e != null) p.getEntityWorld().getServer().getPlayerManager().remove(e);
-			p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
 			p.networkHandler.requestTeleport(back.x, back.y, back.z, 0, 0);
 		});
 		context.waitTicks(40);
