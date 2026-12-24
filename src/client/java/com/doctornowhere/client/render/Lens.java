@@ -3,6 +3,7 @@ package com.doctornowhere.client.render;
 import com.doctornowhere.DoctorNowhereMod;
 import com.doctornowhere.client.ScreenEffects;
 import com.doctornowhere.client.world.ClientWar;
+import com.doctornowhere.client.world.Tape;
 import com.doctornowhere.config.DnConfig;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
@@ -42,7 +43,7 @@ import java.util.OptionalInt;
  * Nothing here can crash the game. If the graphics card refuses, it is switched off and written to the log.
  */
 public final class Lens {
-	private static final int LENS_SIZE = 2 * 64 + 12 * 16, LIGHT_SIZE = 4 * 16;
+	private static final int LENS_SIZE = 2 * 64 + 13 * 16, LIGHT_SIZE = 4 * 16;
 	private static final RenderPipeline LIGHT = pipeline("light", "Light", false), CORNERS = pipeline("corners", "Lens", false, "Depth"), SOFTEN = pipeline("soften", "Lens", false, "Corners"),
 			AIR = pipeline("air", "Lens", false, "Picture", "Depth", "Corners"), BRIGHT = pipeline("bright", "Lens", false, "Picture"), DOWN = pipeline("down", null, false, "Picture"), UP = pipeline("up", null, true, "Picture"),
 			FILM = pipeline("film", "Lens", false, "Picture", "Glow", "Depth");
@@ -71,6 +72,11 @@ public final class Lens {
 		if (add) b.withBlend(BlendFunction.ADDITIVE);
 		else b.withoutBlend();
 		return b.build();
+	}
+
+	/** Whether the picture goes through the shader at all. */
+	public static boolean works() {
+		return on();
 	}
 
 	/** The light comes from here now, so the older way of making things dark can stay away. */
@@ -314,7 +320,8 @@ public final class Lens {
 					.putVec4(g.corners ? 0.92F : 0, g.glow ? 0.95F : 0, g.shafts ? 1 : 0, g.grain && !c.accessibility.disableFlashing ? 1 : 0)
 					.putVec4(0.85F, warp, g.corners ? 1 : 0, ClientWar.smoke)
 					.putVec4(dream, cult, intake, roof)
-					.putVec4(g.preset.equals("ultra") ? 22 : 12, debug, day, water ? 1 : 0).get();
+					.putVec4(g.preset.equals("ultra") ? 22 : 12, debug, day, water ? 1 : 0)
+					.putVec4(Tape.amount(), Tape.glitch(), g.tapeSquare ? 1 : 0, Tape.blur()).get();
 			if (debug > 0) {
 				sent = new float[LENS_SIZE / 4];
 				for (int i = 0; i < sent.length; i++) sent[i] = all.getFloat(i * 4);
