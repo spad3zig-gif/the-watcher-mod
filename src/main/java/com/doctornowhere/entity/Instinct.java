@@ -164,7 +164,6 @@ public final class Instinct {
 		if (p.isSprinting()) v *= 1.2;
 		Step s = STEPS.get(p.getUuid());
 		if (p instanceof ServerPlayerEntity && (s == null || s.speed < 0.02)) v *= 0.75;
-		if (p instanceof ServerPlayerEntity q) v *= com.doctornowhere.mission.Skills.shows(q);
 		return v;
 	}
 
@@ -195,7 +194,7 @@ public final class Instinct {
 				felt += 3 + 13 * (1 - d / far);
 			}
 			Step s = STEPS.get(p.getUuid());
-			double reach = s == null || s.speed < 0.03 ? 0 : (p.isSneaking() ? 2.5 : p.isSprinting() ? 21 : 10) * com.doctornowhere.mission.Skill.STEALTH.less(p, 0.03);
+			double reach = s == null || s.speed < 0.03 ? 0 : p.isSneaking() ? 2.5 : p.isSprinting() ? 21 : 10;
 			if (reach > 0 && d < (reach *= n.hearing() * (see ? 1 : 0.7))) {
 				felt += 2 + 7 * (1 - d / reach);
 				if (!see && (prey == null || prey == p)) last = around(Mc.pos(p), d * 0.12);

@@ -125,15 +125,6 @@ public class DnConfigScreen extends Screen {
 				toggle("Giants", () -> c.monsters.giants, v -> c.monsters.giants = v),
 				toggle("Short films in a siege", () -> c.monsters.clips, v -> c.monsters.clips = v),
 				number("Dead ones stay for", new double[]{20, 60, 180, 600}, " s", () -> c.monsters.bodiesStay, v -> c.monsters.bodiesStay = (int) v))));
-		pages.add(new Page("Missions and squads", List.of(
-				toggle("Missions in towns", () -> c.missions.enabled, v -> c.missions.enabled = v),
-				number("What they pay", new double[]{0.25, 0.5, 1, 1.5, 2, 4}, "x", () -> c.missions.pay, v -> c.missions.pay = v),
-				toggle("Soldiers come along when you are few", () -> c.missions.helpers, v -> c.missions.helpers = v),
-				number("Missions at the same time", new double[]{1, 2, 4, 6, 10}, "", () -> c.missions.atOnce, v -> c.missions.atOnce = (int) v),
-				toggle("Roles in a squad", () -> c.missions.roles, v -> c.missions.roles = v),
-				toggle("Your squad in the corner", () -> c.missions.squadList, v -> c.missions.squadList = v),
-				toggle("Skills that grow", () -> c.missions.skills, v -> c.missions.skills = v),
-				number("How fast they grow", new double[]{0.25, 0.5, 1, 2, 5}, "x", () -> c.missions.skillSpeed, v -> c.missions.skillSpeed = v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),

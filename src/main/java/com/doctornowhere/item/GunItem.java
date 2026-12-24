@@ -1,9 +1,6 @@
 package com.doctornowhere.item;
 
 import com.doctornowhere.network.Net;
-import com.doctornowhere.mission.Job;
-import com.doctornowhere.mission.Skill;
-import com.doctornowhere.mission.Squads;
 import com.doctornowhere.war.Ballistics;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -172,12 +169,8 @@ public class GunItem extends Item {
 		}
 		if (!user.isCreative()) Attach.use(stack);
 		fire(sw, user, kind, stack);
-		user.getItemCooldownManager().set(stack, (int) Math.ceil(kind.cooldown * (Attach.has(stack, "ext_mag") ? 0.75 : 1) * Skill.SHOOTING.less(user, 0.02) * (heavy(kind) && Squads.is(user, Job.GUNNER) ? 0.8 : 1)));
+		user.getItemCooldownManager().set(stack, (int) Math.ceil(kind.cooldown * (Attach.has(stack, "ext_mag") ? 0.75 : 1)));
 		return ActionResult.CONSUME;
-	}
-
-	private static boolean heavy(Kind k) {
-		return k == Kind.MACHINE_GUN || k == Kind.SMG || k == Kind.REPEATER;
 	}
 
 	public static boolean takeAmmo(PlayerEntity user, Kind kind) {
@@ -201,11 +194,9 @@ public class GunItem extends Item {
 	public static int fire(ServerWorld world, PlayerEntity shooter, Kind kind, ItemStack gun) {
 		Vec3d look = shooter.getRotationVec(1F);
 		double spread = kind.scoped() || Attach.has(gun, "scope") ? (shooter.isSneaking() ? 0 : kind.spread) : kind.spread * (Attach.has(gun, "red_dot") ? 0.6 : 1);
-		boolean steady = heavy(kind) && Squads.is(shooter, Job.GUNNER);
-		spread *= Skill.SHOOTING.less(shooter, 0.04) * (steady ? 0.5 : 1);
 		if (shooter instanceof ServerPlayerEntity p) spread += com.doctornowhere.survival.Survival.shake(p);
 		int hit = Ballistics.shoot(world, shooter, shooter.getEyePos(), look, kind, spread, 1F, kind.is(SILENT) || Attach.has(gun, "suppressor"));
-		if (shooter instanceof ServerPlayerEntity p) Net.effect(p, "recoil_" + kind.id, Attach.has(gun, "grip") || steady ? 1 : 2);
+		if (shooter instanceof ServerPlayerEntity p) Net.effect(p, "recoil_" + kind.id, Attach.has(gun, "grip") ? 1 : 2);
 		return hit;
 	}
 }

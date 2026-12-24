@@ -291,7 +291,7 @@ public final class Growth {
 	}
 
 	/** What the land grows and is made of. Anything else was put there by somebody. */
-	public static boolean natural(BlockState b) {
+	static boolean natural(BlockState b) {
 		if (b.isAir()) return true;
 		if (b.isIn(BlockTags.LEAVES)) return !b.contains(LeavesBlock.PERSISTENT) || !b.get(LeavesBlock.PERSISTENT);
 		return b.isIn(BlockTags.DIRT) || b.isIn(BlockTags.BASE_STONE_OVERWORLD) || b.isIn(BlockTags.SAND) || b.isIn(BlockTags.LOGS) || b.isIn(BlockTags.FLOWERS) || b.isIn(BlockTags.SAPLINGS) || b.isIn(BlockTags.TERRACOTTA) || b.isIn(BlockTags.SNOW)

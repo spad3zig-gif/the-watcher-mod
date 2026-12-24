@@ -97,8 +97,6 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	public Vec3d post, orders;
 	public SoldierEntity leader;
 	public GunItem.Kind gun;
-	/** For somebody who is part of a mission: who he shoots at, whatever the war says. */
-	public java.util.function.Predicate<ServerPlayerEntity> foe;
 	/** Players this one has personal reasons to shoot at. */
 	private ServerPlayerEntity grudge;
 	private long grudgeUntil;
@@ -342,7 +340,6 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 
 	public boolean hates(ServerPlayerEntity p) {
 		if (p.isCreative() || p.isSpectator() || !p.isAlive() || com.doctornowhere.survival.Survival.untouchable(p)) return false;
-		if (foe != null) return foe.test(p) || grudge == p && getEntityWorld().getTime() < grudgeUntil && !com.doctornowhere.mission.Missions.friend(this);
 		return grudge == p && getEntityWorld().getTime() < grudgeUntil || War.angry(this, p);
 	}
 

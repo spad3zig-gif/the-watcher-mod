@@ -173,19 +173,12 @@ public final class Injuries {
 		};
 	}
 
-	/** By somebody who gets better at it. */
-	public static boolean treat(ServerPlayerEntity by, ServerPlayerEntity p, String kind) {
-		if (!treat(p, kind)) return false;
-		com.doctornowhere.mission.Skill.MEDICINE.learn(by, by == p ? 6 : 10);
-		return true;
-	}
-
 	public static boolean treat(ServerPlayerEntity p, String kind) {
 		WarSave.Person w = War.get().person(p);
 		switch (kind) {
 			case "bandage" -> {
 				w.bleeding = false;
-				p.heal(3F * (1 + 0.06F * com.doctornowhere.mission.Skill.MEDICINE.of(p)));
+				p.heal(3F);
 				if (w.bullets > 0) tell(p, "It has stopped, but there is still a bullet in there.");
 				else p.sendMessage(Text.literal(w.deepWound ? "It will hold if you do not run on it." : "The bleeding has stopped."), true);
 			}
