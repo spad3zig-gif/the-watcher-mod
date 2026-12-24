@@ -610,7 +610,7 @@ public class CampaignTests implements FabricClientGameTest {
 		clear();
 		run("campaign set maxActiveSoldiers 90");
 		go();
-		run("campaign fight ninth_division 70 salt_republic 70");
+		run("campaign pact ninth_division salt_republic truce", "campaign fight ninth_division 70 salt_republic 70"); // what they had agreed does not hold against that
 		context.waitTicks(230);
 		Engagement e = ask(p -> last());
 		check(e != null, "there is no battle");
@@ -1644,7 +1644,7 @@ public class CampaignTests implements FabricClientGameTest {
 		say("on the road: " + walking + " guards, " + (truck[0] == null ? "no truck" : "and a truck"));
 		check(walking >= 3, "nobody is walking there");
 		check(truck[0] != null, "no truck");
-		int barrels = ask(p -> barrels(col.x, col.z));
+		int barrels = ask(p -> barrels(truck[0].getX(), truck[0].getZ()));
 		server(p -> truck[0].hurt(5000, p));
 		context.waitTicks(30);
 		check(ask(p -> col.cargo == null), "the truck is burning and the column goes on");
