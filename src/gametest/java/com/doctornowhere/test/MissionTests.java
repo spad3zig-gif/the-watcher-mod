@@ -526,7 +526,7 @@ public class MissionTests implements FabricClientGameTest {
 				p.setHealth(p.getMaxHealth());
 				if (com.doctornowhere.survival.Survival.isDown(p)) com.doctornowhere.survival.Survival.up(p);
 				// whoever is close and does not like you
-				if (turn > 12 && !k.name().equals("RECON") && !k.name().equals("DUMP") && !k.name().equals("WIRE")) for (var s : List.copyOf(m.foes())) if (s.isAlive() && !s.isRemoved() && s.squaredDistanceTo(p) < 50 * 50 && !s.getCommandTags().contains("wanted") && turn % 3 == 0) {
+				if (turn > 12 && !k.name().equals("RECON") && !k.name().equals("DUMP") && (!k.name().equals("WIRE") || turn > 60)) for (var s : List.copyOf(m.foes())) if (s.isAlive() && !s.isRemoved() && s.squaredDistanceTo(p) < 50 * 50 && !s.getCommandTags().contains("wanted") && turn % 3 == 0) {
 					s.damage(war.world, com.doctornowhere.war.Ballistics.source(war.world, com.doctornowhere.war.Ballistics.BULLET, p), 60);
 					break;
 				} else if (s.getCommandTags().contains("wanted") && m.foes().stream().filter(x -> x.isAlive() && x.stance() < 2).count() <= 1 && s.stance() == 0 && turn % 3 == 0) s.setHealth(s.getMaxHealth() * 0.5F);
