@@ -221,6 +221,13 @@ public final class Ballistics {
 	private static void hit(GunItem.Kind kind, LivingEntity shooter, Entity e, Vec3d eye, Vec3d dir, double dist, float kept, Map<Entity, float[]> dealt) {
 		float[] d = dealt.computeIfAbsent(e, k -> new float[]{0, 0, 1, 0});
 		if (dist <= 5) d[1]++;
+		if (e instanceof com.doctornowhere.entity.GiantEntity g) {
+			com.doctornowhere.entity.GiantEntity.Where at = g.struck(eye, dir);
+			float a = kind.monster * kept * at.counts * (shooter instanceof PlayerEntity ? 1F : 0.35F) * (kind.scatter() ? (float) Math.max(0.3, falloff(kind, dist)) : 1);
+			g.hit(at, a);
+			d[0] += a;
+			return;
+		}
 		if (e instanceof WatcherEntity) {
 			float share = shooter instanceof PlayerEntity ? 1F : 0.12F; // soldiers can hold them off, not hunt them
 			d[0] += (float) (kind.monster * kept * share * (kind.scatter() ? Math.max(0.3, falloff(kind, dist)) : 1));

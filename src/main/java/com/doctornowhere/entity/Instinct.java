@@ -70,6 +70,8 @@ public final class Instinct {
 	private BlockPos barrier, entrance;
 	private long asked, hung;
 	Pack pack;
+	/** Where it has been sent, for as long as it has nobody in front of it. */
+	private Vec3d errand;
 	private boolean struck;
 
 	Instinct(WatcherEntity me, boolean bold) {
@@ -302,6 +304,18 @@ public final class Instinct {
 		if (state == State.CHARGE || state == State.SEARCH || state == State.CHECK) barrier(w);
 	}
 
+	public void errand(Vec3d to) {
+		errand = to;
+		bold = true;
+		hunches = 9;
+	}
+
+	/** It is over. */
+	public void goHome() {
+		errand = null;
+		leave();
+	}
+
 	// ---------------------------------------------------------------- moving
 
 	private boolean go(Vec3d at, float pace) {
@@ -452,6 +466,12 @@ public final class Instinct {
 		}
 		if (aware >= 25 && last != null) {
 			to(State.LISTEN);
+			return;
+		}
+		if (errand != null) {
+			if (since % 15 == 1 && Math.hypot(errand.x - me.getX(), errand.z - me.getZ()) > 2.5 + me.getWidth()) go(errand, winded ? n.walk() * 1.6F : n.run() * 0.7F);
+			last = errand;
+			if (since % 4 == 0) barrier(w);
 			return;
 		}
 		if (goal == null || arrived(2.5) || since % 160 == 159 || me.getNavigation().isIdle() && since % 30 == 0) {
@@ -808,6 +828,11 @@ public final class Instinct {
 
 	void leave() {
 		if (state == State.LEAVE) return;
+		if (errand != null && nerve > 0) { // not before it is over
+			to(State.PROWL);
+			aware = Math.min(aware, 20);
+			return;
+		}
 		if (me.over()) letGo();
 		to(State.LEAVE);
 		if (pack != null) pack.leaves(me);

@@ -335,7 +335,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		if (e instanceof SoldierEntity s) return !War.enemies(this, s);
 		if (e instanceof ServerPlayerEntity p) return !hates(p);
 		if (e instanceof VehicleEntity v) return v.faction() == faction() || v.getFirstPassenger() instanceof ServerPlayerEntity p && !hates(p);
-		return !(e instanceof WatcherEntity) && !(e instanceof net.minecraft.entity.mob.Monster);
+		return !(e instanceof WatcherEntity) && !(e instanceof GiantEntity) && !(e instanceof net.minecraft.entity.mob.Monster);
 	}
 
 	public boolean hates(ServerPlayerEntity p) {
@@ -352,6 +352,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		if (e == null || !e.isAlive() || e.getEntityWorld() != getEntityWorld()) return false;
 		if (e instanceof SoldierEntity s) return War.enemies(this, s) && s.stance() != SURRENDER && (s.stance() != DOWN || s.role().fights && s.gun != null);
 		if (e instanceof ServerPlayerEntity p) return hates(p);
+		if (e instanceof GiantEntity) return faction() != Faction.FORSAKEN;
 		if (e instanceof WatcherEntity w) return faction() != Faction.FORSAKEN && (w.isHunting() || w.real() && w.squaredDistanceTo(this) < 26 * 26);
 		if (e instanceof com.doctornowhere.entity.ForsakenEntity) return faction() != Faction.FORSAKEN;
 		if (e instanceof com.doctornowhere.entity.CollectorEntity) return faction() != Faction.COLLECTORS;
@@ -821,7 +822,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 					}
 					if (lost > 200) setTarget(null);
 					else getNavigation().startMovingTo(to.x, to.y, to.z, 1.2);
-				} else if (d < 6 && !gun.scatter()) {
+				} else if (d < (t instanceof GiantEntity ? 14 : 6) && !gun.scatter()) {
 					Vec3d away = Mc.pos(SoldierEntity.this).subtract(Mc.pos(t)).multiply(1, 0, 1).normalize().multiply(6);
 					getNavigation().startMovingTo(getX() + away.x, getY(), getZ() + away.z, 1.1);
 				} else if (random.nextInt(3) == 0) {
@@ -859,7 +860,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		private void fire(ServerWorld w, LivingEntity t, double d) {
 			Vec3d eye = getEyePos();
 			double low = t.getHeight() * (0.45 + random.nextDouble() * 0.35);
-			Vec3d at = Mc.pos(t).add(t.getVelocity().multiply(d / 40)).add(0, low, 0);
+			Vec3d at = t instanceof GiantEntity g ? g.act() == GiantEntity.KNEEL || random.nextInt(4) == 0 ? g.heart() : Mc.pos(g).add(0, 3 + random.nextInt(6), 0) : Mc.pos(t).add(t.getVelocity().multiply(d / 40)).add(0, low, 0);
 			double skill = role() == Role.ELITE || role() == Role.SNIPER ? 0.6 : role() == Role.MILITIA || role() == Role.DESERTER ? 1.5 : 1;
 			double spread = (0.022 + d * 0.0011) * skill * (t.isSprinting() ? 1.5 : 1) * (t.isSneaking() ? 1.15 : 1) * (gun == GunItem.Kind.SMG || gun == GunItem.Kind.MACHINE_GUN ? 1.4 : 1);
 			if ((limbs() & LEFT_ARM) != 0) spread *= 2;
