@@ -291,8 +291,18 @@ public abstract class Mission {
 
 	// ---------------------------------------------------------------- people and things
 
-	protected SoldierEntity foe(Role role, Vec3d want) {
+	/** Somewhere near there where somebody can stand: a tree or a boulder is no reason to stay at home. */
+	private java.util.Optional<Vec3d> room(Vec3d want) {
 		var at = Mc.standNear(w, want, 2F);
+		for (int i = 0; i < 24 && at.isEmpty(); i++) {
+			double a = i * 2.4, d = 1.5 + i * 0.35;
+			at = Mc.standNear(w, ground(want.x + Math.cos(a) * d, want.z + Math.sin(a) * d), 2F);
+		}
+		return at;
+	}
+
+	protected SoldierEntity foe(Role role, Vec3d want) {
+		var at = room(want);
 		SoldierEntity s = at.isEmpty() ? null : SoldierEntity.spawn(w, at.get(), foe, role, -3);
 		if (s == null) return null;
 		s.foe = p -> crew.contains(p.getUuid()) && (alarm || !quiet());
@@ -302,7 +312,7 @@ public abstract class Mission {
 	}
 
 	protected SoldierEntity friend(Role role, Vec3d want) {
-		var at = Mc.standNear(w, want, 2F);
+		var at = room(want);
 		SoldierEntity s = at.isEmpty() ? null : SoldierEntity.spawn(w, at.get(), side, role, -3);
 		if (s == null) return null;
 		s.foe = p -> false;
@@ -313,7 +323,7 @@ public abstract class Mission {
 
 	/** Somebody of that side who has nothing to do with the fighting. */
 	protected SoldierEntity person(Faction f, Role role, Vec3d want) {
-		var at = Mc.standNear(w, want, 2F);
+		var at = room(want);
 		SoldierEntity s = at.isEmpty() ? null : SoldierEntity.spawn(w, at.get(), f, role, -3);
 		if (s == null) return null;
 		s.foe = p -> false;
