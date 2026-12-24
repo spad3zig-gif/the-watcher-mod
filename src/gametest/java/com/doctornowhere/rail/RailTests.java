@@ -351,6 +351,7 @@ public class RailTests implements FabricClientGameTest {
 				if (rail.train != null && rail.train.state == Rail.State.RUNNING && !rail.train.noticed) rail.train.v = Math.max(rail.train.v, 0.5);
 			});
 			over = state() == Rail.State.WRECKED || state() == Rail.State.HELD;
+			if (i % 10 == 9 || over) say("    " + ask(p -> rail.train == null ? "no train" : String.format("%s %s s %.1f v %.2f, the gap begins at %.1f, seen %s, day %s", rail.train.load, rail.train.state, rail.train.s, rail.train.v, l.arc(156), rail.train.noticed, War.get().world.isDay())));
 		}
 		String now = say2();
 		shot("derail_0");

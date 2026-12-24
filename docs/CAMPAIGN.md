@@ -1,6 +1,6 @@
-# Guide to The Watcher (0.21.0)
+# Guide to The Watcher (0.22.0)
 
-The monsters first, then the war. This page is for players and for whoever runs the server.
+The monsters first, then work for a squad, then the war. This page is for players and for whoever runs the server.
 
 # The monsters
 
@@ -46,6 +46,39 @@ A village has no wall and no giants, but fewer of them come. The bigger the town
 - A garrison alone does not bring one down for good. You do.
 
 To try things: `/dn war do old`, `/dn war do pack`, `/dn war do nest` and then `/dn war do raidnest`, `/dn war do siege` (in a town; quicker than the real thing), `/dn war do siegewon`, `/dn war do siegelost`, `/dn war do steeple`, `/dn war do ditcher`. Everything can be switched off under J, page "Monsters".
+
+# Work for a squad
+
+**Where it comes from.** Talk to an official or use the notice board in a town, and pick "Missions". Every town has a few, and other ones the next day. A needle at the top of the screen and a panel on the left tell you where to go and what to do.
+
+**What there is**
+- *Behind their lines*: blow up a dump, free prisoners, take an officer alive, kill a commander, count a camp, destroy mortars, steal a truck, destroy a tank, cut a telephone line.
+- *At the front*: hold a post until relief comes, take a hill, ambush two trucks, clear mines, bring in the wounded, find a sniper, carry a letter to the next town, get to three crates first.
+- *After dark, and worse*: a crashed plane whose radio still talks, a mast that has to be repaired in the middle of the night, tags to collect among the dead, a trench full of people who have started counting each other, a ceremony that ends when the candles are down, a mill, a valley to be emptied.
+
+**What it pays.** 80 to 130 emeralds for each of you, 30% more if nobody noticed, 10% more if nobody went down, and some missions have a bonus of their own. Things to use come with it. It also makes that side like you, and the other side not.
+
+**With friends.** `/squad invite <name>`, `/squad join`, `/squad leave`. Everybody who is close enough when a mission is taken is in it. Alone or in twos, soldiers of that town wait for you at the place (switch under J). `/squad order hold`, `follow` or `attack` tells them what to do.
+
+**Roles** (`/squad role`, or the squad page)
+- *Medic*: treats wounds in half the time, gets people up twice as fast, sees how everybody is doing.
+- *Engineer*: charges, locks and repairs in half the time, sees mines before stepping on them.
+- *Scout*: noticed from two thirds of the distance; whoever he looks at down a scope is marked for the squad.
+- *Gunner*: machine guns kick half as much and reload faster.
+- *Breacher*: a quarter less damage within ten steps of an enemy.
+- *Leader*: two soldiers on every mission.
+
+**Skills** get better by doing the thing: shooting, medicine, stealth, mechanics, endurance, bargaining. Ten levels, small steps. `/skills`.
+
+**Land.** `/land` in a town, or ask an official. Plots inside the walls are small and expensive, those outside are bigger and cheaper. There is no house on them: you build it. Other players cannot break or place anything there unless you say `/land trust <name>`; shells, sieges and growing towns leave it alone. `/land sell` gives half of the money back. Three plots each.
+
+**Supply drops** come every two or three hours of play. You hear the plane first. The crate has good things in it, and a few people who want them too.
+
+**Armories** in the big cities are behind an iron door. A key (soldiers and missions have them sometimes), being well liked, a lock pick with nerves, or a charge. The last two make people angry.
+
+**Wrecks.** Use scrap metal, gun parts, ceramic plates and fuel on a burnt out truck or tank; it says what is missing. A repaired tank is driven with the movement keys, jump fires the gun (rockets), sprint the machine gun, and scrap repairs it.
+
+To try things: `/dn war mission <name>` starts any of them near you, `/dn war do drop`, `/dn war do wreck`, `/dn war do wrecktank`.
 
 # The war
 
