@@ -197,7 +197,7 @@ public final class Horde {
 	}
 
 	public String describe() {
-		return stage + " after " + seconds + " s, " + alive() + " monsters here and " + pool + " to come, " + giants.stream().filter(g -> !g.isDead() && !g.isRemoved()).count() + " giants of " + giants.size() + ", " + soldiers().size() + " soldiers, wall " + (works == null ? "none" : works.open() ? "down" : (int) works.stands() + "%") + ", people: " + hidden() + " in shelters, " + led.size() + " on the way, " + safe + " safe, " + lost + " lost";
+		return stage + " after " + seconds + " s, " + alive() + " monsters here and " + pool + " to come, " + giants.stream().filter(g -> !g.isDead() && !g.isRemoved()).count() + " giants of " + giants.size() + ", " + soldiers().size() + " soldiers, wall " + (works == null ? "none" : works.open() ? "down" : (int) works.stands() + "%") + ", flares: " + w.getEntitiesByClass(com.doctornowhere.entity.ShellEntity.class, new Box(site.x() - 160, -64, site.z() - 160, site.x() + 160, 320, site.z() + 160), x -> x.kind() == com.doctornowhere.entity.ShellEntity.Kind.FLARE).size() + ", people: " + hidden() + " in shelters, " + led.size() + " on the way, " + safe + " safe, " + lost + " lost";
 	}
 
 	private int alive() {

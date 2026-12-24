@@ -501,6 +501,17 @@ public class GiantEntity extends PathAwareEntity {
 		return squaredDistance < 320 * 320;
 	}
 
+	/** There is too much of it to burn. */
+	@Override
+	public boolean isFireImmune() {
+		return true;
+	}
+
+	@Override
+	public boolean doesRenderOnFire() {
+		return false;
+	}
+
 	/** It does not wait for anybody to come back. */
 	@Override
 	public boolean shouldSave() {
