@@ -248,8 +248,8 @@ public class GiantEntity extends PathAwareEntity {
 		if (--scan > 0 && last != null && last.isAlive() && !last.isRemoved()) return last;
 		scan = 14;
 		last = null;
-		double best = 22 * 22;
-		for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(20, 4, 20), this::fair)) {
+		double sight = orders == null ? 46 : 20, best = (sight + 2) * (sight + 2);
+		for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(sight, 4, sight), this::fair)) {
 			double d = squaredDistanceTo(e) * (e instanceof ServerPlayerEntity ? 0.6 : 1) * (horde != null && !horde.outside(Mc.pos(e)) ? 9 : 1);
 			if (d < best) {
 				best = d;
@@ -388,7 +388,7 @@ public class GiantEntity extends PathAwareEntity {
 			float[] h = Grip.at(low(), Grip.CLOSES);
 			Vec3d at = out(h[0], h[1], h[2]);
 			LivingEntity who = null;
-			for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(at, at).expand(2.6, 2.4, 2.6), this::fair)) if (who == null || e.squaredDistanceTo(at) < who.squaredDistanceTo(at)) who = e;
+			for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(at, at).expand(3, 2.6, 3), this::fair)) if (who == null || e.squaredDistanceTo(at) < who.squaredDistanceTo(at)) who = e;
 			squeezed = 0;
 			if (who != null && who.startRiding(this, true, true)) {
 				noise("crunch", 1.6F, 0.7F, 40);
@@ -499,6 +499,12 @@ public class GiantEntity extends PathAwareEntity {
 	@Override
 	public boolean shouldRender(double squaredDistance) {
 		return squaredDistance < 320 * 320;
+	}
+
+	/** It does not wait for anybody to come back. */
+	@Override
+	public boolean shouldSave() {
+		return false;
 	}
 
 	@Override
