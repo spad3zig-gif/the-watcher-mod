@@ -140,7 +140,7 @@ public final class Plans {
 					case STARVE -> t.size() == WarMap.Size.VILLAGE || odds < 0.45 || odds > 1.6 || c.war.town(t).overrun ? 0 : 1.7;
 					case FALSE_ARMY -> {
 						for (WarMap.Site m2 : mine) for (WarMap.Site t2 : around(c, m2)) if (first.isEmpty() && t2 != t && c.war.owner(t2) == them && t2.distance(t.x(), t.z()) > 500) first.add(t2.id());
-						yield first.isEmpty() || odds < 0.8 ? 0 : 1.6 + wits * 0.008;
+						yield first.isEmpty() || odds < 0.8 ? 0 : 0.7 + wits * 0.006;
 					}
 					case TUNNEL -> t.size() == WarMap.Size.VILLAGE || odds < 0.75 || c.war.town(t).overrun ? 0 : 1.2;
 					case AT_DAWN -> odds < 0.55 || odds > 1.4 ? 0 : 1.5;
@@ -148,6 +148,7 @@ public final class Plans {
 					case INNER_LINES -> enemies < 2 || free.size() < 2 ? 0 : 1.7;
 					default -> 0;
 				};
+				if (k.ordinal() == c.realm(f.ordinal()).lastPlan) v *= 0.2;
 				v *= size * near * (War.rivals(f, them) ? 1.4 : 1) * (0.6 + r.nextDouble() * 0.8);
 				if (v <= most) continue;
 				most = v;
@@ -160,6 +161,7 @@ public final class Plans {
 		}
 		if (best == null) return;
 		best.faction = f.ordinal();
+		c.realm(f.ordinal()).lastPlan = best.kind.ordinal();
 		best.began = best.since = c.save.clock;
 		int want = switch (best.kind) {
 			case PINCERS -> 2;
@@ -390,7 +392,8 @@ public final class Plans {
 			p.enemy = a.faction;
 			p.target = t.id();
 			p.began = p.since = c.save.clock;
-			if (odds > 2.1 && mine.size() > 4 && t.size() != WarMap.Size.BIG && r.nextInt(3) == 0) {
+			if (odds > 2.1 && mine.size() > 4 && t.size() != WarMap.Size.BIG && r.nextInt(4) == 0 && c.save.clock - c.realm(f.ordinal()).lastBurnt > 60 * 90) {
+				c.realm(f.ordinal()).lastBurnt = c.save.clock;
 				p.kind = Kind.BURNT_EARTH;
 				City k = c.city(t.id());
 				k.food = 0;

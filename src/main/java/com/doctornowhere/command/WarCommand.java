@@ -45,7 +45,7 @@ import static net.minecraft.server.command.CommandManager.literal;
 final class WarCommand {
 	private WarCommand() {}
 
-	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker", "old", "raidnest", "pack", "siege", "siegewon", "siegelost", "steeple", "ditcher", "drop", "wreck", "wrecktank");
+	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker", "old", "raidnest", "pack", "siege", "siegewon", "siegelost", "steeple", "ditcher", "drop", "wreck", "wrecktank", "jail", "jailfree", "tunnel");
 
 	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
 		return literal("war").requires(op)
@@ -198,6 +198,22 @@ final class WarCommand {
 			case "wreck", "wrecktank" -> {
 				com.doctornowhere.entity.VehicleEntity.hulk(war.world, com.doctornowhere.util.Mc.around(p, 0, 6), what.equals("wreck") ? com.doctornowhere.entity.VehicleEntity.Kind.HULK : com.doctornowhere.entity.VehicleEntity.Kind.HULK_TANK, com.doctornowhere.war.Faction.NINTH_DIVISION, p.getYaw(), 6);
 				return ok(s, "There.");
+			}
+			case "jail" -> {
+				com.doctornowhere.war.WarMap.Site t = null;
+				for (var x : war.map.sites) if (x.size() != com.doctornowhere.war.WarMap.Size.VILLAGE && war.owner(x) != Faction.FORSAKEN && !war.owner(x).id.equals(war.person(p).faction) && (t == null || x.distance(p.getX(), p.getZ()) < t.distance(p.getX(), p.getZ()))) t = x;
+				if (t == null || !com.doctornowhere.prison.Captivity.take(p, war.owner(t))) return ok(s, "They have nowhere to put you.");
+			}
+			case "jailfree" -> {
+				if (!com.doctornowhere.prison.Captivity.held(p)) return ok(s, "You are free.");
+				war.person(p).jailDay = -1000;
+				return ok(s, "Your name is on the list. Wait for the morning.");
+			}
+			case "tunnel" -> {
+				var k = com.doctornowhere.prison.Captivity.compound(p);
+				if (k == null) return ok(s, "You are not in a camp.");
+				while (k.d.dug < com.doctornowhere.prison.Compound.LENGTH - 1) k.dig();
+				return ok(s, "It is almost there. One more night, under the stove of the first hut.");
 			}
 			case "siege" -> {
 				if (here == null) return ok(s, "Stand in a town first.");

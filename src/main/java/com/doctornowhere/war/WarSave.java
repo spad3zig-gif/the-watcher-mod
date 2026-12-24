@@ -100,6 +100,11 @@ public final class WarSave {
 		public int bullets, concussion, painkillers;
 		public List<String> marks = new ArrayList<>();
 		// the cult
+		/** In a camp: whose city it belongs to, or -1; which side runs it, since when, nights still to be spent in the cell, how often he has tried, and how often he was not there when they counted. */
+		public int jail = -1, jailSide, solitary, jailTries, jailMissed, jailAir;
+		public long jailDay, jailDug = -1;
+		/** What they have taken from him. */
+		public List<String> jailed = new ArrayList<>();
 		public boolean captive;
 		public int captiveNights, doorMarks, bars, barsNight, caught;
 		public long captiveSince;
@@ -115,6 +120,7 @@ public final class WarSave {
 	}
 
 	public Map<Integer, Town> towns = new HashMap<>();
+	public List<com.doctornowhere.prison.Compound.Data> jails = new ArrayList<>();
 	public Map<Integer, com.doctornowhere.rail.Rail> rails = new java.util.TreeMap<>();
 	public Side[] sides = new Side[0];
 	public List<Nest> nests = new ArrayList<>();

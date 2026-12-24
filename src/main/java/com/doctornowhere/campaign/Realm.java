@@ -23,6 +23,9 @@ public final class Realm {
 	public long[] truce = new long[0], trade = new long[0];
 	/** How many battles they had lost when they last agreed on anything. */
 	public int tired;
+	/** What they tried last, because the others have seen it; and since when they have left nothing standing. */
+	public int lastPlan = -1;
+	public long lastBurnt = -100000;
 	public long lastRaised = -100000;
 	public int battlesWon, battlesLost, soldiersLost;
 

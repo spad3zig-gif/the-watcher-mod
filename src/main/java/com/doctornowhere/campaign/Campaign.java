@@ -1457,6 +1457,7 @@ public final class Campaign {
 				if (i % 2 == 0 && e.field == null && !e.town) e.step(this, random);
 			}
 			for (int k = 0; k < 5; k++) cities();
+			com.doctornowhere.rail.Rails.pass(war);
 			if (i % 10 == 0 && !war.truce()) strategy();
 			turns++;
 		}
