@@ -312,11 +312,23 @@ public final class Horde {
 	private void come() {
 		if (shelters.isEmpty()) alarm();
 		giants();
+		to(Stage.WALL);
+		if (works == null) to(Stage.STREETS); // there is nothing to stop them
+		flare(0);
+		for (int i = 0; i < 3; i++) send();
 		if (works != null && DnConfig.get().monsters.clips) {
 			double r = site.size().radius;
-			Vec3d a = out(angle - 0.25, r - 24).add(0, 15, 0), b = out(angle, r - 8).add(0, 12, 0), c = out(angle + 0.05, r + 6).add(0, 10, 0), far = out(angle, r + 60).add(0, giants.isEmpty() ? 2 : 9, 0);
-			for (ServerPlayerEntity p : audience()) new Scenes.Film().at(0, a.x, a.y, a.z, far.x, far.y, far.z).at(64, b.x, b.y, b.z, far.x, far.y, far.z).at(132, c.x, c.y, c.z, far.x, far.y + 1, far.z)
-					.say(14, 122, "They are coming", "From the " + side(angle)).sound(2, "forsaken_horn").sound(40, "rumble").sound(74, "choir").play(p);
+			Vec3d a = out(angle - 0.16, r - 11).add(0, 12, 0), b = out(angle - 0.06, r - 3).add(0, 11, 0), c = out(angle + 0.03, r + 5).multiply(1, 0, 1).add(0, y + 10, 0);
+			GiantEntity g = giants.isEmpty() ? null : giants.get(0);
+			// it walks while the camera looks
+			Vec3d one = g == null ? out(angle, r + 34).add(0, 2, 0) : Mc.pos(g).add(0, 8.5, 0), way = g == null ? Vec3d.ZERO : g.orders.subtract(Mc.pos(g)).multiply(1, 0, 1).normalize();
+			Vec3d two = one.add(way.multiply(7)), three = one.add(way.multiply(12)).add(0, g == null ? 0 : 2, 0);
+			if (g != null) Roads.later(64, () -> {
+				if (!g.isDead()) g.act(GiantEntity.CALL);
+			});
+			Roads.later(84, () -> flare(1));
+			for (ServerPlayerEntity p : audience()) new Scenes.Film().at(0, a.x, a.y, a.z, one.x, one.y - 3, one.z).at(62, b.x, b.y, b.z, two.x, two.y, two.z).at(150, c.x, c.y, c.z, three.x, three.y, three.z)
+					.say(66, 142, "They are coming", "From the " + side(angle)).sound(2, "forsaken_horn").sound(30, "rumble").sound(66, "choir").play(p);
 		} else for (ServerPlayerEntity p : audience()) Scenes.text(p, "They are coming", "From the " + side(angle), 90, 0x8A1010);
 		if (works != null) works.man();
 		if (site.size() != Size.VILLAGE && DnConfig.get().campaign.vehiclesPerSide > 0) { // what the garrison keeps for a day like this
@@ -330,8 +342,15 @@ public final class Horde {
 				tanks.add(v);
 			}
 		}
-		to(Stage.WALL);
-		if (works == null) to(Stage.STREETS); // there is nothing to stop them
+	}
+
+	/** Somebody on the wall fires a light up over the fields, or over the streets once they are in. */
+	private void flare(int i) {
+		boolean in = stage == Stage.STREETS;
+		double a = in ? w.getRandom().nextDouble() * Math.PI * 2 : angle + (i % 3 - 1) * 0.16;
+		Vec3d from = in ? hall.add(0, 9, 0) : out(angle - 0.2, site.size().radius - 6).add(0, 9, 0), to = in ? out(a, site.size().radius * 0.55).add(0, 24, 0) : out(a, site.size().radius + (i % 2 == 0 ? 30 : 17)).multiply(1, 0, 1).add(0, y + 27, 0);
+		com.doctornowhere.entity.ShellEntity.lob(w, null, from, to, com.doctornowhere.entity.ShellEntity.Kind.FLARE, 17);
+		sound("minecraft:entity.firework_rocket.launch", from, 3F, 0.7F);
 	}
 
 	private void giants() {
@@ -342,7 +361,7 @@ public final class Horde {
 	}
 
 	public GiantEntity giant(GiantEntity.Kind k, double a) {
-		double r = site.size().radius + 72;
+		double r = site.size().radius + (giants.isEmpty() ? 54 : 66);
 		while (r > site.size().radius + 24 && !w.isChunkLoaded((int) (site.x() + Math.cos(a) * r) >> 4, (int) (site.z() + Math.sin(a) * r) >> 4)) r -= 8;
 		GiantEntity g = ModEntities.giant(k).create(w, SpawnReason.EVENT);
 		if (g == null) return null;
@@ -364,6 +383,11 @@ public final class Horde {
 		if (works == null || works.open() || stage != Stage.WALL) return null;
 		Vec3d at = out(angle, site.size().radius - 1).multiply(1, 0, 1).add(0, y + 4, 0);
 		return Math.hypot(at.x - g.getX(), at.z - g.getZ()) < (g.kind == GiantEntity.Kind.THE_STEEPLE ? 8.5 : 12) ? at : null;
+	}
+
+	/** Whether a giant can get at this place without going through stone that still stands. */
+	public boolean outside(Vec3d at) {
+		return works == null || works.open() || stage != Stage.WALL || site.distance(at.x, at.z) > site.size().radius + 1;
 	}
 
 	/** A blow against the wall. */
@@ -488,7 +512,7 @@ public final class Horde {
 			Job j = jobs.get(b.getUuid());
 			if (j == null) continue;
 			if (age % 6 == b.getId() % 6) b.instinct().errand(goal(b, j));
-			if (j == Job.BREAK && works != null && !works.open() && b.instinct().state() != Instinct.State.CHARGE && Math.abs(site.distance(b.getX(), b.getZ()) - site.size().radius) < 5 && age % 3 == 0) {
+			if (j == Job.BREAK && works != null && !works.open() && b.instinct().state() != Instinct.State.CHARGE && site.distance(b.getX(), b.getZ()) > site.size().radius - 1 && site.distance(b.getX(), b.getZ()) < site.size().radius + 7 && age % 3 == 0) {
 				b.act(WatcherEntity.POUND);
 				if (works.struck(b.creature == Creature.THE_WIDOW_MACHINE ? 46 : 24)) {
 					breached();
@@ -616,6 +640,7 @@ public final class Horde {
 		int most = DnConfig.get().performance.lowEnd ? 7 : 13;
 		if (pool > 0 && beasts.size() < most && (age % 9 == 0 || beasts.size() < 3 && age % 4 == 0)) send();
 		if (works != null && age % 2 == 0) works.stand();
+		if (age % 14 == 0 && w.getTimeOfDay() % 24000 > 12600) flare(age / 14);
 		if (stage == Stage.WALL) {
 			if (works.open()) breached();
 			// a wall that nobody gets through: they start to leave

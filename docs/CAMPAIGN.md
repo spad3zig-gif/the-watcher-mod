@@ -1,4 +1,4 @@
-# Guide to The Watcher (0.20.0)
+# Guide to The Watcher (0.21.0)
 
 The monsters first, then the war. This page is for players and for whoever runs the server.
 
@@ -30,7 +30,22 @@ They are animals that hunt, not ghosts. Each knows only what it has noticed.
 
 **Raids on nests**: when you are near a nest that has grown, the radio may tell you that soldiers are going in. Be there, hold with them while the ground opens, and let the flamethrowers do the rest, or go down and break the heart yourself. The more of them come home, the more you are paid.
 
-To try things: `/dn war do old`, `/dn war do pack`, `/dn war do nest` and then `/dn war do raidnest`. Everything can be switched off under J, page "Monsters".
+**When they come for a whole town.** Once in a while, at dusk, while you are in one:
+1. *The signs.* The birds leave, the dogs start, somebody finds tracks around the wall, the lamps go out, and out in the dark there is a bell. That is about a minute and a half to get ready. Then the gates are shut, and everybody who cannot fight hides in a few houses.
+2. *The wall.* Each kind has something it does. Choirs scream until soldiers hold their ears, and break stone. Swarms and tenants climb. Maws come up through the floor inside. Kennels wait for the hole. The garrison is on the wall, sends up flares, and brings out its tank. If the wall holds long enough, they leave.
+3. *The streets.* When the wall falls they go for the houses with people in them. A door with somebody next to it holds, one that is left alone does not. Go in, and up to eight people follow you: bring them to the hall in the middle of town.
+4. *After.* You are paid for the town, for everybody who lived, and more for each one you brought in yourself. If the town falls, it is theirs.
+
+A village has no wall and no giants, but fewer of them come. The bigger the town, and the more of you, the more come.
+
+**Giants** come with them to cities. Most of a giant does not care about bullets.
+- *The Steeple* is as tall as a house with a church on its back. Its weak place is the bell in its ribs. Enough shots into its legs, or shells, and it goes down on its knees: then the bell is easy to hit.
+- *The Ditcher* crawls and digs through walls and houses. Its weak place is its open back: from behind, from above, or while it is down.
+- They stamp, sweep with an arm and pick people up. Whoever is in its hand is thrown, unless enough hits land on it in time. Look at the arm, and do not stand still five or six steps in front of one.
+- Tank shells and rockets do five times as much to them.
+- A garrison alone does not bring one down for good. You do.
+
+To try things: `/dn war do old`, `/dn war do pack`, `/dn war do nest` and then `/dn war do raidnest`, `/dn war do siege` (in a town; quicker than the real thing), `/dn war do siegewon`, `/dn war do siegelost`, `/dn war do steeple`, `/dn war do ditcher`. Everything can be switched off under J, page "Monsters".
 
 # The war
 

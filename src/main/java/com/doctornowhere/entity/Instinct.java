@@ -304,6 +304,11 @@ public final class Instinct {
 		if (state == State.CHARGE || state == State.SEARCH || state == State.CHECK) barrier(w);
 	}
 
+	/** Whether it has somewhere to be: one of many tonight. */
+	public boolean sent() {
+		return errand != null;
+	}
+
 	public void errand(Vec3d to) {
 		errand = to;
 		bold = true;

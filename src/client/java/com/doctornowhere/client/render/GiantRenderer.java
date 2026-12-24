@@ -5,6 +5,8 @@ import com.doctornowhere.client.model.BeastMotion;
 import com.doctornowhere.client.model.BeastPoser;
 import com.doctornowhere.client.model.CreatureMesh;
 import com.doctornowhere.entity.GiantEntity;
+import com.doctornowhere.entity.ShellEntity;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -54,6 +56,10 @@ public class GiantRenderer extends LivingEntityRenderer<GiantEntity, CreatureRen
 		b.seed = e.getId();
 		b.hunts = false;
 		state.motion = b;
+		// a flare reaches further than a lamp does
+		int block = LightmapTextureManager.getBlockLightCoordinates(state.light);
+		for (ShellEntity f : e.getEntityWorld().getEntitiesByClass(ShellEntity.class, e.getBoundingBox().expand(44, 34, 44), x -> x.kind() == ShellEntity.Kind.FLARE)) block = Math.max(block, 14 - (int) (Math.max(0, f.distanceTo(e) - 14) / 3.4));
+		state.light = LightmapTextureManager.pack(block, LightmapTextureManager.getSkyLightCoordinates(state.light));
 		b.update(e.age + delta, state.x, state.y, state.z, state.bodyYaw, state.relativeHeadYaw, state.pitch, 0, 0, 0, 0, e.isDead() ? BeastMotion.DEAD : e.act(), e.beat(), BeastPoser.stride(id), BeastPoser.run(id), feet, null);
 	}
 
