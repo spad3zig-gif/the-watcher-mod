@@ -21,8 +21,20 @@ public final class Mind {
 	 * @param room   0 between houses, 1 in open fields
 	 * @param rough  0 flat, 1 hills and woods
 	 * @param rested how much of our side has not been in it yet, from 0 to 1
+	 * @param high   how much higher we stand than they do, from -1 to 1
+	 * @param woods  how much of it is trees, and how much is water
+	 * @param dark   whether it is night
+	 * @param wall   whether there is a wall between them that still stands
 	 */
-	public record Situation(double odds, double morale, double enemyMorale, int mine, double room, double rough, boolean defending, boolean town, double rested, int steps) {}
+	public record Situation(double odds, double morale, double enemyMorale, int mine, double room, double rough, boolean defending, boolean town, double rested, int steps, double high, double woods, double water, boolean dark, boolean wall) {
+		public Situation(double odds, double morale, double enemyMorale, int mine, double room, double rough, boolean defending, boolean town, double rested, int steps) {
+			this(odds, morale, enemyMorale, mine, room, rough, defending, town, rested, steps, 0, 0, 0, false, false);
+		}
+
+		public Situation on(double high, double woods, double water, boolean dark, boolean wall) {
+			return new Situation(odds, morale, enemyMorale, mine, room, rough, defending, town, rested, steps, high, woods, water, dark, wall);
+		}
+	}
 
 	private Mind() {}
 
@@ -43,11 +55,11 @@ public final class Mind {
 		double most = -1e9, blur = (1 - o.judgment()) * 26;
 		for (Formation k : Formation.values()) {
 			double v = switch (k) {
-				case LINE -> 40 + (s.defending ? 22 : 0) + (s.odds < 1 ? 14 : 0) + (o.caution - 50) * 0.35 + (o.discipline - 50) * 0.2 - s.rough * 14;
-				case WEDGE -> 34 + (s.odds > 1.05 ? 14 : -4) + (s.enemyMorale < 48 ? 14 : 0) + (o.bravery - 50) * 0.3 + (o.aggression - 50) * 0.3 - (s.defending ? 22 : 0) - (s.mine < 9 ? 12 : 0);
-				case FLANK -> 31 + (s.odds > 0.85 && s.mine >= 16 ? 12 : -16) + s.room * 8 + (o.intelligence - 50) * 0.35 - (s.defending ? 8 : 0);
-				case ENCIRCLE -> s.odds < 1.35 || s.mine < 24 ? -20 : 32 + (s.odds - 1.35) * 24 + s.room * 14 + (o.aggression - 50) * 0.25;
-				case SKIRMISH -> 35 + s.rough * 26 + (1 - s.room) * 10 + (s.odds < 0.75 ? 12 : 0) + (o.adaptability - 50) * 0.25;
+				case LINE -> 40 + (s.defending ? 22 : 0) + (s.odds < 1 ? 14 : 0) + (o.caution - 50) * 0.35 + (o.discipline - 50) * 0.2 - s.rough * 14 + s.high * 12 - s.woods * 11 + s.water * 14;
+				case WEDGE -> 34 + (s.odds > 1.05 ? 14 : -4) + (s.enemyMorale < 48 ? 14 : 0) + (o.bravery - 50) * 0.3 + (o.aggression - 50) * 0.3 - (s.defending ? 22 : 0) - (s.mine < 9 ? 12 : 0) + s.high * 9 - s.water * 30 - s.woods * 6;
+				case FLANK -> 31 + (s.odds > 0.85 && s.mine >= 16 ? 12 : -16) + s.room * 8 + (o.intelligence - 50) * 0.35 - (s.defending ? 8 : 0) + Math.max(0, -s.high) * 26 - (s.dark ? 5 : 0); // nobody clever walks straight up a hill
+				case ENCIRCLE -> s.odds < 1.35 || s.mine < 24 ? -20 : 32 + (s.odds - 1.35) * 24 + s.room * 14 + (o.aggression - 50) * 0.25 - s.water * 40 - (s.dark ? 8 : 0);
+				case SKIRMISH -> 35 + s.rough * 26 + (1 - s.room) * 10 + (s.odds < 0.75 ? 12 : 0) + (o.adaptability - 50) * 0.25 + s.woods * 20 + (s.dark ? 5 : 0);
 				case RESERVE -> s.morale < 34 ? 46 + (o.caution - 50) * 0.3 : -30;
 				case COLUMN -> -40; // only ever on a road
 			};
@@ -61,9 +73,12 @@ public final class Mind {
 	}
 
 	public static Action action(Officer o, Situation s, Random r) {
-		double blur = (1 - o.judgment()) * 0.35, odds = s.odds * (1 + r.nextGaussian() * blur) * (0.85 + o.confidence / 330.0); // what he thinks they are
+		double blur = (1 - o.judgment()) * 0.35, odds = s.odds * (1 + r.nextGaussian() * blur) * (0.85 + o.confidence / 330.0) * (1 + s.high * 0.18); // what he thinks they are
 		double nerve = s.morale + (o.bravery - 50) * 0.25 + (o.morale - 50) * 0.15;
 		if (nerve < 30 || odds < 0.42 - (o.bravery - 50) * 0.003 && s.steps > 20 && !s.town) return s.defending && s.town && nerve > 20 ? Action.HOLD : Action.WITHDRAW;
+		if (s.wall && !s.defending) return odds > 1.9 - (o.aggression - 50) * 0.012 ? Action.PRESS : Action.HOLD; // over the wall, or wait for the guns to do their work
+		if (!s.town && s.high > 0.32 && s.steps < 45 && odds < 1.5 && o.caution + o.intelligence > o.aggression + 30) return Action.HOLD; // let them come up
+		if (!s.town && s.water > 0.2 && s.steps < 45 && odds < 1.5 && o.caution > 45) return Action.HOLD;
 		if (s.defending) return odds > 1.45 && o.aggression > 55 ? Action.ADVANCE : Action.HOLD;
 		if (odds > 1.35 - (o.aggression - 50) * 0.006 || s.enemyMorale < 38) return Action.PRESS;
 		return odds < 0.8 + (o.caution - 50) * 0.004 ? Action.HOLD : Action.ADVANCE;
