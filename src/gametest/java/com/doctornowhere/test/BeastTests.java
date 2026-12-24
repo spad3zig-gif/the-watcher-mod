@@ -101,6 +101,11 @@ public class BeastTests implements FabricClientGameTest {
 		context.waitTicks(10);
 	}
 
+	/** Counted from the middle of the field. */
+	private void fill(int x0, int y0, int z0, int x1, int y1, int z1, net.minecraft.block.Block b) {
+		for (BlockPos p : BlockPos.iterate(fx + x0, fy + y0, fz + z0, fx + x1, fy + y1, fz + z1)) War.get().world.setBlockState(p, b.getDefaultState(), 2 | 16);
+	}
+
 	private Vec3d ground(ServerPlayerEntity p, double dx, double dz) {
 		double x = fx + 0.5 + dx, z = fz + 0.5 + dz;
 		return new Vec3d(x, War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z);
@@ -150,19 +155,29 @@ public class BeastTests implements FabricClientGameTest {
 			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule natural_health_regeneration false", "time set 6000", "weather clear", "gamemode creative", "dn war sky clear");
 			server(p -> {
 				War war = War.get();
-				java.util.Random r = new java.util.Random(7);
-				do {
-					fx = r.nextInt(2400) - 1200;
-					fz = r.nextInt(2400) - 1200;
-				} while (war.map.near(fx, fz, 260) != null);
+				int[] best = {600, 600};
+				double near = 1e9;
+				for (int x = -1200; x <= 1200; x += 60) for (int z = -1200; z <= 1200; z += 60) if (war.map.near(x, z, 230) == null && Math.hypot(x - p.getX(), z - p.getZ()) < near) {
+					near = Math.hypot(x - p.getX(), z - p.getZ());
+					best = new int[]{x, z};
+				}
+				fx = best[0];
+				fz = best[1];
 				fy = 150;
-				war.world.getChunk(fx >> 4, fz >> 4);
-				p.networkHandler.requestTeleport(fx + 0.5, fy + 3, fz + 0.5, 0, 0);
 			});
-			settle(100);
-			run("fill " + (fx - 90) + " " + (fy - 1) + " " + (fz - 90) + " " + (fx + 90) + " " + (fy - 1) + " " + (fz + 90) + " minecraft:grass_block", "fill " + (fx - 90) + " " + (fy - 2) + " " + (fz - 90) + " " + (fx + 90) + " " + (fy - 2) + " " + (fz + 90) + " minecraft:dirt");
+			for (int x = -88; x < 88; x += 16) { // a strip at a time
+				int from = x;
+				server(p -> {
+					fill(from, -1, -88, from + 15, -1, 88, net.minecraft.block.Blocks.GRASS_BLOCK);
+					fill(from, -2, -88, from + 15, -2, 88, net.minecraft.block.Blocks.DIRT);
+				});
+				context.waitTicks(1);
+			}
 			// a few things to be behind
-			for (int[] t : new int[][]{{-14, 20}, {12, 24}, {-22, 6}, {20, 4}, {-9, 38}, {17, 42}, {2, -16}, {-18, -12}, {24, -20}, {-30, 28}, {32, 30}}) run("fill " + (fx + t[0]) + " " + fy + " " + (fz + t[1]) + " " + (fx + t[0] + 2) + " " + (fy + 4) + " " + (fz + t[1] + 1) + " minecraft:mossy_cobblestone");
+			server(p -> {
+				for (int[] t : new int[][]{{-14, 20}, {12, 24}, {-22, 6}, {20, 4}, {-9, 38}, {17, 42}, {2, -16}, {-18, -12}, {24, -20}, {-30, 28}, {32, 30}}) fill(t[0], 0, t[1], t[0] + 2, 4, t[1] + 1, net.minecraft.block.Blocks.MOSSY_COBBLESTONE);
+				p.networkHandler.requestTeleport(fx + 0.5, fy + 0.1, fz + 0.5, 0, 0);
+			});
 			settle(40);
 			server(p -> say("the field is at " + fx + " " + fy + " " + fz + ", top " + War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, fx, fz) + " and " + War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, fx, fz + 80) + ", " + War.get().world.getBiome(new BlockPos(fx, fy, fz)).getIdAsString()));
 			part("noticing", this::noticing);
@@ -318,13 +333,20 @@ public class BeastTests implements FabricClientGameTest {
 
 	/** A small house around the player. */
 	private void house(String roof) {
-		run("fill ~-4 ~-1 ~-4 ~4 ~3 ~4 minecraft:oak_planks", "fill ~-3 ~ ~-3 ~3 ~2 ~3 minecraft:air", "setblock ~ ~ ~4 minecraft:oak_door[half=lower,facing=south]", "setblock ~ ~1 ~4 minecraft:oak_door[half=upper,facing=south]", "setblock ~2 ~1 ~4 minecraft:glass", "setblock ~-4 ~1 ~ minecraft:glass", "setblock ~-3 ~2 ~-3 minecraft:lantern");
-		if (roof.isEmpty()) run("fill ~-4 ~3 ~-4 ~4 ~3 ~4 minecraft:air");
+		server(p -> fill(-4, -1, -4, 4, 3, 4, net.minecraft.block.Blocks.OAK_PLANKS));
+		server(p -> fill(-3, 0, -3, 3, 2, 3, net.minecraft.block.Blocks.AIR));
+		run("setblock ~ ~ ~4 minecraft:oak_door[half=lower,facing=south]");
+		run("setblock ~ ~1 ~4 minecraft:oak_door[half=upper,facing=south]");
+		run("setblock ~2 ~1 ~4 minecraft:glass");
+		run("setblock ~-4 ~1 ~ minecraft:glass");
+		run("setblock ~-3 ~2 ~-3 minecraft:lantern");
+		if (roof.isEmpty()) server(p -> fill(-4, 3, -4, 4, 3, 4, net.minecraft.block.Blocks.AIR));
 		context.waitTicks(5);
 	}
 
 	private void wreck() {
-		run("fill ~-5 ~ ~-5 ~5 ~8 ~5 minecraft:air", "fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 minecraft:grass_block");
+		server(p -> fill(-5, 0, -5, 5, 8, 5, net.minecraft.block.Blocks.AIR));
+		server(p -> fill(-5, -1, -5, 5, -1, 5, net.minecraft.block.Blocks.GRASS_BLOCK));
 	}
 
 	private void door() {
@@ -352,7 +374,7 @@ public class BeastTests implements FabricClientGameTest {
 	}
 
 	private void climb() {
-		run("fill ~-1 ~ ~-1 ~1 ~6 ~1 minecraft:stone");
+		server(p -> fill(-1, 0, -1, 1, 6, 1, net.minecraft.block.Blocks.STONE));
 		server(p -> p.networkHandler.requestTeleport(fx + 0.5, fy + 7, fz + 0.5, 0, 30));
 		context.waitTicks(5);
 		float before = health();
@@ -376,7 +398,10 @@ public class BeastTests implements FabricClientGameTest {
 	}
 
 	private void ceiling() {
-		run("fill ~-9 ~-1 ~-9 ~9 ~5 ~9 minecraft:stone", "fill ~-8 ~ ~-8 ~8 ~4 ~8 minecraft:air", "setblock ~8 ~2 ~8 minecraft:lantern", "setblock ~-8 ~2 ~-8 minecraft:lantern");
+		server(p -> fill(-9, -1, -9, 9, 5, 9, net.minecraft.block.Blocks.STONE));
+		server(p -> fill(-8, 0, -8, 8, 4, 8, net.minecraft.block.Blocks.AIR));
+		run("setblock ~8 ~2 ~8 minecraft:lantern");
+		run("setblock ~-8 ~2 ~-8 minecraft:lantern");
 		server(p -> p.networkHandler.requestTeleport(fx + 0.5, fy, fz - 5.5, 180, 0)); // back turned
 		context.waitTicks(5);
 		WatcherEntity w = ask(p -> HorrorDirector.get().spawn(p, Creature.THE_STITCHER, new Vec3d(fx + 0.5, fy, fz + 7.5), WatcherEntity.Mode.STALK, 4000, true));
@@ -397,7 +422,8 @@ public class BeastTests implements FabricClientGameTest {
 		}
 		say("a room: on the ceiling " + over + ", came down " + dropped + "; " + of(w));
 		reset();
-		run("fill ~-9 ~ ~-9 ~9 ~5 ~9 minecraft:air", "fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block");
+		server(p -> fill(-9, 0, -9, 9, 5, 9, net.minecraft.block.Blocks.AIR));
+		server(p -> fill(-9, -1, -9, 9, -1, 9, net.minecraft.block.Blocks.GRASS_BLOCK));
 		check(over && dropped, "ceiling " + over + ", came down " + dropped);
 	}
 
