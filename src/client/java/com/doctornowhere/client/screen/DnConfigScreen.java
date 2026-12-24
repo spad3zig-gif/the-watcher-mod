@@ -131,6 +131,12 @@ public class DnConfigScreen extends Screen {
 				toggle("Soldiers come along when you are few", () -> c.missions.helpers, v -> c.missions.helpers = v),
 				number("Missions at the same time", new double[]{1, 2, 4, 6, 10}, "", () -> c.missions.atOnce, v -> c.missions.atOnce = (int) v),
 				toggle("Roles in a squad", () -> c.missions.roles, v -> c.missions.roles = v),
+				toggle("Land for sale in towns", () -> c.missions.land, v -> c.missions.land = v),
+				number("What land costs", new double[]{0, 0.5, 1, 2, 4}, "x", () -> c.missions.landPrice, v -> c.missions.landPrice = v),
+				toggle("The war spares your land", () -> c.missions.landSafe, v -> c.missions.landSafe = v),
+				number("Supply drops", new double[]{0, 0.5, 1, 2, 5}, "x", () -> c.missions.supplyDrops, v -> c.missions.supplyDrops = v),
+				toggle("Locked armories", () -> c.missions.lockedArmories, v -> c.missions.lockedArmories = v),
+				toggle("Wrecks can be repaired", () -> c.missions.repairs, v -> c.missions.repairs = v),
 				toggle("Your squad in the corner", () -> c.missions.squadList, v -> c.missions.squadList = v),
 				toggle("Skills that grow", () -> c.missions.skills, v -> c.missions.skills = v),
 				number("How fast they grow", new double[]{0.25, 0.5, 1, 2, 5}, "x", () -> c.missions.skillSpeed, v -> c.missions.skillSpeed = v))));

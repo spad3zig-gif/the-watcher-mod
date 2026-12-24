@@ -96,15 +96,14 @@ public final class Skills {
 	public static void page(ServerPlayerEntity p) {
 		War war = War.get();
 		if (war == null) return;
-		StringBuilder t = new StringBuilder();
+		List<Missions.Card> all = new java.util.ArrayList<>();
 		for (Skill s : Skill.values()) {
 			double xp = s.xp(p);
 			int l = Skill.level(xp);
 			double part = l >= Skill.MOST ? 1 : (xp - Skill.needs(l)) / (Skill.needs(l + 1) - Skill.needs(l));
-			t.append(s.title).append(" ").append(l).append("  ").append("|".repeat((int) (part * 20))).append(".".repeat(20 - (int) (part * 20))).append("  ").append(s.does).append(". ").append(s.how).append(".\n");
+			all.add(new Missions.Card(s.title, s.does.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + s.does.substring(1) + ". " + s.how + ".", l + " of " + Skill.MOST, "", part, l == Skill.MOST));
 		}
 		Job j = Squads.job(p);
-		t.append("\n").append(j == null ? "No role in a squad yet." : j.title + ": " + j.does).append("\nMissions done: ").append(war.person(p).missions).append(".");
-		Missions.page(p, "What you have learned", t.toString(), List.of(new String[]{"Your squad and what you do in it", "dn act role"}, new String[]{"Close", ""}));
+		Missions.cards(p, "What you have learned", (j == null ? "No role in a squad yet. " : j.title + ". ") + "Missions done: " + war.person(p).missions + ".", all, List.of(new String[]{"Your squad and what you do in it", "dn act role"}, new String[]{"Close", ""}));
 	}
 }

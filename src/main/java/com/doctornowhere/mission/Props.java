@@ -67,6 +67,24 @@ public final class Props {
 		return new BlockPos(a, ground(a, b), b);
 	}
 
+	/** Trees come down before a camp goes up. The ones at the edge stay. */
+	public void clearing(double x, double z, int radius) {
+		int cx = (int) Math.floor(x), cz = (int) Math.floor(z);
+		for (int a = -radius; a <= radius; a++) for (int b = -radius; b <= radius; b++) {
+			if (a * a + b * b > radius * radius) continue;
+			int g = ground(cx + a, cz + b), top = w.getTopY(Heightmap.Type.WORLD_SURFACE, cx + a, cz + b);
+			for (int y = top; y >= g - 26 && y > w.getBottomY(); y--) { // the ground is under the trunks
+				BlockPos p = new BlockPos(cx + a, y, cz + b);
+				BlockState s = w.getBlockState(p);
+				if (s.isAir()) continue;
+				boolean log = s.isIn(net.minecraft.registry.tag.BlockTags.LOGS), leaf = s.isIn(net.minecraft.registry.tag.BlockTags.LEAVES);
+				if (!log && !leaf && !s.isReplaceable()) break;
+				if (log && w.getBlockState(p.down()).isIn(net.minecraft.registry.tag.BlockTags.DIRT) && r.nextInt(3) > 0) break; // a stump
+				if (log || leaf) put(p, Blocks.AIR);
+			}
+		}
+	}
+
 	/** On whatever ground there is just here. */
 	public BlockPos on(double x, double z, BlockState s) {
 		BlockPos p = top(x, z);

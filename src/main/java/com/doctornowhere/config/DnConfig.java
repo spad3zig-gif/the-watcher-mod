@@ -75,6 +75,18 @@ public final class DnConfig {
 		public boolean roles = true;
 		public boolean skills = true;
 		public double skillSpeed = 1.0;
+		/** Squares in and around towns that players can buy and build on. */
+		public boolean land = true;
+		public double landPrice = 1.0;
+		public int landMost = 3;
+		/** Other players cannot touch it, and the war does not break what stands on it. */
+		public boolean landSafe = true;
+		/** Planes that drop crates with good things in them. Rare at 1. */
+		public double supplyDrops = 1.0;
+		/** Doors of armories in big cities are locked. */
+		public boolean lockedArmories = true;
+		/** Burnt out trucks and tanks can be put together again. */
+		public boolean repairs = true;
 		/** The others in your squad in the corner of the screen. */
 		public boolean squadList = true;
 	}
@@ -468,6 +480,9 @@ public final class DnConfig {
 		if (monsters == null) monsters = new Monsters();
 		if (missions == null) missions = new Missions();
 		missions.pay = clamp(missions.pay, 0.1, 10);
+		missions.landPrice = clamp(missions.landPrice, 0, 20);
+		missions.landMost = (int) clamp(missions.landMost, 1, 20);
+		missions.supplyDrops = clamp(missions.supplyDrops, 0, 20);
 		missions.atOnce = (int) clamp(missions.atOnce, 1, 12);
 		missions.skillSpeed = clamp(missions.skillSpeed, 0.1, 20);
 		monsters.bodiesStay = (int) clamp(monsters.bodiesStay, 5, 1200);

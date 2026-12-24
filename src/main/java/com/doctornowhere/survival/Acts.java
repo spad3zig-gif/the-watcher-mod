@@ -69,6 +69,8 @@ public final class Acts {
 			case "role" -> com.doctornowhere.mission.Squads.choose(p, rest);
 			case "squad" -> com.doctornowhere.mission.Squads.act(p, rest);
 			case "order" -> com.doctornowhere.mission.Missions.order(p, rest);
+			case "land" -> com.doctornowhere.mission.Estates.act(p, rest);
+			case "armory" -> com.doctornowhere.mission.Armories.act(p, rest);
 			case "skills" -> com.doctornowhere.mission.Skills.page(p);
 			case "done" -> Life.done(p);
 			case "live" -> Life.live(p, true);

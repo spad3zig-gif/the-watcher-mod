@@ -279,7 +279,7 @@ final class Raids {
 		@Override
 		protected void second() {
 			walk(17);
-			if (alarm) {
+			if (alarm && step < 5) { // once
 				bonus -= 60;
 				step = 5;
 			}
@@ -317,8 +317,13 @@ final class Raids {
 		}
 
 		private boolean clear(ServerPlayerEntity p, Vec3d to) {
-			var hit = w.raycast(new net.minecraft.world.RaycastContext(p.getEyePos(), to, net.minecraft.world.RaycastContext.ShapeType.VISUAL, net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
-			return hit.getType() == net.minecraft.util.hit.HitResult.Type.MISS || hit.getPos().squaredDistanceTo(to) < 5 * 5;
+			Vec3d from = p.getEyePos(), way = to.subtract(from);
+			double far = way.length();
+			for (double d = 1; d < far - 4; d += 0.5) { // between leaves there is always something to see
+				var s = w.getBlockState(BlockPos.ofFloored(from.add(way.multiply(d / far))));
+				if (s.isOpaqueFullCube() && !s.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) && !s.isIn(net.minecraft.registry.tag.BlockTags.LOGS)) return false;
+			}
+			return true;
 		}
 	}
 
