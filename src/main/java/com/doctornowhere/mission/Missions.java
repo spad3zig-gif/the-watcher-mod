@@ -93,6 +93,9 @@ public final class Missions {
 		LAST.clear();
 		ORDERS.clear();
 		Squads.clear();
+		Estates.clear();
+		Drops.clear();
+		Armories.clear();
 	}
 
 	public static Mission of(ServerPlayerEntity p) {
@@ -125,6 +128,39 @@ public final class Missions {
 		}
 		j.add("options", a);
 		Net.data(p, "talk", j.toString());
+	}
+
+	/** One thing to choose from. @param bar how much of it there is, from 0 to 1, or less than 0 @param on whether it is the one somebody has now */
+	public record Card(String title, String text, String right, String command, double bar, boolean on) {
+		public Card(String title, String text, String right, String command) {
+			this(title, text, right, command, -1, false);
+		}
+	}
+
+	public static void cards(ServerPlayerEntity p, String name, String head, List<Card> all, List<String[]> foot) {
+		JsonObject j = new JsonObject();
+		j.addProperty("name", name);
+		j.addProperty("head", head);
+		JsonArray a = new JsonArray(), f = new JsonArray();
+		for (Card c : all) {
+			JsonObject o = new JsonObject();
+			o.addProperty("t", c.title);
+			o.addProperty("x", c.text);
+			o.addProperty("r", c.right);
+			o.addProperty("c", c.command);
+			if (c.bar >= 0) o.addProperty("b", c.bar);
+			o.addProperty("o", c.on);
+			a.add(o);
+		}
+		for (String[] x : foot) {
+			JsonArray b = new JsonArray();
+			b.add(x[0]);
+			b.add(x[1]);
+			f.add(b);
+		}
+		j.add("cards", a);
+		j.add("foot", f);
+		Net.data(p, "cards", j.toString());
 	}
 
 	// ---------------------------------------------------------------- what is on offer
@@ -200,7 +236,7 @@ public final class Missions {
 		for (int i = 0; i < 30; i++) {
 			double a = angle + (i % 2 == 0 ? 1 : -1) * (i / 2) * 0.24, d = s.size().radius + distance + (i % 5 - 2) * 18;
 			double x = s.x() + Math.cos(a) * d, z = s.z() + Math.sin(a) * d;
-			if (war.map.near(x, z, 45) != null || WarMap.wild(x, z) || !dry(war, x, z, 13)) continue;
+			if (war.map.near(x, z, 45) != null || WarMap.wild(x, z) || !dry(war, x, z, 13) || com.doctornowhere.war.Ruins.near(war.world, war.map, x, z, 45) != null) continue;
 			boolean home = false;
 			for (ServerPlayerEntity p : war.world.getPlayers()) for (var h : HorrorDirector.get().data(p).homes) home |= Math.hypot(h.x - x, h.z - z) < 90;
 			for (Mission m : ON) home |= m.state() == Mission.State.ON && Math.hypot(m.place.x - x, m.place.z - z) < 110;
@@ -232,23 +268,13 @@ public final class Missions {
 			say(p, "They have nothing for you here.");
 			return;
 		}
-		StringBuilder t = new StringBuilder();
-		List<String[]> o = new ArrayList<>();
-		int i = 0;
+		List<Card> all = new ArrayList<>();
 		for (Offer f : offers(war, s)) {
-			i++;
-			t.append(i).append(". ").append(f.kind.title).append(". ").append(f.kind.brief).append(" ");
-			if (f.to != null) t.append("To ").append(f.to.name()).append(". ");
-			else t.append((int) Math.hypot(f.place.x - p.getX(), f.place.z - p.getZ())).append(" blocks ").append(side(Math.atan2(f.place.z - p.getZ(), f.place.x - p.getX()))).append(". ");
-			t.append(f.kind.people).append(" people, ").append((int) (f.kind.pay * DnConfig.get().missions.pay)).append(" emeralds each.\n\n");
-			o.add(new String[]{i + ". " + f.kind.title, "dn act mission " + i});
+			String where = f.to != null ? "To " + f.to.name() + ", " + (int) f.to.distance(p.getX(), p.getZ()) + " blocks" : (int) Math.hypot(f.place.x - p.getX(), f.place.z - p.getZ()) + " blocks " + side(Math.atan2(f.place.z - p.getZ(), f.place.x - p.getX()));
+			all.add(new Card(f.kind.title, f.kind.brief + "\n" + where + ". For " + f.kind.people + " people.", (int) (f.kind.pay * DnConfig.get().missions.pay) + " emeralds each", "dn act mission " + (all.size() + 1)));
 		}
-		if (i == 0) t.append("Nothing today. Come back tomorrow.\n\n");
-		int all = Squads.of(p).size();
-		t.append(all > 1 ? "Your squad comes with you, all " + all + " of you." : "You would go alone. /squad invite and a name brings somebody along.");
-		o.add(new String[]{"Your squad and what you do in it", "dn act role"});
-		o.add(new String[]{"Not now", ""});
-		page(p, "Missions in " + s.name(), t.toString(), o);
+		int with = Squads.of(p).size();
+		cards(p, "Missions in " + s.name(), (all.isEmpty() ? "Nothing today. Come back tomorrow. " : "") + (with > 1 ? "Your squad comes with you, all " + with + " of you." : "You would go alone, with two of their soldiers where it makes sense. /squad invite and a name brings a friend along."), all, List.of(new String[]{"Your squad and what you do in it", "dn act role"}, new String[]{"Not now", ""}));
 	}
 
 	public static void act(ServerPlayerEntity p, String what) {
@@ -344,13 +370,16 @@ public final class Missions {
 
 	public static void second(War war) {
 		Guard.run("squads", () -> Squads.second(war));
+		Guard.run("land", () -> Estates.second(war));
+		Guard.run("supply drops", () -> Drops.second(war));
+		Guard.run("armories", () -> Armories.second(war));
 		for (Mission m : List.copyOf(ON)) if (!Guard.run("the mission " + m.kind, m::tick)) {
 			for (ServerPlayerEntity p : m.crew()) Net.data(p, "mission", "{}");
 			m.drop();
 			ON.remove(m);
 		}
 		ON.removeIf(Mission::gone);
-		Guard.run("what missions leave behind", () -> Props.tidy(war, ON.stream().map(m -> m.props).toList()));
+		Guard.run("what missions leave behind", () -> Props.tidy(war, java.util.stream.Stream.concat(ON.stream().map(m -> m.props), Drops.props()).toList()));
 	}
 
 	public static void heard(Vec3d at, LivingEntity by, boolean silent) {
@@ -368,6 +397,7 @@ public final class Missions {
 			GunItem.Kind[] k = {GunItem.Kind.RIFLE, GunItem.Kind.SMG, GunItem.Kind.SHOTGUN, GunItem.Kind.MACHINE_GUN, GunItem.Kind.SNIPER, GunItem.Kind.MARKSMAN};
 			out.add(new ItemStack(ModItems.gun(k[r.nextInt(m.kind.pay > 110 ? 6 : 4)])));
 		}
+		if (m.kind.pay > 105 && r.nextInt(100) < 18) out.add(Armories.key());
 		out.add(new ItemStack(r.nextBoolean() ? ModItems.ROUNDS : ModItems.SHELLS, 24 + r.nextInt(24)));
 		if (r.nextInt(100) < 50) out.add(new ItemStack(ModItems.BANDAGE, 2 + r.nextInt(3)));
 		if (r.nextInt(100) < 35) out.add(new ItemStack(m.kind.pay > 110 ? ModItems.CERAMIC_PLATE : ModItems.KEVLAR_FIBER, 2 + r.nextInt(3)));

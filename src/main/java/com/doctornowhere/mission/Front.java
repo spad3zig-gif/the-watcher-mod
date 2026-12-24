@@ -33,12 +33,14 @@ final class Front {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 13);
 			props.ring(place.x, place.z, 5, ModBlocks.SANDBAGS, Math.atan2(from.z() - place.z, from.x() - place.x));
 			props.tent(place.x, place.z - 1, net.minecraft.util.math.Direction.SOUTH, Blocks.GREEN_WOOL);
 			props.barrel(place.x + 3, place.z + 2, Loot.Kind.BARRACKS);
 			Role[] of = {Role.OFFICER, Role.GUNNER, Role.REGULAR, Role.MEDIC};
 			for (int i = 0; i < 4; i++) {
-				SoldierEntity s = friend(of[i], around(place, i * 1.57 + 0.8, 3.6));
+				SoldierEntity s = null;
+				for (int k = 0; k < 8 && s == null; k++) s = friend(of[i], around(place, i * 1.57 + 0.8 + k * 0.35, k < 4 ? 3.8 : 6.5));
 				if (s != null) s.outfit(2, i == 0);
 			}
 			face = Math.atan2(place.z - from.z(), place.x - from.x());
@@ -97,6 +99,7 @@ final class Front {
 
 		@Override
 		protected void stage() {
+			props.clearing(place.x, place.z, 12);
 			props.ring(place.x, place.z, 6, ModBlocks.SANDBAGS, 0.7);
 			props.lamp(place.x + 2, place.z + 2);
 			for (int k = 0; k < 6; k++) props.put(BlockPos.ofFloored(place).up(k), Blocks.SPRUCE_FENCE);
@@ -537,8 +540,8 @@ final class Front {
 
 	/** Three parachutes, two sides. */
 	static final class Drop extends Mission {
-		private final List<Vec3d> crates = new ArrayList<>(), falling = new ArrayList<>();
-		private final List<VehicleEntity> planes = new ArrayList<>();
+		private final List<Vec3d> crates = new ArrayList<>();
+		private final List<VehicleEntity> falling = new ArrayList<>();
 
 		@Override
 		protected void stage() {
@@ -554,17 +557,14 @@ final class Front {
 				if (left == 12) {
 					double a = r.nextDouble() * 6.28;
 					Vec3d far = place.add(Math.cos(a) * 110, 46, Math.sin(a) * 110);
-					VehicleEntity v = vehicle(VehicleEntity.Kind.PLANE, side, far, (float) Math.toDegrees(Math.atan2(place.z - far.z, place.x - far.x)) - 90);
-					if (v != null) {
-						v.orders = place.add(Math.cos(a) * -160, 46, Math.sin(a) * -160);
-						planes.add(v);
-					}
+					vehicle(VehicleEntity.Kind.PLANE, side, far, (float) Math.toDegrees(Math.atan2(place.z - far.z, place.x - far.x)) - 90);
 					sound("engine_plane", place.add(0, 40, 0), 6F, 1F, 220);
 				}
 				if (left > 0) return;
 				left = -1;
 				step = 1;
-				for (int i = 0; i < 3; i++) falling.add(around(place, i * 2.1 + r.nextDouble(), 9 + r.nextInt(14)).add(0, 34 + i * 4, 0));
+				for (int i = 0; i < 3; i++) falling.add(vehicle(VehicleEntity.Kind.CRATE, side, around(place, i * 2.1 + r.nextDouble(), 9 + r.nextInt(14)).add(0, 32 + i * 5, 0), i * 100));
+				falling.removeIf(java.util.Objects::isNull);
 				double a = Math.atan2(place.z - from.z(), place.x - from.x());
 				for (int i = 0; i < more(6, 2); i++) {
 					SoldierEntity s = foe(i % 4 == 0 ? Role.GUNNER : Role.REGULAR, around(place, a + (i - 3) * 0.12, 48));
@@ -576,14 +576,10 @@ final class Front {
 				return;
 			}
 			for (int i = falling.size() - 1; i >= 0; i--) {
-				Vec3d f = falling.get(i).add(0, -3.2, 0);
-				w.spawnParticles(ParticleTypes.CLOUD, f.x, f.y + 3, f.z, 26, 1.4, 0.3, 1.4, 0.01);
-				w.spawnParticles(ParticleTypes.WHITE_ASH, f.x, f.y, f.z, 30, 0.5, 1.4, 0.5, 0.01);
-				Vec3d g = ground(f.x, f.z);
-				if (f.y > g.y) {
-					falling.set(i, f);
-					continue;
-				}
+				VehicleEntity c = falling.get(i);
+				if (!c.isRemoved() && !c.isOnGround()) continue;
+				Vec3d g = ground(c.getX(), c.getZ());
+				c.discard();
 				falling.remove(i);
 				props.crates(g.x, g.z, 5);
 				props.on(g.x + 2, g.z, Blocks.WHITE_CARPET.getDefaultState());

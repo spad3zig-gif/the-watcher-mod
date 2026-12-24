@@ -75,7 +75,7 @@ public abstract class Mission {
 	protected int done, need;
 	private double work;
 	private String working;
-	private int away, idle;
+	private int away, idle, moved;
 
 	/** Everything that is there when they come close. */
 	protected abstract void stage();
@@ -121,7 +121,13 @@ public abstract class Mission {
 			before();
 			if (at(place, 96) && loaded(place, 34)) {
 				if (!settle()) {
-					lose("There was nothing there. It happens.");
+					Vec3d other = moved++ < 4 ? Missions.find(war, from, r.nextDouble() * Math.PI * 2, kind.distance * (0.7 + r.nextDouble() * 0.6), new java.util.Random(r.nextLong())) : null;
+					if (other == null) {
+						lose("There was nothing there. It happens.");
+						return;
+					}
+					place = other;
+					radio("Not there, somebody has it wrong. It is at " + (int) other.x + ", " + (int) other.z + ".");
 					return;
 				}
 				staged = true;
@@ -232,8 +238,8 @@ public abstract class Mission {
 	/** Moves it a little until there is nothing of anybody's in the way. */
 	private boolean settle() {
 		if (!moves()) return true;
-		for (int i = 0; i < 26; i++) {
-			double a = i * 2.4, d = i * 2.2;
+		for (int i = 0; i < 44; i++) {
+			double a = i * 2.4, d = i * 1.5;
 			if (!loaded(place.add(Math.cos(a) * d, 0, Math.sin(a) * d), 18)) continue;
 			Vec3d c = around(place, a, d);
 			if (free(c, 11)) {
@@ -251,17 +257,24 @@ public abstract class Mission {
 
 	/** Dry ground that nobody has built on. */
 	protected boolean free(Vec3d c, int reach) {
-		int low = 999, high = -999;
+		int low = 999, high = -999, wet = 0, odd = 0, all = 0;
 		for (int a = -reach; a <= reach; a += 2) for (int b = -reach; b <= reach; b += 2) {
 			BlockPos p = BlockPos.ofFloored(ground(c.x + a, c.z + b));
 			low = Math.min(low, p.getY());
 			high = Math.max(high, p.getY());
+			all++;
 			for (int k = -1; k < 3; k++) {
 				var s = w.getBlockState(p.up(k));
-				if (!com.doctornowhere.campaign.Growth.natural(s) || !s.getFluidState().isEmpty()) return false;
+				if (!s.getFluidState().isEmpty()) {
+					if (Math.abs(a) < 6 && Math.abs(b) < 6) return false;
+					wet++;
+					break;
+				}
+				if (com.doctornowhere.campaign.Growth.natural(s)) continue;
+				if (s.hasBlockEntity() || !s.isOf(net.minecraft.block.Blocks.MOSSY_COBBLESTONE) && !s.isOf(net.minecraft.block.Blocks.ICE) && !s.isIn(net.minecraft.registry.tag.BlockTags.SMALL_FLOWERS) && ++odd > 2) return false; // somebody has built here
 			}
 		}
-		if (high - low > 7) return false;
+		if (high - low > 9 || wet * 6 > all) return false;
 		for (ServerPlayerEntity p : w.getPlayers()) for (var h : HorrorDirector.get().data(p).homes) if (Math.hypot(h.x - c.x, h.z - c.z) < 60) return false;
 		return war.map.near(c.x, c.z, 12) == null;
 	}
@@ -323,6 +336,7 @@ public abstract class Mission {
 
 	/** A camp: tents in a half circle, a fire, a wall of sandbags, people at the fire and people walking round it. */
 	protected void camp(int tents, int people) {
+		props.clearing(place.x, place.z, 15);
 		double face = Math.atan2(from.z() - place.z, from.x() - place.x);
 		props.fire(place.x, place.z);
 		for (int i = 0; i < tents; i++) {

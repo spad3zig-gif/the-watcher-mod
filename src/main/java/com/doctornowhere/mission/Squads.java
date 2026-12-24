@@ -108,14 +108,20 @@ public final class Squads {
 
 	private static void page(ServerPlayerEntity p) {
 		StringBuilder t = new StringBuilder();
-		for (ServerPlayerEntity o : of(p)) t.append(o.getGameProfile().name()).append(": ").append(job(o) == null ? "a bit of everything" : job(o).title).append("\n");
-		t.append("\n");
-		for (Job j : Job.values()) t.append(j.title).append(": ").append(j.does).append("\n");
-		List<String[]> o = new ArrayList<>();
-		for (Job j : Job.values()) if (job(p) != j) o.add(new String[]{j.title, "dn act role " + j.name().toLowerCase(java.util.Locale.ROOT)});
-		if (job(p) != null) o.add(new String[]{"A bit of everything", "dn act role none"});
-		o.add(new String[]{"Leave it", ""});
-		Missions.page(p, "Your squad", t.toString().trim(), o);
+		for (ServerPlayerEntity o : of(p)) if (o != p) t.append(t.isEmpty() ? "With you: " : ", ").append(o.getGameProfile().name()).append(job(o) == null ? "" : " (" + job(o).title.toLowerCase(java.util.Locale.ROOT) + ")");
+		if (t.isEmpty()) t.append("You are on your own. /squad invite and a name asks somebody to come along.");
+		List<Missions.Card> all = new ArrayList<>();
+		for (Job j : Job.values()) {
+			String by = "";
+			for (ServerPlayerEntity o : of(p)) if (o != p && is(o, j)) by = o.getGameProfile().name();
+			boolean me = is(p, j);
+			all.add(new Missions.Card(j.title, j.does, me ? "you" : by, by.isEmpty() && !me ? "dn act role " + j.name().toLowerCase(java.util.Locale.ROOT) : "", -1, me));
+		}
+		List<String[]> foot = new ArrayList<>();
+		if (job(p) != null) foot.add(new String[]{"A bit of everything", "dn act role none"});
+		foot.add(new String[]{"What you have learned", "dn act skills"});
+		foot.add(new String[]{"Close", ""});
+		Missions.cards(p, "Your squad", t.toString(), all, foot);
 	}
 
 	// ---------------------------------------------------------------- getting together
