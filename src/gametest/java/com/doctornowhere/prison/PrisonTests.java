@@ -76,7 +76,7 @@ public class PrisonTests implements FabricClientGameTest {
 
 	private void reset() {
 		server(p -> {
-			for (var e : new ArrayList<>(War.get().world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(400), e -> !e.hasVehicle()))) e.discard();
+			for (var e : new ArrayList<>(War.get().world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(400), e -> !e.hasVehicle()))) if (!Captivity.held(p)) e.discard();
 			for (WatcherEntity w : List.copyOf(HorrorDirector.get().watchers())) w.discard();
 		});
 		run("gamemode creative", "attribute @s minecraft:max_health base set 400", "effect give @s minecraft:instant_health 1 20 true", "effect clear @s", "clear @s", "time set 6000", "dn war do heal");
