@@ -3,7 +3,7 @@
   "id": "watcher_relations",
   "version": "${version}",
   "name": "The Watcher: Relations",
-  "description": "Lets admins decide how each faction of The Watcher treats each player. Only the host or the server needs it.",
+  "description": "Lets admins decide how each faction of The Watcher treats each player, and start a rebellion in any town. Only the host or the server needs it.",
   "authors": ["Andres"],
   "license": "All-Rights-Reserved",
   "icon": "assets/watcher_relations/icon.png",

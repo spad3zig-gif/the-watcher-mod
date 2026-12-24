@@ -250,6 +250,6 @@ public class RelationsTests implements FabricClientGameTest {
 			context.waitTicks(40);
 			check(!shot(Faction.HEARTHLESS, false) && ask(s -> Relations.standing(me(s), Faction.ALDER_RANGERS)) == 77, "it is all still there after leaving and coming back");
 		}
-		System.out.println("[relations-test] everything passed");
+		System.out.println("[relations-test] relations passed");
 	}
 }

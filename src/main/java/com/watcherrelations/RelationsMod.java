@@ -14,8 +14,16 @@ public final class RelationsMod implements ModInitializer {
 	public void onInitialize() {
 		ServerLifecycleEvents.SERVER_STARTING.register(Relations::load);
 		ServerTickEvents.END_SERVER_TICK.register(s -> Relations.write());
+		ServerTickEvents.END_SERVER_TICK.register(s -> Rebellion.tick());
+		Rebellion.register();
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> Relations.write());
-		ServerLifecycleEvents.SERVER_STOPPED.register(s -> Relations.clear());
-		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> RelationsCommand.register(dispatcher));
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			Relations.clear();
+			Rebellion.clear();
+		});
+		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
+			RelationsCommand.register(dispatcher);
+			RebellionCommand.register(dispatcher);
+		});
 	}
 }
