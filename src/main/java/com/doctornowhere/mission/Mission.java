@@ -560,6 +560,10 @@ public abstract class Mission {
 		return foes;
 	}
 
+	public String goal() {
+		return goal;
+	}
+
 	public Vec3d target() {
 		return target;
 	}
