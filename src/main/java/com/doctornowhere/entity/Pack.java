@@ -38,7 +38,7 @@ public final class Pack {
 
 	/** What one of them knows, all of them know. */
 	void onto(LivingEntity prey, Vec3d last) {
-		if (last != null) for (WatcherEntity m : all) if (m.instinct() != null && m.instinct().prey() != prey && !m.instinct().leavingNow()) m.instinct().onto(prey, 70, 2);
+		if (last != null) for (WatcherEntity m : all) if (m.instinct() != null && (m.instinct().prey() != prey || m.instinct().awareness() < 65) && !m.instinct().leavingNow()) m.instinct().onto(prey, 70, 2);
 	}
 
 	Vec3d place(WatcherEntity m, LivingEntity prey) {

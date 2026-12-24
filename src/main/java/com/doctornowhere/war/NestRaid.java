@@ -273,13 +273,13 @@ public final class NestRaid {
 
 	private void wave(ServerWorld w, Random r, List<ServerPlayerEntity> near, Creature c, int n, Pack pack) {
 		for (int i = 0; i < n; i++) {
-			double a = r.nextDouble() * Math.PI * 2, out = 5 + r.nextInt(5);
+			double a = r.nextDouble() * Math.PI * 2, out = i % 2 == 1 ? 18 + r.nextInt(5) : 5 + r.nextInt(5); // and some behind them
 			var at = Mc.standNear(w, ground(nest.x + Math.cos(a) * out, nest.z + Math.sin(a) * out), c.height);
 			if (at.isEmpty()) continue;
 			ServerPlayerEntity p = near.get(r.nextInt(near.size()));
 			WatcherEntity m = HorrorDirector.get().spawn(p, c, at.get(), WatcherEntity.Mode.HUNT, 20 * 120, true);
 			if (m == null) continue;
-			m.setHealth(m.getMaxHealth() * 0.55F);
+			m.setHealth(m.getMaxHealth() * 0.85F);
 			m.rises();
 			pack.add(m);
 			beasts.add(m);
