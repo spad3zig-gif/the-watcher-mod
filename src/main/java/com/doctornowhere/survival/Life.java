@@ -555,6 +555,7 @@ public final class Life {
 	public static void rumor(ServerPlayerEntity p, War war) {
 		Site s = war.siteAt(p);
 		if (s == null) return;
+		if (p.getRandom().nextInt(6) == 0 && com.doctornowhere.war.Deep.rumor(p, war)) return;
 		for (Site o : war.map.neighbors(s)) if (war.person(p).heard.add(o.id())) {
 			say(p, "They mention " + o.name() + ". It goes on your map.");
 			return;

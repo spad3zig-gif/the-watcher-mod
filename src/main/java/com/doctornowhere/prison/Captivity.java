@@ -320,6 +320,12 @@ public final class Captivity {
 
 	private static void wake(ServerPlayerEntity p, War war, Camp c, WarSave.Person me) {
 		CARRIED.remove(p.getUuid());
+		c.guards.removeIf(s -> !s.isAlive() || s.isRemoved());
+		if (c.guards.size() < 5) { // somebody has been here since. There are always more of them
+			dismiss(c);
+			c.hour = null;
+			c.age = 0;
+		}
 		boolean first = me.jailTries == 0 && me.solitary == 0;
 		if (me.solitary > 0) put(p, c.c.spot(me.solitary % 2 == 0 ? -18 : -14, 1, 4), 0);
 		else put(p, c.c.spot(17, 1, 5), 90);
@@ -1045,6 +1051,12 @@ public final class Captivity {
 		Camp c = CAMPS.get(me.jail);
 		Hunt h = HUNTS.get(p.getUuid());
 		return me.jail < 0 ? "free" : "prisoner of " + Faction.at(me.jailSide).id + " since day " + me.jailDay + ", tries " + me.jailTries + ", cell " + me.solitary + (c == null ? ", no camp" : ", " + (c.build >= 0 ? "being built" : hour(war.world) + ", " + c.guards.size() + " guards, " + c.prisoners.size() + " others, " + (int) far(p, c.c) + " from the middle, tunnel " + c.c.d.dug + " of " + Compound.LENGTH + ", earth " + c.c.d.earth + ", boards " + c.c.d.boards)) + (h == null ? "" : ", hunted by " + h.men.size() + " and " + h.dogs.size() + " dogs, " + h.left + " s left" + (h.lost > 0 ? ", trail lost" : ""));
+	}
+
+	/** Out of there without another word. For the tests, and for whoever runs the server. */
+	public static void release(ServerPlayerEntity p) {
+		War war = War.get();
+		if (war != null && held(p)) free(war, p, war.person(p), "The gate is open.", true);
 	}
 
 	public static Compound compound(ServerPlayerEntity p) {
