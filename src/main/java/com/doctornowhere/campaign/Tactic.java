@@ -39,12 +39,12 @@ public enum Tactic {
 		Faction f = Faction.at(s.faction);
 		for (Tactic t : values()) {
 			double v = switch (t) {
-				case CANNAE -> now.town() || now.odds() < 0.7 || now.odds() > 1.5 || now.mine() < 24 ? 0 : 42 + now.room() * 14 + (o.intelligence - 50) * 0.5 - now.water() * 30 - now.woods() * 22;
+				case CANNAE -> now.town() || now.odds() < 0.7 || now.odds() > 1.5 || now.mine() < 24 ? 0 : 32 + now.room() * 13 + (o.intelligence - 50) * 0.5 - now.water() * 30 - now.woods() * 22;
 				case OBLIQUE -> now.town() || now.odds() < 0.75 || now.mine() < 18 ? 0 : 44 + (o.discipline - 50) * 0.4 + now.room() * 8 - (def ? 14 : 0);
 				case REVERSE_SLOPE -> now.town() || now.high() < 0.15 ? 0 : 58 + now.high() * 26 + (o.caution - 50) * 0.3;
-				case FEIGNED -> now.town() || now.odds() > 1.3 || now.mine() < 14 ? 0 : 40 + (o.discipline - 50) * 0.35 + (o.adaptability - 50) * 0.35 + now.woods() * 14;
+				case FEIGNED -> now.town() || now.odds() > 1.3 || now.mine() < 14 ? 0 : 45 + (o.discipline - 50) * 0.35 + (o.adaptability - 50) * 0.35 + now.woods() * 14;
 				case DEPTH -> !def || now.mine() < 24 ? 0 : 46 + (o.caution - 50) * 0.4 + (now.odds() < 0.9 ? 12 : 0) + (now.town() ? 10 : 0);
-				case STORM -> def || now.mine() < 14 ? 0 : 42 + now.rough() * 14 + (now.town() ? 12 : 0) + (o.adaptability - 50) * 0.35 + (o.bravery - 50) * 0.2 + (now.dark() ? 8 : 0);
+				case STORM -> def || now.mine() < 14 ? 0 : 45 + now.rough() * 16 + (now.town() ? 12 : 0) + (o.adaptability - 50) * 0.35 + (o.bravery - 50) * 0.2 + (now.dark() ? 8 : 0);
 				case BARRAGE -> def || fed < 55 || now.mine() < 20 ? 0 : 45 + (fed - 55) * 0.2 + (o.discipline - 50) * 0.3 - (now.dark() ? 20 : 0) + (f.look() == Faction.IRONMOUTH_UNION || f.look() == Faction.NINTH_DIVISION ? 9 : 0);
 				case NARROWS -> now.odds() > 0.62 || now.town() && !def ? 0 : 48 + now.rough() * 22 + now.water() * 18 + (o.bravery - 50) * 0.4;
 			};
