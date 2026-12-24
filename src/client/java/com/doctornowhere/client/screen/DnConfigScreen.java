@@ -108,6 +108,29 @@ public class DnConfigScreen extends Screen {
 				toggle("Nests", () -> c.war.nests, v -> c.war.nests = v),
 				toggle("Tracks and trails", () -> c.war.tracks, v -> c.war.tracks = v),
 				toggle("Towns and roads (new chunks)", () -> c.structures.towns, v -> c.structures.towns = v))));
+		pages.add(new Page("Armies and battles", List.of(
+				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
+				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),
+				number("Soldiers on the ground", new double[]{24, 40, 70, 100, 150, 200, 300}, "", () -> c.campaign.maxActiveSoldiers, v -> c.campaign.maxActiveSoldiers = (int) v),
+				number("Armies per faction", new double[]{0, 1, 2, 3, 5}, "", () -> c.campaign.armiesPerFaction, v -> c.campaign.armiesPerFaction = (int) v),
+				number("Aggression", RATES, "x", () -> c.campaign.aggression, v -> c.campaign.aggression = v),
+				number("Reinforcements", new double[]{0, 0.4, 0.8, 1}, "x", () -> c.campaign.reinforcements, v -> c.campaign.reinforcements = v),
+				choice("Formations", new String[]{"auto", "line", "wedge", "flank", "encircle", "skirmish"}, () -> c.campaign.formations, v -> c.campaign.formations = v),
+				choice("Announcements", new String[]{"all", "few", "off"}, () -> c.campaign.announcements, v -> c.campaign.announcements = v),
+				toggle("Names of squad leaders", () -> c.campaign.showFormations, v -> c.campaign.showFormations = v),
+				toggle("Numbers during a battle", () -> c.campaign.battleReport, v -> c.campaign.battleReport = v),
+				number("Fought by people within", new double[]{64, 88, 112, 144, 192}, " blocks", () -> c.campaign.liveDistance, v -> c.campaign.liveDistance = (int) v),
+				number("Squads decide every", new double[]{6, 10, 16, 24}, " ticks", () -> c.campaign.aiInterval, v -> c.campaign.aiInterval = (int) v),
+				toggle("Less when it runs slowly", () -> c.campaign.adaptive, v -> c.campaign.adaptive = v))));
+		pages.add(new Page("Cities and players in charge", List.of(
+				number("Cities grow", RATES, "x", () -> c.campaign.cityGrowth, v -> c.campaign.cityGrowth = v),
+				number("Largest city", new double[]{10000, 30000, 60000, 100000}, "", () -> c.campaign.maxPopulation, v -> c.campaign.maxPopulation = (int) v),
+				number("Recruits", RATES, "x", () -> c.campaign.recruitment, v -> c.campaign.recruitment = v),
+				number("Research", RATES, "x", () -> c.campaign.researchSpeed, v -> c.campaign.researchSpeed = v),
+				toggle("Players earn ranks", () -> c.campaign.playerRanks, v -> c.campaign.playerRanks = v),
+				toggle("Players lead soldiers", () -> c.campaign.playerCommand, v -> c.campaign.playerCommand = v),
+				toggle("Players start factions", () -> c.campaign.playerFactions, v -> c.campaign.playerFactions = v),
+				number("Promotions", new double[]{0.5, 1, 2, 5}, "x", () -> c.campaign.promotionSpeed, v -> c.campaign.promotionSpeed = v))));
 		pages.add(new Page("Surviving", List.of(
 				toggle("Injuries", () -> c.survival.injuries, v -> c.survival.injuries = v),
 				toggle("Sanity", () -> c.survival.sanity, v -> c.survival.sanity = v),

@@ -101,6 +101,12 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	private Ballistics.Part lastPart = Ballistics.Part.CHEST;
 	private float lastAmount;
 	private boolean lastHeavy;
+	/** Not from any town: somebody's army is lending him. */
+	public static final int CAMPAIGN = -8;
+	/** Which army he belongs to and which of them he is, or -1. */
+	public int army = -1, trooper;
+	private Vec3d station;
+	private double stationPace = 1;
 	private int stunned, bleedOut, spoke, warned, nerve = 100, treat;
 	private PlayerEntity customer;
 	/** What the last thing that happened did to them, and for how long it lasts. */
@@ -129,7 +135,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	}
 
 	public Faction faction() {
-		return Faction.ALL[Math.floorMod(dataTracker.get(FACTION), Faction.ALL.length)];
+		return Faction.at(dataTracker.get(FACTION));
 	}
 
 	public Role role() {
@@ -205,6 +211,44 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	}
 
 	/** Called once, straight after it is made. */
+	/** Gives somebody a place in a formation, and keeps them to it whatever else they had in mind. @param at null to let them think for themselves */
+	public void station(Vec3d at, double pace) {
+		boolean moved = at != null && (station == null || station.squaredDistanceTo(at) > 1.2);
+		station = at;
+		stationPace = pace;
+		if (at == null || stance() == DOWN || stance() == SURRENDER) return;
+		if (stance() == SITTING || stance() == LYING || stance() == SALUTE) stance(NORMAL);
+		post = at;
+		orders = null;
+		if (moved || getNavigation().isIdle()) getNavigation().startMovingTo(at.x, at.y, at.z, pace);
+	}
+
+	public Vec3d station() {
+		return station;
+	}
+
+	public void look(int k) {
+		dataTracker.set(LOOK, k & 63);
+	}
+
+	@Override
+	protected net.minecraft.entity.ai.pathing.EntityNavigation createNavigation(World world) {
+		return new net.minecraft.entity.ai.pathing.MobNavigation(this, world) {
+			@Override
+			public boolean startMovingTo(double x, double y, double z, double speed) {
+				Vec3d s = station;
+				if (s == null) return super.startMovingTo(x, y, z, speed);
+				double dx = s.x - getX(), dz = s.z - getZ();
+				return dx * dx + dz * dz < 0.6 && Math.abs(s.y - getY()) < 1.6 || super.startMovingTo(s.x, s.y, s.z, stationPace);
+			}
+
+			@Override
+			public boolean startMovingTo(Entity e, double speed) {
+				return station == null ? super.startMovingTo(e, speed) : startMovingTo(0, 0, 0, speed);
+			}
+		};
+	}
+
 	public SoldierEntity enlist(Faction f, Role r, int site) {
 		dataTracker.set(FACTION, f.ordinal());
 		dataTracker.set(ROLE, r.ordinal());
@@ -600,6 +644,12 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
 		return SoundEvents.ENTITY_PLAYER_HURT;
+	}
+
+	/** People on loan from an army are written down with it, and never a second time with the land they stand on. */
+	@Override
+	public boolean shouldSave() {
+		return site != CAMPAIGN && super.shouldSave();
 	}
 
 	@Override

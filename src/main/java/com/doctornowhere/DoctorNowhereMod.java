@@ -37,7 +37,11 @@ public final class DoctorNowhereMod implements ModInitializer {
 		com.doctornowhere.survival.Survival.register(); // before the dream: whoever is carried off has not died
 		com.doctornowhere.dream.DreamWorld.register();
 		net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.CHUNK_GENERATOR, id("cult"), com.doctornowhere.dream.CultChunkGenerator.CODEC);
-		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> DnCommand.register(dispatcher));
+		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> {
+			DnCommand.register(dispatcher);
+			com.doctornowhere.campaign.CampaignCommand.register(dispatcher);
+			com.doctornowhere.campaign.ArmyCommand.register(dispatcher);
+		});
 		ServerLifecycleEvents.SERVER_STARTED.register(HorrorDirector::start);
 		ServerLifecycleEvents.SERVER_STARTED.register(com.doctornowhere.war.War::start);
 		ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> {
@@ -91,7 +95,10 @@ public final class DoctorNowhereMod implements ModInitializer {
 				});
 			}
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> HorrorDirector.get().onDisconnect(handler.player));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			com.doctornowhere.util.Guard.run("leaving soldiers behind", () -> com.doctornowhere.campaign.Campaign.left(handler.player));
+			HorrorDirector.get().onDisconnect(handler.player);
+		});
 		ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> HorrorDirector.get().heard(sender, message.getSignedContent()));
 		LOGGER.info("The Watcher is awake. {} events, {} creatures.", com.doctornowhere.event.HorrorEvents.ALL.size(), com.doctornowhere.entity.Creature.values().length);
 	}

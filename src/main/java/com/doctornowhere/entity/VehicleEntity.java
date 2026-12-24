@@ -99,7 +99,7 @@ public class VehicleEntity extends Entity {
 	}
 
 	public Faction faction() {
-		return Faction.ALL[Math.floorMod(dataTracker.get(FACTION), Faction.ALL.length)];
+		return Faction.at(dataTracker.get(FACTION));
 	}
 
 	public float turret() {

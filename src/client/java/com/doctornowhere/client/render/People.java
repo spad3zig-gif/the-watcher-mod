@@ -64,24 +64,24 @@ public final class People {
 	public static String body(Faction f, SoldierEntity.Role r, int look) {
 		boolean woman = look % 2 == 1;
 		return "body_" + switch (r) {
-			case CIVILIAN, REFUGEE, FAKE, HITCHHIKER -> f == Faction.FORSAKEN || f == Faction.HEARTHLESS && look % 3 == 0 ? f.id : woman ? look % 4 == 1 ? "civ_b" : "civ_d" : look % 6 == 0 ? "civ_c" : look % 6 == 2 ? "civ_d" : "civ_a";
-			case TRADER -> f == Faction.FORSAKEN ? f.id : "civ_c";
-			case OFFICIAL -> f == Faction.FORSAKEN ? f.id : "official";
+			case CIVILIAN, REFUGEE, FAKE, HITCHHIKER -> f == Faction.FORSAKEN || f == Faction.HEARTHLESS && look % 3 == 0 ? f.look().id : woman ? look % 4 == 1 ? "civ_b" : "civ_d" : look % 6 == 0 ? "civ_c" : look % 6 == 2 ? "civ_d" : "civ_a";
+			case TRADER -> f == Faction.FORSAKEN ? f.look().id : "civ_c";
+			case OFFICIAL -> f == Faction.FORSAKEN ? f.look().id : "official";
 			case DOCTOR -> "doctor";
 			case PRISONER -> "prisoner";
-			default -> f.id;
+			default -> f.look().id;
 		};
 	}
 
 	public static String head(Faction f, SoldierEntity.Role r, int look) {
 		String face = (look % 2 == 1 ? "f" : "m") + look / 2 % 4;
 		return "head_" + switch (r) {
-			case REGULAR, ELITE, MEDIC, SNIPER, GUNNER -> f.id;
-			case OFFICER -> f == Faction.FORSAKEN || f == Faction.HOLLOW_CROWN || f == Faction.GLASS_EYE ? f.id : "officer";
-			case MILITIA -> f == Faction.FORSAKEN || f == Faction.HEARTHLESS || f == Faction.COLLECTORS ? f.id : look % 3 == 0 ? f.id : face;
+			case REGULAR, ELITE, MEDIC, SNIPER, GUNNER -> f.look().id;
+			case OFFICER -> f == Faction.FORSAKEN || f == Faction.HOLLOW_CROWN || f == Faction.GLASS_EYE ? f.look().id : "officer";
+			case MILITIA -> f == Faction.FORSAKEN || f == Faction.HEARTHLESS || f == Faction.COLLECTORS ? f.look().id : look % 3 == 0 ? f.look().id : face;
 			case FAKE -> "wrong";
 			case PRISONER -> look % 3 == 0 ? "sack" : face;
-			case CIVILIAN, TRADER, OFFICIAL -> f == Faction.FORSAKEN || f == Faction.HEARTHLESS && look % 3 == 0 ? f.id : face;
+			case CIVILIAN, TRADER, OFFICIAL -> f == Faction.FORSAKEN || f == Faction.HEARTHLESS && look % 3 == 0 ? f.look().id : face;
 			default -> face;
 		};
 	}

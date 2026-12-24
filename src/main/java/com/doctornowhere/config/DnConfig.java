@@ -33,6 +33,7 @@ public final class DnConfig {
 	public Structures structures = new Structures();
 	public Performance performance = new Performance();
 	public War war = new War();
+	public Campaign campaign = new Campaign();
 	public Survival survival = new Survival();
 	public Graphics graphics = new Graphics();
 
@@ -113,6 +114,71 @@ public final class DnConfig {
 		public boolean nests = true;
 		/** Footprints, tire marks and trails, which people and monsters can follow. */
 		public boolean tracks = true;
+	}
+
+	/** Armies, cities and the people who lead them. The host decides. */
+	public static final class Campaign {
+		public boolean enabled = true;
+		// armies
+		/** The most people in one army, 10 to 1000. Only some of them are ever on the ground at once. */
+		public int maxArmySize = 300;
+		/** The most soldiers on the ground at once in battles in the open and on the roads. Fewer when the computer cannot keep up. */
+		public int maxActiveSoldiers = 70;
+		public int armiesPerFaction = 2;
+		/** How fast towns train people, and how willing others are to come and help. */
+		public double recruitment = 1.0, reinforcements = 0.8;
+		public double marchSpeed = 1.0;
+		// battles
+		public double aggression = 1.0, battlePace = 1.0;
+		/** auto, or one of: line, wedge, flank, encircle, skirmish. */
+		public String formations = "auto";
+		/** all, few or off. */
+		public String announcements = "all";
+		/** Names and formations over the heads of squad leaders, and the numbers of both sides above the hotbar. */
+		public boolean showFormations = true, battleReport = true;
+		// performance
+		/** How near a player has to be before a battle is fought by people. */
+		public int liveDistance = 112;
+		/** Ticks between two decisions of a squad. */
+		public int aiInterval = 10;
+		/** The most time a tick that battles nobody can see may take. */
+		public int backgroundMicros = 1500;
+		public boolean adaptive = true;
+		// cities
+		public double cityGrowth = 1.0;
+		public int maxPopulation = 60000;
+		public double researchSpeed = 1.0;
+		// players, all of it off until somebody wants it
+		/** Players earn ranks in the army they have joined. */
+		public boolean playerRanks = false;
+		/** Players take soldiers along and give orders: /army */
+		public boolean playerCommand = false;
+		/** Players start sides of their own: /faction */
+		public boolean playerFactions = false;
+		public double promotionSpeed = 1.0;
+		public int playerFactionLimit = 6;
+
+		public Campaign sanitize() {
+			maxArmySize = (int) clamp(maxArmySize, 10, 1000);
+			maxActiveSoldiers = (int) clamp(maxActiveSoldiers, 8, 400);
+			armiesPerFaction = (int) clamp(armiesPerFaction, 0, 12);
+			recruitment = clamp(recruitment, 0, 10);
+			reinforcements = clamp(reinforcements, 0, 1);
+			marchSpeed = clamp(marchSpeed, 0.2, 4);
+			aggression = clamp(aggression, 0, 4);
+			battlePace = clamp(battlePace, 0.1, 10);
+			if (formations == null || !java.util.List.of("auto", "line", "wedge", "flank", "encircle", "skirmish").contains(formations)) formations = "auto";
+			if (announcements == null || !java.util.List.of("all", "few", "off").contains(announcements)) announcements = "all";
+			liveDistance = (int) clamp(liveDistance, 48, 256);
+			aiInterval = (int) clamp(aiInterval, 4, 60);
+			backgroundMicros = (int) clamp(backgroundMicros, 100, 20000);
+			cityGrowth = clamp(cityGrowth, 0, 20);
+			maxPopulation = (int) clamp(maxPopulation, 100, 500000);
+			researchSpeed = clamp(researchSpeed, 0, 20);
+			promotionSpeed = clamp(promotionSpeed, 0.1, 50);
+			playerFactionLimit = (int) clamp(playerFactionLimit, 1, 6);
+			return this;
+		}
 	}
 
 	/** What happens to a body and a mind out there. */
@@ -313,6 +379,8 @@ public final class DnConfig {
 		war.battleFrequency = clamp(war.battleFrequency, 0.1, 10);
 		war.playerDamage = clamp(war.playerDamage, 0, 1);
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
+		if (campaign == null) campaign = new Campaign();
+		campaign.sanitize();
 		if (survival == null) survival = new Survival();
 		if (graphics == null) graphics = new Graphics();
 		if (graphics.look < 1) { // settings from before the shader

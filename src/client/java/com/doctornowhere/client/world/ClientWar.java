@@ -27,7 +27,7 @@ import java.util.Random;
 /** What this computer has been told about the war, your body and the sky. Only ever for showing. */
 public final class ClientWar {
 	private static final Random RANDOM = new Random();
-	private static final int[] COLORS = new int[Faction.ALL.length];
+	private static final int[] COLORS = new int[Faction.EVERY.length];
 
 	public static int sanity = 100, bullets, marks, battery;
 	public static boolean bleeding, wound, leg, arm, ribs, concussion, camera, moon, town, captive;
@@ -69,7 +69,7 @@ public final class ClientWar {
 		Marks.clear();
 		Echo.clear();
 		lobby = null;
-		for (Faction f : Faction.ALL) COLORS[f.ordinal()] = f.color;
+		for (Faction f : Faction.EVERY) COLORS[f.ordinal()] = f.color;
 		sanity = 100;
 		bullets = marks = battery = 0;
 		bleeding = wound = leg = arm = ribs = concussion = camera = moon = town = captive = false;

@@ -25,7 +25,7 @@ public final class Talk {
 
 	/** @param voice 0 for a man, 1 for a woman */
 	public static void line(ServerPlayerEntity p, Faction f, String cat, int voice, Vec3d at, float volume) {
-		String key = Voices.next("people_" + f.id + "." + cat, voice == 0 ? "m" : "f", p.getRandom());
+		String key = Voices.next("people_" + f.look().id + "." + cat, voice == 0 ? "m" : "f", p.getRandom());
 		if (key != null) Voices.play(p, key, at, volume);
 	}
 
@@ -70,7 +70,7 @@ public final class Talk {
 			case DOCTOR -> cat.equals("hi") || cat.equals("rumor") ? "doctor.line" : null;
 			default -> null;
 		};
-		String key = who != null ? Voices.next(who, "", s.getRandom()) : Voices.next("people_" + s.faction().id + "." + cat, s.look() % 2 == 1 ? "f" : "m", s.getRandom());
+		String key = who != null ? Voices.next(who, "", s.getRandom()) : Voices.next("people_" + s.faction().look().id + "." + cat, s.look() % 2 == 1 ? "f" : "m", s.getRandom());
 		if (key == null) return 0;
 		double reach = 14 + 16 * volume;
 		for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(s) < reach * reach) Voices.play(p, key, s.getEyePos(), volume, !cat.equals("fight") && !cat.equals("hurt") || p.squaredDistanceTo(s) < 81 && s.getRandom().nextInt(3) == 0); // in a battle most of it is only noise

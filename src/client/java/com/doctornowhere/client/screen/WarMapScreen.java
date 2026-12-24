@@ -158,6 +158,25 @@ public class WarMapScreen extends Look {
 			for (int d = 0; d < 4; d++) g.drawText(textRenderer, n.text, nx + (d == 0 ? 1 : d == 1 ? -1 : 0), n.y + (d == 2 ? 1 : d == 3 ? -1 : 0), 0xB0D8C8A4, false); // cut out of the drawing so it can be read
 			g.drawText(textRenderer, n.text, nx, n.y, n.red ? RED : INK, false);
 		}
+		marching = null;
+		if (o.has("fights")) for (var n : o.getAsJsonArray("fights")) { // two blades across each other
+			JsonObject q = n.getAsJsonObject();
+			int x = sx(q.get("x").getAsDouble()), y = sz(q.get("z").getAsDouble());
+			for (int i = -5; i <= 5; i++) {
+				g.fill(x + i, y + i, x + i + 2, y + i + 1, 0xFF000000 | color(q.get("a").getAsInt()));
+				g.fill(x + i, y - i, x + i + 2, y - i + 1, 0xFF000000 | color(q.get("b").getAsInt()));
+			}
+			if ((age / 8 & 1) == 0) g.fill(x - 1, y - 1, x + 2, y + 2, 0xFFD86A1E);
+			if (Math.abs(mx - x) < 7 && Math.abs(my - y) < 7) marching = q;
+		}
+		if (o.has("armies")) for (var n : o.getAsJsonArray("armies")) { // a small flag for every army
+			JsonObject q = n.getAsJsonObject();
+			int x = sx(q.get("x").getAsDouble()), y = sz(q.get("z").getAsDouble()), k = q.get("n").getAsInt(), w = k > 400 ? 8 : k > 120 ? 6 : 5;
+			g.fill(x, y - 9, x + 1, y + 2, INK);
+			g.fill(x + 1, y - 10, x + w + 2, y - 9 + w / 2 + 2, INK);
+			g.fill(x + 1, y - 9, x + w + 1, y - 9 + w / 2 + 1, 0xFF000000 | color(q.get("side").getAsInt()));
+			if (mx >= x - 2 && mx <= x + w + 3 && my >= y - 12 && my <= y + 4) marching = q;
+		}
 		if (o.has("mx")) { // nobody drew this one
 			int x = sx(o.get("mx").getAsDouble()), y = sz(o.get("mz").getAsDouble());
 			for (int i = -4; i <= 4; i++) {
@@ -182,11 +201,35 @@ public class WarMapScreen extends Look {
 		}
 	}
 
+	/** The army or the battle under the pointer. */
+	private JsonObject marching;
+
+	private String who(int side) {
+		return side < 0 || side >= sides.size() ? "Nobody" : sides.get(side).getAsJsonObject().get("name").getAsString();
+	}
+
+	private int lines(DrawContext g, int x, int y, int w, int color, String s) {
+		for (var line : textRenderer.wrapLines(Text.literal(s), w)) g.drawText(textRenderer, line, x, (y += 11) - 11, color, false);
+		return y;
+	}
+
 	private void side(DrawContext g, int x, int y) {
 		int w = Math.min(150, width - x - 6);
 		g.drawText(textRenderer, "Day " + o.get("day").getAsInt(), x, y, 0xFFE8DCC4, false);
 		y += 14;
-		if (over != null) {
+		if (marching != null && over == null) {
+			JsonObject q = marching;
+			if (q.has("an")) {
+				y = lines(g, x, y, w, 0xFFF0C890, "Battle at " + q.get("name").getAsString());
+				y = lines(g, x, y, w, 0xFFB8AC98, who(q.get("a").getAsInt()) + ": " + q.get("an").getAsInt() + ", " + q.get("af").getAsString());
+				y = lines(g, x, y, w, 0xFFB8AC98, who(q.get("b").getAsInt()) + ": " + q.get("bn").getAsInt() + ", " + q.get("bf").getAsString());
+			} else {
+				y = lines(g, x, y, w, 0xFFF0C890, q.get("name").getAsString());
+				y = lines(g, x, y, w, 0xFFB8AC98, "About " + q.get("n").getAsInt() + " people, " + q.get("doing").getAsString());
+				if (!q.get("led").getAsString().isEmpty()) y = lines(g, x, y, w, 0xFFB8AC98, "Led by " + q.get("led").getAsString());
+			}
+			y += 6;
+		} else if (over != null) {
 			int owner = over.get("owner").getAsInt();
 			g.drawText(textRenderer, over.get("name").getAsString(), x, y, 0xFFF0C890, false);
 			String[] kinds = {"Village", "City", "Big city"};
@@ -197,6 +240,10 @@ public class WarMapScreen extends Look {
 			g.drawText(textRenderer, d + " blocks away", x, y + 22, 0xFFB8AC98, false);
 			if (over.get("id").getAsInt() >= 0) g.drawText(textRenderer, "Click to point the way", x, y + 33, 0xFF807868, false);
 			y += 50;
+			if (over.has("people")) {
+				y = lines(g, x, y - 4, w, 0xFFB8AC98, over.get("kind").getAsString() + ", " + over.get("people").getAsInt() + " people. Prosperity " + over.get("prosperity").getAsInt() + (over.has("damage") ? ". Damaged" : ""));
+				y += 6;
+			}
 		} else y += 4;
 		String mine = o.get("mine").getAsString();
 		int[] held = new int[sides.size()];
@@ -208,7 +255,7 @@ public class WarMapScreen extends Look {
 			if (held[i] == 0) continue;
 			g.fill(x, y + 1, x + 6, y + 7, 0xFF000000 | color(i));
 			String n = sides.get(i).getAsJsonObject().get("name").getAsString();
-			boolean me = i < com.doctornowhere.war.Faction.ALL.length && com.doctornowhere.war.Faction.ALL[i].id.equals(mine);
+			boolean me = com.doctornowhere.war.Faction.at(i).id.equals(mine);
 			g.drawText(textRenderer, textRenderer.trimToWidth(n, w - 24), x + 10, y, me ? 0xFFF0C890 : 0xFFA89C88, false);
 			g.drawText(textRenderer, String.valueOf(held[i]), x + w - 10, y, 0xFF807868, false);
 			y += 11;

@@ -115,6 +115,7 @@ public final class Scenes {
 			case BLACK_ORCHARD -> new String[]{"They give you a seed and show you where.", "The ground is soft there."};
 			case ALDER_RANGERS -> new String[]{"They cut a notch in the big tree.", "The tree bleeds a little."};
 			case GLASS_EYE -> new String[]{"They show you your file.", "The last page is already typed."};
+			default -> new String[]{"Nobody asks you to swear anything.", "They move over and make room."};
 		};
 		double x = p.getX(), y = p.getY(), z = p.getZ();
 		// whichever side of the room has space for it
