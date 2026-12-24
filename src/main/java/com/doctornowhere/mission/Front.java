@@ -577,7 +577,7 @@ final class Front {
 			}
 			for (int i = falling.size() - 1; i >= 0; i--) {
 				VehicleEntity c = falling.get(i);
-				if (!c.isRemoved() && !c.isOnGround()) continue;
+				if (!c.isRemoved() && !c.isOnGround() && !c.isTouchingWater() && c.age < 20 * 80) continue;
 				Vec3d g = ground(c.getX(), c.getZ());
 				c.discard();
 				falling.remove(i);

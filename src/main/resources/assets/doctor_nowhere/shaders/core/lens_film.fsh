@@ -11,6 +11,99 @@ out vec4 fragColor;
 
 vec3 look(vec2 uv) { return texture(Picture, clamp(uv, vec2(0.0005), vec2(0.9995))).rgb; }
 
+// ---------------------------------------------------------------- an old tape
+
+const mat3 FROM_YIQ = mat3(1.0, 1.0, 1.0, 0.956, -0.272, -1.106, 0.621, -0.647, 1.703);
+
+float rowNoise(float row, float seed) { return hash12(vec2(row * 1.37 + 3.1, seed * 7.13 + 0.7)); }
+
+float smoothRow(float y, float seed) {
+    float i = floor(y), f = fract(y);
+    return mix(rowNoise(i, seed), rowNoise(i + 1.0, seed), f * f * (3.0 - 2.0 * f));
+}
+
+// where the head reads this spot of the tape from
+vec2 tapeAt(vec2 uv, float t, float bad, out float torn) {
+    float field = floor(t * 30.0), row = floor(uv.y * 240.0);
+    vec2 mid = uv - 0.5;
+    // a cheap wide lens
+    uv = 0.5 + mid * (0.955 + 0.105 * dot(mid, mid) * 2.0);
+    // no line starts exactly where the one before it did
+    float x = (rowNoise(row, field) - 0.5) * (0.0011 + 0.004 * bad);
+    x += (smoothRow(uv.y * 5.0 + t * 0.9, 3.0) - 0.5) * (0.0022 + 0.010 * bad);
+    // the band that wanders up the picture
+    float band = fract(-t * 0.083 + 0.31 * sin(t * 0.11)), d = abs(uv.y - band);
+    float in_ = smoothstep(0.035 + 0.05 * bad, 0.0, d);
+    x += in_ * (smoothRow(uv.y * 90.0, field) - 0.35) * (0.010 + 0.05 * bad);
+    // whole pieces of it slip
+    float piece = floor(uv.y * (6.0 + 9.0 * rowNoise(2.0, floor(t * 7.0))));
+    float slip = step(1.0 - 0.45 * bad * bad, rowNoise(piece, floor(t * 11.0)));
+    x += slip * (rowNoise(piece, field) - 0.5) * 0.16 * bad;
+    // where the two heads change over
+    float foot = smoothstep(0.026, 0.0, uv.y);
+    x += foot * (0.035 + 0.05 * rowNoise(row, field)) * (0.6 + 0.4 * sin(t * 3.0));
+    // it loses the picture altogether for a moment
+    uv.y += step(0.93, bad) * (rowNoise(9.0, floor(t * 9.0)) - 0.5) * 0.22;
+    torn = clamp(in_ * (0.35 + 0.65 * bad) + slip * bad * 0.5 + foot, 0.0, 1.0);
+    return vec2(uv.x + x, uv.y);
+}
+
+vec3 tape(vec2 screen, float t) {
+    float bad = Tape.y, torn, much = Tape.x;
+    vec2 uv = mix(screen, tapeAt(screen, t, bad, torn), much);
+    if (uv.y < 0.0 || uv.y > 1.0) uv.y = fract(uv.y);
+    // sharp enough for shapes, never for letters: about 300 lines, and less while it looks for the focus
+    float soft = 1.0 / 460.0 + Tape.w * 0.0075, up = 1.0 / 420.0 * 0.5 + Tape.w * 0.0095;
+    float y = 0.0;
+    for (int i = -2; i <= 2; i++) {
+        float w = i == 0 ? 0.34 : abs(i) == 1 ? 0.22 : 0.11;
+        vec3 a = look(uv + vec2(float(i) * soft * 0.62, (i & 1) == 0 ? up : -up));
+        y += dot(a, vec3(0.299, 0.587, 0.114)) * w;
+    }
+    // the edges it has drawn itself, to look sharper in the shop
+    float left = dot(look(uv - vec2(0.0052, 0.0)), vec3(0.299, 0.587, 0.114));
+    y += (y - left) * 0.34 * (1.0 - Tape.w);
+    // the color comes late and runs
+    vec3 late = vec3(0.0);
+    for (int i = 0; i < 6; i++) late += look(uv + vec2(-0.0125 + float(i) * 0.0034, 0.0016 * float((i & 1) * 2 - 1)));
+    late /= 6.0;
+    vec2 iq = vec2(dot(late, vec3(0.596, -0.274, -0.322)), dot(late, vec3(0.211, -0.523, 0.312)));
+    // what is bright burns out and leaks
+    vec3 g = texture(Glow, uv).rgb;
+    y += dot(g, vec3(0.299, 0.587, 0.114)) * 0.42;
+    // the automatic exposure is never quite there
+    y *= 1.0 + 0.07 * sin(t * 0.63) * sin(t * 0.41 + 1.0) + 0.05 * (hash12(vec2(floor(t * 30.0), 5.0)) - 0.5);
+    y = pow(max(y, 0.0), 0.80) * 1.06 + 0.040; // turned up as far as it goes, like all of them
+    y = y > 0.72 ? 0.72 + (y - 0.72) * 0.62 : y;
+    // noise: big soft grains in the brightness, bigger ones in the color
+    float field = floor(t * 30.0);
+    vec2 cell = floor(screen * vec2(Size.x / Size.y * 300.0, 300.0));
+    float n = hash12(cell + fract(field * 0.618) * 811.0) + hash12(cell * vec2(0.5, 1.0) + fract(field * 0.754) * 433.0) - 1.0;
+    y += n * (0.040 + 0.045 * (1.0 - smoothstep(0.0, 0.35, y)) + 0.16 * bad + 0.35 * torn) * Use.w;
+    vec2 blot = floor(screen * vec2(Size.x / Size.y * 60.0, 90.0));
+    iq += (vec2(hash12(blot + fract(field * 0.37) * 97.0), hash12(blot + fract(field * 0.73) * 61.0)) - 0.5) * (0.035 + 0.12 * bad) * Use.w;
+    iq = mix(iq, iq * 0.2, clamp(torn * 0.9 + bad * 0.35, 0.0, 1.0));
+    vec3 c = FROM_YIQ * vec3(y, iq * 0.86 + vec2(0.020, -0.012)); // yellow, and a little green
+    // dust on the tape: short white scratches
+    float line = floor(screen.y * 240.0), at = hash12(vec2(line, field * 1.7)), len = 0.02 + 0.09 * hash12(vec2(line, field * 2.3));
+    if (at > 0.9975 - 0.02 * bad - 0.03 * torn) {
+        float x0 = hash12(vec2(line * 3.1, field)), k = (screen.x - x0) / len;
+        if (k > 0.0 && k < 1.0) c += (1.0 - k) * 0.65;
+    }
+    // two half pictures, one after the other
+    c *= 1.0 - 0.075 * step(0.5, fract(gl_FragCoord.y / Size.y * 240.0 + 0.5 * mod(field, 2.0)));
+    // nothing but snow
+    float snow = smoothstep(0.80, 1.0, bad);
+    c = mix(c, vec3(hash12(cell * 1.3 + fract(field * 0.91) * 377.0)) * 0.75, snow * 0.8);
+    float e = dot(screen - 0.5, screen - 0.5) * 2.0;
+    c *= 1.0 - smoothstep(0.30, 1.05, e) * 0.62;
+    if (Tape.z > 0.5) { // as wide as televisions used to be
+        float wide = Size.y * 4.0 / 3.0 / Size.x * 0.5, off = abs(screen.x - 0.5);
+        c *= 1.0 - smoothstep(wide - 0.002, wide + 0.001, off);
+    }
+    return c;
+}
+
 void main() {
     if (Misc.y > 1.5) { // for building this: the depth of the picture, packed into its colors
         float d = texture(Depth, texCoord).r * 16777215.0;
@@ -22,6 +115,13 @@ void main() {
         return;
     }
     float t = Cam.w, mad = Mind.x, hurt = Mind.y;
+    if (Tape.x > 0.98) {
+        vec3 c = tape(texCoord, t);
+        vec2 m = texCoord - 0.5;
+        c += vec3(0.16, 0.0, 0.0) * hurt * hurt * smoothstep(0.35, 1.0, dot(m, m) * 2.0);
+        fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+        return;
+    }
     vec2 uv = texCoord, mid = uv - 0.5;
     float edge = dot(mid, mid) * 2.0;
     if (More.y > 0.0) {
