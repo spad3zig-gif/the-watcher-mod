@@ -221,7 +221,43 @@ def parked():
     for x in(.78,-.78):
         for z in(-1.25,1.3): s.wheel('hull',x,.32 if (x,z)!=(.78,1.3) else .24,z,.32,.1)
     return s
-SPEC=dict(tank=(tank,7400),helicopter=(helicopter,4200),plane=(plane,3200),gun_truck=(gun_truck,4600),warship=(warship,5600),truck=(truck,4200),gun_nest=(gun_nest,1800),mortar=(mortar,1200),anti_air=(anti_air,2200),train=(train,3400),crate=(crate,4200),loco=(loco,6200),tender=(tender,2600),boxcar=(boxcar,3000),coach=(coach,4200),flatcar=(flatcar,3000),gunwagon=(gunwagon,5000),handcar=(handcar,1800))
+def steamer():
+    s=V().bone('hull',None,0,0,0)
+    s.box('hull',(0,.62,.4),(2.3,1.3,6.9),r=.22);s.box('hull',(0,-.55,.4),(2.24,.5,7.0),'rust',r=.2)
+    s.box('hull',(1.02,.72,-8.0),(1.18,1.4,2.45),r=.16,yaw=26,both=True);s.box('hull',(1.0,-.55,-7.9),(1.14,.5,2.35),'rust',r=.16,yaw=26,both=True);s.box('hull',(0,.95,-10.1),(.16,1.75,.16),'metal',r=.06,pitch=-8)
+    s.cyl('hull',(0,-.6,7.2),(0,1.92,7.2),2.28,mat='paint',r=.12);s.cyl('hull',(0,-1.0,7.2),(0,-.35,7.2),2.2,mat='rust',r=.1)
+    s.box('hull',(0,1.96,.3),(2.18,.05,7.6),'wood',r=.02);s.box('hull',(0,2.0,-7.6),(1.05,.05,1.6),'wood',r=.02);s.box('hull',(0,2.12,-7.3),(1.5,.16,.08),'metal',r=.03)
+    for k in(1,-1):
+        s.box('hull',(k*2.24,2.2,.3),(.05,.24,7.2),r=.03);s.box('hull',(k*1.06,2.26,-8.05),(.05,.28,2.4),r=.03,yaw=26*k);s.box('hull',(k*2.32,1.52,.4),(.03,.05,6.9),'metal',r=.01)
+        for i in range(12): s.cyl('hull',(k*2.29,1.05,-5.6+1.05*i),(k*2.33,1.05,-5.6+1.05*i),.13,mat='brass');s.cyl('hull',(k*2.31,1.05,-5.6+1.05*i),(k*2.34,1.05,-5.6+1.05*i),.09,mat='dark')
+        s.box('hull',(k*1.72,4.25,4.5),(.34,.2,1.0),'canvas',r=.17);s.cyl('hull',(k*1.55,3.9,3.7),(k*1.95,4.75,3.7),.035);s.cyl('hull',(k*1.55,3.9,5.3),(k*1.95,4.75,5.3),.035);s.cyl('hull',(k*1.9,.55,-8.7),(k*1.55,1.35,-9.1),.07,mat='metal');s.cyl('hull',(k*1.3,2.0,1.4),(k*1.3,2.85,1.4),.13,mat='metal');s.cyl('hull',(k*1.3,2.85,1.48),(k*1.3,2.85,1.2),.21,.17,'red')
+    for z in(-4.6,-1.2):
+        s.box('hull',(0,2.2,z),(1.25,.24,1.3),'metal',r=.04);s.box('hull',(0,2.47,z),(1.2,.06,1.25),'canvas',r=.05)
+        for i in range(4): s.box('hull',(0,2.54,z-.9+.6*i),(1.27,.03,.04),'wood',r=.01)
+    s.box('hull',(0,2.95,4.1),(1.55,.98,2.3),r=.06);s.box('hull',(0,3.95,4.1),(1.75,.05,2.5),'metal',r=.03);s.box('hull',(0,4.5,2.75),(1.25,.52,.85),'wood',r=.05);s.box('hull',(0,4.62,1.9),(1.05,.2,.04),'glass',r=.02);s.box('hull',(1.25,4.62,2.7),(.03,.2,.55),'glass',r=.02,both=True);s.box('hull',(0,5.08,2.75),(1.42,.05,1.0),'metal',r=.03)
+    for k in(1,-1):
+        for i in range(4): s.box('hull',(k*1.56,3.1,2.6+.95*i),(.02,.17,.2),'glass',r=.02)
+    s.cyl('hull',(0,3.95,4.9),(0,7.0,5.15),.56,mat='paint',r=.05);s.cyl('hull',(0,6.3,5.09),(0,6.65,5.12),.585,mat='red',r=.02);s.cyl('hull',(0,6.7,5.12),(0,7.1,5.16),.575,mat='dark',r=.02);s.cyl('hull',(0,6.6,5.12),(0,7.3,5.17),.42,mat='dark',op=1)
+    for z,h,b in((-2.9,8.2,1),(6.6,7.4,0)):
+        s.cyl('hull',(0,1.9,z),(0,h,z),.1,.06,'wood');s.cyl('hull',(-.75,h-1.2,z),(.75,h-1.2,z),.045,mat='wood')
+        if b:
+            for e in(-1,1): s.cyl('hull',(.18*e,2.6,z+.1*e),(.75*e,6.3,z+2.6*e),.055,mat='wood');s.cyl('hull',(.75*e,6.3,z+2.6*e),(0,h-.5,z),.018,mat='dark',r=.006)
+    for e in(1,-1): s.cyl('hull',(0,8.0,-2.9),(2.15*e,2.35,-3.4),.016,mat='dark',r=.005);s.cyl('hull',(0,7.2,6.6),(2.1*e,2.35,6.9),.016,mat='dark',r=.005)
+    s.cyl('hull',(0,8.0,-2.9),(0,2.5,-9.6),.016,mat='dark',r=.005);s.cyl('hull',(0,8.0,-2.9),(0,7.2,6.6),.014,mat='dark',r=.005)
+    s.box('hull',(-1.35,2.3,-6.1),(.4,.3,.4),'wood',r=.03);s.box('hull',(1.3,2.25,-6.3),(.35,.25,.5),'wood',r=.03);s.cyl('hull',(.4,2.0,-6.4),(.4,2.65,-6.4),.27,mat='rust');s.cyl('hull',(-.5,2.2,-8.2),(.5,2.2,-8.2),.2,mat='metal');s.cyl('hull',(0,2.0,8.3),(0,3.4,8.7),.03,mat='wood')
+    return s
+def patrol():
+    s=V().bone('hull',None,0,0,0).bone('turret','hull',0,1.0,-1.75).bone('barrel','turret',0,1.5,-1.8)
+    s.box('hull',(0,.3,.7),(1.12,.52,2.6),r=.16);s.box('hull',(0,-.18,.7),(1.02,.25,2.6),'rust',r=.14);s.box('hull',(.52,.38,-2.6),(.6,.56,1.45),r=.12,yaw=24,both=True);s.box('hull',(.5,-.16,-2.5),(.52,.24,1.35),'rust',r=.1,yaw=24,both=True)
+    s.box('hull',(0,.84,.5),(1.06,.04,2.75),'wood',r=.02);s.box('hull',(0,.86,-2.9),(.5,.04,.95),'wood',r=.02);s.box('hull',(1.1,.95,.7),(.03,.12,2.5),r=.02,both=True)
+    s.box('hull',(0,1.32,.55),(.72,.46,.8),r=.06);s.box('hull',(0,1.52,-.27),(.6,.17,.03),'glass',r=.02,pitch=-14);s.box('hull',(.72,1.5,.5),(.02,.15,.5),'glass',r=.02,both=True);s.box('hull',(0,1.82,.6),(.8,.04,.9),'metal',r=.02);s.cyl('hull',(0,1.8,1.1),(0,3.5,1.15),.035,mat='metal');s.cyl('hull',(-.4,2.9,1.13),(.4,2.9,1.13),.018,mat='metal');s.cyl('hull',(.42,2.0,.2),(.42,2.0,-.02),.13,mat='metal');s.cyl('hull',(.42,2.0,-.0),(.42,2.0,-.05),.11,mat='light')
+    for k in(1,-1):
+        s.cyl('hull',(k*.62,1.05,2.0),(k*.62,1.05,2.75),.2,mat='rust');s.box('hull',(k*.62,.92,2.38),(.24,.06,.42),'metal',r=.02);s.cyl('hull',(k*.4,.42,3.25),(k*.4,.42,3.42),.09,mat='dark')
+    s.box('hull',(0,1.0,1.75),(.34,.16,.3),'wood',r=.03)
+    s.cyl('turret',(0,.86,-1.75),(0,1.02,-1.75),.42,mat='metal');s.cyl('turret',(0,1.0,-1.75),(0,1.42,-1.75),.08);s.box('turret',(0,1.5,-1.98),(.44,.3,.025),'paint',r=.02);s.box('turret',(0,1.52,-1.98),(.08,.12,.05),'dark',op=1)
+    s.box('barrel',(0,1.52,-1.72),(.08,.09,.32),'metal');s.cyl('barrel',(0,1.54,-1.95),(0,1.54,-2.95),.04,mat='dark');s.cyl('barrel',(0,1.54,-2.95),(0,1.54,-3.1),.06,mat='metal');s.box('barrel',(.16,1.46,-1.7),(.08,.11,.13),'canvas',r=.03)
+    return s
+SPEC=dict(tank=(tank,7400),helicopter=(helicopter,4200),plane=(plane,3200),gun_truck=(gun_truck,4600),warship=(warship,5600),truck=(truck,4200),gun_nest=(gun_nest,1800),mortar=(mortar,1200),anti_air=(anti_air,2200),train=(train,3400),crate=(crate,4200),loco=(loco,6200),tender=(tender,2600),boxcar=(boxcar,3000),coach=(coach,4200),flatcar=(flatcar,3000),gunwagon=(gunwagon,5000),handcar=(handcar,1800),steamer=(steamer,8200),patrol=(patrol,3400))
 def bake(name):
     import trimesh
     fn,tris=SPEC[name];s=fn();all_=np.array([q for n in s.order for q in s.b[n]],float);Vs=[];Fs=[];Bs=[];off=0;parts={};vol=0
