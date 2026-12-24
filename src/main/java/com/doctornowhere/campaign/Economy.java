@@ -31,10 +31,10 @@ final class Economy {
 		c.people = Math.max(20, Math.min(cfg.maxPopulation, c.people * (1 + grow * cfg.cityGrowth)));
 		c.peak = Math.max(c.peak, (int) c.people);
 		// people who can be spared, and somewhere to train them
-		double most = c.people * 0.02 + c.of(District.BARRACKS) * 45;
+		double most = Math.min(c.people * 0.2, c.people * 0.02 + c.of(District.BARRACKS) * 45); // and somebody has to stay at home
 		if (!hungry && c.recruits < most) {
 			double n = (0.4 + c.of(District.BARRACKS) * 1.4 + c.people * 0.0004) * cfg.recruitment;
-			n = Math.min(n, c.materials / 3);
+			n = Math.min(Math.min(n, c.materials / 3), Math.max(0, c.people - 20) * 0.1);
 			c.recruits += n;
 			c.people -= n;
 			c.materials -= n * 2; // boots, a coat, a rifle
@@ -53,7 +53,7 @@ final class Economy {
 		}
 		if (c.building < 0) {
 			double p = Math.max(1, c.people);
-			District want = hungry || c.of(District.FARMS) * 640 < p * 0.62 ? District.FARMS : crowded > 0.93 ? p > 6000 && c.of(District.SUBURBS) < c.of(District.HOMES) ? District.SUBURBS : District.HOMES
+			District want = hungry || c.of(District.FARMS) * 640 + c.of(District.MARKET) * 260 < p * 1.03 ? District.FARMS : crowded > 0.93 ? p > 6000 && c.of(District.SUBURBS) < c.of(District.HOMES) ? District.SUBURBS : District.HOMES
 					: c.of(District.MARKET) * 2600 < p ? District.MARKET : c.of(District.WORKSHOPS) * 2300 < p ? District.WORKSHOPS : c.of(District.BARRACKS) * 5200 < p ? District.BARRACKS : c.of(District.OFFICES) * 9000 < p ? District.OFFICES : null;
 			if (want == null) return;
 			c.building = want.ordinal();

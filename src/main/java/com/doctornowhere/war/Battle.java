@@ -119,16 +119,28 @@ public final class Battle {
 
 	/** The army this is the front of, if there is one. */
 	public com.doctornowhere.campaign.Engagement campaign;
-	private int alone;
+	private int alone, behindA, behindB, heads = 1;
+
+	/** An army that comes to a town nobody was in yet: its soldiers may still take their places. */
+	boolean early() {
+		return campaign != null && age < SHELLING;
+	}
+
+	/** How many of the army stand behind each one of them here. */
+	public double weight(boolean attackers) {
+		return attackers ? behindA / (double) Math.max(1, total) : behindB / (double) heads;
+	}
 
 	/** Picks up a siege where the numbers have left it. */
 	void take(com.doctornowhere.campaign.Engagement e) {
 		campaign = e;
 		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
 		if (c == null) return;
-		int n = e.count(c, true);
-		total = left = Math.max(4, Math.min(n, Math.max(8, DnConfig.get().war.armySize) * 3));
-		if (e.steps > 12) age = SHELLING - 1; // it has been going on for a while
+		behindA = e.count(c, true);
+		behindB = e.count(c, false);
+		heads = Math.max(1, war.soldiersFor(site));
+		total = left = Math.max(4, (int) Math.round(total * Math.max(0.6, Math.min(1.8, behindA / (double) Math.max(1, behindB))))); // as many more, or as many fewer, as there really are
+		if (e.steps > 12) age = SHELLING - 300; // it has been going on for a while; time enough for people to be where they were
 		for (int i = 0; i < held.length; i++) if (e.ground > (i + 1.0) / (held.length + 0.6)) held[i] = 1;
 	}
 

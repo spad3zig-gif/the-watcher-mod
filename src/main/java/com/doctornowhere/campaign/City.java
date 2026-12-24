@@ -29,7 +29,7 @@ public final class City {
 		c.districts[District.HOMES.ordinal()] = blocks;
 		c.districts[District.MARKET.ordinal()] = Math.max(1, blocks / 6);
 		c.districts[District.WORKSHOPS.ordinal()] = Math.max(s.size() == WarMap.Size.VILLAGE ? 0 : 1, blocks / 5);
-		c.districts[District.FARMS.ordinal()] = Math.max(1, blocks / 3);
+		c.districts[District.FARMS.ordinal()] = Math.max(1, (int) Math.ceil((c.people * 1.04 - c.districts[District.MARKET.ordinal()] * 260) / 640)); // nobody starts out hungry
 		c.districts[District.BARRACKS.ordinal()] = s.size().ordinal() * 2;
 		c.districts[District.OFFICES.ordinal()] = s.size().ordinal();
 		c.food = c.people * 6;

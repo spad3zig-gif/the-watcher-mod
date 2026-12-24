@@ -183,17 +183,22 @@ public final class Detachment {
 	/** The part of an army that a player beside the road can see. */
 	static Detachment onTheRoad(Campaign c, Army a) {
 		Detachment d = new Detachment(c, a);
-		int room = Math.min(c.room() - c.active(), Math.max(10, c.room() / 2)), n = 0;
-		for (Squad q : a.squads) {
-			if (room < 8 || n >= 6) break;
-			double[] p = c.at(a, a.travelled - 5 - n * 13);
-			q.formation = Formation.COLUMN;
-			int k = d.show(a, q, p[0], p[1], p[2], room);
-			if (k == 0) continue;
-			room -= k;
-			n++;
-		}
+		d.up();
 		return d.bodies.isEmpty() ? null : d;
+	}
+
+	/** As many squads as there is room for, one behind the other. Those whose bit of road is not there yet come later. */
+	private void up() {
+		int room = Math.min(c.room() - c.active() + (marching.seen == this ? alive() : 0), Math.max(10, c.room() / 2)) - alive();
+		for (Squad q : marching.squads) {
+			if (room < 8 || bodies.size() >= 6) return;
+			if (q.shown) continue;
+			double[] p = c.at(marching, marching.travelled - 5 - bodies.size() * 13);
+			q.formation = Formation.COLUMN;
+			int k = show(marching, q, p[0], p[1], p[2], room);
+			if (k == 0) return;
+			room -= k;
+		}
 	}
 
 	// ---------------------------------------------------------------- beside a player
@@ -265,6 +270,7 @@ public final class Detachment {
 		age++;
 		int every = c.load.every(c.settings().aiInterval);
 		if (age % 20 == 0) count();
+		if (age % 40 == 0) up();
 		for (int i = 0; i < bodies.size(); i++) {
 			if ((age + i * 3) % every != 0) continue;
 			Body b = bodies.get(i);
