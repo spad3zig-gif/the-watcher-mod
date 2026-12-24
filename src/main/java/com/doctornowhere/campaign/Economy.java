@@ -53,7 +53,7 @@ final class Economy {
 		}
 		if (c.building < 0) {
 			double p = Math.max(1, c.people);
-			District want = hungry || c.of(District.FARMS) * 640 < p * 0.62 ? District.FARMS : crowded > 0.93 ? p > 6000 && c.of(District.SUBURBS) < c.of(District.HOMES) ? District.SUBURBS : District.HOMES
+			District want = hungry || c.of(District.FARMS) * 640 + c.of(District.MARKET) * 260 < p * 1.03 ? District.FARMS : crowded > 0.93 ? p > 6000 && c.of(District.SUBURBS) < c.of(District.HOMES) ? District.SUBURBS : District.HOMES
 					: c.of(District.MARKET) * 2600 < p ? District.MARKET : c.of(District.WORKSHOPS) * 2300 < p ? District.WORKSHOPS : c.of(District.BARRACKS) * 5200 < p ? District.BARRACKS : c.of(District.OFFICES) * 9000 < p ? District.OFFICES : null;
 			if (want == null) return;
 			c.building = want.ordinal();

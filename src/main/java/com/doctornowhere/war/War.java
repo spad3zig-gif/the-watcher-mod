@@ -436,7 +436,7 @@ public final class War {
 		return DnConfig.get().war.armySize / 30.0;
 	}
 
-	private int soldiersFor(Site s) {
+	int soldiersFor(Site s) {
 		int army = DnConfig.get().war.armySize;
 		double k = Math.max(0.35, town(s).strength / 100);
 		return (int) Math.round(k * switch (s.size()) {

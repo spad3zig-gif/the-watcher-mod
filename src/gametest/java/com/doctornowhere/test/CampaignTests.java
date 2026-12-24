@@ -221,6 +221,8 @@ public class CampaignTests implements FabricClientGameTest {
 			});
 			part("settings", this::settings);
 			part("shapes", this::shapes);
+			part("an hour of war", this::war);
+			part("a town", this::town);
 			part("organisation", this::organisation);
 			part("officers", this::officers);
 			part("numbers", this::numbers);
@@ -233,9 +235,7 @@ public class CampaignTests implements FabricClientGameTest {
 			part("on the road", this::road);
 			part("reinforcements", this::help);
 			part("players", this::players);
-			part("a town", this::town);
 			part("the map", this::map);
-			part("an hour of war", this::war);
 			part("before the restart", () -> {
 				clear();
 				go();
@@ -1054,7 +1054,7 @@ public class CampaignTests implements FabricClientGameTest {
 	/** Whether it does anything by itself, and what it costs. */
 	private void war() {
 		clear();
-		look(field[0] + 2, field[1] + 120, field[2], field[0], field[1], field[2]);
+		if (field != null) look(field[0] + 2, field[1] + 120, field[2], field[0], field[1], field[2]);
 		context.waitTicks(20);
 		String[] s = ask(p -> {
 			Campaign c = Campaign.get();
@@ -1088,6 +1088,7 @@ public class CampaignTests implements FabricClientGameTest {
 			for (CampaignSave.Event e : c.save.history.subList(Math.max(0, c.save.history.size() - 12), c.save.history.size())) out.add("  " + e.text());
 			check(battles > 3, "hardly any war: " + battles);
 			check(won > 0, "nobody learns anything");
+			check(now > people * 0.8, "people die out: " + people + " became " + now);
 			return out.toArray(new String[0]);
 		});
 		for (String k : s) say(k);
