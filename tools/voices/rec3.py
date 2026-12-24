@@ -9,7 +9,7 @@ FORMAL={'collectors','hollow_crown'};LOST={'scared','plead','grief','angry','hur
 SHIFT={'glass_eye':.90,'alder_rangers':1.07} # the same speaker as another side, so somebody else's throat
 def sp(x,k):n=int(len(x)/k);return np.interp(np.arange(n)*k,np.arange(len(x)),x)
 def throat(x,k):
-    x=np.ascontiguousarray(x,dtype=np.float64);f0,t=pw.harvest(x,SR,f0_floor=60,f0_ceil=600);s=pw.cheaptrick(x,f0,t,SR);a=pw.d4c(x,f0,t,SR);m=s.shape[1];q=np.clip(np.arange(m)/k**.6,0,m-1);l=q.astype(int);r=q-l;h=np.minimum(l+1,m-1);s=np.exp(np.log(s[:,l])*(1-r)+np.log(s[:,h])*r);return pw.synthesize(f0*k,s,a,SR)
+    x=np.ascontiguousarray(x,dtype=np.float64);f0,t=pw.harvest(x,SR,f0_floor=60,f0_ceil=600);s=pw.cheaptrick(x,f0,t,SR);a=pw.d4c(x,f0,t,SR);m=s.shape[1];q=np.clip(np.arange(m)/k**.6,0,m-1);l=q.astype(int);r=q-l;h=np.minimum(l+1,m-1);s=np.exp(np.log(s[:,l])*(1-r)+np.log(s[:,h])*r);return pw.synthesize(f0*k,np.ascontiguousarray(s),np.ascontiguousarray(a),SR)
 def slow(x,k):
     """The cult takes its time."""
     r=subprocess.run(['ffmpeg','-v','error','-f','f64le','-ar',str(SR),'-ac','1','-i','-','-af',FIL%k,'-f','f64le','-'],input=np.asarray(x,'<f8').tobytes(),stdout=subprocess.PIPE,check=True).stdout
