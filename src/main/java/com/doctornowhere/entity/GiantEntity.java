@@ -202,7 +202,10 @@ public class GiantEntity extends PathAwareEntity {
 		if (act != NONE) busy(w, act);
 		Vec3d to = orders;
 		LivingEntity prey = act == NONE ? prey(w) : null;
-		if (prey != null && (to == null || squaredDistanceTo(prey) < 16 * 16)) to = Mc.pos(prey);
+		Vec3d stone = horde == null ? null : horde.wall(this);
+		// as long as the wall stands it stays on its own side of it
+		if (prey != null && (to == null || squaredDistanceTo(prey) < 16 * 16) && (horde == null || horde.outside(Mc.pos(prey)))) to = Mc.pos(prey);
+		else if (stone != null) to = stone;
 		float want = 0;
 		if (to != null && act == NONE) {
 			Vec3d way = to.subtract(getX(), 0, getZ()).multiply(1, 0, 1);
@@ -212,14 +215,14 @@ public class GiantEntity extends PathAwareEntity {
 			setYaw(next);
 			setBodyYaw(next);
 			setHeadYaw(next);
-			double stop = prey != null ? low() ? 6.0 : 5.0 : 2.5;
+			double stop = stone != null ? 99 : prey != null ? low() ? 6.0 : 5.0 : 2.5;
 			if (d > stop && Math.abs(off) < 55) want = kind.speed * (rush > 0 ? 1.75F : 1);
 			// it is quicker than it looks, for as long as it takes to cross a street
-			if (prey != null && rush == 0 && cooldown < 20 && d > 9 && d < 24 && Math.abs(off) < 20 && random.nextInt(24) == 0) {
+			if (prey != null && stone == null && rush == 0 && cooldown < 20 && d > 9 && d < 24 && Math.abs(off) < 20 && random.nextInt(24) == 0) {
 				rush = 70;
 				noise(kind.sound, 4F, low() ? 0.6F : 0.85F, 120);
 			}
-			if (cooldown == 0 && Math.abs(off) < 28) strike(w, prey, d);
+			if (cooldown == 0 && Math.abs(off) < 28) strike(w, prey, stone, d);
 		}
 		if (act != NONE && doing < 12 && last != null && last.isAlive() && (act == GRAB || act == SWEEP || act == STOMP)) { // it turns with whoever it is after
 			float off = MathHelper.wrapDegrees(Mc.yawTo(Mc.pos(this), Mc.pos(last)) - getBodyYaw()), next = getBodyYaw() + MathHelper.clamp(off, -kind.turn * 1.6F, kind.turn * 1.6F);
@@ -245,9 +248,9 @@ public class GiantEntity extends PathAwareEntity {
 		if (--scan > 0 && last != null && last.isAlive() && !last.isRemoved()) return last;
 		scan = 14;
 		last = null;
-		double best = 22 * 22;
-		for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(20, 4, 20), this::fair)) {
-			double d = squaredDistanceTo(e) * (e instanceof ServerPlayerEntity ? 0.6 : 1);
+		double sight = orders == null ? 46 : 20, best = (sight + 2) * (sight + 2);
+		for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(sight, 4, sight), this::fair)) {
+			double d = squaredDistanceTo(e) * (e instanceof ServerPlayerEntity ? 0.6 : 1) * (horde != null && !horde.outside(Mc.pos(e)) ? 9 : 1);
 			if (d < best) {
 				best = d;
 				last = e;
@@ -312,15 +315,14 @@ public class GiantEntity extends PathAwareEntity {
 	}
 
 	/** Something it does with its hands or feet, if there is a reason to. */
-	private void strike(ServerWorld w, LivingEntity prey, double distance) {
-		if (prey == null) {
-			if (horde != null && horde.wall(this) != null) {
-				boolean up = !w.getEntitiesByClass(SoldierEntity.class, new Box(out(-7, 4, 2), out(7, 13, 9)), this::fair).isEmpty();
-				act(up && random.nextInt(3) > 0 ? SWEEP : POUND);
-				cooldown = 90;
-			}
+	private void strike(ServerWorld w, LivingEntity prey, Vec3d stone, double distance) {
+		if (stone != null && (prey == null || distance > 7 || !horde.outside(Mc.pos(prey)))) {
+			boolean up = !w.getEntitiesByClass(LivingEntity.class, new Box(getX() - 9, getY() + 4, getZ() - 9, getX() + 9, getY() + 13, getZ() + 9), this::fair).isEmpty();
+			act(up && random.nextInt(3) == 0 ? SWEEP : POUND);
+			cooldown = up ? 70 : 80;
 			return;
 		}
+		if (prey == null) return;
 		if (distance > (low() ? 10 : 8.5)) return;
 		int k = random.nextInt(10);
 		rush = 0;
@@ -337,7 +339,7 @@ public class GiantEntity extends PathAwareEntity {
 			case POUND -> {
 				if (doing % 32 == 9) {
 					Vec3d at = horde == null ? null : horde.wall(this);
-					if (at != null) horde.struck(this, at, low() ? 190 : 140);
+					if (at != null) horde.struck(this, at, low() ? 84 : 62);
 					noise("blast_far", 2.4F, 0.6F, 120);
 				}
 				if (doing > 66) act(NONE);
@@ -386,7 +388,7 @@ public class GiantEntity extends PathAwareEntity {
 			float[] h = Grip.at(low(), Grip.CLOSES);
 			Vec3d at = out(h[0], h[1], h[2]);
 			LivingEntity who = null;
-			for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(at, at).expand(2.6, 2.4, 2.6), this::fair)) if (who == null || e.squaredDistanceTo(at) < who.squaredDistanceTo(at)) who = e;
+			for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(at, at).expand(3, 2.6, 3), this::fair)) if (who == null || e.squaredDistanceTo(at) < who.squaredDistanceTo(at)) who = e;
 			squeezed = 0;
 			if (who != null && who.startRiding(this, true, true)) {
 				noise("crunch", 1.6F, 0.7F, 40);
@@ -442,7 +444,7 @@ public class GiantEntity extends PathAwareEntity {
 			return true;
 		}
 		float all = getMaxHealth();
-		int was = (int) (before / all * 4), now = (int) (getHealth() / all * 4);
+		int was = MathHelper.ceil(before / all * 4), now = MathHelper.ceil(getHealth() / all * 4);
 		if (firm == 0) legs += shell ? (int) (amount * 0.6F) : 0;
 		if ((now < was || legs > 700) && act() != KNEEL) kneel(w);
 		return true;
@@ -497,6 +499,23 @@ public class GiantEntity extends PathAwareEntity {
 	@Override
 	public boolean shouldRender(double squaredDistance) {
 		return squaredDistance < 320 * 320;
+	}
+
+	/** There is too much of it to burn. */
+	@Override
+	public boolean isFireImmune() {
+		return true;
+	}
+
+	@Override
+	public boolean doesRenderOnFire() {
+		return false;
+	}
+
+	/** It does not wait for anybody to come back. */
+	@Override
+	public boolean shouldSave() {
+		return false;
 	}
 
 	@Override

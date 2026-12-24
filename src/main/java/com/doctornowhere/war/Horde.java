@@ -197,7 +197,7 @@ public final class Horde {
 	}
 
 	public String describe() {
-		return stage + " after " + seconds + " s, " + alive() + " monsters here and " + pool + " to come, " + giants.stream().filter(g -> !g.isDead() && !g.isRemoved()).count() + " giants of " + giants.size() + ", " + soldiers().size() + " soldiers, wall " + (works == null ? "none" : works.open() ? "down" : (int) works.stands() + "%") + ", people: " + hidden() + " in shelters, " + led.size() + " on the way, " + safe + " safe, " + lost + " lost";
+		return stage + " after " + seconds + " s, " + alive() + " monsters here and " + pool + " to come, " + giants.stream().filter(g -> !g.isDead() && !g.isRemoved()).count() + " giants of " + giants.size() + ", " + soldiers().size() + " soldiers, wall " + (works == null ? "none" : works.open() ? "down" : (int) works.stands() + "%") + ", flares: " + w.getEntitiesByClass(com.doctornowhere.entity.ShellEntity.class, new Box(site.x() - 160, -64, site.z() - 160, site.x() + 160, 320, site.z() + 160), x -> x.kind() == com.doctornowhere.entity.ShellEntity.Kind.FLARE).size() + ", people: " + hidden() + " in shelters, " + led.size() + " on the way, " + safe + " safe, " + lost + " lost";
 	}
 
 	private int alive() {
@@ -270,8 +270,8 @@ public final class Horde {
 		sound("bells", new Vec3d(site.x(), y + 14, site.z()), 8F, 1.15F);
 		if (works != null) works.shut();
 		hide();
-		tell(site.name() + " closes its gates. " + hidden() + " people are behind " + shelters.size() + " doors. They will come from the " + side(angle) + ".", Formatting.RED);
-		tell("If the wall goes, bring whoever you can to the hall in the middle of town. Every one of them counts.", Formatting.GOLD);
+		tell(site.name() + (works != null ? " closes its gates. " : " puts out its lights. ") + hidden() + " people are behind " + (shelters.size() == 1 ? "one door" : shelters.size() + " doors") + ". They will come from the " + side(angle) + ".", Formatting.RED);
+		tell((works != null ? "If the wall goes, bring whoever you can to " : "There is no wall. Bring whoever you can to ") + where() + ". Every one of them counts.", Formatting.GOLD);
 		int i = 0;
 		for (SoldierEntity s : soldiers()) { // to that side
 			if (i++ % 4 == 3) continue;
@@ -279,6 +279,10 @@ public final class Horde {
 			s.post = at;
 			s.getNavigation().startMovingTo(at.x, at.y, at.z, 1.3);
 		}
+	}
+
+	private String where() {
+		return site.size() == Size.VILLAGE ? "the middle of the village" : "the hall in the middle of town";
 	}
 
 	/** Whoever cannot fight, in houses on every side of town. */
@@ -385,6 +389,11 @@ public final class Horde {
 		return Math.hypot(at.x - g.getX(), at.z - g.getZ()) < (g.kind == GiantEntity.Kind.THE_STEEPLE ? 8.5 : 12) ? at : null;
 	}
 
+	/** Whether a giant can get at this place without going through stone that still stands. */
+	public boolean outside(Vec3d at) {
+		return works == null || works.open() || stage != Stage.WALL || site.distance(at.x, at.z) > site.size().radius + 1;
+	}
+
 	/** A blow against the wall. */
 	public void struck(GiantEntity g, Vec3d at, double blow) {
 		if (works != null && works.struck(blow)) breached();
@@ -412,6 +421,18 @@ public final class Horde {
 		}
 	}
 
+	/** Somewhere to look at the wall from, inside it, with nothing in between. */
+	private Vec3d sight(Vec3d at, double back, double up) {
+		Vec3d first = null;
+		for (int i = 0; i < 40; i++) {
+			double a = angle + (i % 2 == 0 ? 1 : -1) * (0.05 + i / 2 % 7 * 0.05), h = up + i / 14 * 4;
+			Vec3d v = out(a, site.size().radius - back - i % 3 * 3).add(0, h, 0);
+			if (first == null) first = v.add(0, 8, 0);
+			if (w.getBlockState(BlockPos.ofFloored(v)).isAir() && w.raycast(new net.minecraft.world.RaycastContext(v, at, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent())).getPos().squaredDistanceTo(at) < 16) return v;
+		}
+		return first;
+	}
+
 	private boolean near(ServerPlayerEntity p, double reach) {
 		for (WatcherEntity b : beasts) if (b.isAlive() && b.squaredDistanceTo(p) < reach * reach) return true;
 		return false;
@@ -421,7 +442,7 @@ public final class Horde {
 		if (stage != Stage.WALL) return;
 		to(Stage.STREETS);
 		tell("The wall is down in the " + side(angle) + ". They are in the streets.", Formatting.DARK_RED);
-		Vec3d hole = out(angle, site.size().radius - 1.5).add(0, 3, 0), eye = out(angle + 0.12, site.size().radius - 24).add(0, 7, 0), low = out(angle + 0.06, site.size().radius - 17).add(0, 2.6, 0);
+		Vec3d hole = out(angle, site.size().radius - 1.5).add(0, 3, 0), eye = sight(hole, 23, 6), low = eye.lerp(hole, 0.32);
 		for (ServerPlayerEntity p : audience()) {
 			if (DnConfig.get().monsters.clips && !near(p, 14) && p.squaredDistanceTo(hole) > 10 * 10 && !p.hasVehicle()) new Scenes.Film().at(0, eye.x, eye.y, eye.z, hole.x, hole.y, hole.z).at(84, low.x, low.y, low.z, hole.x, hole.y + 1, hole.z)
 					.say(12, 78, "The wall is down", "Get them to the hall").sound(1, "blast").sound(26, "maw").play(p);
@@ -507,9 +528,9 @@ public final class Horde {
 			Job j = jobs.get(b.getUuid());
 			if (j == null) continue;
 			if (age % 6 == b.getId() % 6) b.instinct().errand(goal(b, j));
-			if (j == Job.BREAK && works != null && !works.open() && b.instinct().state() != Instinct.State.CHARGE && Math.abs(site.distance(b.getX(), b.getZ()) - site.size().radius) < 5 && age % 3 == 0) {
+			if (j == Job.BREAK && works != null && !works.open() && b.instinct().state() != Instinct.State.CHARGE && site.distance(b.getX(), b.getZ()) > site.size().radius - 1 && site.distance(b.getX(), b.getZ()) < site.size().radius + 7 && age % 3 == 0) {
 				b.act(WatcherEntity.POUND);
-				if (works.struck(b.creature == Creature.THE_WIDOW_MACHINE ? 46 : 24)) {
+				if (works.struck(b.creature == Creature.THE_WIDOW_MACHINE ? 38 : 20)) {
 					breached();
 					return;
 				}
@@ -548,7 +569,7 @@ public final class Horde {
 					led.put(e, p);
 					n++;
 				}
-				if (n > 0) p.sendMessage(Text.literal(n + (n == 1 ? " person gets" : " people get") + " up and follows you. To the hall, in the middle of town.").formatted(Formatting.GREEN), false);
+				if (n > 0) p.sendMessage(Text.literal(n + (n == 1 ? " person gets" : " people get") + (n == 1 ? " person gets up and follows you" : " people get up and follow you") + ". To " + where() + ".").formatted(Formatting.GREEN), false);
 			}
 			if (stage != Stage.STREETS && beasts.stream().noneMatch(b -> jobs.get(b.getUuid()) == Job.DIG) || s.people.isEmpty()) continue;
 			boolean at = false, held = false;
@@ -657,7 +678,7 @@ public final class Horde {
 		int left = pool + alive();
 		String s = left > 20 ? "Many of them are left" : left > 8 ? "There are fewer of them" : "Only a few are left";
 		long g = giants.stream().filter(x -> !x.isDead() && !x.isRemoved()).count();
-		return s + (g > 0 ? ", and " + (g == 1 ? "a giant" : g + " giants") : "") + ". " + (hidden() > 0 ? hidden() + " people still behind doors, " : "") + safe + " in the hall.";
+		return s + (g > 0 ? ", and " + (g == 1 ? "a giant" : g + " giants") : "") + ". " + (hidden() > 0 ? hidden() + " people still behind doors, " : "") + safe + " safe.";
 	}
 
 	/** @param seen whether there was anybody to see it */
