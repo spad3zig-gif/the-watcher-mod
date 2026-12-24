@@ -63,7 +63,7 @@ public final class Deep {
 		public boolean ready, power, closed;
 		public String who = "";
 		public long came = -100;
-		public TreeSet<Integer> seen = new TreeSet<>();
+		public TreeSet<Integer> seen = new TreeSet<>(), told = new TreeSet<>();
 		public boolean hangar;
 	}
 
@@ -498,6 +498,17 @@ public final class Deep {
 			if (side) for (int h = 0; h < roof; h++) b.set(u, g + h, v, (u + v) % 5 == 0 ? Blocks.IRON_BLOCK : Blocks.GRAY_CONCRETE);
 			b.set(u, g + roof, v, (u * 3 + v * 5) % 7 < 3 ? Blocks.MOSS_BLOCK : (u + v) % 3 == 0 ? Blocks.GREEN_CONCRETE : Blocks.GREEN_WOOL);
 		}
+		for (int u = 9; u <= 31; u++) for (int v = 0; v < 18; v++) { // the way out, and nothing growing on it
+			int rise = Math.max(0, (6 - v) / 2);
+			for (int h = 22; h >= rise; h--) {
+				BlockState s = b.w.getBlockState(b.at(u, g + h, v));
+				if (!s.isAir() && (Growth.natural(s) || s.isIn(net.minecraft.registry.tag.BlockTags.LOGS) || s.isIn(net.minecraft.registry.tag.BlockTags.LEAVES))) b.set(u, g + h, v, Blocks.AIR);
+			}
+			if (v > 5) for (int h = -1; h > -7; h--) {
+				BlockState s = b.w.getBlockState(b.at(u, g + h, v));
+				if (h == -1 || !s.isOpaqueFullCube()) b.set(u, g + h, v, h < -1 ? Blocks.DIRT : (u * 5 + v * 3) % 7 < 3 ? Blocks.GRAVEL : Blocks.COARSE_DIRT);
+			}
+		}
 		b.fill(12, g, 34, Loot.Kind.WORKSHOP, 6);
 		b.fill(28, g, 34, Loot.Kind.WORKSHOP, 6);
 		b.set(28, g, 32, ModBlocks.GENERATOR);
@@ -588,7 +599,7 @@ public final class Deep {
 				case COMMAND, CHAPEL -> 4;
 				default -> -1;
 			};
-			if (n >= 0) p.sendMessage(Text.literal(story[n]).formatted(Formatting.GRAY, Formatting.ITALIC), false);
+			if (n >= 0 && d.told.add(n)) p.sendMessage(Text.literal(story[n]).formatted(Formatting.GRAY, Formatting.ITALIC), false);
 			else if (k == Room.VAULT) p.sendMessage(Text.literal("Whoever closed this did not mean to come back for it.").formatted(Formatting.GRAY, Formatting.ITALIC), false);
 			if (k == Room.COMMAND) {
 				Data h = nearest(war, d.x, d.z, 3, true);
@@ -663,7 +674,7 @@ public final class Deep {
 				in.add(s);
 			}
 			if (!in.isEmpty()) PEOPLE.put(key, in);
-			p.sendMessage(Text.literal(who == Who.CULT ? "Somebody is singing, two floors down." : "There is a light at the end of the corridor, and it goes out.").formatted(Formatting.GRAY), false);
+			p.sendMessage(Text.literal(who == Who.CULT ? "Somebody is singing, further down." : "There is a light at the end of the corridor, and it goes out.").formatted(Formatting.GRAY), false);
 		} else if (who == Who.SOMETHING) {
 			for (int i = 0; i < 2; i++) {
 				var at = Mc.standNear(war.world, middle(d, 10 + r.nextInt(10)), 2.4F);

@@ -211,6 +211,31 @@ public class VehicleEntity extends Entity {
 		return !kind().dead() && kind() != Kind.CRATE && getPassengerList().size() < (kind() == Kind.TRUCK ? convoy ? 6 : 4 : kind() == Kind.TRAIN ? 6 : seats(kind()));
 	}
 
+	private static final net.minecraft.util.Identifier BEHIND = com.doctornowhere.DoctorNowhereMod.id("behind_it");
+
+	/** Far enough back to see where it is going. */
+	private void camera(Entity e, boolean on) {
+		if (kind() != Kind.HELICOPTER || !(e instanceof ServerPlayerEntity p)) return;
+		net.minecraft.registry.Registries.ATTRIBUTE.getEntry(net.minecraft.util.Identifier.ofVanilla("camera_distance")).ifPresent(a -> {
+			var i = p.getAttributeInstance(a);
+			if (i == null) return;
+			i.removeModifier(BEHIND);
+			if (on) i.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(BEHIND, 7, net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE));
+		});
+	}
+
+	@Override
+	protected void addPassenger(Entity passenger) {
+		super.addPassenger(passenger);
+		camera(passenger, true);
+	}
+
+	@Override
+	protected void removePassenger(Entity passenger) {
+		super.removePassenger(passenger);
+		camera(passenger, false);
+	}
+
 	@Override
 	protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scale) {
 		int i = Math.max(0, getPassengerList().indexOf(passenger));
@@ -266,7 +291,7 @@ public class VehicleEntity extends Entity {
 				p.sendMessage(Text.literal("Fuel: " + fuel / 24 + "%"), true);
 			} else if (s.isOf(ModItems.SCRAP_METAL) && health() < kind().health) {
 				s.decrement(1);
-				dataTracker.set(HEALTH, Math.min(kind().health, health() + (float) (20 / com.doctornowhere.mission.Skill.MECHANICS.less(p, 0.05))));
+				dataTracker.set(HEALTH, Math.min(kind().health, health() + (float) ((heli ? 9 : 20) / com.doctornowhere.mission.Skill.MECHANICS.less(p, 0.05))));
 				p.sendMessage(Text.literal((heli ? "Hull: " : "Armor: ") + (int) (health() / kind().health * 100) + "%"), true);
 			} else if (heli && health() < kind().health * 0.5F) {
 				p.sendMessage(Text.literal("Hull: " + (int) (health() / kind().health * 100) + "%. It will not fly like this. Scrap metal, a lot of it, until half of it holds."), true);
@@ -716,6 +741,7 @@ public class VehicleEntity extends Entity {
 	}
 
 	private double climb;
+	private int struck;
 	private float turning;
 
 	/** With a player at the stick. It wants to be flown gently: it is slow to answer, and it does not like trees. */
@@ -742,7 +768,7 @@ public class VehicleEntity extends Entity {
 		move(MovementType.SELF, v);
 		onLanding(); // nobody falls who sits in it
 		if (horizontalCollision && Math.abs(steer) > 0.2) {
-			strike((float) (Math.abs(steer) * 190));
+			strike((float) (Math.abs(steer) * 120));
 			steer *= -0.25;
 		} else if (verticalCollision && v.y < -0.24) strike((float) (-v.y * 130) - (fuel > 0 ? 0 : 14));
 		if (verticalCollision) climb = 0;
@@ -765,7 +791,8 @@ public class VehicleEntity extends Entity {
 
 	/** Trees, walls, and the ground when it comes too fast. */
 	private void strike(float amount) {
-		if (amount < 4) return;
+		if (amount < 4 || age < struck) return;
+		struck = age + 12;
 		for (Entity e : getPassengerList()) if (e instanceof ServerPlayerEntity p) {
 			Net.effect(p, "shake", (int) Math.min(24, 6 + amount / 6));
 			Net.sound(p, "minecraft:entity.iron_golem.damage", p.getEyePos(), 1F, 0.6F);
