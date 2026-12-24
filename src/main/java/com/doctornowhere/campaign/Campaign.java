@@ -51,6 +51,8 @@ public final class Campaign {
 	private final Map<Integer, Army> byId = new HashMap<>();
 	private final Map<Integer, List<Integer>> roads = new HashMap<>();
 	private final ArrayDeque<Engagement> due = new ArrayDeque<>();
+	/** Commanders who have just been killed. */
+	private final ArrayDeque<Integer> fallen = new ArrayDeque<>();
 	private int nextCity, nextFaction;
 	private long ticks;
 
@@ -230,6 +232,7 @@ public final class Campaign {
 		// what somebody is looking at comes first
 		for (Engagement e : List.copyOf(save.fights)) if (e.field != null) e.field.tick();
 		for (Army a : save.armies) if (a.seen != null) a.seen.tick();
+		mourn();
 		if (ticks % 20 == 0) second();
 		if (ticks % STEP == 0) due.addAll(save.fights);
 		long until = System.nanoTime() + (long) (settings().backgroundMicros * 1000L / Math.max(1, load.level()));
@@ -665,7 +668,19 @@ public final class Campaign {
 		}
 		Officer o = commander(s);
 		if (o == null || o.player != null || random.nextInt(900) != 0) return; // it happens to them as well
-		for (int id : s.armies) if (army(id) != null && army(id).commander == o.id) fell(army(id), o, s);
+		fallen.add(o.id); // somebody else takes over in a moment, and not while his people are being counted
+	}
+
+	private void mourn() {
+		for (int id; !fallen.isEmpty(); ) {
+			id = fallen.poll();
+			Officer o = officer(id);
+			if (o == null) continue;
+			for (Army a : List.copyOf(save.armies)) if (a.commander == id) {
+				Engagement e = fight(a.engagement);
+				fell(a, o, e == null ? null : e.a.armies.contains(a.id) ? e.a : e.b);
+			}
+		}
 	}
 
 	private void fell(Army a, Officer o, Engagement.Side s) {
@@ -676,7 +691,7 @@ public final class Campaign {
 		String who = o.name + ", who led the " + a.name + ", is dead. " + (next == null ? "Nobody has taken over." : next.name + " has taken over.");
 		record("command", who);
 		Engagement e = fight(a.engagement);
-		if (e != null) say(e, s, who, true);
+		if (e != null && s != null) say(e, s, who, true);
 	}
 
 	/** Somebody has won. The survivors remember it, and the losers go home if they can. */
@@ -827,7 +842,11 @@ public final class Campaign {
 	/** Called for every soldier who dies, whoever he belonged to. */
 	public static void died(SoldierEntity s, Entity by) {
 		Campaign c = get();
-		if (c == null) return;
+		if (c != null) Guard.run("a soldier of the campaign", () -> c.gone(s, by));
+	}
+
+	private void gone(SoldierEntity s, Entity by) {
+		Campaign c = this;
 		if (by instanceof ServerPlayerEntity p) Ranks.killed(c, p, s);
 		if (by instanceof SoldierEntity k && k.army >= 0) { // and whoever did it has learned something
 			Army a = c.army(k.army);
@@ -863,7 +882,7 @@ public final class Campaign {
 		for (int id : side.armies) {
 			Army a = c.army(id);
 			if (a == null) continue;
-			for (Squad q : a.squads) for (int i = q.size() - 1; i >= 0 && n > 0 && have > least; i--) if (Trooper.wound(q.men.get(i)) == 0) {
+			for (Squad q : List.copyOf(a.squads)) for (int i = q.size() - 1; i >= 0 && n > 0 && have > least; i--) if (Trooper.wound(q.men.get(i)) == 0) {
 				e.fall(c, side, q, i, c.random.nextInt(3) == 0);
 				n--;
 				have--;
@@ -1054,6 +1073,7 @@ public final class Campaign {
 		int battles = save.fights.size(), turns = 0;
 		for (int i = 0; i < minutes * 60; i++) {
 			ticks += 20;
+			mourn();
 			for (Army a : List.copyOf(save.armies)) if (a.engagement < 0 && a.seen == null && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			contacts();
 			for (Engagement e : List.copyOf(save.fights)) {

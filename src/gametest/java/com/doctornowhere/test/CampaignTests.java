@@ -1096,6 +1096,10 @@ public class CampaignTests implements FabricClientGameTest {
 			for (City k : c.save.cities.values()) kinds.merge(k.kind(), 1, Integer::sum);
 			out.add("two hours: " + battles + " battles, " + changed + " towns in other hands, " + over + " overrun, " + (int) people + " people became " + (int) now + ", " + won + " things learned, " + kinds);
 			for (CampaignSave.Event e : c.save.history.subList(Math.max(0, c.save.history.size() - 12), c.save.history.size())) out.add("  " + e.text());
+			long dead = c.save.history.stream().filter(e -> e.kind().equals("command")).count();
+			out.add(dead + " commanders were killed, and others took over");
+			check(dead > 0, "no commander ever dies");
+			for (Army a : c.save.armies) check(a.size() == 0 || c.officer(a.commander) != null, "nobody leads the " + a.name);
 			check(battles > 3, "hardly any war: " + battles);
 			check(won > 0, "nobody learns anything");
 			check(now > people * 0.8, "people die out: " + people + " became " + now);
