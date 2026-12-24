@@ -64,7 +64,7 @@ public final class Siegeworks {
 		was = wall;
 		Campaign c = Campaign.get();
 		int walls = c == null ? 0 : c.realm(war.owner(site).ordinal()).level(com.doctornowhere.campaign.Realm.Tech.WALLS);
-		whole = left = Math.max(1, (site.size() == Size.BIG ? 1900 : 1350) * wall / 100 * (1 + walls * 0.08) * DnConfig.get().campaign.siegeLength);
+		whole = left = Math.max(1, (site.size() == Size.BIG ? 2700 : 1900) * wall / 100 * (1 + walls * 0.08) * DnConfig.get().campaign.siegeLength);
 	}
 
 	/** @return null when there is no wall to speak of, or nobody may break anything */
@@ -101,6 +101,17 @@ public final class Siegeworks {
 		TownBuilder.walls(p, s, y, x - n, z - n, x + n, z + n);
 		Map<BlockPos, BlockState> out = new LinkedHashMap<>();
 		p.plan().entrySet().stream().filter(e -> !e.getValue().isAir() && Math.abs(aside(s, e.getKey(), angle)) <= half).sorted(java.util.Comparator.comparingInt((Map.Entry<BlockPos, BlockState> e) -> e.getKey().getY()).thenComparingInt(e -> e.getKey().getX()).thenComparingInt(e -> e.getKey().getZ())).forEach(e -> out.put(e.getKey(), e.getValue()));
+		return out;
+	}
+
+	/** The whole wall, as far as it is loaded, from the ground up. */
+	private static List<Map.Entry<BlockPos, BlockState>> ring(War war, Site s) {
+		int r = s.size().radius + 1, y = war.map.height(war.world, s);
+		Paint p = new Paint(war.world, s.x() - r, s.z() - r, s.x() + r, s.z() + r, true);
+		TownBuilder.walls(p, s, y, s.x() - r, s.z() - r, s.x() + r, s.z() + r);
+		List<Map.Entry<BlockPos, BlockState>> out = new ArrayList<>();
+		for (Map.Entry<BlockPos, BlockState> e : p.plan().entrySet()) if (!e.getValue().isAir() && war.world.isChunkLoaded(e.getKey().getX() >> 4, e.getKey().getZ() >> 4)) out.add(e);
+		out.sort(java.util.Comparator.comparingInt((Map.Entry<BlockPos, BlockState> e) -> e.getKey().getY()).thenComparingInt(e -> e.getKey().getX()).thenComparingInt(e -> e.getKey().getZ()));
 		return out;
 	}
 
@@ -288,10 +299,10 @@ public final class Siegeworks {
 		else open = true;
 	}
 
-	/** Something has gone off close to a wall that is under attack: a charge, a rocket, whatever it was. */
-	static void felt(ServerWorld w, Vec3d at, float power) {
+	/** A player has set something off close to a wall that is under attack. */
+	static void felt(ServerWorld w, net.minecraft.entity.Entity by, Vec3d at, float power) {
 		War war = War.get();
-		if (war == null || war.world != w || power < 2.5F) return;
+		if (war == null || war.world != w || power < 2 || !(by instanceof ServerPlayerEntity)) return;
 		Site s = war.map.near(at.x, at.z, 4);
 		Battle b = s == null ? null : war.battles.get(s.id());
 		Siegeworks k = b == null ? null : b.works();
@@ -383,7 +394,9 @@ public final class Siegeworks {
 				} else if (!fighting && !WORK.containsKey(s.id()) && loaded(w, s, b.angle) && !war.town(s).overrun) {
 					List<Map.Entry<BlockPos, BlockState>> steps = new ArrayList<>();
 					for (Map.Entry<BlockPos, BlockState> e : rubble(war, s, b.angle).entrySet()) for (int h = -1; h <= 1; h++) if (w.getBlockState(e.getKey().up(h)) == e.getValue()) steps.add(Map.entry(e.getKey().up(h), Blocks.AIR.getDefaultState()));
-					for (Map.Entry<BlockPos, BlockState> e : stones(war, s, b.angle, half(s) + 3).entrySet()) if (w.getBlockState(e.getKey()).isReplaceable() || steps.stream().anyMatch(o -> o.getKey().equals(e.getKey()))) steps.add(e);
+					java.util.Set<BlockPos> first = new java.util.HashSet<>();
+					for (var e : steps) first.add(e.getKey());
+					for (Map.Entry<BlockPos, BlockState> e : ring(war, s)) if (first.contains(e.getKey()) || w.getBlockState(e.getKey()).isReplaceable()) steps.add(e); // and every stone that a shell has knocked out anywhere else
 					Masons m = new Masons(s, b, steps);
 					double r = s.size().radius - 6;
 					m.hands = war.hands(s, new Vec3d(s.x() + Math.cos(b.angle) * r, war.map.height(w, s), s.z() + Math.sin(b.angle) * r), 3);

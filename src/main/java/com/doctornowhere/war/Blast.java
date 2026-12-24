@@ -39,7 +39,7 @@ public final class Blast {
 
 	/** @param shell whether it is the kind that leaves nothing standing where it lands */
 	public static void at(ServerWorld w, Entity owner, Vec3d at, float power, boolean shell, boolean fire) {
-		Siegeworks.felt(w, at, power);
+		Siegeworks.felt(w, owner, at, power);
 		at(w, owner, at, power, shell, fire, DnConfig.get().war.blockDamage);
 	}
 
