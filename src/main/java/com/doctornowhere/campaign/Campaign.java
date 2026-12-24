@@ -57,6 +57,9 @@ public final class Campaign {
 	private long ticks;
 	public final Growth growth;
 	public final Diplomacy talks;
+	public final Veterans people;
+	public final Villagers villages;
+	public final Camp camp;
 
 	private Campaign(War war) {
 		this.war = war;
@@ -76,6 +79,9 @@ public final class Campaign {
 		for (Army a : save.armies) if (a.idleSince > ticks) a.idleSince = ticks;
 		growth = new Growth(this);
 		talks = new Diplomacy(this);
+		people = new Veterans(this);
+		villages = new Villagers(this);
+		camp = new Camp(this);
 		for (WarMap.Site s : war.map.sites) {
 			City c = save.cities.computeIfAbsent(s.id(), k -> City.found(s));
 			if (c.districts == null || c.districts.length < City.District.values().length) c.districts = java.util.Arrays.copyOf(c.districts == null ? new int[0] : c.districts, City.District.values().length);
@@ -107,6 +113,7 @@ public final class Campaign {
 		for (Engagement e : c.save.fights) if (e.field != null) e.field.leave();
 		for (Army a : c.save.armies) if (a.seen != null) a.seen.leave();
 		Guard.run("building sites", c.growth::stop);
+		Guard.run("tents", c.camp::stop);
 		c.save.steps = c.ticks;
 		String json = c.save.toJson();
 		c.writer.shutdown();
@@ -264,7 +271,43 @@ public final class Campaign {
 		e.spoke = ticks;
 		String words = com.doctornowhere.entity.Voices.words(key);
 		say(e, s, (o == null ? "Somebody" : o.name) + (radio ? " on the radio" : "") + ": \"" + words + "\"", radio);
+		if (!radio && random.nextInt(10) < 7) com.doctornowhere.war.Roads.later(com.doctornowhere.entity.Voices.ticks(key) + 10 + random.nextInt(18), () -> {
+			reply(e, s, s.grumble ? "no" : "yes");
+			s.grumble = false;
+		});
 		return words;
+	}
+
+	/** How often anybody in the ranks has said anything. */
+	public int replies;
+
+	/** One of the people who are standing there says something back. @param what yes, no, down or seen */
+	void reply(Engagement e, Engagement.Side s, String what) {
+		if (e.over || !settings().officerVoices || !settings().soldiersAnswer) return;
+		Faction f = Faction.at(s.faction).look();
+		SoldierEntity who = null;
+		for (ServerPlayerEntity p : world.getPlayers()) {
+			if (who != null || p.isSpectator() || Math.hypot(p.getX() - e.x, p.getZ() - e.z) > 120) continue;
+			double least = 60 * 60;
+			for (var l : War.combatants(world)) if (l instanceof SoldierEntity q && q.isAlive() && q.role().fights && q.role() != SoldierEntity.Role.OFFICER && q.stance() != SoldierEntity.DOWN && q.stance() != SoldierEntity.SURRENDER && !q.hasCustomName() && q.faction().ordinal() == s.faction) {
+				double d = q.squaredDistanceTo(p) * (0.5 + random.nextDouble());
+				if (d < least) {
+					least = d;
+					who = q;
+				}
+			}
+		}
+		if (who == null) return;
+		String key = com.doctornowhere.entity.Voices.next("people_" + f.id + ".order_" + what, who.look() % 2 == 1 ? "f" : "m", world.getRandom());
+		if (key == null) return;
+		replies++;
+		Army a = army(who.army);
+		Squad q = a == null ? null : a.with(who.trooper);
+		String name = q == null ? "Somebody" : Trooper.name(q.men.get(q.men.find(who.trooper)));
+		for (ServerPlayerEntity p : world.getPlayers()) if (p.squaredDistanceTo(who) < 75 * 75) {
+			com.doctornowhere.entity.Voices.play(p, key, who.getEyePos(), 2.2F, false);
+			p.sendMessage(Text.literal(name + ": \"" + com.doctornowhere.entity.Voices.words(key) + "\"").styled(t -> t.withColor(bright(War.color(Faction.at(s.faction))))), false);
+		}
 	}
 
 	/** The officer of that side who is nearest to whoever is listening. */
@@ -306,6 +349,7 @@ public final class Campaign {
 		for (Army a : save.armies) if (a.seen != null) a.seen.tick();
 		mourn();
 		Guard.run("building sites", () -> growth.tick(ticks));
+		Guard.run("tents", () -> camp.tick(ticks));
 		if (ticks % 20 == 0) second();
 		if (ticks % STEP == 0) due.addAll(save.fights);
 		long until = System.nanoTime() + (long) (settings().backgroundMicros * 1000L / Math.max(1, load.level()));
@@ -342,9 +386,13 @@ public final class Campaign {
 		save.clock++;
 		if (save.clock % 2 == 0) Guard.run("building sites", growth::second);
 		PlayerFactions.second(this);
+		Guard.run("people who are remembered", people::second);
+		Guard.run("villages", villages::second);
+		Guard.run("tents", camp::second);
 		for (Army a : List.copyOf(save.armies)) {
 			if (a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			watch(a);
+			if (a.raids >= 0 && a.engagement < 0 && a.order == Army.Order.REST && save.clock % 5 == 0) raided(a);
 			if (a.carriers && a.cargo == null && a.engagement < 0 && a.seen == null) {
 				disband(a);
 				continue;
@@ -483,6 +531,7 @@ public final class Campaign {
 		if (fresh && !a.garrison) {
 			a.tanks = (int) Math.round(Wheels.tanks(this, a) * (0.5 + random.nextDouble() * 0.5));
 			a.trucks = (int) Math.round(Wheels.trucks(this, a) * (0.5 + random.nextDouble() * 0.5));
+			a.choppers = random.nextInt(2) == 0 ? 0 : Wheels.choppers(this, a);
 		}
 		sort(a);
 	}
@@ -565,6 +614,13 @@ public final class Campaign {
 		}
 		WarMap.Site to = war.map.byId(a.target);
 		if (out.size() == 1) out.add(new double[]{to.x(), to.z()});
+		CampaignSave.Own flag = a.raids < 0 ? null : PlayerFactions.by(this, Faction.at(a.raids));
+		if (flag != null) { // and from the last bend of the road straight at it
+			int k = 0;
+			for (int i = 0; i < out.size(); i++) if (Math.hypot(out.get(i)[0] - flag.x, out.get(i)[1] - flag.z) < Math.hypot(out.get(k)[0] - flag.x, out.get(k)[1] - flag.z)) k = i;
+			while (out.size() > k + 1) out.remove(out.size() - 1);
+			out.add(new double[]{flag.x, flag.z});
+		}
 		// they do not walk back to the middle of the town they are standing beside
 		int best = 1;
 		for (int i = 1; i < Math.min(26, out.size()); i++) if (Math.hypot(out.get(i)[0] - a.x, out.get(i)[1] - a.z) < Math.hypot(out.get(best)[0] - a.x, out.get(best)[1] - a.z)) best = i;
@@ -578,7 +634,7 @@ public final class Campaign {
 	}
 
 	/** @return x, z and which way the road goes there */
-	double[] at(Army a, double far) {
+	public double[] at(Army a, double far) {
 		if (a.path == null) path(a);
 		double left = Math.max(0, far);
 		for (int i = 1; i < a.path.length; i++) {
@@ -612,6 +668,10 @@ public final class Campaign {
 		if (a.cargo != null) {
 			if (a.travelled >= a.length - 1 || to.distance(a.x, a.z) < to.size().radius + (a.feeds >= 0 ? 74 : 8)) Supply.arrived(this, a);
 			else Supply.ambush(this, a);
+			return;
+		}
+		if (a.raids >= 0) {
+			if (a.travelled >= a.length - 34) raided(a);
 			return;
 		}
 		boolean hostile = !peace(Faction.at(a.faction), war.owner(to)) || war.town(to).overrun;
@@ -879,6 +939,7 @@ public final class Campaign {
 		realm(win.faction).battlesWon++;
 		realm(lose.faction).battlesLost++;
 		talks.fought(win.faction, lose.faction, e.a.dead + e.b.dead);
+		Guard.run("people who are remembered", () -> people.after(e, first));
 		for (boolean w : new boolean[]{true, false}) for (int id : List.copyOf((w ? win : lose).armies)) {
 			Army a = army(id);
 			if (a == null) continue;
@@ -954,7 +1015,7 @@ public final class Campaign {
 
 	// ---------------------------------------------------------------- near and far
 
-	private double nearest(double x, double z) {
+	double nearest(double x, double z) {
 		double d = 1e9;
 		for (ServerPlayerEntity p : world.getPlayers()) if (!p.isSpectator() && p.isAlive()) d = Math.min(d, Math.hypot(p.getX() - x, p.getZ() - z));
 		return d;
@@ -1059,6 +1120,7 @@ public final class Campaign {
 				int i = q.men.find(k.trooper);
 				q.men.set(i, Trooper.learn(q.men.get(i), 12));
 				a.kills++;
+				c.people.killed(k.trooper);
 			}
 		}
 		if (s.army >= 0) {
@@ -1069,7 +1131,7 @@ public final class Campaign {
 			int i = q.men.find(s.trooper);
 			if (e != null) e.fall(c, e.a.armies.contains(a.id) ? e.a : e.b, q, i, false);
 			else {
-				q.men.remove(i);
+				c.people.fell(q.men.remove(i), a.cargo != null ? "the road" : "nowhere in particular");
 				a.lost++;
 			}
 			s.army = -1;
@@ -1143,6 +1205,71 @@ public final class Campaign {
 		}
 		for (Army a : List.copyOf(save.armies)) if (a.faction == f.ordinal() && a.fights() && a.player == null && a.engagement < 0 && a.order == Army.Order.REST) orders(a, f, mine);
 		Guard.run("supply columns", () -> Supply.turn(this, f, mine, random));
+		raid(f);
+	}
+
+	/** Somebody has noticed a flag that is not on anybody's map. */
+	private void raid(Faction f) {
+		if (!settings().playerFactions || !settings().baseRaids) return;
+		for (CampaignSave.Own o : save.own) {
+			if (!o.base || peace(f, Faction.at(o.slot)) || realm(f.ordinal()).feeling[o.slot] > (f.hostileToStrangers() ? 5 : -25) || war.day() - o.founded < 2 || random.nextDouble() > 0.1 * settings().aggression) continue;
+			if (save.armies.stream().anyMatch(a -> a.raids == o.slot)) continue;
+			Army best = null;
+			for (Army a : save.armies) if (a.faction == f.ordinal() && a.fights() && a.player == null && a.engagement < 0 && a.order == Army.Order.REST && a.fit() >= 14 && a.supplies > 50 && Math.hypot(a.x - o.x, a.z - o.z) < 2600 && (best == null || Math.hypot(a.x - o.x, a.z - o.z) < Math.hypot(best.x - o.x, best.z - o.z))) best = a;
+			if (best == null) continue;
+			Army party = best.fit() > 60 ? split(best, 30 + random.nextInt(20)) : best; // it is only a flag
+			if (raid(party, o)) return;
+		}
+	}
+
+	/** Sends them there: along the roads for as long as there are any, and then across the fields. */
+	public boolean raid(Army a, CampaignSave.Own o) {
+		WarMap.Site near = war.map.nearest(o.x, o.z);
+		a.raids = o.slot;
+		if (near == null || send(a, near, Army.Order.MARCH) != null) {
+			a.raids = -1;
+			return false;
+		}
+		record("raid", "The " + a.name + " is on its way to the base of " + o.name + ".");
+		for (ServerPlayerEntity p : world.getPlayers()) if (o.members.containsKey(p.getUuidAsString())) p.sendMessage(Text.literal("People on the road say that " + a.fit() + " of " + War.title(Faction.at(a.faction)) + " are asking the way to your base.").formatted(Formatting.RED), false);
+		return true;
+	}
+
+	/** They can see the flag. */
+	private void raided(Army a) {
+		CampaignSave.Own o = PlayerFactions.by(this, Faction.at(a.raids));
+		if (o == null || !o.base || peace(Faction.at(a.faction), Faction.at(o.slot))) {
+			a.raids = -1;
+			home(a);
+			return;
+		}
+		Army there = null;
+		for (Army d : save.armies) if (d.faction == o.slot && d.fights() && d.engagement < 0 && d.fit() > 0 && Math.hypot(d.x - o.x, d.z - o.z) < 90 && (there == null || d.fit() > there.fit())) there = d;
+		if (there != null) {
+			if (there.order == Army.Order.SERVE) ArmyCommand.dismiss(this, there);
+			there.order = Army.Order.REST;
+			a.raids = -1;
+			meet(a, there);
+			return;
+		}
+		boolean somebody = false;
+		for (ServerPlayerEntity p : world.getPlayers()) somebody |= !p.isSpectator() && p.isAlive() && o.members.containsKey(p.getUuidAsString()) && Math.hypot(p.getX() - o.x, p.getZ() - o.z) < 100;
+		if (a.order != Army.Order.REST) {
+			int was = a.raids;
+			release(a);
+			a.raids = was;
+			a.x = o.x + 14;
+			a.z = o.z + 14;
+		}
+		if (somebody && ticks - a.idleSince < 3600) return; // they will have to get past them first
+		o.folk /= 2;
+		camp.tear(o, false);
+		o.food *= 0.4;
+		a.supplies = Math.min(100, a.supplies + 40);
+		a.raids = -1;
+		record("raid", War.title(Faction.at(a.faction)) + " plundered the base of " + o.name + ".");
+		for (ServerPlayerEntity p : world.getPlayers()) if (o.members.containsKey(p.getUuidAsString())) p.sendMessage(Text.literal("Your base has been plundered. Half of the people there have gone, and most of the food.").formatted(Formatting.DARK_RED), false);
+		home(a);
 	}
 
 	/** Research, wounds and pay: what goes on whoever is in charge. */
@@ -1163,6 +1290,13 @@ public final class Campaign {
 				a.supplies = Math.min(100, a.supplies + 25);
 				if (s == null) continue;
 				Wheels.replace(this, a, r, random);
+				int taught = 24 + r.level(Realm.Tech.ARMS) * 8; // whoever is at home is drilled, up to a point
+				for (Squad q : a.squads) for (int i = 0; i < q.size(); i++) if (Trooper.xp(q.men.get(i)) < taught && random.nextInt(3) == 0) q.men.set(i, Trooper.learn(q.men.get(i), 2));
+				int best = Math.min(7, r.level(Realm.Tech.ARMOR) + 1);
+				for (Squad q : a.squads) for (int i = 0; i < q.size() && r.treasury > 5; i++) if (Trooper.gear(q.men.get(i)) < best && random.nextInt(5) == 0) {
+					q.men.set(i, Trooper.gear(q.men.get(i), Trooper.gear(q.men.get(i)) + 1));
+					r.treasury -= 0.15;
+				}
 				City c = city(s.id());
 				int room = Math.min(settings().maxArmySize, Math.max(a.most, 60)) - a.size(), n = (int) Math.min(room, Math.min(c.recruits, 40 * settings().recruitment));
 				if (n > 3 && a.order == Army.Order.REST) {
@@ -1177,6 +1311,7 @@ public final class Campaign {
 	}
 
 	private void orders(Army a, Faction f, List<WarMap.Site> mine) {
+		if (a.raids >= 0) return;
 		if (a.fit() < Math.max(12, a.most * 0.45) || ticks - a.idleSince < 600 || a.supplies < 24) {
 			if (a.home < 0) a.home = mine.get(random.nextInt(mine.size())).id();
 			WarMap.Site h = war.map.byId(a.home);
