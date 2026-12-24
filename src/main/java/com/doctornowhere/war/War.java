@@ -917,6 +917,7 @@ public final class War {
 
 	/** Used by the chest rule: somebody opened what belongs to the town. */
 	public void theft(ServerPlayerEntity p, BlockPos at) {
+		if (!com.doctornowhere.config.DnConfig.get().war.lootingAngers) return; // it is how people get on in this world
 		Site s = siteAt(p);
 		if (s == null || town(s).overrun || p.isCreative()) return;
 		if (person(p).home == s.id() && person(p).standing.getOrDefault(owner(s).id, 0) >= 60) return;

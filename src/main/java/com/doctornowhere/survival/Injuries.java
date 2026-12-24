@@ -75,10 +75,13 @@ public final class Injuries {
 		Net.effect(p, "shake", 14);
 	}
 
-	public static void shot(ServerPlayerEntity p, Ballistics.Part part, GunItem.Kind gun, boolean close) {
+	/** @param chance how likely it is to do more than hurt */
+	public static void shot(ServerPlayerEntity p, Ballistics.Part part, GunItem.Kind gun, boolean close, double chance) {
 		WarSave.Person w = body(p);
 		if (w == null) return;
 		var r = p.getRandom();
+		Net.effect(p, "shake", 8);
+		if (r.nextDouble() >= chance) return; // a graze
 		boolean big = gun.is(GunItem.Trait.HEAVY_PIERCE) || gun == GunItem.Kind.RIFLE || gun == GunItem.Kind.MACHINE_GUN;
 		float through = 1 - Ballistics.stops(p, part);
 		if (gun.scatter() && close) { // whoever lives through this is not walking away from it
@@ -106,7 +109,6 @@ public final class Injuries {
 			}
 		}
 		Net.effect(p, "blood", 160);
-		Net.effect(p, "shake", 8);
 	}
 
 	/** Teeth and claws. */

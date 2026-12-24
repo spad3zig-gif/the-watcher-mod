@@ -104,6 +104,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Shells destroy blocks", () -> c.war.blockDamage, v -> c.war.blockDamage = v),
 				toggle("Fire spreads", () -> c.war.fireSpreads, v -> c.war.fireSpreads = v),
 				number("Players hurt each other", new double[]{0, 0.25, 0.5, 1}, "x", () -> c.war.playerDamage, v -> c.war.playerDamage = v),
+				number("Soldiers' bullets hurt you", new double[]{0.05, 0.15, 0.3, 0.5, 1}, "x", () -> c.war.soldierDamage, v -> c.war.soldierDamage = v),
+				toggle("Looting makes towns angry", () -> c.war.lootingAngers, v -> c.war.lootingAngers = v),
 				toggle("Monsters outside towns", () -> c.war.monstersOutsideTowns, v -> c.war.monstersOutsideTowns = v),
 				toggle("Nests", () -> c.war.nests, v -> c.war.nests = v),
 				toggle("Tracks and trails", () -> c.war.tracks, v -> c.war.tracks = v),
