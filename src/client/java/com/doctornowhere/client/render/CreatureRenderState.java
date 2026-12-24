@@ -10,4 +10,8 @@ public class CreatureRenderState extends LivingEntityRenderState {
 	public boolean hunting;
 	/** Different per entity so a group never moves in step. */
 	public float offset;
+	/** Its body as it is now. */
+	public com.doctornowhere.client.model.BeastMotion motion;
+	public int land, scars;
+	public boolean over;
 }
