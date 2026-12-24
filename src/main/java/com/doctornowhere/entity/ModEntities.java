@@ -67,7 +67,7 @@ public final class ModEntities {
 		VEHICLE = thing("vehicle", EntityType.Builder.<VehicleEntity>create(VehicleEntity::new, SpawnGroup.MISC).dimensions(3F, 2.5F).maxTrackingRange(14).trackingTickInterval(2));
 		FabricDefaultAttributeRegistry.register(SOLDIER, MobEntity.createMobAttributes().add(EntityAttributes.MOVEMENT_SPEED, 0.27).add(EntityAttributes.MAX_HEALTH, 40).add(EntityAttributes.FOLLOW_RANGE, 40).add(EntityAttributes.STEP_HEIGHT, 1.0));
 		for (GiantEntity.Kind k : GiantEntity.Kind.values()) {
-			EntityType<GiantEntity> type = thing(k.id, EntityType.Builder.<GiantEntity>create((t, world) -> new GiantEntity(t, world, k), SpawnGroup.MISC).dimensions(k.width, k.height).eyeHeight(k.height * 0.78F).maxTrackingRange(18).trackingTickInterval(2)); // the game lets nobody be carried by something that cannot be saved
+			EntityType<GiantEntity> type = thing(k.id, EntityType.Builder.<GiantEntity>create((t, world) -> new GiantEntity(t, world, k), SpawnGroup.MISC).dimensions(k.width, k.height).eyeHeight(k.height * 0.78F).maxTrackingRange(18).trackingTickInterval(2).disableSaving());
 			GIANTS.put(k, type);
 			FabricDefaultAttributeRegistry.register(type, MobEntity.createMobAttributes().add(EntityAttributes.MAX_HEALTH, 1024).add(EntityAttributes.MOVEMENT_SPEED, 0.2).add(EntityAttributes.FOLLOW_RANGE, 64).add(EntityAttributes.KNOCKBACK_RESISTANCE, 1));
 		}

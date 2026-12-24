@@ -6,7 +6,7 @@
 - **Giants.** The Steeple, 15 blocks tall, carries a church on its back. The Ditcher pulls itself through walls. They break the wall, step through houses, throw people around and pick them up. Each has one place where bullets count, goes down on its knees when its legs have had enough, and falls for real.
 - **Fighting in the streets.** People hide behind doors all over town. Doors hold while somebody stands by them. Lead them to the hall in the middle: every one that lives is money, and a town that falls is gone.
 - **Short films** when they arrive, when the wall comes down, when a giant falls and when the town has held. They never start when something is close to you, Space skips them, and there is a switch.
-- **Flares work.** They went out the moment they lit up. Now they hang over the battlefield for a quarter of a minute and light the ground under them, everywhere in the mod.
+- **Flares light the ground** under them now, everywhere in the mod, not only the air around them.
 - New under J, page "Monsters": sieges, how often, how many, giants, films.
 
 ## 0.20.0 - the monsters

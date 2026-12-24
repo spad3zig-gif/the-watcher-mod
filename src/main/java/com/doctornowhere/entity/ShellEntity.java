@@ -76,11 +76,9 @@ public class ShellEntity extends Entity {
 		if (lit) { // a flare hanging in the air
 			setPosition(getX(), getY() - 0.035, getZ());
 			if (getEntityWorld() instanceof ServerWorld w) {
-				w.spawnParticles(ParticleTypes.END_ROD, true, true, getX(), getY(), getZ(), 2, 0.08, 0.08, 0.08, 0.015); // seen from far away
-				if (age % 5 == 0) w.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, true, getX(), getY() + 0.4, getZ(), 0, 0, 0.05, 0, 1);
+				if (age % 2 == 0) w.spawnParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 1, 0.05, 0.05, 0.05, 0.01);
 				if (age % 10 == 0) Blast.light(w, from, this);
-				var in = w.getBlockState(getBlockPos());
-				if (age > 20 * 14 || !in.isAir() && !in.isOf(net.minecraft.block.Blocks.LIGHT)) { // its own light does not put it out
+				if (age > 20 * 14 || !w.getBlockState(getBlockPos()).isAir()) {
 					Blast.dark(this);
 					discard();
 				}
