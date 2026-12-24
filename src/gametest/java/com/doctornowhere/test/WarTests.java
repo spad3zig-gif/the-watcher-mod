@@ -827,55 +827,77 @@ public class WarTests implements FabricClientGameTest {
 		context.waitTicks(40);
 	}
 
-	/** The same bullet from a soldier and from another player. */
+	/** The same bullet from a soldier and from another player. @return health it costs on average, and how many of them left a wound */
+	private float[] hits(Vec3d v, boolean player, int times) {
+		float[] out = new float[2];
+		for (int n = 0; n < times; n++) out[0] += ask(p -> {
+			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+			p.getInventory().clear();
+			Injuries.clear(p);
+			p.clearStatusEffects();
+			p.setHealth(20);
+			p.setAbsorptionAmount(0);
+			p.networkHandler.requestTeleport(v.x, v.y, v.z, 0, 0);
+			net.minecraft.entity.LivingEntity by;
+			if (player) {
+				ServerPlayerEntity e = p.getEntityWorld().getServer().getPlayerManager().getPlayer("Shooter");
+				e.refreshPositionAndAngles(v.x, v.y, v.z + 8, 180, 0);
+				by = e;
+			} else {
+				SoldierEntity e = SoldierEntity.spawn(Mc.world(p), v.add(0, 0, 8), Faction.FORSAKEN, SoldierEntity.Role.REGULAR, -1);
+				still(e, 180);
+				by = e;
+			}
+			Vec3d eye = by.getEyePos(), to = new Vec3d(v.x, v.y + p.getHeight() * 0.7, v.z);
+			com.doctornowhere.war.Ballistics.shoot(Mc.world(p), by, eye, to.subtract(eye).normalize(), GunItem.Kind.RIFLE, 0, 1, true);
+			var w = War.get().person(p);
+			if (w.bleeding || w.deepWound || w.ribs || w.brokenArm || w.brokenLeg || w.bullets > 0) out[1]++;
+			float left = p.getHealth();
+			Injuries.clear(p);
+			p.setHealth(20);
+			if (by instanceof SoldierEntity e) e.discard();
+			return 20 - left;
+		}) / times;
+		return out;
+	}
+
 	private void bullets() {
-		BlockPos o = stage();
-		Vec3d v = Vec3d.ofBottomCenter(o);
+		Vec3d back = ask(p -> Mc.pos(p));
 		friend("Shooter");
 		context.waitTicks(20);
-		float[] lost = new float[2];
-		int[] wounds = new int[2];
-		for (int who = 0; who < 2; who++) for (int n = 0; n < 30; n++) {
-			int k = who;
-			float d = ask(p -> {
-				p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
-				p.getInventory().clear();
-				com.doctornowhere.survival.Injuries.clear(p);
-				p.clearStatusEffects();
-				p.setHealth(20);
-				p.setAbsorptionAmount(0);
-				p.networkHandler.requestTeleport(v.x, v.y, v.z, 0, 0);
-				net.minecraft.entity.LivingEntity by;
-				if (k == 0) {
-					SoldierEntity e = SoldierEntity.spawn(Mc.world(p), v.add(0, 0, 8), Faction.FORSAKEN, SoldierEntity.Role.REGULAR, -1);
-					still(e, 180);
-					by = e;
-				} else {
-					ServerPlayerEntity e = p.getEntityWorld().getServer().getPlayerManager().getPlayer("Shooter");
-					e.refreshPositionAndAngles(v.x, v.y, v.z + 8, 180, 0);
-					by = e;
-				}
-				Vec3d eye = by.getEyePos(), to = new Vec3d(v.x, v.y + p.getHeight() * 0.7, v.z);
-				com.doctornowhere.war.Ballistics.shoot(Mc.world(p), by, eye, to.subtract(eye).normalize(), GunItem.Kind.RIFLE, 0, 1, true);
-				var w = War.get().person(p);
-				if (w.bleeding || w.deepWound || w.ribs || w.brokenArm || w.brokenLeg || w.bullets > 0) wounds[k]++;
-				float left = p.getHealth();
-				com.doctornowhere.survival.Injuries.clear(p);
-				p.setHealth(20);
-				if (by instanceof SoldierEntity e) e.discard();
-				return 20 - left;
-			});
-			lost[who] += d / 30;
+		float[][] got = new float[4][];
+		boolean[] in = new boolean[3];
+		for (int battle = 0; battle < 2; battle++) {
+			WarMap.Site s = null;
+			if (battle == 1) {
+				s = go("village", "ninth_division");
+				run("dn war do battle");
+				context.waitTicks(40);
+			}
+			Vec3d v = Vec3d.ofBottomCenter(stage());
+			in[battle] = ask(p -> War.get().inBattle(p.getX(), p.getZ()));
+			got[battle] = hits(v, false, 200);
+			got[battle + 2] = hits(v, true, 30);
+			if (battle == 1) {
+				int id = s.id();
+				run("dn war do win");
+				context.waitTicks(60);
+				in[2] = ask(p -> War.get().battles.containsKey(id));
+			}
 		}
-		System.out.printf("[war-test] a rifle bullet in the chest costs %.1f health from a soldier and %.1f from a player; it leaves a wound %d and %d times in 30%n", lost[0], lost[1], wounds[0], wounds[1]);
+		System.out.printf("[war-test] a rifle bullet in the chest, from a soldier: %.1f health and %d wounds in 200; in a battle %.1f and %d. From a player: %.1f and %d in 30; in a battle %.1f and %d%n", got[0][0], (int) got[0][1], got[1][0], (int) got[1][1], got[2][0], (int) got[2][1], got[3][0], (int) got[3][1]);
 		server(p -> {
 			var e = p.getEntityWorld().getServer().getPlayerManager().getPlayer("Shooter");
 			if (e != null) p.getEntityWorld().getServer().getPlayerManager().remove(e);
 			p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+			p.networkHandler.requestTeleport(back.x, back.y, back.z, 0, 0);
 		});
-		check(lost[0] > 3 && lost[0] < 7, "a soldier's bullet costs " + lost[0]);
-		check(lost[1] > 14 && lost[1] < 19, "a player's bullet costs " + lost[1]);
-		check(wounds[0] < 18 && wounds[1] >= 28, "wounds " + wounds[0] + " and " + wounds[1]);
+		context.waitTicks(40);
+		check(!in[0] && in[1] && !in[2], "a battle where there is none, or the other way round: " + java.util.Arrays.toString(in));
+		check(Math.abs(got[0][0] - 5.1F) < 0.3F, "a soldier's bullet costs " + got[0][0]);
+		check(Math.abs(got[1][0] - 2.04F) < 0.2F, "a soldier's bullet in a battle costs " + got[1][0]);
+		for (int k = 2; k < 4; k++) check(Math.abs(got[k][0] - 17F) < 0.5F && got[k][1] >= 28, "a player's bullet costs " + got[k][0] + " and wounds " + got[k][1] + " times in 30");
+		check(got[0][1] > 3 && got[0][1] < 32 && got[1][1] < 18, "wounds " + got[0][1] + " and " + got[1][1]);
 	}
 
 	private void monsters() {

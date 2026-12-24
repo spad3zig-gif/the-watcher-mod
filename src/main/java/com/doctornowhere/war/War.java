@@ -257,6 +257,27 @@ public final class War {
 		if (killed && u.isOf(ModItems.UNIFORM)) Attach.put(u, "blood", Attach.number(u, "blood") + 1);
 	}
 
+	/** Whether there is a battle going on around here, in a town or in the open. */
+	public boolean inBattle(double x, double z) {
+		for (Battle b : battles.values()) if (b.site.distance(x, z) < b.site.size().radius + 110) return true; // and the trenches outside
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c != null) for (var e : c.save.fights) if (!e.over && Math.hypot(e.x - x, e.z - z) < 140) return true;
+		return false;
+	}
+
+	/** How much of a soldier's bullet a player feels. */
+	static double softened(Entity p) {
+		var cfg = com.doctornowhere.config.DnConfig.get().war;
+		War war = current;
+		return war != null && p.getEntityWorld() == war.world && war.inBattle(p.getX(), p.getZ()) ? Math.min(cfg.soldierDamage, cfg.battleDamage) : cfg.soldierDamage;
+	}
+
+	/** How likely one of their bullets is to do more to a player than hurt. */
+	static double wounds(Entity p) {
+		var cfg = com.doctornowhere.config.DnConfig.get().war;
+		return cfg.soldierInjuries * (cfg.soldierDamage <= 0 ? 0 : softened(p) / cfg.soldierDamage);
+	}
+
 	public static void crimeVehicle(VehicleEntity v, ServerPlayerEntity p) {
 		if (current == null || v.kind() == VehicleEntity.Kind.TRUCK || angryVehicle(v, p)) return;
 		current.outrage(p, v.faction(), 600);

@@ -611,6 +611,7 @@ public class CampaignTests implements FabricClientGameTest {
 		run("campaign set maxActiveSoldiers 90");
 		go();
 		run("campaign pact ninth_division salt_republic truce", "campaign fight ninth_division 70 salt_republic 70"); // what they had agreed does not hold against that
+		check(ask(p -> War.get().inBattle(p.getX(), p.getZ()) && !War.get().inBattle(p.getX() + 900, p.getZ() + 900)), "standing in a battle does not count as being in one");
 		context.waitTicks(230);
 		Engagement e = ask(p -> last());
 		check(e != null, "there is no battle");

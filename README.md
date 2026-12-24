@@ -4,7 +4,7 @@ Open-world horror and war for **Minecraft Java 1.21.11 (Fabric)**. Mod id `docto
 
 Fifteen factions fight a war that never stops, and the monsters are winning ground in between. You wake up in a wrecked convoy at dusk with a pistol, six rounds and a torn map.
 
-**Status: version 0.18.1, the warfare overhaul** ([what it does and how to change it](docs/CAMPAIGN.md), [what was tested](docs/TESTING.md), [how it is built](docs/CAMPAIGN_ARCHITECTURE.md), [changes](CHANGELOG.md)). GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
+**Status: version 0.18.2, the warfare overhaul** ([what it does and how to change it](docs/CAMPAIGN.md), [what was tested](docs/TESTING.md), [how it is built](docs/CAMPAIGN_ARCHITECTURE.md), [changes](CHANGELOG.md)). GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
 
 **Towns, roads and the convoy only appear in land nobody has explored yet, so start a new world.** Give Minecraft 6 to 8 GB of memory for big battles.
 
@@ -44,7 +44,7 @@ At default speed nothing much happens for about an hour. To see things sooner: `
 - **Towns**: villages, walled cities and big cities, each with its own faction, soldiers, trader, doctor, official and work. Walk in, talk, trade, join, or live there.
 - **Battles** are real while you are near them, and decided on the map while you are not. Holding the gate, the radio tower and the hall wins them. Tanks, helicopters, planes and warships join the bigger ones.
 - **Armies**: every side raises armies of up to 1,000 people with squads, companies, divisions and officers who each decide in their own way. They march along the roads, meet in the open and besiege towns. Near you they are people; everywhere else they go on as numbers, and nobody is lost in between.
-- **Getting shot**: soldiers' bullets take about two and a half hearts from an unarmored chest and now and then break something; other players' bullets hurt far more. Bandage, splint, then find a doctor.
+- **Getting shot**: soldiers' bullets take about two and a half hearts from an unarmored chest, one heart during a battle, and rarely break something; other players' bullets hurt far more. Bandage, splint, then find a doctor.
 - **Looting**: take what you find. Towns do not mind when you open their chests.
 - **Sabotage**: a charge on a parked tank or at a city gate, shears on a radio, something bad in the food.
 - **Feelings**: people's faces, bodies and words follow what happens to them. They grieve for somebody who dies beside them, shake when a monster is near, cheer when a town is held, and do not forget who shot one of theirs.
