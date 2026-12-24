@@ -91,6 +91,11 @@ public final class Trench {
 		return new double[]{MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(dz, dx) - from)) * Math.PI / 180 * front, Math.hypot(dx, dz) - front};
 	}
 
+	/** Two sandbags, and a gap. */
+	private static boolean bag(int along) {
+		return Math.floorMod(along, 3) != 0;
+	}
+
 	private static double zig(double s) {
 		return Math.floorMod((int) Math.floor((s + 200) / 8), 2) == 0 ? 0 : 3;
 	}
@@ -270,7 +275,8 @@ public final class Trench {
 		saved.from = from;
 		saved.half = half;
 		Set<Integer> manned = new HashSet<>(), kept = new HashSet<>();
-		BlockState air = Blocks.AIR.getDefaultState(), plank = Blocks.SPRUCE_PLANKS.getDefaultState(), post = Blocks.SPRUCE_LOG.getDefaultState();
+		List<int[]> covered = new ArrayList<>(), open = new ArrayList<>();
+		BlockState slab = Blocks.SPRUCE_SLAB.getDefaultState(), air = Blocks.AIR.getDefaultState(), plank = Blocks.SPRUCE_PLANKS.getDefaultState(), post = Blocks.SPRUCE_LOG.getDefaultState();
 		for (int[] c : cells.values()) {
 			int x = c[0], z = c[1], k = c[2], g = c[3];
 			double s = c[4] / 10.0, d = c[5] / 10.0;
@@ -280,20 +286,25 @@ public final class Trench {
 			switch (k) {
 				case FLOOR, DOOR -> {
 					set(x, g, z, air);
-					set(x, g - 1, z, air);
+					set(x, g - 1, z, k == FLOOR ? slab : air); // half a block, so that the step above it can be higher
 					if (k == DOOR) set(x, g - 2, z, d < -0.8 ? air : Blocks.COARSE_DIRT.getDefaultState());
 					set(x, g - (k == DOOR && d < -0.8 ? 3 : 2), z, Math.floorMod(along, 4) < 3 ? plank : Blocks.COARSE_DIRT.getDefaultState());
 					if (k == FLOOR && kept.add((theirs ? 1000 : 0) + Math.floorDiv(along, 2))) (theirs ? saved.gather : saved.covers).add(new int[]{x, g - 1, z, along});
 				}
 				case STEP -> {
-					set(x, g, z, air);
+					set(x, g, z, slab); // their eyes are just over the sandbags, and not much else is
+					set(x, g + 1, z, air);
 					set(x, g - 1, z, r.nextInt(3) == 0 ? Blocks.COARSE_DIRT.getDefaultState() : plank);
 					double e = (theirs ? ACROSS - d : d) - zig(s);
-					if (!theirs && e >= 2 && Math.floorMod(along, 2) == 0 && manned.add(along)) saved.posts.add(new int[]{x, g, z, along});
+					if (!theirs && e >= 2) {
+						double a = Math.atan2(z - site.z(), x - site.x());
+						int[] o = cells.get((long) (x + (int) Math.round(Math.cos(a))) << 32 ^ z + (int) Math.round(Math.sin(a)) & 0xFFFFFFFFL);
+						(o != null && o[2] == BAG && bag(MathHelper.floor(o[4] / 10.0)) ? covered : open).add(new int[]{x, g, z, along});
+					}
 				}
 				case BAG -> {
 					clear(x, g, z);
-					if (Math.floorMod(along, 2) != 0) set(x, g + 1, z, ModBlocks.SANDBAGS.getDefaultState());
+					if (bag(along)) set(x, g + 1, z, ModBlocks.SANDBAGS.getDefaultState());
 				}
 				case BACK -> {
 					if (Math.floorMod(along, 14) == 3) {
@@ -324,6 +335,7 @@ public final class Trench {
 				for (int y = g - (k == FLOOR ? 1 : 2); y <= Math.min(ng, g - (k == ROOM ? 1 : 0)); y++) if (plain(w.getBlockState(new BlockPos(nx, y, nz)))) set(nx, y, nz, b);
 			}
 		}
+		for (List<int[]> l : List.of(covered, open)) for (int[] p : l) if (manned.add(Math.floorDiv(p[3], 2))) saved.posts.add(p); // behind a sandbag wherever there is one
 		saved.posts.sort((a, b) -> Integer.compare(Math.abs(a[3]), Math.abs(b[3])));
 		if (both) furnish(cells);
 		// a gun at each end of the middle, where two of the riflemen would have stood
@@ -432,7 +444,7 @@ public final class Trench {
 	Vec3d near(List<int[]> places, double s, double d) {
 		int[] best = null;
 		for (int[] p : places) if (best == null || Math.abs(p[3] - s) < Math.abs(best[3] - s)) best = p;
-		return best == null ? at(s, d) : new Vec3d(best[0] + 0.5, best[1], best[2] + 0.5);
+		return best == null ? at(s, d) : new Vec3d(best[0] + 0.5, best[1] + 0.5, best[2] + 0.5);
 	}
 
 	/** Whose trench it is, for anybody who can see the pole. */
@@ -462,7 +474,7 @@ public final class Trench {
 		for (int[] p : saved.posts) {
 			all++;
 			BlockPos b = new BlockPos(p[0], p[1], p[2]);
-			if (w.getBlockState(b).getCollisionShape(w, b).isEmpty() && w.getBlockState(b.up()).getCollisionShape(w, b.up()).isEmpty()) open++;
+			if (!w.getBlockState(b).isOpaqueFullCube() && w.getBlockState(b.up()).getCollisionShape(w, b.up()).isEmpty()) open++;
 		}
 		return all > 3 && open > all * 0.6;
 	}

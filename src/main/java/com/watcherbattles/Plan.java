@@ -167,7 +167,7 @@ public final class Plan {
 	// ---------------------------------------------------------------- before the whistle
 
 	private static Vec3d spot(int[] p) {
-		return new Vec3d(p[0] + 0.5, p[1], p[2] + 0.5);
+		return new Vec3d(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5); // on the half block
 	}
 
 	/** Most of the garrison to the trench, the rest kept back for when it goes wrong. */
@@ -336,7 +336,7 @@ public final class Plan {
 			nextWave = age + 60;
 			return;
 		}
-		int n = Math.max(1, waves == 0 || waves % 4 == 3 ? (ready.size() + 1) / 2 : Math.min(2 + w.getRandom().nextInt(2), ready.size())); // now and then everything at once
+		int n = Math.max(1, waves == 0 ? (ready.size() + 2) / 3 : waves % 4 == 3 ? (ready.size() + 1) / 2 : Math.min(2 + w.getRandom().nextInt(2), ready.size())); // now and then everything at once
 		for (int i = 0; i < n; i++) {
 			Squad s = ready.get(i);
 			s.state = Squad.State.CROSSING;
@@ -542,6 +542,7 @@ public final class Plan {
 		if (counter != null) counter.release();
 		for (SoldierEntity s : line) Squad.free(s);
 		for (SoldierEntity s : reserve) Squad.free(s);
+		for (SoldierEntity s : w.getEntitiesByClass(SoldierEntity.class, new Box(site.x() - 260, -64, site.z() - 260, site.x() + 260, 320, site.z() + 260), s -> s.site == site.id())) Squad.free(s); // and whoever has dropped out of a squad since
 		for (UUID u : guns) if (w.getEntity(u) instanceof VehicleEntity v) {
 			List.copyOf(v.getPassengerList()).forEach(net.minecraft.entity.Entity::stopRiding);
 			v.discard();

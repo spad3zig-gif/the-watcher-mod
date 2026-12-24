@@ -64,6 +64,8 @@ public final class Fight {
 	private Stage stage = Stage.SIREN;
 	private int clock, since, nextRelief, nextDraft;
 	private boolean last;
+	/** How much of a garrison the town had to begin with. The dead of one battle do not count against the next relief. */
+	private double strong;
 
 	private Fight(BattleView b) {
 		this.b = b;
@@ -72,6 +74,7 @@ public final class Fight {
 		us = b.battles$defender();
 		them = b.battles$attacker();
 		plan = Plan.make(b, this);
+		strong = b.battles$war().town(site).strength;
 	}
 
 	public static Fight begin(BattleView b) {
@@ -384,19 +387,21 @@ public final class Fight {
 		for (Fight f : ALL.values()) if (f.rules && f.stage == Stage.FIGHTING && (f.side(p) != Side.OUT) && f.sides.containsKey(p.getUuid())) f.fallen.add(p.getUuid());
 	}
 
-	/** Neither side runs out of people in the first ten minutes. After that they have what they have. */
+	/** Neither side runs out of people before the last push. After that they have what they have. */
 	private void numbers(int age) {
 		int size = b.battles$size(), attackers = 0, defenders = 0;
 		for (LivingEntity e : War.combatants(w)) if (e instanceof SoldierEntity s && s.isAlive() && s.role().fights && s.site == site.id() && s.stance() != SoldierEntity.SURRENDER) {
 			if (s.attacker) attackers++;
 			else if (s.faction() == us && s.stance() != SoldierEntity.DOWN) defenders++;
 		}
-		if (age >= least()) {
+		WarSave.Town town = b.battles$war().town(site);
+		town.strength = Math.max(town.strength, strong * 0.5);
+		if (age >= least() - 2400) { // two minutes from the end of the beginning
 			if (!last) {
 				last = true;
 				b.battles$draft(Math.max(0, (int) (size * 0.7) - b.battles$left()));
-				relief((int) Math.max(2, Math.min(size, size * b.battles$war().town(site).strength / 100) - defenders));
-				tell("That was the last of the reserves, on both sides. Whoever breaks first now has lost.", Formatting.GOLD);
+				relief((int) Math.max(2, Math.min(size, size * strong / 100) - defenders));
+				tell("Both sides are sending in the last of their reserves. Whoever breaks now has lost.", Formatting.GOLD);
 			}
 			return;
 		}
@@ -404,7 +409,7 @@ public final class Fight {
 			nextDraft = age + 300;
 			b.battles$draft(Math.max(4, size / 4));
 		}
-		double want = Math.max(4, size * b.battles$war().town(site).strength / 100);
+		double want = Math.max(4, size * strong / 100);
 		if (age >= nextRelief && defenders < want * 0.65 || defenders < Math.max(2, want * 0.2)) {
 			nextRelief = age + 700;
 			relief((int) Math.max(3, Math.min(want - defenders, Math.max(4, size / 4.0))));
