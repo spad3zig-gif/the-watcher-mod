@@ -197,7 +197,7 @@ public final class Horde {
 	}
 
 	public String describe() {
-		return stage + " after " + seconds + " s, " + alive() + " monsters here and " + pool + " to come, " + giants.stream().filter(g -> !g.isDead() && !g.isRemoved()).count() + " giants of " + giants.size() + ", " + soldiers().size() + " soldiers, wall " + (works == null ? "none" : works.open() ? "down" : (int) works.stands() + "%") + ", people: " + hidden() + " in shelters, " + led.size() + " on the way, " + safe + " safe, " + lost + " lost";
+		return stage + " after " + seconds + " s, " + alive() + " monsters here and " + pool + " to come, " + giants.stream().filter(g -> !g.isDead() && !g.isRemoved()).count() + " giants of " + giants.size() + ", " + soldiers().size() + " soldiers, wall " + (works == null ? "none" : works.open() ? "down" : (int) works.stands() + "%") + ", flares: " + w.getEntitiesByClass(com.doctornowhere.entity.ShellEntity.class, new Box(site.x() - 160, -64, site.z() - 160, site.x() + 160, 320, site.z() + 160), x -> x.kind() == com.doctornowhere.entity.ShellEntity.Kind.FLARE).size() + ", people: " + hidden() + " in shelters, " + led.size() + " on the way, " + safe + " safe, " + lost + " lost";
 	}
 
 	private int alive() {
@@ -322,8 +322,10 @@ public final class Horde {
 		for (int i = 0; i < 3; i++) send();
 		if (works != null && DnConfig.get().monsters.clips) {
 			double r = site.size().radius;
-			Vec3d a = out(angle - 0.16, r - 11).add(0, 12, 0), b = out(angle - 0.06, r - 3).add(0, 11, 0), c = out(angle + 0.03, r + 5).multiply(1, 0, 1).add(0, y + 10, 0);
 			GiantEntity g = giants.isEmpty() ? null : giants.get(0);
+			double up = 0;
+			if (g != null) up = seat(g);
+			Vec3d a = out(angle - 0.16, r - 11).add(0, 12 + up, 0), b = out(angle - 0.06, r - 3).add(0, 11 + up, 0), c = out(angle + 0.03, r + 5).multiply(1, 0, 1).add(0, y + 10 + up, 0);
 			// it walks while the camera looks
 			Vec3d one = g == null ? out(angle, r + 34).add(0, 2, 0) : Mc.pos(g).add(0, 8.5, 0), way = g == null ? Vec3d.ZERO : g.orders.subtract(Mc.pos(g)).multiply(1, 0, 1).normalize();
 			Vec3d two = one.add(way.multiply(7)), three = one.add(way.multiply(12)).add(0, g == null ? 0 : 2, 0);
@@ -362,6 +364,24 @@ public final class Horde {
 		int n = site.size() == Size.VILLAGE ? 0 : site.size() == Size.CITY ? 1 : 2;
 		if (audience().size() > 3 && site.size() != Size.VILLAGE) n++;
 		for (int i = 0; i < n; i++) giant(i % 2 == 0 ? GiantEntity.Kind.THE_STEEPLE : GiantEntity.Kind.THE_DITCHER, angle + (i == 0 ? 0 : i == 1 ? 0.22 : -0.22));
+	}
+
+	/** Puts it where it can be seen from the wall, not behind a hill. @return how much higher the camera has to be */
+	private double seat(GiantEntity g) {
+		double r = site.size().radius;
+		for (double up = 0; up < 13; up += 6) for (double d = 54; d > 22; d -= 6) {
+			Vec3d at = out(angle, r + d), eye = out(angle - 0.06, r - 3).add(0, 11 + up, 0);
+			if (!w.isChunkLoaded(BlockPos.ofFloored(at))) continue;
+			boolean clear = true;
+			for (double h : new double[]{7, 13}) {
+				Vec3d to = new Vec3d(at.x, Math.max(at.y, y - 6) + h, at.z);
+				clear &= w.raycast(new net.minecraft.world.RaycastContext(eye, to, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent())).getPos().squaredDistanceTo(to) < 9;
+			}
+			if (!clear) continue;
+			g.refreshPositionAndAngles(at.x, at.y, at.z, g.getYaw(), 0);
+			return up;
+		}
+		return 6;
 	}
 
 	public GiantEntity giant(GiantEntity.Kind k, double a) {
@@ -421,6 +441,18 @@ public final class Horde {
 		}
 	}
 
+	/** Somewhere to look at the wall from, inside it, with nothing in between. */
+	private Vec3d sight(Vec3d at, double back, double up) {
+		Vec3d first = null;
+		for (int i = 0; i < 40; i++) {
+			double a = angle + (i % 2 == 0 ? 1 : -1) * (0.05 + i / 2 % 7 * 0.05), h = up + i / 14 * 4;
+			Vec3d v = out(a, site.size().radius - back - i % 3 * 3).add(0, h, 0);
+			if (first == null) first = v.add(0, 8, 0);
+			if (w.getBlockState(BlockPos.ofFloored(v)).isAir() && w.raycast(new net.minecraft.world.RaycastContext(v, at, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent())).getPos().squaredDistanceTo(at) < 16) return v;
+		}
+		return first;
+	}
+
 	private boolean near(ServerPlayerEntity p, double reach) {
 		for (WatcherEntity b : beasts) if (b.isAlive() && b.squaredDistanceTo(p) < reach * reach) return true;
 		return false;
@@ -430,7 +462,7 @@ public final class Horde {
 		if (stage != Stage.WALL) return;
 		to(Stage.STREETS);
 		tell("The wall is down in the " + side(angle) + ". They are in the streets.", Formatting.DARK_RED);
-		Vec3d hole = out(angle, site.size().radius - 1.5).add(0, 3, 0), eye = out(angle + 0.12, site.size().radius - 24).add(0, 7, 0), low = out(angle + 0.06, site.size().radius - 17).add(0, 2.6, 0);
+		Vec3d hole = out(angle, site.size().radius - 1.5).add(0, 3, 0), eye = sight(hole, 23, 6), low = eye.lerp(hole, 0.32);
 		for (ServerPlayerEntity p : audience()) {
 			if (DnConfig.get().monsters.clips && !near(p, 14) && p.squaredDistanceTo(hole) > 10 * 10 && !p.hasVehicle()) new Scenes.Film().at(0, eye.x, eye.y, eye.z, hole.x, hole.y, hole.z).at(84, low.x, low.y, low.z, hole.x, hole.y + 1, hole.z)
 					.say(12, 78, "The wall is down", "Get them to the hall").sound(1, "blast").sound(26, "maw").play(p);
@@ -518,7 +550,7 @@ public final class Horde {
 			if (age % 6 == b.getId() % 6) b.instinct().errand(goal(b, j));
 			if (j == Job.BREAK && works != null && !works.open() && b.instinct().state() != Instinct.State.CHARGE && site.distance(b.getX(), b.getZ()) > site.size().radius - 1 && site.distance(b.getX(), b.getZ()) < site.size().radius + 7 && age % 3 == 0) {
 				b.act(WatcherEntity.POUND);
-				if (works.struck(b.creature == Creature.THE_WIDOW_MACHINE ? 46 : 24)) {
+				if (works.struck(b.creature == Creature.THE_WIDOW_MACHINE ? 38 : 20)) {
 					breached();
 					return;
 				}
