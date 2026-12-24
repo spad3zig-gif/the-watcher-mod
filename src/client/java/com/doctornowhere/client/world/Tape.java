@@ -180,8 +180,9 @@ public final class Tape {
 		String clock = String.format(Locale.ROOT, "AM %d:%02d:%02d", Math.max(1, s / 3600 % 12), s / 60 % 60, s % 60);
 		text(g, font, "SP  " + String.format(Locale.ROOT, "%d:%02d:%02d", since / 72000, since / 1200 % 60, since / 20 % 60), r - 70, 14, white);
 		int y = h - 74;
-		text(g, font, clock, l, y, white);
-		text(g, font, date, l, y + 11, white);
+		text(g, font, clock, r - font.getWidth(clock), y, white); // the talking is on the left
+		text(g, font, date, r - font.getWidth(date), y + 11, white);
+		y = 18;
 		// four bars, then three, and never quite none
 		int bars = Math.max(0, Math.min(4, left / 1300 + (left > 600 ? 1 : 0))), bx = r - 26;
 		int c = bars == 0 && since % 20 < 10 ? 0x60E03020 : bars == 0 ? 0xFFE03020 : white;

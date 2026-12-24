@@ -73,13 +73,13 @@ vec3 tape(vec2 screen, float t) {
     y += dot(g, vec3(0.299, 0.587, 0.114)) * 0.42;
     // the automatic exposure is never quite there
     y *= 1.0 + 0.07 * sin(t * 0.63) * sin(t * 0.41 + 1.0) + 0.05 * (hash12(vec2(floor(t * 30.0), 5.0)) - 0.5);
-    y = y * 0.90 + 0.052;
+    y = pow(max(y, 0.0), 0.80) * 1.06 + 0.040; // turned up as far as it goes, like all of them
     y = y > 0.72 ? 0.72 + (y - 0.72) * 0.62 : y;
     // noise: big soft grains in the brightness, bigger ones in the color
     float field = floor(t * 30.0);
     vec2 cell = floor(screen * vec2(Size.x / Size.y * 300.0, 300.0));
     float n = hash12(cell + fract(field * 0.618) * 811.0) + hash12(cell * vec2(0.5, 1.0) + fract(field * 0.754) * 433.0) - 1.0;
-    y += n * (0.055 + 0.05 * (1.0 - smoothstep(0.0, 0.35, y)) + 0.16 * bad + 0.35 * torn) * Use.w;
+    y += n * (0.040 + 0.045 * (1.0 - smoothstep(0.0, 0.35, y)) + 0.16 * bad + 0.35 * torn) * Use.w;
     vec2 blot = floor(screen * vec2(Size.x / Size.y * 60.0, 90.0));
     iq += (vec2(hash12(blot + fract(field * 0.37) * 97.0), hash12(blot + fract(field * 0.73) * 61.0)) - 0.5) * (0.035 + 0.12 * bad) * Use.w;
     iq = mix(iq, iq * 0.2, clamp(torn * 0.9 + bad * 0.35, 0.0, 1.0));
