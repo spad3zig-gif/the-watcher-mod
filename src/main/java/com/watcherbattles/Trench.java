@@ -13,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -38,6 +39,7 @@ public final class Trench {
 	public static final class Saved {
 		public int site;
 		public double from;
+		public int half;
 		public List<int[]> posts = new ArrayList<>(), covers = new ArrayList<>(), gather = new ArrayList<>(), guns = new ArrayList<>();
 		public int[] flag;
 		public boolean dug;
@@ -60,15 +62,16 @@ public final class Trench {
 	public final Saved saved;
 	private final Deque<Job> jobs = new ArrayDeque<>();
 	private final Map<Long, Integer> heights = new HashMap<>();
+	private final Map<Long, Boolean> trees = new HashMap<>();
 	private final Random r;
 
-	Trench(ServerWorld w, WarMap.Site site, double from, Saved saved) {
+	Trench(ServerWorld w, WarMap.Site site, double from, int soldiers, Saved saved) {
 		this.w = w;
 		this.site = site;
 		this.from = saved.dug ? saved.from : from;
 		this.saved = saved;
 		front = site.size().radius + OUT;
-		half = site.size() == WarMap.Size.VILLAGE ? 14 : site.size() == WarMap.Size.CITY ? 30 : 38;
+		half = saved.dug && saved.half > 0 ? saved.half : site.size() == WarMap.Size.VILLAGE ? 14 : (site.size() == WarMap.Size.CITY ? 26 : 32) + soldiers / 8;
 		both = site.size() != WarMap.Size.VILLAGE;
 		r = new Random(site.seed() + (long) (this.from * 100));
 	}
@@ -131,7 +134,27 @@ public final class Trench {
 	}
 
 	private static boolean loose(BlockState s) {
-		return s.isAir() || s.isReplaceable() && s.getFluidState().isEmpty() || s.isIn(BlockTags.FLOWERS) || s.isIn(BlockTags.LEAVES) || s.isIn(BlockTags.LOGS) || s.isOf(Blocks.SNOW) || s.isIn(BlockTags.SAPLINGS) || s.isOf(Blocks.BROWN_MUSHROOM) || s.isOf(Blocks.RED_MUSHROOM) || s.isOf(Blocks.SWEET_BERRY_BUSH) || s.isOf(Blocks.SUGAR_CANE) || s.isOf(Blocks.CACTUS);
+		return s.isAir() || s.isReplaceable() && s.getFluidState().isEmpty() || s.isIn(BlockTags.FLOWERS) || leaf(s) || s.isOf(Blocks.SNOW) || s.isIn(BlockTags.SAPLINGS) || s.isOf(Blocks.BROWN_MUSHROOM) || s.isOf(Blocks.RED_MUSHROOM) || s.isOf(Blocks.SWEET_BERRY_BUSH) || s.isOf(Blocks.SUGAR_CANE) || s.isOf(Blocks.CACTUS);
+	}
+
+	private static boolean leaf(BlockState s) {
+		return s.isIn(BlockTags.LEAVES) && !(s.contains(Properties.PERSISTENT) && s.get(Properties.PERSISTENT)); // the others were put there by somebody
+	}
+
+	/** Whether that is a tree, and not the corner of a log cabin. */
+	private boolean tree(int x, int z) {
+		return trees.computeIfAbsent((long) x << 32 ^ z & 0xFFFFFFFFL, k -> {
+			for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
+				if (!w.isChunkLoaded(x + i >> 4, z + j >> 4)) continue;
+				BlockPos.Mutable p = new BlockPos.Mutable(x + i, w.getTopY(Heightmap.Type.MOTION_BLOCKING, x + i, z + j) - 1, z + j);
+				for (int n = 0; n < 14; n++, p.move(0, -1, 0)) if (leaf(w.getBlockState(p))) return true;
+			}
+			return false;
+		});
+	}
+
+	private boolean gone(BlockState s, int x, int z) {
+		return loose(s) || s.isIn(BlockTags.LOGS) && tree(x, z);
 	}
 
 	/** The highest block of plain ground, or a very low number where nobody should dig. */
@@ -141,11 +164,25 @@ public final class Trench {
 			for (int i = 0; i < 26; i++) {
 				BlockState s = w.getBlockState(p);
 				if (plain(s)) return p.getY();
-				if (!loose(s)) return -999; // water, a road, or something that belongs to somebody
+				if (!gone(s, x, z)) return -999; // water, a road, or something that belongs to somebody
 				p.move(0, -1, 0);
 			}
 			return -999;
 		});
+	}
+
+	/** A place for the camera with nothing between it and what it is looking at, straight up from where it was meant to be. */
+	static Vec3d eye(ServerWorld w, Vec3d at, Vec3d look) {
+		for (int up = 0; up <= 18; up += 2) {
+			Vec3d v = at.add(0, up, 0);
+			BlockPos b = BlockPos.ofFloored(v);
+			if (!w.isChunkLoaded(b.getX() >> 4, b.getZ() >> 4)) return at;
+			if (!w.getBlockState(b).isAir() || !w.getBlockState(b.up()).isAir()) continue;
+			Vec3d d = look.subtract(v);
+			Vec3d to = v.add(d.multiply(Math.min(1, 16 / Math.max(1, d.length())))); // only what would fill the picture
+			if (w.raycast(new net.minecraft.world.RaycastContext(v, to, net.minecraft.world.RaycastContext.ShapeType.VISUAL, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent())).getType() == net.minecraft.util.hit.HitResult.Type.MISS) return v;
+		}
+		return at.add(0, 10, 0);
 	}
 
 	/** Whether every bit of it is loaded. */
@@ -163,13 +200,11 @@ public final class Trench {
 
 	/** Takes away what is above the ground there: grass, and the odd tree. */
 	private void clear(int x, int g, int z) {
-		for (int y = g + 1; y < g + 16; y++) {
+		int top = Math.min(g + 26, w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z));
+		for (int y = g + 1; y < Math.max(g + 2, top); y++) {
 			BlockState s = w.getBlockState(new BlockPos(x, y, z));
-			if (s.isAir()) {
-				if (y > g + 2) break;
-				continue;
-			}
-			if (!loose(s)) break;
+			if (s.isAir()) continue;
+			if (!gone(s, x, z)) break;
 			set(x, y, z, Blocks.AIR.getDefaultState());
 		}
 	}
@@ -205,6 +240,7 @@ public final class Trench {
 		}
 		if (good < 40 || bad > good * 0.45) return false;
 		saved.from = from;
+		saved.half = half;
 		Set<Integer> manned = new HashSet<>(), kept = new HashSet<>();
 		BlockState air = Blocks.AIR.getDefaultState(), plank = Blocks.SPRUCE_PLANKS.getDefaultState(), post = Blocks.SPRUCE_LOG.getDefaultState();
 		for (int[] c : cells.values()) {
@@ -225,11 +261,11 @@ public final class Trench {
 					set(x, g, z, air);
 					set(x, g - 1, z, r.nextInt(3) == 0 ? Blocks.COARSE_DIRT.getDefaultState() : plank);
 					double e = (theirs ? ACROSS - d : d) - zig(s);
-					if (!theirs && e >= 2 && Math.floorMod(along, 3) == 0 && manned.add(Math.floorDiv(along, 3))) saved.posts.add(new int[]{x, g, z, along});
+					if (!theirs && e >= 2 && Math.floorMod(along, 2) == 0 && manned.add(along)) saved.posts.add(new int[]{x, g, z, along});
 				}
 				case BAG -> {
 					clear(x, g, z);
-					if (Math.floorMod(along, 3) != 0) set(x, g + 1, z, ModBlocks.SANDBAGS.getDefaultState());
+					if (Math.floorMod(along, 2) != 0) set(x, g + 1, z, ModBlocks.SANDBAGS.getDefaultState());
 				}
 				case BACK -> {
 					if (Math.floorMod(along, 14) == 3) {
@@ -306,11 +342,27 @@ public final class Trench {
 	/** Between the two lines: wire, holes, and what is left of the trees. */
 	private void field() {
 		int end = both ? 30 : 26;
+		// what shells leave of a wood
+		int reach = (int) Math.ceil(front + end + 6);
+		for (int x = site.x() - reach; x <= site.x() + reach; x++) for (int z = site.z() - reach; z <= site.z() + reach; z++) {
+			double[] q = where(x + 0.5, z + 0.5);
+			if (Math.abs(q[0]) > half + 3 || q[1] < 5 || q[1] > end + 4) continue;
+			int g = ground(x, z);
+			if (g < -900) continue;
+			int top = Math.min(g + 30, w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z));
+			if (top <= g + 2 || !tree(x, z)) continue;
+			boolean trunk = w.getBlockState(new BlockPos(x, g + 1, z)).isIn(BlockTags.LOGS);
+			int keep = trunk ? r.nextInt(3) == 0 ? 3 + r.nextInt(4) : r.nextInt(3) : 0;
+			for (int y = g + 1 + keep; y < top; y++) {
+				BlockState s = w.getBlockState(new BlockPos(x, y, z));
+				if (leaf(s) || s.isIn(BlockTags.LOGS)) set(x, y, z, Blocks.AIR.getDefaultState());
+			}
+		}
 		for (double d : new double[]{9.5, 12}) for (double s = -half - 3; s <= half + 3; s += 0.7) {
 			if (Math.floorMod(MathHelper.floor(s), 11) < 2 || r.nextInt(7) == 0) continue; // they leave ways through, for themselves
 			Vec3d p = at(s, d);
 			int x = MathHelper.floor(p.x), z = MathHelper.floor(p.z), g = ground(x, z);
-			if (g > -900 && loose(w.getBlockState(new BlockPos(x, g + 1, z))) && !w.getBlockState(new BlockPos(x, g + 1, z)).isIn(BlockTags.LOGS)) set(x, g + 1, z, ModBlocks.BARBED_WIRE.getDefaultState());
+			if (g > -900 && loose(w.getBlockState(new BlockPos(x, g + 1, z)))) set(x, g + 1, z, ModBlocks.BARBED_WIRE.getDefaultState());
 		}
 		for (int i = 0, n = half / 2; i < n; i++) {
 			Vec3d c = at(r.nextDouble() * 2 * half - half, 15 + r.nextDouble() * (end - 15));
@@ -329,7 +381,7 @@ public final class Trench {
 		for (int i = 0; i < 5; i++) {
 			Vec3d c = at(r.nextDouble() * 2 * half - half, 14 + r.nextDouble() * (end - 14));
 			int x = MathHelper.floor(c.x), z = MathHelper.floor(c.z), g = ground(x, z), tall = 2 + r.nextInt(3);
-			if (g < -900 || !loose(w.getBlockState(new BlockPos(x, g + 1, z)))) continue;
+			if (g < -900 || !loose(w.getBlockState(new BlockPos(x, g + 1, z))) || tree(x, z)) continue;
 			for (int k = 1; k <= tall; k++) set(x, g + k, z, Blocks.STRIPPED_DARK_OAK_LOG.getDefaultState());
 		}
 	}

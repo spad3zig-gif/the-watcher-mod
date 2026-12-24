@@ -163,7 +163,8 @@ final class Convoy {
 				.say(134, LENGTH - 6, side == Fight.Side.ATTACK ? "Wait for the whistle" : "Keep your head down", "The shelling starts first").sound(2, "engine_truck").sound(34, "engine_truck").sound(66, "engine_truck").sound(98, "engine_truck").sound(130, "blast_far").sound(158, "blast_far").play(p);
 	}
 
-	private static void shot(Scenes.Film f, int tick, Vec3d at, Vec3d look) {
+	private void shot(Scenes.Film f, int tick, Vec3d at, Vec3d look) {
+		at = Trench.eye(fight.w, at, look);
 		f.at(tick, at.x, at.y, at.z, look.x, look.y, look.z);
 	}
 

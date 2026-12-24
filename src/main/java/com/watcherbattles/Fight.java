@@ -96,7 +96,7 @@ public final class Fight {
 
 	/** Whether there is an army that would send somebody out for them. */
 	public static boolean helped(ServerPlayerEntity p) {
-		if (BattlesMod.settings().soldiersRevive) for (Fight f : ALL.values()) if (f.rules && f.side(p) != Side.OUT && f.audience().contains(p)) return true;
+		if (BattlesMod.settings().soldiersRevive) for (Fight f : ALL.values()) if (f.rules && f.side(p) != Side.OUT && p.getEntityWorld() == f.w && f.site.distance(p.getX(), p.getZ()) < f.site.size().radius + 80) return true; // they may have no health left at this moment
 		return false;
 	}
 
@@ -264,6 +264,7 @@ public final class Fight {
 			double[][] k = {{99, 16, 2.2}, {150, 6, 3.2}, {212, -5, 5}};
 			for (double[] q : k) {
 				Vec3d c = t.at(q[1], d + (q[0] - 99) * 0.02 * -s).add(0, q[2], 0), l = t.at(q[1] - 8, look).add(0, 1.5, 0);
+				c = Trench.eye(w, c, l);
 				f.at((int) q[0], c.x, c.y, c.z, l.x, l.y, l.z);
 			}
 		} else f.at(212, site.x() + dx * r * 0.8, y + 12, site.z() + dz * r * 0.8, site.x() + dx * (r + 60), y + 2, site.z() + dz * (r + 60));

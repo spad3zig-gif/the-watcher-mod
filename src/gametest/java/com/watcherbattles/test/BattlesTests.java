@@ -81,7 +81,10 @@ public class BattlesTests implements FabricClientGameTest {
 
 	/** As the player would say it, or a button for them. */
 	private void type(String c) {
-		context.runOnClient(m -> m.player.networkHandler.sendChatCommand(c));
+		context.runOnClient(m -> {
+			if (m.currentScreen instanceof ChoiceScreen) m.setScreen(null);
+			m.player.networkHandler.sendChatCommand(c);
+		});
 		context.waitTicks(6);
 	}
 
@@ -204,13 +207,13 @@ public class BattlesTests implements FabricClientGameTest {
 		until(this::choice, 120, "then it asks");
 		context.takeScreenshot(tag + "_b1_fight_or_not");
 		check(ask(q -> Fight.latest().stage() == Fight.Stage.ASKING), "and nothing starts until there is an answer");
-		type("battle betray");
+		context.runOnClient(m -> m.player.networkHandler.sendChatCommand("battle betray"));
+		context.waitTicks(6);
 		check(ask(q -> Fight.latest().side(me(q)) == Fight.Side.DEFEND), "nobody changes sides without being asked");
 		type("battle fight");
 		until(this::choice, 60, "it asks which side");
 		context.takeScreenshot(tag + "_b2_which_side");
 		type(betray ? "battle betray" : "battle defend");
-		context.runOnClient(c -> c.setScreen(null));
 		until(this::scene, 1200, "the second film plays: being taken to the line");
 		check(ask(q -> {
 			WarSave.Person w = War.get().person(me(q));

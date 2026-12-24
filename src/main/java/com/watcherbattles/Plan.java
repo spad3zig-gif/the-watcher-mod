@@ -46,6 +46,8 @@ public final class Plan {
 	private final List<Squad> squads = new ArrayList<>();
 	private final List<SoldierEntity> line = new ArrayList<>(), reserve = new ArrayList<>();
 	private final List<UUID> guns = new ArrayList<>();
+	/** Who has which place on the step. The others wait behind them until there is one. */
+	private final java.util.Map<SoldierEntity, Integer> places = new java.util.HashMap<>();
 	private final java.util.Set<SoldierEntity> escort = new java.util.HashSet<>();
 	private Step step = Step.SURVEYING;
 	private Squad counter;
@@ -65,7 +67,7 @@ public final class Plan {
 	static Plan make(BattleView b, Fight fight) {
 		if (!BattlesMod.settings().trenchesAndFormations || Double.isNaN(b.battles$from()) || !b.battles$dry()) return null;
 		Plan[] out = new Plan[1];
-		Guard.run("a battle plan", () -> out[0] = new Plan(b, fight, new Trench(b.battles$world(), b.battles$site(), b.battles$from(), Ground.of(b.battles$site().id(), b.battles$from()))));
+		Guard.run("a battle plan", () -> out[0] = new Plan(b, fight, new Trench(b.battles$world(), b.battles$site(), b.battles$from(), BattlesMod.size(), Ground.of(b.battles$site().id(), b.battles$from()))));
 		return out[0];
 	}
 
@@ -110,7 +112,7 @@ public final class Plan {
 			return;
 		}
 		if (step == Step.DIGGING) {
-			if (!trench.dig(120)) return;
+			if (!trench.dig(220)) return;
 			Ground.keep(trench.saved);
 			step = Step.READY;
 		}
@@ -144,10 +146,10 @@ public final class Plan {
 	private void man() {
 		manned = true;
 		List<SoldierEntity> all = w.getEntitiesByClass(SoldierEntity.class, new Box(site.x() - 200, -64, site.z() - 200, site.x() + 200, 320, site.z() + 200), s -> s.isAlive() && s.site == site.id() && !s.attacker && s.role().fights && s.faction() == us && s.role() != Role.SNIPER && s.role() != Role.MEDIC && s.stance() != SoldierEntity.DOWN);
-		int back = all.size() < 8 ? 0 : all.size() / 5, places = trench.saved.posts.size();
+		int back = all.size() < 8 ? 0 : all.size() / 5, room = trench.saved.posts.size() + trench.saved.covers.size() / 3;
 		for (SoldierEntity s : all) {
 			if (reserve.size() < back) reserve.add(s);
-			else if (line.size() < places) line.add(s);
+			else if (line.size() < room) line.add(s);
 			else reserve.add(s);
 		}
 		for (int i = 0; i < line.size(); i++) {
@@ -165,8 +167,37 @@ public final class Plan {
 		}
 	}
 
+	/** Gives every empty place on the step to whoever is nearest. */
+	private void assign() {
+		places.keySet().removeIf(s -> !s.isAlive() || s.isRemoved() || s.stance() == SoldierEntity.DOWN || s.stance() == SoldierEntity.SURRENDER || !line.contains(s));
+		List<Integer> free = new ArrayList<>();
+		for (int i = 0; i < trench.saved.posts.size(); i++) if (!places.containsValue(i)) free.add(i);
+		for (int i : free) {
+			SoldierEntity best = null;
+			double least = 1e9;
+			for (SoldierEntity s : line) {
+				if (places.containsKey(s) || !s.isAlive() || s.stance() == SoldierEntity.DOWN || busy(s)) continue;
+				double d = s.squaredDistanceTo(spot(trench.saved.posts.get(i)));
+				if (d < least) {
+					least = d;
+					best = s;
+				}
+			}
+			if (best == null) return;
+			places.put(best, i);
+		}
+	}
+
+	/** Up on the step, or right behind it. */
+	private void up(SoldierEntity s, int i, double pace) {
+		Integer k = places.get(s);
+		s.setSneaking(k == null);
+		Squad.order(s, k == null ? shelter(i) : spot(trench.saved.posts.get(k)), pace);
+	}
+
 	/** The bottom of the trench nearest to somebody's place on the step. */
 	private Vec3d shelter(int i) {
+		if (i >= trench.saved.posts.size()) return spot(trench.saved.covers.get((i * 3 + 1) % trench.saved.covers.size()));
 		int[] post = trench.saved.posts.get(i % trench.saved.posts.size()), best = null;
 		double least = 1e9;
 		for (int[] c : trench.saved.covers) {
@@ -316,11 +347,11 @@ public final class Plan {
 
 	private void standTo() {
 		stood = true;
+		assign();
 		for (int i = 0; i < line.size(); i++) {
 			SoldierEntity s = line.get(i);
 			if (!s.isAlive() || busy(s)) continue;
-			s.setSneaking(false);
-			Squad.order(s, post(i), 1.2);
+			up(s, i, 1.2);
 		}
 		for (SoldierEntity s : line) if (s.isAlive() && s.role() == Role.OFFICER) {
 			s.say("fight", 2F);
@@ -348,7 +379,10 @@ public final class Plan {
 		if (age % 40 == 0) for (Squad s : squads) if (s.state == Squad.State.WAITING && s.count()) gather(s);
 		line.removeIf(s -> !s.isAlive());
 		reserve.removeIf(s -> !s.isAlive());
-		if (!fallen && age % 60 == 0) for (SoldierEntity s : line) if (s.stance() != SoldierEntity.DOWN && !busy(s) && Squad.drill(s).battles$station() != null && s.getTarget() == null) Squad.order(s, Squad.drill(s).battles$station(), 1.2);
+		if (!fallen && age % 40 == 0 && (barrageUntil == 0 || barrageUntil - age > 240)) {
+			assign();
+			for (int i = 0; i < line.size(); i++) if (line.get(i).stance() != SoldierEntity.DOWN && !busy(line.get(i))) up(line.get(i), i, 1.25);
+		}
 		// who has the trench
 		int in = 0, out = 0;
 		for (var e : War.combatants(w)) {
@@ -400,8 +434,8 @@ public final class Plan {
 		}
 		line.addAll(reserve);
 		reserve.clear();
-		int i = 0;
-		for (SoldierEntity s : line) if (i < trench.saved.posts.size()) Squad.order(s, spot(trench.saved.posts.get(i++)), 1.25);
+		assign();
+		for (int i = 0; i < line.size(); i++) if (!busy(line.get(i))) up(line.get(i), i, 1.25);
 		cheer(us, false);
 	}
 
@@ -502,7 +536,7 @@ public final class Plan {
 			case CROSSING, STORMING -> crossing += s.men.size();
 			default -> streets += s.men.size();
 		}
-		return step + ", waves " + waves + ", " + line.size() + " in the line, " + reserve.size() + " in reserve, attackers waiting " + waiting + ", crossing " + crossing + ", in the streets " + streets + ", trench " + (fallen ? "lost" : "held") + (counter != null ? ", counter-attack under way" : "");
+		return step + ", waves " + waves + ", " + line.size() + " in the line (" + trench.saved.posts.size() + " places), " + reserve.size() + " in reserve, attackers waiting " + waiting + ", crossing " + crossing + ", in the streets " + streets + ", trench " + (fallen ? "lost" : "held") + (counter != null ? ", counter-attack under way" : "");
 	}
 
 	/** Attackers in their places, and all who have one. */
@@ -534,11 +568,11 @@ public final class Plan {
 	/** People who have just come up from the rear. */
 	void join(SoldierEntity s) {
 		if (step != Step.READY || s.role() == Role.SNIPER || s.role() == Role.MEDIC) return;
-		if (fallen || line.size() >= trench.saved.posts.size()) reserve.add(s);
+		if (fallen || line.size() >= trench.saved.posts.size() + trench.saved.covers.size() / 3) reserve.add(s);
 		else {
 			line.add(s);
 			s.orders = null;
-			Squad.order(s, post(line.size() - 1), 1.3);
+			Squad.order(s, shelter(line.size() - 1), 1.3);
 		}
 	}
 
@@ -561,9 +595,6 @@ public final class Plan {
 		return escort.contains(s) || fight.rescue.busy(s);
 	}
 
-	private Vec3d post(int i) {
-		return spot(trench.saved.posts.get(i % trench.saved.posts.size()));
-	}
 
 	public Trench trench() {
 		return trench;
