@@ -443,7 +443,7 @@ final class Dark {
 			ServerPlayerEntity p = nearest(target);
 			boolean in = p != null && Math.abs(p.getX() - target.x) < 6 && Math.abs(p.getZ() - target.z) < 6;
 			if (in && t % 14 == 5) hear(p, new String[]{"creak", "scratch", "crawl", "breath"}[r.nextInt(4)], r.nextInt(360), 4, 1F, 0.8F + r.nextFloat() * 0.3F);
-			if (in && t > 240) for (WatcherEntity b : beasts) b.setMode(WatcherEntity.Mode.HUNT);
+			if (in && t % 30 == 0) for (WatcherEntity b : beasts) if (b.instinct() != null) b.instinct().errand(Mc.pos(p)); // they know which room you are in
 			if (beasts.isEmpty()) win("Nobody will want that flour. But it is empty now.");
 		}
 	}

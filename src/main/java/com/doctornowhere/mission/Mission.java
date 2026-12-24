@@ -49,7 +49,7 @@ public abstract class Mission {
 	public Missions.Kind kind;
 	/** Who pays, and who will not like it. */
 	public Faction side, foe;
-	public Site from;
+	public Site from, to;
 	protected Random r;
 	protected Props props;
 	public final Set<UUID> crew = new LinkedHashSet<>();

@@ -80,6 +80,9 @@ public final class ClientWar {
 		slow = looked = 0;
 		wordLength = 0;
 		pointName = null;
+		mission = null;
+		squad = null;
+		MARKED.clear();
 		FLASHES.clear();
 		SceneScreen.stop();
 	}
