@@ -1,6 +1,6 @@
-# Guide to The Watcher (0.21.0)
+# Guide to The Watcher (0.23.0)
 
-The monsters first, then the war. This page is for players and for whoever runs the server.
+The monsters first, then work for a squad, then the war. This page is for players and for whoever runs the server.
 
 # The monsters
 
@@ -46,6 +46,77 @@ A village has no wall and no giants, but fewer of them come. The bigger the town
 - A garrison alone does not bring one down for good. You do.
 
 To try things: `/dn war do old`, `/dn war do pack`, `/dn war do nest` and then `/dn war do raidnest`, `/dn war do siege` (in a town; quicker than the real thing), `/dn war do siegewon`, `/dn war do siegelost`, `/dn war do steeple`, `/dn war do ditcher`. Everything can be switched off under J, page "Monsters".
+
+# Work for a squad
+
+**Where it comes from.** Talk to an official or use the notice board in a town, and pick "Missions". Every town has a few, and other ones the next day. A needle at the top of the screen and a panel on the left tell you where to go and what to do.
+
+**What there is**
+- *Behind their lines*: blow up a dump, free prisoners, take an officer alive, kill a commander, count a camp, destroy mortars, steal a truck, destroy a tank, cut a telephone line.
+- *At the front*: hold a post until relief comes, take a hill, ambush two trucks, clear mines, bring in the wounded, find a sniper, carry a letter to the next town, get to three crates first.
+- *After dark, and worse*: a crashed plane whose radio still talks, a mast that has to be repaired in the middle of the night, tags to collect among the dead, a trench full of people who have started counting each other, a ceremony that ends when the candles are down, a mill, a valley to be emptied.
+
+**What it pays.** 80 to 130 emeralds for each of you, 30% more if nobody noticed, 10% more if nobody went down, and some missions have a bonus of their own. Things to use come with it. It also makes that side like you, and the other side not.
+
+**With friends.** `/squad invite <name>`, `/squad join`, `/squad leave`. Everybody who is close enough when a mission is taken is in it. Alone or in twos, soldiers of that town wait for you at the place (switch under J). `/squad order hold`, `follow` or `attack` tells them what to do.
+
+**Roles** (`/squad role`, or the squad page)
+- *Medic*: treats wounds in half the time, gets people up twice as fast, sees how everybody is doing.
+- *Engineer*: charges, locks and repairs in half the time, sees mines before stepping on them.
+- *Scout*: noticed from two thirds of the distance; whoever he looks at down a scope is marked for the squad.
+- *Gunner*: machine guns kick half as much and reload faster.
+- *Breacher*: a quarter less damage within ten steps of an enemy.
+- *Leader*: two soldiers on every mission.
+
+**Skills** get better by doing the thing: shooting, medicine, stealth, mechanics, endurance, bargaining. Ten levels, small steps. `/skills`.
+
+**Land.** `/land` in a town, or ask an official. Plots inside the walls are small and expensive, those outside are bigger and cheaper. There is no house on them: you build it. Other players cannot break or place anything there unless you say `/land trust <name>`; shells, sieges and growing towns leave it alone. `/land sell` gives half of the money back. Three plots each.
+
+**Supply drops** come every two or three hours of play. You hear the plane first. The crate has good things in it, and a few people who want them too.
+
+**Armories** in the big cities are behind an iron door. A key (soldiers and missions have them sometimes), being well liked, a lock pick with nerves, or a charge. The last two make people angry.
+
+**Wrecks.** Use scrap metal, gun parts, ceramic plates and fuel on a burnt out truck or tank; it says what is missing. A repaired tank is driven with the movement keys, jump fires the gun (rockets), sprint the machine gun, and scrap repairs it.
+
+To try things: `/dn war mission <name>` starts any of them near you, `/dn war do drop`, `/dn war do wreck`, `/dn war do wrecktank`.
+
+# Trains
+
+**Where.** Most cities and bigger towns have a station outside the gate, with a path to it. The war map shows every line. A line is laid when somebody comes near it for the first time; what you have built is left alone, and the line ends there instead.
+
+**Riding.** The board on the platform says which train comes next. Use a coach, a boxcar or a flatcar to get in, crouch to get out. It is free, unless the town would shoot you anyway. A line of a thousand blocks takes about two minutes.
+
+**Driving.** Use the engine. Forward gives steam, back brakes, jump whistles. It needs thirty to fifty blocks to stop. Taking a train that is not yours makes its owners very angry.
+
+**Stopping one that is not yours**
+- *By hand*: break the rails like any other block. Three are enough. By day the driver sees it from about 60 blocks away, in rain from 38, at night from 15, and then it is too late for him.
+- *A charge under the rails*: use a charge on them. It goes off when the engine is over it. Some trains push an empty car in front, and then the charge only takes that one.
+- *With a wire*: crouch while you set the charge and you get the exploder. Go away from it, up to 110 blocks, and use the exploder when the engine is over it.
+- *A bridge*: seven rails at once, and the repair takes far longer.
+
+Afterwards it lies there with what it was carrying. A repair crew comes with a handcar, and soldiers with it if this happens often. You can lay rails yourself (item "Rails"), your own side pays for that.
+
+**Armored trains** have two turrets and thick sides. They come to lines that are being attacked. Bullets do not matter to them; rockets and rails that are not there do.
+
+To try things: `/dn war rail goto` brings you to the nearest line, `/dn war rail train`, `goods`, `troops` or `armored` has one leave right away, `cut`, `bridge` and `raid` do what they say, `kit` gives you rails and charges.
+
+# How they plan
+
+**The big plan.** Before an army of a side goes anywhere, its general picks something that has worked before. You notice it by what happens:
+
+| What they do | Where it comes from | What you can do about it |
+|---|---|---|
+| Nobody attacks the city, but the places left and right of it fall | Stalingrad, 1942 | Hold one of the two |
+| An army sits in front of the gates and nothing goes in | Vicksburg, 1863 | Bring a convoy through |
+| Fires and tents in front of one town, the real army goes to another | Calais, 1944 | Walk into the camp and look: it is tents, painted logs and eight people |
+| People hear something under the floor at night, and then a piece of the wall is gone | Messines, 1917 | Defend the town hard enough that they find the tunnel |
+| They wait for the dark | Trenton, 1776 | Be awake |
+| One small place, no further than their bread can follow, then the next | Flanders, 1917 | Attack before they have dug in, or cut the road behind them |
+| Two enemies, and all of it goes against the first one | Champagne, 1814 | Attack from the other side at once |
+| They leave a town and burn what could feed anybody | Russia, 1812 | Bring your own food |
+| They dig, line behind line, and hit back when you are tired | Kursk, 1943 | Do not spend everybody on the first line |
+
+**In a battle** a clever officer may remember a trick: a middle that gives way, everything on one wing, lying behind the crest, running away and turning round, three lines, small groups that go past what shoots, walking behind their own shells, or holding a narrow place against many. You hear the order when it is given. The better he is, the more often it works.
 
 # The war
 

@@ -226,6 +226,16 @@ public abstract class Mission {
 		return new Vec3d(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z);
 	}
 
+	/** The same, but not in a pond. */
+	protected Vec3d dry(Vec3d c, double angle, double distance) {
+		for (int i = 0; i < 14; i++) {
+			Vec3d v = around(c, angle + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 0.45, i < 8 ? distance : distance + 5);
+			BlockPos b = BlockPos.ofFloored(v);
+			if (w.getFluidState(b).isEmpty() && w.getFluidState(b.down()).isEmpty() && w.getFluidState(b.up()).isEmpty() && Math.abs(v.y - c.y) < 7) return v;
+		}
+		return c;
+	}
+
 	protected Vec3d around(Vec3d c, double angle, double distance) {
 		return ground(c.x + Math.cos(angle) * distance, c.z + Math.sin(angle) * distance);
 	}
@@ -281,8 +291,18 @@ public abstract class Mission {
 
 	// ---------------------------------------------------------------- people and things
 
-	protected SoldierEntity foe(Role role, Vec3d want) {
+	/** Somewhere near there where somebody can stand: a tree or a boulder is no reason to stay at home. */
+	private java.util.Optional<Vec3d> room(Vec3d want) {
 		var at = Mc.standNear(w, want, 2F);
+		for (int i = 0; i < 24 && at.isEmpty(); i++) {
+			double a = i * 2.4, d = 1.5 + i * 0.35;
+			at = Mc.standNear(w, ground(want.x + Math.cos(a) * d, want.z + Math.sin(a) * d), 2F);
+		}
+		return at;
+	}
+
+	protected SoldierEntity foe(Role role, Vec3d want) {
+		var at = room(want);
 		SoldierEntity s = at.isEmpty() ? null : SoldierEntity.spawn(w, at.get(), foe, role, -3);
 		if (s == null) return null;
 		s.foe = p -> crew.contains(p.getUuid()) && (alarm || !quiet());
@@ -292,7 +312,7 @@ public abstract class Mission {
 	}
 
 	protected SoldierEntity friend(Role role, Vec3d want) {
-		var at = Mc.standNear(w, want, 2F);
+		var at = room(want);
 		SoldierEntity s = at.isEmpty() ? null : SoldierEntity.spawn(w, at.get(), side, role, -3);
 		if (s == null) return null;
 		s.foe = p -> false;
@@ -303,7 +323,7 @@ public abstract class Mission {
 
 	/** Somebody of that side who has nothing to do with the fighting. */
 	protected SoldierEntity person(Faction f, Role role, Vec3d want) {
-		var at = Mc.standNear(w, want, 2F);
+		var at = room(want);
 		SoldierEntity s = at.isEmpty() ? null : SoldierEntity.spawn(w, at.get(), f, role, -3);
 		if (s == null) return null;
 		s.foe = p -> false;
@@ -382,7 +402,7 @@ public abstract class Mission {
 			s.outfit(2, i == 0);
 			hands.add(s);
 		}
-		if (!hands.isEmpty()) tell(hands.size() + " of theirs are waiting for you here. They go where you go.", Formatting.GRAY);
+		if (!hands.isEmpty()) tell(hands.size() == 1 ? "One of theirs is waiting for you here. He goes where you go." : hands.size() + " of theirs are waiting for you here. They go where you go.", Formatting.GRAY);
 	}
 
 	private void lead(List<ServerPlayerEntity> on) {
