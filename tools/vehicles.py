@@ -145,69 +145,6 @@ def anti_air():
     for x in(.17,-.17):
         s.box('barrel',(x,1.25,.2),(.09,.1,.45),'metal');s.cyl('barrel',(x,1.27,-.2),(x,1.27,-1.75),.05,.04,'dark');s.cyl('barrel',(x,1.27,-1.7),(x,1.27,-1.95),.06,.085,'metal');s.box('barrel',(x,1.42,.2),(.05,.12,.12),'brass',r=.02)
     return s
-def crate():
-    s=V().bone('hull',None,0,0,0).bone('chute','hull',0,1,0);s.box('hull',(0,.55,0),(.52,.5,.52),'wood',r=.03)
-    for k in(1,-1):
-        for y in(.12,.55,.98): s.box('hull',(0,y,k*.54),(.55,.05,.035),'metal',r=.012);s.box('hull',(k*.54,y,0),(.035,.05,.55),'metal',r=.012)
-    s.box('hull',(0,1.08,0),(.12,.035,.3),'red',r=.012);s.box('hull',(0,1.085,0),(.3,.035,.12),'red',r=.012)
-    n=8;R=1.75
-    for i in range(n):
-        a=2*math.pi*(i+.5)/n;c,z=math.cos(a),math.sin(a);d=math.degrees(a)
-        for j,(r0,y,h,p) in enumerate(((R,3.3,.42,-60),(R*.72,3.78,.42,-32),(R*.3,3.98,.5,-8))): s.box('chute',(c*r0,y,z*r0),(h,.05,r0*math.tan(math.pi/n)+.07),'canvas' if (i+j)%4 else 'red',r=.03,yaw=-d,roll=p)
-        if i%2==0: s.cyl('chute',(c*.42,1.0,z*.42),(c*(R+.12),3.0,z*(R+.12)),.028,mat='dark',r=.008)
-    return s
-def bogie(s,zs,r=.26,x=.42):
-    for z in zs:
-        s.cyl('hull',(-x-.12,r,z),(x+.12,r,z),.05,mat='dark')
-        for k in(1,-1): s.cyl('hull',(k*(x-.05),r,z),(k*(x+.05),r,z),r,mat='metal',r=.02);s.cyl('hull',(k*(x+.02),r,z),(k*(x+.09),r,z),r*.45,mat='dark',r=.02)
-def frame(s,l,w=.95):
-    s.box('hull',(0,.62,0),(w*.55,.09,l),'dark');s.box('hull',(0,.74,0),(w,.05,l),'metal',r=.015)
-    for e in(1,-1):
-        s.box('hull',(0,.62,e*l),(w*.9,.1,.05),'dark',r=.02);s.cyl('hull',(.5,.66,e*l),(.5,.66,e*(l+.2)),.045,mat='metal',both=True);s.cyl('hull',(.5,.66,e*(l+.18)),(.5,.66,e*(l+.24)),.13,mat='metal',both=True);s.box('hull',(0,.6,e*(l+.12)),(.05,.06,.14),'metal',r=.02)
-def loco():
-    s=V().bone('hull',None,0,0,0);frame(s,3.3);bogie(s,(-1.5,-.7,.1,.9),.34);bogie(s,(-2.6,2.3),.22)
-    s.cyl('hull',(0,1.52,-3.0),(0,1.52,1.1),.66,mat='paint',r=.03);s.cyl('hull',(0,1.52,-3.18),(0,1.52,-3.0),.6,mat='dark',r=.05);s.cyl('hull',(0,1.52,-3.26),(0,1.52,-3.16),.16,mat='metal',r=.03)
-    for z in(-2.4,-1.5,-.6,.3): s.cyl('hull',(0,1.52,z),(0,1.52,z+.05),.685,mat='metal',r=.01)
-    s.cyl('hull',(0,2.1,-2.5),(0,2.75,-2.5),.17,.24,'dark',r=.02);s.cyl('hull',(0,2.7,-2.5),(0,2.8,-2.5),.28,mat='dark',r=.02);s.cyl('hull',(0,2.1,-1.2),(0,2.42,-1.2),.24,.18,'metal',r=.06);s.cyl('hull',(0,2.1,-.1),(0,2.36,-.1),.2,mat='brass',r=.07)
-    s.box('hull',(0,1.7,2.0),(.98,.98,.95),'paint',r=.05);s.box('hull',(0,1.75,2.1),(.86,.85,.9),'dark',op=1,r=.03);s.box('hull',(0,2.05,1.3),(.55,.2,.4),'dark',op=1,r=.02);s.box('hull',(.98,1.95,2.0),(.2,.3,.42),'dark',op=1,both=True,r=.02);s.box('hull',(0,2.74,2.05),(1.08,.05,1.1),'metal',r=.03);s.box('hull',(0,1.5,1.25),(.5,.5,.12),'dark')
-    s.box('hull',(.93,1.0,-.9),(.04,.26,2.2),'paint',r=.02,both=True) # plates over the wheels
-    for z in(-2.6,-1.6,-.6,.4): s.box('hull',(.975,1.0,z),(.012,.24,.03),'metal',r=.004,both=True)
-    s.box('hull',(.44,.42,-3.42),(.46,.3,.05),'metal',yaw=32,pitch=20,both=True,r=.02);s.cyl('hull',(0,2.32,-3.0),(0,2.32,-3.2),.15,mat='light',r=.03);s.box('hull',(0,2.18,-3.05),(.1,.06,.1),'metal')
-    s.cyl('hull',(.72,.98,-2.75),(.72,.98,-2.2),.17,mat='metal',both=True,r=.04);s.cyl('hull',(.72,.66,-2.2),(.72,.5,.8),.035,mat='metal',both=True);s.cyl('hull',(.62,2.0,-2.6),(.62,2.0,1.0),.025,mat='brass',both=True,r=.006);return s
-def tender():
-    s=V().bone('hull',None,0,0,0);frame(s,1.75);bogie(s,(-1.2,-.4,.4,1.2),.26);s.box('hull',(0,1.35,0),(.95,.58,1.65),'paint',r=.05);s.box('hull',(0,1.7,-.1),(.8,.4,1.3),'dark',op=1,r=.04)
-    g=np.random.default_rng(4)
-    for i in range(46): x,z=g.uniform(-.68,.68),g.uniform(-1.25,1.05);s.box('hull',(x,1.62+.2*(1-abs(x))*g.random(),z),(.13,.1,.13),'dark',yaw=g.uniform(0,90),roll=g.uniform(-30,30),r=.03)
-    for z in(-1.1,0,1.1): s.box('hull',(.965,1.35,z),(.015,.55,.035),'metal',r=.005,both=True)
-    return s
-def boxcar():
-    s=V().bone('hull',None,0,0,0);frame(s,2.6);bogie(s,(-1.9,-1.2,1.2,1.9));s.box('hull',(0,1.62,0),(.95,.82,2.5),'wood',r=.03);s.cyl('hull',(0,1.72,-2.6),(0,1.72,2.6),1.18,mat='dark',r=.02) if False else None
-    s.box('hull',(0,2.5,0),(1.02,.05,2.6),'metal',r=.03);s.box('hull',(0,2.58,0),(.6,.05,2.55),'metal',r=.03);s.box('hull',(.97,1.6,0),(.025,.75,.62),'paint',r=.012,both=True);s.box('hull',(.99,2.36,0),(.03,.03,1.3),'metal',r=.01,both=True)
-    for z in(-2.4,-1.6,-.8,.8,1.6,2.4): s.box('hull',(.965,1.62,z),(.018,.82,.04),'metal',r=.006,both=True)
-    for y in(1.05,1.35,1.65,1.95,2.2): s.box('hull',(.956,y,0),(.004,.012,2.45),'dark',r=.002,both=True)
-    s.box('hull',(1.0,1.6,.5),(.02,.1,.03),'dark',both=True);return s
-def coach():
-    s=V().bone('hull',None,0,0,0);frame(s,3.0);bogie(s,(-2.3,-1.6,1.6,2.3));s.box('hull',(0,1.62,0),(.95,.84,2.9),'paint',r=.05);s.box('hull',(0,1.66,0),(.86,.7,2.8),'dark',op=1,r=.03)
-    for z in(-2.1,-1.4,-.7,0,.7,1.4,2.1): s.box('hull',(.95,1.86,z),(.1,.27,.22),'dark',op=1,both=True,r=.02)
-    s.box('hull',(0,1.7,3.0),(.32,.62,.3),'dark',op=1);s.box('hull',(0,1.7,-3.0),(.32,.62,.3),'dark',op=1);s.box('hull',(0,2.53,0),(1.02,.06,3.05),'metal',r=.04);s.box('hull',(0,2.63,0),(.62,.06,2.9),'metal',r=.04)
-    s.box('hull',(0,.84,0),(.86,.03,2.8),'wood',r=.01)
-    for z in(-2.1,-1.0,.1,1.2,2.2): s.box('hull',(.55,1.1,z),(.28,.05,.22),'wood',r=.015,both=True);s.box('hull',(.55,1.36,z+.2),(.28,.24,.03),'wood',r=.015,both=True)
-    return s
-def flatcar():
-    s=V().bone('hull',None,0,0,0);frame(s,2.4);bogie(s,(-1.7,-1.0,1.0,1.7));s.box('hull',(0,.82,0),(.95,.04,2.35),'wood',r=.012)
-    for i in range(3): s.box('hull',(-.45+.12*i,.92+.0*i,0),(.035,.05,2.1),'rust',r=.01)
-    for i in range(9): s.box('hull',(.42,.93+.13*(i//3),-1.4+1.0*(i%3)+.04*(i//3)),(.42,.06,.1),'wood',yaw=3*(i%2),r=.015)
-    for z in(-2.2,-.7,.7,2.2): s.box('hull',(.93,1.0,z),(.03,.2,.04),'metal',r=.01,both=True)
-    s.box('hull',(-.35,1.02,1.5),(.3,.16,.4),'canvas',r=.07);return s
-def gunwagon():
-    s=V().bone('hull',None,0,0,0).bone('turret','hull',0,2.0,-1.0).bone('barrel','turret',0,2.25,-1.5);frame(s,3.0);bogie(s,(-2.3,-1.6,1.6,2.3))
-    s.box('hull',(0,1.32,0),(.95,.55,2.9),'paint',r=.03);s.box('hull',(.8,2.0,1.2),(.05,.3,1.5),'paint',r=.02,roll=-16,both=True);s.box('hull',(0,1.95,1.2),(.72,.36,1.45),'paint',r=.05);s.box('hull',(0,2.34,1.2),(.74,.04,1.5),'metal',r=.02);s.box('hull',(0,1.32,0),(.98,.03,2.93),'metal',r=.01)
-    for z in(-2.2,-1.2,-.2,.8,1.8,2.5): s.box('hull',(.965,1.32,z),(.014,.53,.035),'metal',r=.005,both=True)
-    for z in(.3,1.1,1.9): s.box('hull',(.86,2.0,z),(.12,.05,.2),'dark',op=1,both=True);s.cyl('hull',(.8,1.98,z),(1.25,1.98,z),.03,mat='dark',both=True)
-    s.cyl('hull',(.35,2.35,2.1),(.35,2.62,2.1),.2,mat='paint');s.cyl('hull',(-.5,2.3,.4),(-.5,3.3,.4),.012,mat='dark',r=.004)
-    s.cyl('turret',(0,1.85,-1.0),(0,2.0,-1.0),.8,mat='metal');s.cyl('turret',(0,1.98,-1.0),(0,2.5,-1.0),.74,.66,'paint',r=.05);s.cyl('turret',(.25,2.5,-.8),(.25,2.62,-.8),.2,mat='metal');s.box('barrel',(0,2.25,-1.7),(.2,.17,.14),'metal',r=.05);s.cyl('barrel',(0,2.25,-1.75),(0,2.25,-3.4),.085,.065,'paint');s.cyl('barrel',(0,2.25,-3.35),(0,2.25,-3.6),.1,mat='metal',r=.02);s.cyl('barrel',(0,2.25,-3.4),(0,2.25,-3.7),.045,mat='dark',op=1);return s
-def handcar():
-    s=V().bone('hull',None,0,0,0).bone('barrel','hull',0,1.35,0);frame(s,.95,.8);bogie(s,(-.55,.55),.24);s.box('hull',(0,.82,0),(.8,.04,.95),'wood',r=.012);s.box('hull',(.09,1.05,0),(.03,.32,.08),'metal',both=True);s.box('barrel',(0,1.36,0),(.05,.04,.8),'metal',r=.015);s.cyl('barrel',(-.32,1.36,.78),(.32,1.36,.78),.025,mat='wood');s.cyl('barrel',(-.32,1.36,-.78),(.32,1.36,-.78),.025,mat='wood');s.box('hull',(.5,.92,.6),(.2,.1,.2),'canvas',r=.04);return s
 def train():
     s=V().bone('hull',None,0,0,0);s.box('hull',(0,.72,0),(1.05,.14,4.0),'dark');s.box('hull',(0,1.0,0),(1.2,.09,4.2),'metal');s.box('hull',(0,1.9,.2),(1.18,.85,3.7),r=.09);s.box('hull',(0,2.85,.2),(1.1,.14,3.75),'metal',r=.1);s.box('hull',(0,1.9,.2),(1.4,.62,1.2),'dark',op=1,r=.02);s.box('hull',(0,1.1,.2),(1.16,.04,1.3),'wood')
     for k in(1,-1):
@@ -221,7 +158,7 @@ def parked():
     for x in(.78,-.78):
         for z in(-1.25,1.3): s.wheel('hull',x,.32 if (x,z)!=(.78,1.3) else .24,z,.32,.1)
     return s
-SPEC=dict(tank=(tank,7400),helicopter=(helicopter,4200),plane=(plane,3200),gun_truck=(gun_truck,4600),warship=(warship,5600),truck=(truck,4200),gun_nest=(gun_nest,1800),mortar=(mortar,1200),anti_air=(anti_air,2200),train=(train,3400),crate=(crate,4200),loco=(loco,6200),tender=(tender,2600),boxcar=(boxcar,3000),coach=(coach,4200),flatcar=(flatcar,3000),gunwagon=(gunwagon,5000),handcar=(handcar,1800))
+SPEC=dict(tank=(tank,7400),helicopter=(helicopter,4200),plane=(plane,3200),gun_truck=(gun_truck,4600),warship=(warship,5600),truck=(truck,4200),gun_nest=(gun_nest,1800),mortar=(mortar,1200),anti_air=(anti_air,2200),train=(train,3400))
 def bake(name):
     import trimesh
     fn,tris=SPEC[name];s=fn();all_=np.array([q for n in s.order for q in s.b[n]],float);Vs=[];Fs=[];Bs=[];off=0;parts={};vol=0
@@ -234,8 +171,6 @@ def bake(name):
         a=(P[add,1:4]-R[add,None]).min(0)-.06;b=(P[add,1:4]+R[add,None]).max(0)+.06;h=max(.0125,((b-a).prod()/26e6)**(1/3))
         nn=np.ceil((b-a)/h).astype(int);g=grid(a,h,nn,P);v,f_,_,_=marching_cubes(g,0);v=v*h+a
         m=trimesh.Trimesh(v,f_,process=True);want=max(160,int(tris*len(P)/tot*(1.0 if len(s.order)==1 else 1.0)));v,f_=fast_simplification.simplify(m.vertices.astype(np.float32),m.faces.astype(np.int32),target_count=want,agg=4)
-        for k in range(4):
-            if len(f_)>want*1.6 and n=='chute': v,f_=fast_simplification.simplify(np.asarray(v,np.float32),np.asarray(f_,np.int32),target_count=max(want,len(f_)//4),agg=5+k)
         m=trimesh.Trimesh(v,f_,process=True)
         if m.volume<0: m.invert()
         Vs.append(np.asarray(m.vertices));Fs.append(np.asarray(m.faces)+off);Bs.append(np.full(len(m.vertices),bi));off+=len(m.vertices)

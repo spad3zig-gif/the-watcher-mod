@@ -292,7 +292,7 @@ public class GiantEntity extends PathAwareEntity {
 		War war = War.get();
 		for (BlockPos p : BlockPos.iterate(a, b)) {
 			BlockState s = w.getBlockState(p);
-			if (s.isAir() || s.getHardness(w, p) < 0 || s.getHardness(w, p) > 40 || !s.getFluidState().isEmpty() || s.hasBlockEntity() || com.doctornowhere.mission.Estates.spared(p)) continue;
+			if (s.isAir() || s.getHardness(w, p) < 0 || s.getHardness(w, p) > 40 || !s.getFluidState().isEmpty() || s.hasBlockEntity()) continue;
 			if (n++ < 6) w.breakBlock(p, false, this);
 			else w.setBlockState(p, net.minecraft.block.Blocks.AIR.getDefaultState());
 			if (n >= most) break;

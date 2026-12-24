@@ -51,7 +51,7 @@ public final class UseItems {
 
 		@Override
 		public int getMaxUseTime(ItemStack stack, LivingEntity user) {
-			return com.doctornowhere.mission.Skills.treat(user, kind.equals("splint") ? 60 : kind.equals("bandage") ? 36 : 28);
+			return kind.equals("splint") ? 60 : kind.equals("bandage") ? 36 : 28;
 		}
 
 		@Override
@@ -69,7 +69,7 @@ public final class UseItems {
 
 		@Override
 		public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-			if (user instanceof ServerPlayerEntity p && Injuries.treat(p, p, kind)) stack.decrementUnlessCreative(1, p);
+			if (user instanceof ServerPlayerEntity p && Injuries.treat(p, kind)) stack.decrementUnlessCreative(1, p);
 			return stack;
 		}
 
@@ -78,7 +78,7 @@ public final class UseItems {
 			if (!(user instanceof ServerPlayerEntity p)) return ActionResult.SUCCESS;
 			if (e instanceof ServerPlayerEntity o) {
 				if (kind.equals("pliers")) return Injuries.pliers(p, o) ? ActionResult.SUCCESS : ActionResult.FAIL;
-				if (!Injuries.wants(o, kind) || !Injuries.treat(p, o, kind)) return ActionResult.FAIL;
+				if (!Injuries.wants(o, kind) || !Injuries.treat(o, kind)) return ActionResult.FAIL;
 				stack.decrementUnlessCreative(1, p);
 				return ActionResult.SUCCESS;
 			}

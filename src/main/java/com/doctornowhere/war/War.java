@@ -115,7 +115,6 @@ public final class War {
 		if (current == null) return;
 		com.doctornowhere.campaign.Campaign.stop();
 		for (Garrison g : current.garrisons.values()) current.dismiss(g);
-		com.doctornowhere.mission.Missions.clear();
 		Blast.allDark();
 		current.write();
 		current.land.close();
@@ -403,7 +402,6 @@ public final class War {
 		Nests.second(this);
 		Legends.second(this);
 		NestRaid.second(this);
-		com.doctornowhere.mission.Missions.second(this);
 		Wilds.second(this);
 		Fires.second(this);
 		com.doctornowhere.survival.Deeds.second(this);

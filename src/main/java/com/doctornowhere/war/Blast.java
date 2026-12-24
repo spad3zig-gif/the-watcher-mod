@@ -41,14 +41,6 @@ public final class Blast {
 
 	private Blast() {}
 
-	/** What somebody has built on land of his own stays where it is. */
-	private static final net.minecraft.world.explosion.ExplosionBehavior SPARING = new net.minecraft.world.explosion.ExplosionBehavior() {
-		@Override
-		public boolean canDestroyBlock(net.minecraft.world.explosion.Explosion explosion, net.minecraft.world.BlockView world, BlockPos pos, BlockState state, float power) {
-			return !com.doctornowhere.mission.Estates.spared(pos) && super.canDestroyBlock(explosion, world, pos, state, power);
-		}
-	};
-
 	/** All of the noise and none of the holes: whoever calls this sees to those. */
 	static void against(ServerWorld w, Vec3d at, float power) {
 		at(w, null, at, power, false, false, false);
@@ -62,14 +54,14 @@ public final class Blast {
 
 	private static void at(ServerWorld w, Entity owner, Vec3d at, float power, boolean shell, boolean fire, boolean breaks) {
 		DnConfig.War cfg = DnConfig.get().war;
-		w.createExplosion(owner, Ballistics.source(w, Ballistics.SHELL, owner), SPARING, at.x, at.y, at.z, power, fire && breaks && cfg.fireSpreads, breaks ? World.ExplosionSourceType.TNT : World.ExplosionSourceType.NONE);
+		w.createExplosion(owner, Ballistics.source(w, Ballistics.SHELL, owner), null, at.x, at.y, at.z, power, fire && breaks && cfg.fireSpreads, breaks ? World.ExplosionSourceType.TNT : World.ExplosionSourceType.NONE);
 		if (breaks && shell) { // stone, iron, obsidian: it makes no difference
 			int r = Math.max(1, Math.round(power * 0.5F));
 			BlockPos c = BlockPos.ofFloored(at);
 			for (BlockPos p : BlockPos.iterate(c.add(-r, -r, -r), c.add(r, r, r))) {
 				if (p.getSquaredDistance(c) > r * r + 0.5) continue;
 				BlockState s = w.getBlockState(p);
-				if (!s.isAir() && s.getHardness(w, p) >= 0 && s.getFluidState().isEmpty() && !com.doctornowhere.mission.Estates.spared(p)) w.setBlockState(p, Blocks.AIR.getDefaultState());
+				if (!s.isAir() && s.getHardness(w, p) >= 0 && s.getFluidState().isEmpty()) w.setBlockState(p, Blocks.AIR.getDefaultState());
 			}
 		}
 		if (fire) Fires.lit(w, BlockPos.ofFloored(at));
@@ -97,7 +89,7 @@ public final class Blast {
 		if (!DnConfig.get().war.blockDamage) return;
 		Fires.lit(w, c);
 		for (BlockPos p : BlockPos.iterate(c.add(-radius, -1, -radius), c.add(radius, 1, radius))) {
-			if (p.getSquaredDistance(c) <= radius * radius && w.getRandom().nextInt(3) > 0 && w.getBlockState(p).isAir() && AbstractFireBlock.canPlaceAt(w, p, Direction.UP) && !com.doctornowhere.mission.Estates.spared(p)) w.setBlockState(p, AbstractFireBlock.getState(w, p));
+			if (p.getSquaredDistance(c) <= radius * radius && w.getRandom().nextInt(3) > 0 && w.getBlockState(p).isAir() && AbstractFireBlock.canPlaceAt(w, p, Direction.UP)) w.setBlockState(p, AbstractFireBlock.getState(w, p));
 		}
 	}
 

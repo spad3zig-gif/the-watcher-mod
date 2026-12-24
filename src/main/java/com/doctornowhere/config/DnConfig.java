@@ -23,7 +23,6 @@ public final class DnConfig {
 	public Map<String, CreatureSettings> creatures = new LinkedHashMap<>();
 	public Environment environment = new Environment();
 	public Monsters monsters = new Monsters();
-	public Missions missions = new Missions();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
@@ -61,34 +60,6 @@ public final class DnConfig {
 		public boolean chatCommunication = true;
 		public boolean environmentalEvents = true;
 		public boolean majorEvents = true;
-	}
-
-	/** Work for a squad, and what people get better at. */
-	public static final class Missions {
-		public boolean enabled = true;
-		/** Times what the board says. */
-		public double pay = 1.0;
-		/** How many can go on at the same time on one server. */
-		public int atOnce = 4;
-		/** Soldiers of theirs come along when there are only one or two of you. */
-		public boolean helpers = true;
-		public boolean roles = true;
-		public boolean skills = true;
-		public double skillSpeed = 1.0;
-		/** Squares in and around towns that players can buy and build on. */
-		public boolean land = true;
-		public double landPrice = 1.0;
-		public int landMost = 3;
-		/** Other players cannot touch it, and the war does not break what stands on it. */
-		public boolean landSafe = true;
-		/** Planes that drop crates with good things in them. Rare at 1. */
-		public double supplyDrops = 1.0;
-		/** Doors of armories in big cities are locked. */
-		public boolean lockedArmories = true;
-		/** Burnt out trucks and tanks can be put together again. */
-		public boolean repairs = true;
-		/** The others in your squad in the corner of the screen. */
-		public boolean squadList = true;
 	}
 
 	/** How the ones that are really there behave. */
@@ -478,13 +449,6 @@ public final class DnConfig {
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
 		if (campaign == null) campaign = new Campaign();
 		if (monsters == null) monsters = new Monsters();
-		if (missions == null) missions = new Missions();
-		missions.pay = clamp(missions.pay, 0.1, 10);
-		missions.landPrice = clamp(missions.landPrice, 0, 20);
-		missions.landMost = (int) clamp(missions.landMost, 1, 20);
-		missions.supplyDrops = clamp(missions.supplyDrops, 0, 20);
-		missions.atOnce = (int) clamp(missions.atOnce, 1, 12);
-		missions.skillSpeed = clamp(missions.skillSpeed, 0.1, 20);
 		monsters.bodiesStay = (int) clamp(monsters.bodiesStay, 5, 1200);
 		monsters.siegeFrequency = clamp(monsters.siegeFrequency, 0.05, 10);
 		monsters.siegeSize = clamp(monsters.siegeSize, 0.25, 4);

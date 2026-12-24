@@ -43,9 +43,7 @@ public class VehicleEntity extends Entity {
 		TANK(600, 3.2F, 2.5F, 0.12), HELICOPTER(300, 3.4F, 2.8F, 0.55), PLANE(200, 3.6F, 1.6F, 1.7), GUN_TRUCK(150, 2.4F, 2.4F, 0.24), WARSHIP(800, 6F, 4F, 0.06),
 		TRUCK(120, 2.4F, 2.2F, 0.42), GUN_NEST(80, 1.2F, 1.4F, 0), MORTAR(80, 1.2F, 1.1F, 0), ANTI_AIR(140, 1.6F, 1.8F, 0), TRAIN(9999, 2.8F, 2.8F, 0.6), PARKED(200, 3.2F, 2.4F, 0),
 		/** Burnt out. Nobody is coming back for them. */
-		HULK(120, 2.4F, 2.0F, 0), HULK_TANK(600, 3.2F, 2.2F, 0),
-		/** On a parachute. */
-		CRATE(60, 1.2F, 1.2F, 0);
+		HULK(120, 2.4F, 2.0F, 0), HULK_TANK(600, 3.2F, 2.2F, 0);
 
 		public boolean dead() {
 			return this == HULK || this == HULK_TANK;
@@ -75,11 +73,6 @@ public class VehicleEntity extends Entity {
 	public boolean attacker;
 	/** On its way somewhere with people in the back, and not to be driven by them. */
 	public boolean convoy;
-	/** Put together again by somebody, and his to drive. */
-	public boolean ours;
-	/** What has gone into a wreck: scrap, parts, plates, fuel. */
-	private final int[] mended = new int[4];
-	private int hands;
 	private int reload, burst, bombs = 6, fuel = 1200, stuck;
 	private double circle, steer;
 	private LivingEntity target;
@@ -180,7 +173,7 @@ public class VehicleEntity extends Entity {
 
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
-		return !kind().dead() && kind() != Kind.CRATE && getPassengerList().size() < (kind() == Kind.TRUCK ? convoy ? 6 : 4 : kind() == Kind.TRAIN ? 6 : 1);
+		return getPassengerList().size() < (kind() == Kind.TRUCK ? convoy ? 6 : 4 : kind() == Kind.TRAIN ? 6 : 1);
 	}
 
 	@Override
@@ -198,7 +191,6 @@ public class VehicleEntity extends Entity {
 			case TRUCK -> new Vec3d(i % 2 == 0 ? 0.45 : -0.45, i < 2 ? 0.55 : 0.75, i < 2 ? 0.55 : -1.1);
 			case TRAIN -> new Vec3d(i % 2 == 0 ? 0.6 : -0.6, 0.4, -2 + i);
 			case GUN_NEST, ANTI_AIR -> new Vec3d(0, 0.1, -0.9);
-			case TANK -> new Vec3d(-0.32, 1.35, -0.25); // half out of the hatch
 			default -> new Vec3d(0, 0.1, -0.8);
 		};
 		return seat.rotateY((float) Math.toRadians(-getYaw()));
@@ -208,22 +200,6 @@ public class VehicleEntity extends Entity {
 	public ActionResult interact(PlayerEntity player, Hand hand) {
 		if (!(player instanceof ServerPlayerEntity p)) return ActionResult.SUCCESS;
 		ItemStack s = p.getStackInHand(hand);
-		if (kind().dead()) return mend(p, s) ? ActionResult.SUCCESS : ActionResult.PASS;
-		if (ours && kind() == Kind.TANK && !s.isOf(ModItems.CHARGE)) {
-			if (s.isOf(ModItems.FUEL)) {
-				fuel += 2400;
-				s.decrement(1);
-				p.sendMessage(Text.literal("Fuel: " + fuel / 24 + "%"), true);
-			} else if (s.isOf(ModItems.SCRAP_METAL) && health() < kind().health) {
-				s.decrement(1);
-				dataTracker.set(HEALTH, Math.min(kind().health, health() + (float) (20 / com.doctornowhere.mission.Skill.MECHANICS.less(p, 0.05))));
-				p.sendMessage(Text.literal("Armor: " + (int) (health() / kind().health * 100) + "%"), true);
-			} else if (!p.isSneaking() && canAddPassenger(p)) {
-				p.startRiding(this);
-				p.sendMessage(Text.literal("Movement keys to drive, jump fires the gun (one rocket each), sprint the machine gun. Fuel: " + fuel / 24 + "%"), true);
-			}
-			return ActionResult.SUCCESS;
-		}
 		if (kind() == Kind.PARKED || kind() == Kind.TANK) {
 			if (s.isOf(ModItems.CHARGE)) return War.plant(this, p, s) ? ActionResult.SUCCESS : ActionResult.PASS;
 			return ActionResult.PASS;
@@ -253,44 +229,6 @@ public class VehicleEntity extends Entity {
 		return ActionResult.PASS;
 	}
 
-	/** Scrap, parts, plates and fuel, a handful at a time, until it is a machine again. */
-	private boolean mend(ServerPlayerEntity p, ItemStack s) {
-		if (!DnConfig.get().missions.repairs) return false;
-		boolean tank = kind() == Kind.HULK_TANK, quick = com.doctornowhere.mission.Squads.is(p, com.doctornowhere.mission.Job.ENGINEER);
-		int[] need = tank ? new int[]{28, 6, 4, 2} : new int[]{12, 3, 0, 1};
-		net.minecraft.item.Item[] of = {ModItems.SCRAP_METAL, ModItems.GUN_PARTS, ModItems.CERAMIC_PLATE, ModItems.FUEL};
-		String[] names = {"scrap metal", "gun parts", "ceramic plates", "fuel"};
-		for (int i = 0; i < 4; i++) if (s.isOf(of[i]) && mended[i] < need[i] && age > hands) {
-			hands = age + (quick ? 6 : 14);
-			int n = Math.min(s.getCount(), Math.min(need[i] - mended[i], i == 0 ? quick ? 4 : 2 : 1));
-			s.decrementUnlessCreative(n, p);
-			mended[i] += n;
-			p.swingHand(Hand.MAIN_HAND, true);
-			com.doctornowhere.mission.Skill.MECHANICS.learn(p, 2);
-			for (ServerPlayerEntity o : ((ServerWorld) getEntityWorld()).getPlayers()) if (o.squaredDistanceTo(this) < 24 * 24) Net.sound(o, "minecraft:block.anvil.use", Mc.pos(this), 0.5F, 0.8F + random.nextFloat() * 0.5F);
-			break;
-		}
-		StringBuilder t = new StringBuilder();
-		boolean done = true;
-		for (int i = 0; i < 4; i++) if (mended[i] < need[i]) {
-			done = false;
-			t.append(t.isEmpty() ? "" : ", ").append(need[i] - mended[i]).append(" ").append(names[i]);
-		}
-		if (!done) {
-			p.sendMessage(Text.literal("To run again it needs " + t + "."), true);
-			return true;
-		}
-		VehicleEntity v = spawn((ServerWorld) getEntityWorld(), Mc.pos(this).add(0, 0.2, 0), tank ? Kind.TANK : Kind.TRUCK, com.doctornowhere.war.Faction.FREE_CAMPS, getYaw());
-		if (v == null) return true;
-		v.ours = true;
-		v.fuel = 1200;
-		if (tank) v.dataTracker.set(HEALTH, v.kind().health * 0.6F);
-		com.doctornowhere.mission.Skill.MECHANICS.learn(p, tank ? 60 : 25);
-		p.sendMessage(Text.literal(tank ? "It starts. It is yours. Do not ask who was in it before." : "It starts. It is yours.").formatted(net.minecraft.util.Formatting.GOLD), false);
-		discard();
-		return true;
-	}
-
 	public void fuel(int f) {
 		fuel = f;
 	}
@@ -315,23 +253,15 @@ public class VehicleEntity extends Entity {
 		if (kind().dead()) {
 			settle();
 			if (age % 9 == 0 && (kind() == Kind.HULK_TANK || getId() % 3 != 0)) w.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 1.5, getZ(), 1, 0.4, 0.1, 0.4, 0.012);
-			if (kind() == Kind.HULK_TANK && age > 20 * 60 * 9 && mended[0] + mended[1] + mended[2] + mended[3] == 0) discard();
+			if (kind() == Kind.HULK_TANK && age > 20 * 60 * 9) discard();
 			return;
 		}
 		if (health() < kind().health * 0.4F && age % 4 == 0) w.spawnParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + kind().height, getZ(), 2, 0.4, 0.2, 0.4, 0.02);
 		engine(w);
-		if (kind() != Kind.TRUCK && kind() != Kind.TRAIN && kind() != Kind.CRATE && !ours && age % 20 == 0) look(w);
+		if (kind() != Kind.TRUCK && kind() != Kind.TRAIN && age % 20 == 0) look(w);
 		if (reload > 0) reload--;
 		switch (kind()) {
-			case TANK, GUN_TRUCK -> {
-				if (ours) tank(w);
-				else ground(w);
-			}
-			case CRATE -> { // swinging a little on its lines
-				setVelocity(Math.sin(age * 0.05) * 0.03, isOnGround() ? 0 : -0.16, Math.cos(age * 0.04) * 0.03);
-				move(MovementType.SELF, getVelocity());
-				setYaw(getYaw() + 0.6F);
-			}
+			case TANK, GUN_TRUCK -> ground(w);
 			case HELICOPTER -> helicopter(w);
 			case PLANE -> plane(w);
 			case WARSHIP -> ship(w);
@@ -345,17 +275,16 @@ public class VehicleEntity extends Entity {
 			case TRAIN -> War.trainTick(this);
 			default -> settle();
 		}
-		if (kind() != Kind.TRUCK && kind() != Kind.GUN_NEST && kind() != Kind.MORTAR && kind() != Kind.ANTI_AIR && kind() != Kind.PARKED && kind() != Kind.TRAIN && !ours && age > 20 * 60 * 12) discard();
+		if (kind() != Kind.TRUCK && kind() != Kind.GUN_NEST && kind() != Kind.MORTAR && kind() != Kind.ANTI_AIR && kind() != Kind.PARKED && kind() != Kind.TRAIN && age > 20 * 60 * 12) discard();
 	}
 
 	private void engine(ServerWorld w) {
 		String s = switch (kind()) {
-			case TANK, WARSHIP -> ours && !hasPassengers() ? null : "engine_tank";
+			case TANK, WARSHIP -> "engine_tank";
 			case HELICOPTER -> "engine_heli";
 			case PLANE -> "engine_plane";
 			case GUN_TRUCK -> "engine_truck";
 			case TRUCK -> hasPassengers() ? "engine_truck" : null;
-			case CRATE -> null;
 			case TRAIN -> "engine_train";
 			default -> null;
 		};
@@ -555,36 +484,6 @@ public class VehicleEntity extends Entity {
 		push((ServerWorld) getEntityWorld(), Math.abs(fwd) < 0.01 ? steer : fwd);
 	}
 
-	/** With a player in the hatch. */
-	private void tank(ServerWorld w) {
-		if (!(getFirstPassenger() instanceof ServerPlayerEntity p)) {
-			steer *= 0.85;
-			push(w, steer);
-			return;
-		}
-		var in = p.getPlayerInput();
-		steer = MathHelper.lerp(0.07, steer, fuel <= 0 ? 0 : in.forward() ? 0.19 : in.backward() ? -0.1 : 0);
-		if (fuel > 0) setYaw(getYaw() + (in.left() ? -2F : in.right() ? 2F : 0));
-		if ((Math.abs(steer) > 0.03 || in.left() || in.right()) && age % 2 == 0 && --fuel == 0) p.sendMessage(Text.literal("Out of fuel."), true);
-		push(w, steer);
-		float off = MathHelper.wrapDegrees(p.getYaw() - turret());
-		dataTracker.set(TURRET, turret() + MathHelper.clamp(off, -4.5F, 4.5F));
-		dataTracker.set(BARREL, MathHelper.clamp(p.getPitch(), -22, 10));
-		Vec3d dir = getRotationVector(barrel(), turret()), from = gunAt().add(dir.multiply(3.4));
-		if (in.jump() && reload <= 0) {
-			if (!GunItem.takeAmmo(p, GunItem.Kind.ROCKET_LAUNCHER)) {
-				reload = 20;
-				p.sendMessage(Text.literal("No rockets left to load it with."), true);
-				return;
-			}
-			reload = 80;
-			ShellEntity.launch(w, this, from, dir.add(0, 0.015, 0).normalize().multiply(2.8), ShellEntity.Kind.TANK);
-			w.spawnParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y, from.z, 14, 0.2, 0.2, 0.2, 0.05);
-			for (ServerPlayerEntity o : w.getPlayers()) if (o.squaredDistanceTo(this) < 200 * 200) Net.sound(o, "cannon", from, 10F, 1F);
-			Net.effect(p, "shake", 8);
-		} else if (in.sprint() && age % 3 == 0 && GunItem.takeAmmo(p, GunItem.Kind.MACHINE_GUN)) Ballistics.shoot(w, p, gunAt().add(dir.multiply(1.3)), dir, GunItem.Kind.MACHINE_GUN, 0.02, 1F, false);
-	}
-
 	private void manned(ServerWorld w) {
 		setVelocity(Vec3d.ZERO);
 		if (!(getFirstPassenger() instanceof ServerPlayerEntity p)) {
@@ -650,7 +549,7 @@ public class VehicleEntity extends Entity {
 	}
 
 	public void hurt(float amount, Entity by) {
-		if (isRemoved() || falling() || kind() == Kind.TRAIN || kind() == Kind.CRATE || kind().dead()) return;
+		if (isRemoved() || falling() || kind() == Kind.TRAIN || kind().dead()) return;
 		float h = health() - amount;
 		dataTracker.set(HEALTH, Math.max(0, h));
 		if (by instanceof ServerPlayerEntity p) War.crimeVehicle(this, p);
@@ -721,8 +620,6 @@ public class VehicleEntity extends Entity {
 		dataTracker.set(HEALTH, view.getFloat("health", 100));
 		fuel = view.getInt("fuel", 0);
 		dataTracker.set(BARREL, view.getFloat("roll", 0));
-		ours = view.getBoolean("ours", false);
-		for (int i = 0; i < 4; i++) mended[i] = view.getInt("mended" + i, 0);
 	}
 
 	@Override
@@ -732,13 +629,11 @@ public class VehicleEntity extends Entity {
 		view.putFloat("health", health());
 		view.putInt("fuel", fuel);
 		if (kind().dead()) view.putFloat("roll", barrel());
-		view.putBoolean("ours", ours);
-		for (int i = 0; i < 4; i++) view.putInt("mended" + i, mended[i]);
 	}
 
 	/** Only a player's own truck is worth keeping. */
 	@Override
 	public boolean shouldSave() {
-		return super.shouldSave() && (kind() == Kind.TRUCK || kind() == Kind.HULK || ours || kind() == Kind.HULK_TANK && mended[0] > 0);
+		return super.shouldSave() && (kind() == Kind.TRUCK || kind() == Kind.HULK);
 	}
 }

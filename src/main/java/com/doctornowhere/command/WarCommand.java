@@ -45,16 +45,11 @@ import static net.minecraft.server.command.CommandManager.literal;
 final class WarCommand {
 	private WarCommand() {}
 
-	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker", "old", "raidnest", "pack", "siege", "siegewon", "siegelost", "steeple", "ditcher", "drop", "wreck", "wrecktank");
+	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker", "old", "raidnest", "pack", "siege", "siegewon", "siegelost", "steeple", "ditcher");
 
 	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
 		return literal("war").requires(op)
 				.then(literal("do").then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(DO, b)).executes(c -> run(c.getSource(), StringArgumentType.getString(c, "what")))))
-				.then(literal("mission").then(argument("kind", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(com.doctornowhere.mission.Missions.Kind.values()).map(k -> k.name().toLowerCase(java.util.Locale.ROOT)), b)).executes(c -> {
-					String wrong = War.get() == null ? "There is no war here." : com.doctornowhere.mission.Missions.test(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "kind"));
-					if (wrong != null) c.getSource().sendError(net.minecraft.text.Text.literal(wrong));
-					return wrong == null ? 1 : 0;
-				})))
 				.then(literal("goto").then(argument("size", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(List.of("village", "city", "big"), b)).executes(c -> go(c.getSource(), StringArgumentType.getString(c, "size"), null))
 						.then(argument("faction", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Faction.ALL).map(f -> f.id), b)).executes(c -> go(c.getSource(), StringArgumentType.getString(c, "size"), Faction.byId(StringArgumentType.getString(c, "faction")))))))
 				.then(literal("soldier").then(argument("faction", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Faction.ALL).map(f -> f.id), b))
@@ -186,13 +181,6 @@ final class WarCommand {
 				WarSave.Nest n = Nests.near(war, p.getX(), p.getZ(), 400);
 				if (n == null) return ok(s, "There is no nest near here. /dn war do nest makes one.");
 				return com.doctornowhere.war.NestRaid.start(war, p, n) ? ok(s, "They are on their way to " + (int) com.doctornowhere.war.NestRaid.current().rally().x + " " + (int) com.doctornowhere.war.NestRaid.current().rally().z + ".") : ok(s, "Nobody near here would go.");
-			}
-			case "drop" -> {
-				return com.doctornowhere.mission.Drops.start(war, p) ? ok(s, "Look up.") : ok(s, "There is nowhere for it to come down here.");
-			}
-			case "wreck", "wrecktank" -> {
-				com.doctornowhere.entity.VehicleEntity.hulk(war.world, com.doctornowhere.util.Mc.around(p, 0, 6), what.equals("wreck") ? com.doctornowhere.entity.VehicleEntity.Kind.HULK : com.doctornowhere.entity.VehicleEntity.Kind.HULK_TANK, com.doctornowhere.war.Faction.NINTH_DIVISION, p.getYaw(), 6);
-				return ok(s, "There.");
 			}
 			case "siege" -> {
 				if (here == null) return ok(s, "Stand in a town first.");

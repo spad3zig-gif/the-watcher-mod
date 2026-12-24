@@ -369,11 +369,11 @@ public final class Horde {
 	/** Puts it where it can be seen from the wall, not behind a hill. @return how much higher the camera has to be */
 	private double seat(GiantEntity g) {
 		double r = site.size().radius;
-		for (double up = 0; up < 13; up += 6) for (double d = 54; d > 22; d -= 6) {
+		for (double up = 0; up < 13; up += 6) for (double d = 30; d < 56; d += 5) {
 			Vec3d at = out(angle, r + d), eye = out(angle - 0.06, r - 3).add(0, 11 + up, 0);
 			if (!w.isChunkLoaded(BlockPos.ofFloored(at))) continue;
 			boolean clear = true;
-			for (double h : new double[]{7, 13}) {
+			for (double h : new double[]{5, 12}) {
 				Vec3d to = new Vec3d(at.x, Math.max(at.y, y - 6) + h, at.z);
 				clear &= w.raycast(new net.minecraft.world.RaycastContext(eye, to, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent())).getPos().squaredDistanceTo(to) < 9;
 			}
@@ -589,7 +589,7 @@ public final class Horde {
 					led.put(e, p);
 					n++;
 				}
-				if (n > 0) p.sendMessage(Text.literal(n + (n == 1 ? " person gets" : " people get") + (n == 1 ? " person gets up and follows you" : " people get up and follow you") + ". To " + where() + ".").formatted(Formatting.GREEN), false);
+				if (n > 0) p.sendMessage(Text.literal(n + (n == 1 ? " person gets up and follows you" : " people get up and follow you") + ". To " + where() + ".").formatted(Formatting.GREEN), false);
 			}
 			if (stage != Stage.STREETS && beasts.stream().noneMatch(b -> jobs.get(b.getUuid()) == Job.DIG) || s.people.isEmpty()) continue;
 			boolean at = false, held = false;
@@ -601,10 +601,12 @@ public final class Horde {
 				s.besieged = Math.max(0, s.besieged - 1);
 				continue;
 			}
-			s.besieged += held ? 0 : 1;
+			// while the wall stands only a few of them are inside, and a door lasts much longer
+			if (!held && (stage == Stage.STREETS || age % 3 == 0)) s.besieged++;
+			else if (s.besieged == 3) continue;
 			if (s.besieged == 3) tell("They are at the door of " + s.where + ". " + s.people.size() + " people are in there.", Formatting.RED);
-			if (s.besieged > 2 && s.besieged < 16 && age % 2 == 0) sound("knock", s.door, 2.2F, 0.8F);
-			if (s.besieged >= 16 && age % 4 == 0) { // you only hear it
+			if (s.besieged > 2 && s.besieged < 20 && age % 2 == 0) sound("knock", s.door, 2.2F, 0.8F);
+			if (s.besieged >= 20 && !held && age % (stage == Stage.STREETS ? 6 : 12) == 0) { // you only hear it
 				if (!s.broken) {
 					s.broken = true;
 					sound("minecraft:entity.zombie.break_wooden_door", s.door, 3F, 0.7F);
