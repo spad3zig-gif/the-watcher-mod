@@ -509,7 +509,7 @@ public class PrisonTests implements FabricClientGameTest {
 			context.waitTicks(20);
 			built = ask(p -> d.ready);
 		}
-		say("built after " + s + " s at " + d.x + " " + d.y + " " + d.z + ", home of " + d.who + ", " + java.util.Arrays.toString(ask(p -> com.doctornowhere.war.Deep.plan(d, War.get().map.seed))));
+		say("built after " + s + " s at " + d.x + " " + d.y + " " + d.z + ", home of " + d.who + ", " + this.<List<com.doctornowhere.war.Deep.Room>>ask(p -> List.of(com.doctornowhere.war.Deep.plan(d, War.get().map.seed))));
 		check(built, "it is never built");
 		BlockPos e = ask(p -> com.doctornowhere.war.Deep.entry(War.get(), d));
 		look(e.getX() - 12, e.getY() + 7, e.getZ() - 12, d.x - 12, e.getY() + 2, d.z);
@@ -525,7 +525,7 @@ public class PrisonTests implements FabricClientGameTest {
 		settle(10);
 		shot("deep_stairs");
 		// down the stairs on foot, by the shape of them: every step can be stood on
-		var plan = ask(p -> com.doctornowhere.war.Deep.plan(d, War.get().map.seed));
+		com.doctornowhere.war.Deep.Room[] plan = ask(p -> com.doctornowhere.war.Deep.plan(d, War.get().map.seed));
 		for (int i = 0; i < 20; i++) inspect(i, "deep_" + String.format("%02d_", i) + plan[i].name().toLowerCase());
 		int seen = ask(p -> d.seen.size());
 		// fuel in the generator, then the switch
