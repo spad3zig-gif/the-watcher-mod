@@ -1,5 +1,18 @@
 # Changes
 
+## 0.22.0 - work for a squad
+- **24 missions.** Ask an official or the board in any town. Blow up a dump, bring prisoners home, take an officer alive, count a camp without being seen, steal a truck, stop mortars, kill a sniper, hold a post for six minutes, clear mines, carry a letter through the lines, spend a night in a trench with three frightened men, and more. They pay 80 to 130 emeralds to each of you, more when nobody noticed or nobody went down.
+- **Squads.** `/squad invite` and a name. You see each other in the corner of the screen and share missions. When there are only one or two of you, soldiers of that town come along.
+- **Roles.** Medic, engineer, scout, gunner, breacher, leader. Each is good at one thing. Pick one on the squad page.
+- **Skills that grow.** Shooting, medicine, stealth, mechanics, endurance and bargaining get better by doing them, ten levels each. `/skills` shows them.
+- **Land.** Buy a square inside or outside the walls and build on it whatever you like. Nobody else can touch it, and the war leaves it alone. `/land`.
+- **Supply drops**, not often: a plane, a crate on a parachute, and somebody else who has seen it too.
+- **Locked armories** in the big cities. Find a key, be somebody they trust, pick the lock and hope nobody hears it, or blow the door.
+- **Wrecks can be repaired.** Burnt out trucks and tanks run again with scrap, parts, plates and fuel. The tank is yours to drive, gun included.
+- **Lists you can click** for missions, roles, skills and land.
+- Wounded soldiers beside a road no longer die the moment you see them.
+- New page under J: "Missions and squads".
+
 ## 0.21.0 - they come for the towns
 - **Sieges.** Some nights they come for a whole town. First there are signs: birds, dogs, tracks, lamps, a bell that is not from here. Then the gates shut and they are at the wall.
 - **Every kind has a job.** Some scream until the soldiers hold their ears, some break stone, some climb over, some dig under the wall and come up inside, some hunt through the streets, some take people.
