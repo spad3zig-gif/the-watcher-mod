@@ -37,6 +37,15 @@ final class Wheels {
 		return !motored(Faction.at(a.faction)) || n < 40 ? 0 : Math.min(8, Math.max(1, n / 90));
 	}
 
+	static int choppers(Campaign c, Army a) {
+		boolean fly = switch (Faction.at(a.faction).look()) {
+			case COLLECTORS, NINTH_DIVISION, FREE_CAMPS, GLASS_EYE, VESPER_INSTITUTE, SALT_REPUBLIC -> true;
+			default -> false;
+		};
+		int k = c.realm(a.faction).level(Realm.Tech.INDUSTRY);
+		return !fly || a.size() < 110 || k < 1 ? 0 : k < 4 ? 1 : 2;
+	}
+
 	/** New ones come from the towns, and cost what they cost. */
 	static void replace(Campaign c, Army a, Realm r, Random random) {
 		if (random.nextInt(3) > 0) return;
@@ -46,6 +55,9 @@ final class Wheels {
 		} else if (a.trucks < trucks(c, a) && r.treasury > 15) {
 			a.trucks++;
 			r.treasury -= 9;
+		} else if (a.choppers < choppers(c, a) && r.treasury > 70) {
+			a.choppers++;
+			r.treasury -= 45;
 		}
 	}
 

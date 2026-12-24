@@ -1,5 +1,15 @@
 # Changes
 
+## 0.19.0
+- **Soldiers who remember you.** Whoever has fought beside you and lived keeps a name and a history. They greet you, tell others where you were together, and you hear about it if one of them falls. Page "People" in the war room (K).
+- **You can see what an army has.** Armor learned by a side shows on its soldiers, from bare webbing to full plates with a pack and a radio, and it helps them. Old hands wear a scarf and ribbons. Soldiers in good gear do not go out with a pistol any more.
+- **Helicopters belong to armies.** Some sides have one or two. They come in over a battle for a minute, and one that is shot down is gone from that army.
+- **Soldiers answer.** 120 new recordings in the voices of all sides: yes, no, people down, there they are.
+- **Bases of players get noticed.** A side that hates yours sends people to look for your flag. Fight them off, or lose half of the people and most of the food. Your base gets tents for whoever joins, and they walk around in it. (Player sides are still off until an admin allows them.)
+- **Armies drill at home**, up to a point, and hand out better armor there.
+- **The villagers of the game itself** ring their bell and go inside when there is shooting nearby, and their golems go for raiders.
+- New switches under J: "Soldiers answer", "Their bases get raided", "Tents at their bases", "Villagers hide from battles".
+
 ## 0.18.2
 - **In a battle each bullet of a soldier does far less to you**: a rifle bullet in an unarmored chest costs one heart instead of two and a half. This counts in and around a town that is being fought over and in battles in the open, with Big Battles too. Outside of battles the damage is the same as in 0.18.1.
 - **Far fewer injuries from soldiers**: about 8 of 100 bullets that hit you leave a wound, and about 3 of 100 in a battle. It was 30.

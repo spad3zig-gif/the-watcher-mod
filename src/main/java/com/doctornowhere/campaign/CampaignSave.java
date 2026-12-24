@@ -40,6 +40,8 @@ public final class CampaignSave {
 		public double food;
 		public int folk;
 		public long founded;
+		/** Tents: x, y, z, which way they open, and whether they are up. */
+		public List<int[]> tents = new ArrayList<>();
 	}
 
 	public record Event(long day, String kind, String text) {}
@@ -56,6 +58,8 @@ public final class CampaignSave {
 	/** What everybody was called when they were last seen. */
 	public Map<String, String> names = new HashMap<>();
 	public List<Event> history = new ArrayList<>();
+	/** Soldiers with a name that somebody remembers. */
+	public List<Veterans.Known> known = new ArrayList<>();
 	/** Ticks and seconds this campaign has gone on for, in all. */
 	public long steps, clock;
 
@@ -82,6 +86,8 @@ public final class CampaignSave {
 		if (own == null) own = new ArrayList<>();
 		if (names == null) names = new HashMap<>();
 		if (history == null) history = new ArrayList<>();
+		if (known == null) known = new ArrayList<>();
+		known.removeIf(k -> k == null || k.beside == null || k.name == null);
 		armies.removeIf(a -> a == null || a.squads == null || a.groups == null);
 		fights.removeIf(f -> f == null || f.a == null || f.b == null);
 		for (Army a : armies) a.squads.removeIf(s -> s == null || s.men == null);

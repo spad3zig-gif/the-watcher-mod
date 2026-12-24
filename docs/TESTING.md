@@ -1,3 +1,13 @@
+# What was tested in 0.18.2
+
+| What | How | Result |
+|---|---|---|
+| A soldier's bullet | A rifle bullet in an unarmored chest, 200 times outside of a battle and 200 times in a village that is being fought over | 5.1 health outside, 2.0 in the battle |
+| Injuries from it | The same bullets | A wound 8 times in 200 outside, 5 times in 200 in the battle |
+| Another player's bullet | The same, 30 times each | 17.0 health and a wound every time, in a battle or not |
+| Knowing that there is a battle | In a village, in the open field, and somewhere else | Right each time, and over when the battle is |
+| Around it | The start of a game, friends joining, guns and armor, looting, new monsters, injuries, going down, the injury screen, a battle in a village, in a city and in the open | All passed |
+
 # What was tested in 0.18.1
 
 | What | How | Result |

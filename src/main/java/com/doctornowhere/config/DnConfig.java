@@ -22,6 +22,7 @@ public final class DnConfig {
 	public Progression progression = new Progression();
 	public Map<String, CreatureSettings> creatures = new LinkedHashMap<>();
 	public Environment environment = new Environment();
+	public Monsters monsters = new Monsters();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
@@ -59,6 +60,21 @@ public final class DnConfig {
 		public boolean chatCommunication = true;
 		public boolean environmentalEvents = true;
 		public boolean majorEvents = true;
+	}
+
+	/** How the ones that are really there behave. */
+	public static final class Monsters {
+		/** They see, hear, smell, get tired, lose you, look for you and die. Off: they behave as they did before version 0.20. */
+		public boolean realistic = true;
+		public boolean packs = true;
+		/** Different ones in snow, swamps, forests and deserts. */
+		public boolean byLand = true;
+		/** Old ones with a name and a price on their head. */
+		public boolean oldOnes = true;
+		/** Armies going into nests, and taking you along. */
+		public boolean nestRaids = true;
+		/** Seconds a dead one stays where it fell. */
+		public int bodiesStay = 180;
 	}
 
 	public static final class Environment {
@@ -146,6 +162,8 @@ public final class DnConfig {
 		public boolean showFormations = true, battleReport = true;
 		/** Officers say their orders out loud, and call for help on the radio. */
 		public boolean officerVoices = true;
+		/** Their people say something back. */
+		public boolean soldiersAnswer = true;
 		/** How many tanks and trucks each side may have on the ground in a battle in the open. 0 for none. */
 		public int vehiclesPerSide = 2;
 		// performance
@@ -172,6 +190,8 @@ public final class DnConfig {
 		public double siegeLength = 1.0;
 		/** Armies away from home need supplies, and somebody has to bring them. */
 		public boolean supplyLines = true;
+		/** Villagers of the game itself ring their bell and go inside when there is shooting. */
+		public boolean villagersHide = true;
 		// diplomacy
 		/** How much sides talk to each other. 0: nobody ever makes peace. */
 		public double diplomacy = 1.0;
@@ -183,6 +203,10 @@ public final class DnConfig {
 		public boolean playerCommand = false;
 		/** Players start sides of their own: /faction */
 		public boolean playerFactions = false;
+		/** Whoever hates such a faction enough goes and looks for its base. */
+		public boolean baseRaids = true;
+		/** Tents and people at the bases of such factions. */
+		public boolean baseTents = true;
 		public double promotionSpeed = 1.0;
 		public int playerFactionLimit = 6;
 
@@ -416,6 +440,8 @@ public final class DnConfig {
 		war.soldierInjuries = clamp(war.soldierInjuries, 0, 1);
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
 		if (campaign == null) campaign = new Campaign();
+		if (monsters == null) monsters = new Monsters();
+		monsters.bodiesStay = (int) clamp(monsters.bodiesStay, 5, 1200);
 		campaign.sanitize();
 		if (survival == null) survival = new Survival();
 		if (graphics == null) graphics = new Graphics();

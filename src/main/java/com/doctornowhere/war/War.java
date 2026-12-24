@@ -225,7 +225,7 @@ public final class War {
 		return unwelcome(f, p, false, true);
 	}
 
-	private boolean unwelcome(Faction f, ServerPlayerEntity p, boolean attacking, boolean close) {
+	boolean unwelcome(Faction f, ServerPlayerEntity p, boolean attacking, boolean close) {
 		WarSave.Person w = person(p);
 		Faction mine = w.faction == null ? null : Faction.byId(w.faction);
 		if (w.wanted.getOrDefault(f.id, 0L) > world.getTime()) return true;
@@ -398,6 +398,8 @@ public final class War {
 		if (day() != save.day) newDay();
 		Roads.second(this);
 		Nests.second(this);
+		Legends.second(this);
+		NestRaid.second(this);
 		Wilds.second(this);
 		Fires.second(this);
 		com.doctornowhere.survival.Deeds.second(this);
@@ -437,6 +439,7 @@ public final class War {
 		if (d > save.moonDay) save.moonDay = d + 3 + r.nextInt(6);
 		for (Faction f : Faction.ALL) if (save.sides[f.ordinal()].returns == d) comeBack(f);
 		com.doctornowhere.survival.Life.newDay(this);
+		Legends.newDay(this);
 		Dawn.show(this);
 		save.yesterday.clear();
 		save.towns.forEach((k, t) -> save.yesterday.put(k, t.overrun ? -2 : t.owner));
@@ -594,8 +597,15 @@ public final class War {
 		if (spot.isEmpty() || Math.abs(spot.get().y - at.y) > 6) return false;
 		SoldierEntity e = SoldierEntity.spawn(world, spot.get(), f, role, s.id());
 		if (e == null) return false;
+		dress(e);
 		g.people.add(e.getUuid());
 		return true;
+	}
+
+	/** As well as their side can. */
+	static void dress(SoldierEntity e) {
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c != null && e.role().fights) e.outfit(c.realm(e.faction().ordinal()).level(com.doctornowhere.campaign.Realm.Tech.ARMOR) / 2, false);
 	}
 
 	public static void died(SoldierEntity s, Entity by) {
