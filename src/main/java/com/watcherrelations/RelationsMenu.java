@@ -179,6 +179,7 @@ public final class RelationsMenu extends GenericContainerScreenHandler {
 			case BLACK_ORCHARD -> Items.MOSS_BLOCK;
 			case ALDER_RANGERS -> Items.GREEN_WOOL;
 			case GLASS_EYE -> Items.LIGHT_GRAY_WOOL;
+			default -> Items.WHITE_BANNER;
 		};
 	}
 
