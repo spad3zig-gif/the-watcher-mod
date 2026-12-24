@@ -68,6 +68,9 @@ public final class Fight {
 	private final int hold = least() + (int) (Math.random() * (most() - least()) * 0.45);
 	/** How much of a garrison the town had to begin with. The dead of one battle do not count against the next relief. */
 	private double strong;
+	/** Those who are still on the road: attackers and defenders. Nobody counts them for a battle that is small enough to be there from the start. */
+	private int bankA, bankD;
+	private final boolean big;
 
 	private Fight(BattleView b) {
 		this.b = b;
@@ -77,6 +80,8 @@ public final class Fight {
 		them = b.battles$attacker();
 		plan = Plan.make(b, this);
 		strong = b.battles$war().town(site).strength;
+		big = site.size() != WarMap.Size.VILLAGE && BattlesMod.army() > BattlesMod.size();
+		if (big) bankA = bankD = BattlesMod.army() - BattlesMod.size();
 	}
 
 	public static Fight begin(BattleView b) {
@@ -117,7 +122,22 @@ public final class Fight {
 
 	/** Whether it is too early for anybody to have won. */
 	public boolean holds() {
-		return b.battles$age() < hold && !audience().isEmpty();
+		return (b.battles$age() < hold || waiting() && b.battles$age() < longest() - 2400) && !audience().isEmpty();
+	}
+
+	/** Whether both sides still have people who have not been in it. */
+	private boolean waiting() {
+		return big && bankA > 0 && bankD > 0;
+	}
+
+	/** A thousand people take longer than a hundred. */
+	public int longest() {
+		return big ? Math.min(108000, (int) (most() * (1 + (BattlesMod.army() - 100) / 300.0))) : most();
+	}
+
+	/** For the tests, and for whoever asks. */
+	public int[] onTheRoad() {
+		return new int[]{bankA, bankD};
 	}
 
 	/** Ticks between one tank and the next. */
@@ -398,23 +418,40 @@ public final class Fight {
 		}
 		WarSave.Town town = b.battles$war().town(site);
 		town.strength = Math.max(town.strength, strong * 0.5);
-		if (age >= hold - 2400) { // two minutes from the end of the beginning
+		if (big ? age >= hold - 2400 && !waiting() || age > longest() - 3000 : age >= hold - 2400) { // two minutes from the end of the beginning
 			if (!last) {
 				last = true;
-				b.battles$draft(Math.max(0, (int) (size * 0.7) - b.battles$left()));
-				relief((int) Math.max(2, Math.min(size, size * strong / 100) - defenders));
+				int more = Math.max(0, (int) (size * 0.7) - b.battles$left()), in = (int) Math.max(2, Math.min(size, size * strong / 100) - defenders);
+				if (big) { // only the ones there are
+					more = Math.min(more, bankA);
+					in = Math.min(in, bankD);
+					bankA -= more;
+					bankD -= in;
+				}
+				b.battles$draft(more);
+				relief(in);
 				tell("Both sides are sending in the last of their reserves. Whoever breaks now has lost.", Formatting.GOLD);
 			}
 			return;
 		}
 		if (age >= nextDraft && attackers + b.battles$left() < size * 0.9) {
 			nextDraft = age + 300;
-			b.battles$draft(Math.max(4, size / 4));
+			int n = Math.max(4, size / 4);
+			if (big) {
+				n = Math.min(n, bankA);
+				bankA -= n;
+			}
+			b.battles$draft(n);
 		}
 		double want = Math.max(4, size * strong / 100);
 		if (age >= nextRelief && defenders < want * 0.65 || defenders < Math.max(2, want * 0.2)) {
-			nextRelief = age + 700;
-			relief((int) Math.max(3, Math.min(want - defenders, Math.max(4, size / 4.0))));
+			nextRelief = age + (big ? 320 : 700);
+			int n = (int) Math.max(3, Math.min(want - defenders, Math.max(4, size / 4.0)));
+			if (big) {
+				n = Math.min(n, bankD);
+				bankD -= n;
+			}
+			relief(n);
 		}
 	}
 
@@ -469,6 +506,6 @@ public final class Fight {
 	public String describe() {
 		int[] n = new int[2];
 		for (LivingEntity e : War.combatants(w)) if (e instanceof SoldierEntity s && s.isAlive() && s.role().fights && s.site == site.id() && s.stance() != SoldierEntity.DOWN) n[s.attacker ? 0 : 1]++;
-		return site.name() + ", " + stage + ", " + b.battles$age() / 1200 + " min " + b.battles$age() / 20 % 60 + " s, " + n[0] + " (and " + b.battles$left() + " to come) against " + n[1] + ", " + rescue.saved + " got back up, " + (plan == null ? "no trenches here" : plan.describe());
+		return site.name() + ", " + stage + ", " + b.battles$age() / 1200 + " min " + b.battles$age() / 20 % 60 + " s, " + n[0] + " (and " + (b.battles$left() + bankA) + " to come) against " + n[1] + (big ? " (and " + bankD + " to come)" : "") + ", " + rescue.saved + " got back up, " + (plan == null ? "no trenches here" : plan.describe());
 	}
 }

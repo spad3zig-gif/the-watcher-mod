@@ -38,11 +38,13 @@ import static net.minecraft.server.command.CommandManager.literal;
 /** How many soldiers each side brings. It has its own number and leaves The Watcher's setting alone, so taking this mod out puts everything back. */
 public final class BattlesMod implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger("watcher_battles");
-	public static final int LEAST = 10, MOST = 100;
-	private static final List<Integer> OFFERED = List.of(30, 50, 75, 100);
+	public static final int LEAST = 10, MOST = 1000;
+	private static final List<Integer> OFFERED = List.of(30, 50, 75, 100, 250, 500, 1000);
 
 	public static final class Settings {
 		int soldiersPerSide = 50;
+		/** How many of them may stand there at once, on each side. The others come up as these fall. */
+		int onTheGroundPerSide = 100;
 		/** Trenches outside the walls, squads that keep their shape, waves and counter-attacks. */
 		public boolean trenchesAndFormations = true;
 		/** Soldiers shoot at every monster they can see, not only at one that is already after somebody. */
@@ -68,9 +70,18 @@ public final class BattlesMod implements ModInitializer {
 		return settings;
 	}
 
-	/** Soldiers on each side. */
-	public static int size() {
+	/** Soldiers on each side, in all. */
+	public static int army() {
 		return Math.max(LEAST, Math.min(MOST, settings.soldiersPerSide));
+	}
+
+	/** Soldiers on each side who are really there at the same time. */
+	public static int size() {
+		return Math.min(army(), ground());
+	}
+
+	static int ground() {
+		return Math.max(LEAST, Math.min(200, settings.onTheGroundPerSide));
 	}
 
 	public static void size(int n) {
@@ -120,9 +131,15 @@ public final class BattlesMod implements ModInitializer {
 				})
 				.then(argument("soldiers", IntegerArgumentType.integer(LEAST, MOST)).suggests((c, b) -> CommandSource.suggestMatching(OFFERED.stream().map(String::valueOf), b)).executes(c -> {
 					size(IntegerArgumentType.getInteger(c, "soldiers"));
-					c.getSource().sendFeedback(() -> Text.literal("Battles are " + size() + " against " + size() + " now. One that has already started stays the size it was."), true);
-					return size();
+					c.getSource().sendFeedback(() -> Text.literal("Battles are " + army() + " against " + army() + " now" + (army() > size() ? ", with at most " + size() + " a side on the ground at once. The rest come as they are needed" : "") + ". One that has already started stays the size it was."), true);
+					return army();
 				}))
+				.then(literal("ground").then(argument("soldiers", IntegerArgumentType.integer(LEAST, 200)).executes(c -> {
+					settings.onTheGroundPerSide = IntegerArgumentType.getInteger(c, "soldiers");
+					save();
+					c.getSource().sendFeedback(() -> Text.literal("At most " + ground() + " a side stand there at once now."), true);
+					return ground();
+				})))
 				.then(literal("status").executes(c -> {
 					Fight f = Fight.latest();
 					c.getSource().sendFeedback(() -> Text.literal(f == null ? "There has been no battle since the game was started." : f.describe()).formatted(Formatting.GRAY), false);
@@ -160,9 +177,9 @@ public final class BattlesMod implements ModInitializer {
 	}
 
 	private static Text menu() {
-		MutableText t = Text.literal("Battles are " + size() + " against " + size() + ". ").formatted(Formatting.GOLD);
-		for (int n : OFFERED) t.append(Text.literal("[" + n + "] ").styled(s -> s.withColor(n == size() ? Formatting.GREEN : Formatting.WHITE)
-				.withClickEvent(new ClickEvent.RunCommand("/battlesize " + n)).withHoverEvent(new HoverEvent.ShowText(Text.literal(n + " against " + n + (n > 50 ? ", for a strong PC" : ""))))));
+		MutableText t = Text.literal("Battles are " + army() + " against " + army() + (army() > size() ? ", " + size() + " a side on the ground at once" : "") + ". ").formatted(Formatting.GOLD);
+		for (int n : OFFERED) t.append(Text.literal("[" + n + "] ").styled(s -> s.withColor(n == army() ? Formatting.GREEN : Formatting.WHITE)
+				.withClickEvent(new ClickEvent.RunCommand("/battlesize " + n)).withHoverEvent(new HoverEvent.ShowText(Text.literal(n + " against " + n + (n > 100 ? ", in waves" : n > 50 ? ", for a strong PC" : ""))))));
 		button(t, "intro", "Intro, sides and deployment", settings.introAndSides);
 		button(t, "revive", "Soldiers pick up the wounded", settings.soldiersRevive);
 		button(t, "trenches", "Trenches and formations", settings.trenchesAndFormations);

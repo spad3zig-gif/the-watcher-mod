@@ -179,9 +179,10 @@ public class BattlesTests implements FabricClientGameTest {
 	private void battle(WarMap.Size size, int soldiers, boolean betray, boolean whole) {
 		String tag = size.name().toLowerCase(java.util.Locale.ROOT) + "_" + soldiers;
 		run("battlesize " + soldiers);
-		check(BattlesMod.size() == soldiers, "/battlesize " + soldiers);
+		check(BattlesMod.army() == soldiers, "/battlesize " + soldiers);
+		int[] bank = new int[2];
 		WarMap.Site s = go(size);
-		context.waitTicks(200 + soldiers * 8); // they come out of the houses five at a time
+		context.waitTicks(200 + BattlesMod.size() * 8); // they come out of the houses five at a time
 		int[] n = count(s.id());
 		say(tag + ": " + n[1] + " in " + s.name() + " before it starts");
 		// somebody who has seen better days
@@ -284,6 +285,11 @@ public class BattlesTests implements FabricClientGameTest {
 			over(20, 52, 14, -4, 36, 0, tag + "_f3_their_trench");
 		} else over(-16, -10, 13, 4, 6, 0, tag + "_f1_trench_above");
 		until(() -> status().contains("waves 1"), 700, "the whistle goes");
+		if (soldiers > BattlesMod.size()) {
+			bank = ask(q -> Fight.latest().onTheRoad());
+			say(tag + ": " + bank[0] + " and " + bank[1] + " are still on the road");
+			check(bank[0] >= (soldiers - BattlesMod.size()) * 0.8 && bank[1] >= (soldiers - BattlesMod.size()) * 0.8, "the rest of both armies is on its way");
+		}
 		context.waitTicks(60);
 		int[] k = ask(q -> {
 			int in = 0, all = 0;
@@ -342,12 +348,20 @@ public class BattlesTests implements FabricClientGameTest {
 			}
 		}
 		int saved = ask(q -> Fight.latest().saved());
+		if (BattlesMod.army() > BattlesMod.size()) {
+			int[] bank = ask(q -> Fight.latest().onTheRoad());
+			int from = BattlesMod.army() - BattlesMod.size();
+			say(tag + ": " + (from - bank[0]) + " and " + (from - bank[1]) + " have come up from the road since it began, " + bank[0] + " and " + bank[1] + " are left there");
+			check(bank[0] < from && bank[1] < from, "both sides have sent more people in");
+			check(attackers <= BattlesMod.size() * 1.35 && defenders <= BattlesMod.size() * 1.35, "never many more on the ground than there may be");
+			if (whole) check(bank[0] == 0 || bank[1] == 0, "it did not end before one side had nobody left to send");
+		}
 		say(tag + ": at most " + attackers + " attackers and " + defenders + " defenders at once, " + down + " on the ground at once, " + saved + " got back up, the trench " + (fell ? "was taken" : "was held") + ", " + String.format("%.1f", sum / Math.max(1, checks)) + " ms a tick on average and " + String.format("%.1f", slowest) + " at worst (50 is the limit); " + (System.currentTimeMillis() - wall) / 1000 + " s to run");
 		check(saved > 0, "soldiers get each other back up");
 		if (whole) {
 			check(over, "it came to an end");
 			say(tag + ": it took " + String.format("%.1f", age / 1200.0) + " minutes, " + War.title(War.get().owner(s)) + " have the town");
-			check(age >= Fight.least() - 100 && age <= Fight.most() + 100, "a battle takes ten to twenty minutes");
+			check(age >= Fight.least() - 100 && age <= Fight.latest().longest() + 100, "a battle takes ten to twenty minutes, and longer with more people in it");
 			context.waitTicks(60);
 			context.takeScreenshot(tag + "_z_after");
 			check(ask(q -> world(q).getEntitiesByClass(SoldierEntity.class, new Box(s.x() - 200, -64, s.z() - 200, s.x() + 200, 320, s.z() + 200), e -> ((Drilled) e).battles$station() != null).isEmpty()), "and everybody is let go afterwards");
@@ -487,6 +501,12 @@ public class BattlesTests implements FabricClientGameTest {
 			int setting = DnConfig.get().war.armySize;
 			switch (part) {
 				case "city" -> battle(WarMap.Size.CITY, 50, false, true);
+				case "waves" -> {
+					run("battlesize ground 40");
+					battle(WarMap.Size.CITY, 200, false, true);
+					run("battlesize ground 100");
+				}
+				case "thousand" -> battle(WarMap.Size.CITY, 1000, true, false);
 				case "village" -> battle(WarMap.Size.VILLAGE, 50, true, true);
 				default -> {
 					check(ask(s -> {

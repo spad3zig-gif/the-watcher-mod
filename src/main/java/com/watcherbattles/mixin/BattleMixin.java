@@ -130,7 +130,7 @@ public abstract class BattleMixin implements BattleView {
 	/** Ten minutes at the outside, says The Watcher. */
 	@ModifyConstant(method = "tick", constant = @Constant(intValue = 12000), remap = false)
 	private int battles$longest(int limit) {
-		return battles$fight == null ? limit : Fight.most();
+		return battles$fight == null ? limit : battles$fight.longest();
 	}
 
 	@ModifyConstant(method = "tick", constant = @Constant(intValue = 500), remap = false)
