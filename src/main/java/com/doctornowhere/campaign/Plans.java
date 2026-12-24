@@ -446,6 +446,52 @@ public final class Plans {
 		return false;
 	}
 
+	// ---------------------------------------------------------------- the army that is not there
+
+	private static final java.util.Map<Integer, com.doctornowhere.mission.Props> FAKES = new java.util.HashMap<>();
+
+	static void clear() {
+		FAKES.clear();
+		com.doctornowhere.mission.Props.forget();
+	}
+
+	/** Every few seconds: fires for people who come to have a look. */
+	static void look(Campaign c) {
+		for (Army a : c.save.armies) {
+			if (!a.decoy || FAKES.containsKey(a.id) || c.nearest(a.x, a.z) > 130 || c.ground(a.x, a.z) == Integer.MIN_VALUE) continue;
+			var p = new com.doctornowhere.mission.Props(c.war, a.id * 77L + 5).keep();
+			FAKES.put(a.id, p);
+			for (int i = 0; i < 9; i++) {
+				double t = i * 2.4, d = 6 + i * 3.1;
+				p.fire(a.x + Math.cos(t) * d, a.z + Math.sin(t) * d);
+			}
+			for (int i = 0; i < 5; i++) {
+				double t = i * 1.31 + 0.4, d = 11 + i * 3;
+				p.tent(a.x + Math.cos(t) * d, a.z + Math.sin(t) * d, net.minecraft.util.math.Direction.Type.HORIZONTAL.random(c.world.getRandom()), net.minecraft.block.Blocks.WHITE_WOOL);
+			}
+			for (int i = 0; i < 4; i++) { // cannon, from a distance
+				double t = i * 1.57, x = a.x + Math.cos(t) * 24, z = a.z + Math.sin(t) * 24;
+				p.on(x, z, net.minecraft.block.Blocks.STRIPPED_DARK_OAK_LOG.getDefaultState().with(net.minecraft.state.property.Properties.AXIS, i % 2 == 0 ? net.minecraft.util.math.Direction.Axis.X : net.minecraft.util.math.Direction.Axis.Z));
+			}
+		}
+		for (ServerPlayerEntity q : c.world.getPlayers()) for (Army a : c.save.armies) if (a.decoy && Math.hypot(a.x - q.getX(), a.z - q.getZ()) < 16) for (Plan p : c.save.plans) if (p.decoy == a.id && !p.out) {
+			p.out = true;
+			WarMap.Site t = c.war.map.byId(p.target);
+			q.sendMessage(net.minecraft.text.Text.literal("The tents are empty. The cannon are painted logs. Eight people walk from fire to fire and make noise."), false);
+			String mine = c.war.person(q).faction;
+			if (mine != null && mine.equals(Faction.at(p.enemy).id)) { // and now somebody knows
+				c.war.standing(q, Faction.at(p.enemy), 20);
+				c.war.news("The army in front of " + c.war.map.nearest(a.x, a.z).name() + " is not one. Somebody went and looked. It must be " + (t == null ? "somewhere else" : t.name()) + ".");
+				for (Army e : c.save.armies) if (e.faction == p.enemy && e.fights() && e.player == null && e.engagement < 0 && t != null && e.order != Army.Order.SERVE) c.send(e, t, Army.Order.MARCH);
+			}
+		}
+		FAKES.entrySet().removeIf(e -> {
+			if (c.army(e.getKey()) != null) return false;
+			e.getValue().let();
+			return true;
+		});
+	}
+
 	/** For the war room: your own side's plans, and of the others' only what everybody has heard. */
 	public static JsonArray list(Campaign c, String faction) {
 		JsonArray out = new JsonArray();

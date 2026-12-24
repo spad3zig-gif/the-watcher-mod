@@ -428,9 +428,10 @@ public final class Rails {
 					left = Math.min(left, far - 2);
 				}
 			}
+			double road = (goal - lead) * t.way; // brakes are brakes: a gap that has been seen too late is still there
 			double want = Math.min(top, Math.sqrt(Math.max(0, 2 * BRAKE * left)) * 0.96);
 			t.v = t.v < want ? Math.min(want, t.v + PULL * dt * (t.v < 0.1 ? 0.7 : 1)) : Math.max(want, t.v - BRAKE * 1.15 * dt);
-			double go = Math.min(t.v * dt, Math.max(0, left));
+			double go = Math.min(t.v * dt, Math.max(0, road));
 			t.s += t.way * go;
 			lead += t.way * go;
 			if (gap != null && far - go < 0.4) {

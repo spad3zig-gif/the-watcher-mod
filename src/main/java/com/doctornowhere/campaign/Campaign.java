@@ -110,6 +110,7 @@ public final class Campaign {
 		if (current == null) return;
 		Campaign c = current;
 		current = null;
+		Plans.clear();
 		for (Engagement e : c.save.fights) if (e.field != null) e.field.leave();
 		for (Army a : c.save.armies) if (a.seen != null) a.seen.leave();
 		Guard.run("building sites", c.growth::stop);
@@ -395,6 +396,7 @@ public final class Campaign {
 		Guard.run("people who are remembered", people::second);
 		Guard.run("villages", villages::second);
 		Guard.run("tents", camp::second);
+		if (save.clock % 3 == 0) Guard.run("an army that is not there", () -> Plans.look(this));
 		for (Army a : List.copyOf(save.armies)) {
 			if (a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			watch(a);
