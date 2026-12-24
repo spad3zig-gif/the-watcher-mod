@@ -208,7 +208,7 @@ public class RailTests implements FabricClientGameTest {
 			settle(40);
 			shot("post");
 		}
-		say(bridges + " places on legs, " + deep + " in cuttings, " + posts + " guard posts; " + say2());
+		say(bridges + " places on legs, " + deep + " in cuttings, " + posts + " guard posts, " + String.format("%.1f ms at most for sixteen rails", Rails.slowest) + "; " + say2());
 	}
 
 	/** Goes there and waits until it has been laid. */
@@ -394,7 +394,12 @@ public class RailTests implements FabricClientGameTest {
 		beside(130, 0, 2, 1);
 		boolean ok = ask(p -> Rails.plant(p, l.rail(130), true));
 		check(ok, "it cannot be planted");
-		beside(130, 0, 34, 4);
+		run("gamemode creative");
+		server(p -> {
+			p.getAbilities().flying = true;
+			p.sendAbilitiesUpdate();
+		});
+		beside(131, 14, 16, 8);
 		order(Rail.Load.GOODS, false, 1);
 		double at = l.arc(130);
 		boolean over = false;
@@ -438,7 +443,7 @@ public class RailTests implements FabricClientGameTest {
 		build(60);
 		run("gamemode creative");
 		order(Rail.Load.ARMORED, false, 400);
-		beside(17, 26, 20, 9);
+		look(l.xs[17] - l.step(17)[0] * 6 + l.step(17)[1] * 13, l.ys[17] + 7, l.zs[17] - l.step(17)[1] * 6 - l.step(17)[0] * 13, l.xs[17] + l.step(17)[0] * 4, l.ys[17] + 1, l.zs[17] + l.step(17)[1] * 4);
 		context.waitTicks(60);
 		shot("armored");
 		int c = 17;

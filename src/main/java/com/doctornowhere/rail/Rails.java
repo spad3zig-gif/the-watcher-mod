@@ -75,6 +75,8 @@ public final class Rails {
 	private static final Map<Long, List<SoldierEntity>> POSTS = new HashMap<>();
 	private static final Map<Long, Long> MANNED = new HashMap<>();
 	private static long clock;
+	/** The longest any sixteen rails have taken, in milliseconds. */
+	public static double slowest;
 
 	private Rails() {}
 
@@ -92,14 +94,14 @@ public final class Rails {
 
 	// ---------------------------------------------------------------- the lines
 
-	public static List<Rail> all(War war) {
+	public static java.util.Collection<Rail> all(War war) {
 		if (war.save.rails.isEmpty()) for (Line.Link l : Line.links(war.map)) {
 			Rail r = new Rail();
 			r.id = l.id();
 			r.length = Math.max(80, l.length() - l.a().size().radius - l.b().size().radius - 148);
 			war.save.rails.put(l.id(), r);
 		}
-		return new ArrayList<>(war.save.rails.values());
+		return war.save.rails.values();
 	}
 
 	public static Rail rail(War war, int id) {
@@ -108,7 +110,7 @@ public final class Rails {
 	}
 
 	public static Line.Link link(War war, Rail r) {
-		return Line.link(war.map, r.id);
+		return r.link != null ? r.link : (r.link = Line.link(war.map, r.id));
 	}
 
 	/** The line itself, once somebody has worked out where it goes. */
@@ -192,7 +194,9 @@ public final class Rails {
 					return;
 				}
 				spent++;
+				long began = System.nanoTime();
 				r.works.build(s, r::broken);
+				slowest = Math.max(slowest, (System.nanoTime() - began) / 1e6);
 				r.built.add(s);
 			}
 			if (spent > 0) return;
@@ -209,6 +213,11 @@ public final class Rails {
 			n++;
 		}
 		return n;
+	}
+
+	/** Trains go on while nobody is there, and while somebody is letting time pass. */
+	public static void pass(War war) {
+		if (on()) for (Rail r : all(war)) if (!r.closed && (r.train == null || r.train.seen == null)) run(war, r);
 	}
 
 	public static void second(War war) {
@@ -424,9 +433,10 @@ public final class Rails {
 					left = Math.min(left, far - 2);
 				}
 			}
+			double road = (goal - lead) * t.way; // brakes are brakes: a gap that has been seen too late is still there
 			double want = Math.min(top, Math.sqrt(Math.max(0, 2 * BRAKE * left)) * 0.96);
 			t.v = t.v < want ? Math.min(want, t.v + PULL * dt * (t.v < 0.1 ? 0.7 : 1)) : Math.max(want, t.v - BRAKE * 1.15 * dt);
-			double go = Math.min(t.v * dt, Math.max(0, left));
+			double go = Math.min(t.v * dt, Math.max(0, road));
 			t.s += t.way * go;
 			lead += t.way * go;
 			if (gap != null && far - go < 0.4) {
@@ -969,6 +979,20 @@ public final class Rails {
 			if (bridge) r.works.deck(c, false);
 		}
 		return b;
+	}
+
+	/** Whoever leaves takes the rails with him, or at least makes sure that nobody else can use them. */
+	public static void ruin(War war, Rail r, WarMap.Site t, String by) {
+		boolean end = link(war, r).b().id() == t.id();
+		double at = end ? 0.86 : 0.1;
+		Break b;
+		if (r.line != null) b = cut(war, r, (int) (at * (r.line.n - 1)), 14, false, by, true);
+		else {
+			b = new Break(at, 14, false, by, clock);
+			b.ruined = true;
+			r.breaks.add(b);
+		}
+		known(war, r, b);
 	}
 
 	private static void known(War war, Rail r, Break b) {

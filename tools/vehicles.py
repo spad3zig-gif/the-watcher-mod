@@ -187,7 +187,7 @@ def boxcar():
     for y in(1.05,1.35,1.65,1.95,2.2): s.box('hull',(.956,y,0),(.004,.012,2.45),'dark',r=.002,both=True)
     s.box('hull',(1.0,1.6,.5),(.02,.1,.03),'dark',both=True);return s
 def coach():
-    s=V().bone('hull',None,0,0,0);frame(s,3.0);bogie(s,(-2.3,-1.6,1.6,2.3));s.box('hull',(0,1.62,0),(.95,.84,2.9),'paint',r=.05);s.box('hull',(0,1.66,0),(.86,.7,2.8),'dark',op=1,r=.03)
+    s=V().bone('hull',None,0,0,0);frame(s,3.0);bogie(s,(-2.3,-1.6,1.6,2.3));s.box('hull',(0,1.62,0),(.95,.84,2.9),'paint',r=.05);s.box('hull',(0,1.66,0),(.86,.7,2.8),'wood',op=1,r=.03)
     for z in(-2.1,-1.4,-.7,0,.7,1.4,2.1): s.box('hull',(.95,1.86,z),(.1,.27,.22),'dark',op=1,both=True,r=.02)
     s.box('hull',(0,1.7,3.0),(.32,.62,.3),'dark',op=1);s.box('hull',(0,1.7,-3.0),(.32,.62,.3),'dark',op=1);s.box('hull',(0,2.53,0),(1.02,.06,3.05),'metal',r=.04);s.box('hull',(0,2.63,0),(.62,.06,2.9),'metal',r=.04)
     s.box('hull',(0,.84,0),(.86,.03,2.8),'wood',r=.01)
