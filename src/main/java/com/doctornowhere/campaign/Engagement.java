@@ -78,7 +78,10 @@ public final class Engagement {
 			t -= field.riding(s == a, true);
 			k -= field.riding(s == a, false);
 		}
-		return Wheels.worth(Math.max(0, t), Math.max(0, k));
+		int fly = 0;
+		for (int id : s.armies) if (c.army(id) != null) fly += c.army(id).choppers;
+		if (field != null) fly -= field.flying(s == a);
+		return Wheels.worth(Math.max(0, t), Math.max(0, k)) + Math.max(0, fly) * 6;
 	}
 
 	public int vehicles(Campaign c, boolean first) {
@@ -194,7 +197,7 @@ public final class Engagement {
 		if (!first && site >= 0) p *= 1.12;
 		if (first && site >= 0) cover *= 1.25 - ground * 0.3 + c.realm(t.faction).level(Realm.Tech.WALLS) * 0.05;
 		if (land != null && site < 0) {
-			p *= 1 + Math.max(-0.2, land.above(first) * 0.28); // down the hill it is easier
+			p *= 1 + land.above(first) * 0.17; // down the hill it is easier
 			cover *= 1 + land.woods * (t.action == Action.HOLD ? 0.4 : 0.18);
 			if (t.action != Action.HOLD) cover *= 1 - land.water * 0.35; // up to the waist in it
 		}
@@ -271,6 +274,7 @@ public final class Engagement {
 		} else {
 			q.men.remove(i);
 			s.dead++;
+			c.people.fell(t, name);
 			c.lost(s, t);
 		}
 		q.morale = Math.max(0, q.morale - 62F / Math.max(5, q.size() + 1) - (Trooper.rank(t) >= 3 ? 7 : 0));

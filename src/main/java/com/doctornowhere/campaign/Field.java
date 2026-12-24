@@ -35,6 +35,56 @@ public final class Field {
 		return n;
 	}
 
+	/** Something with a rotor, for a minute or so. */
+	private record Wing(Army army, VehicleEntity v, boolean first, int until) {}
+
+	private final List<Wing> wings = new ArrayList<>();
+	private int nextWing = 700;
+
+	int flying(boolean first) {
+		int n = 0;
+		for (Wing w : wings) if (w.first == first) n++;
+		return n;
+	}
+
+	/** Now and then somebody has called for one. */
+	private void sky() {
+		for (Wing w : List.copyOf(wings)) {
+			if (w.v.isRemoved() || w.v.falling()) {
+				wings.remove(w);
+				w.army.choppers = Math.max(0, w.army.choppers - 1);
+				Engagement.Side s = e.side(w.first);
+				s.wrecked++;
+				c.say(e, s, "One of their helicopters is down.", true);
+			} else if (age > w.until) {
+				wings.remove(w);
+				w.v.discard();
+			} else {
+				double[] p = at(w.first ? e.lineB : e.lineA, 0);
+				w.v.orders = new Vec3d(p[0], w.v.getY(), p[1]);
+			}
+		}
+		if (age < nextWing || c.settings().vehiclesPerSide == 0 || c.load.level() >= 3 || e.over) return;
+		nextWing = age + 500 + c.world.getRandom().nextInt(500);
+		boolean first = c.world.getRandom().nextBoolean();
+		for (int k = 0; k < 2; k++, first = !first) for (int id : e.side(first).armies) {
+			Army m = c.army(id);
+			if (m == null || m.choppers <= flying(first)) continue;
+			double[] p = at(first ? -95 : 95, c.world.getRandom().nextInt(41) - 20);
+			int y = c.ground(p[0], p[1]);
+			if (y == Integer.MIN_VALUE) continue;
+			VehicleEntity v = VehicleEntity.spawn(c.world, new Vec3d(p[0], y + 26, p[1]), VehicleEntity.Kind.HELICOPTER, Faction.at(m.faction), (float) Math.toDegrees(first ? e.heading : e.heading + Math.PI) - 90);
+			if (v == null) continue;
+			v.site = SoldierEntity.CAMPAIGN;
+			v.attacker = first;
+			double[] to = at(first ? e.lineB : e.lineA, 0);
+			v.orders = new Vec3d(to[0], y + 26, to[1]);
+			wings.add(new Wing(m, v, first, age + 1100));
+			c.say(e, e.side(first), "There is a helicopter coming in.", false);
+			return;
+		}
+	}
+
 	public int riding() {
 		return rides.size();
 	}
@@ -107,6 +157,8 @@ public final class Field {
 		drive(); // so that one that has just burnt out is counted
 		for (Ride r : rides) r.v.discard();
 		rides.clear();
+		for (Wing w : wings) if (!w.v.falling()) w.v.discard();
+		wings.clear();
 	}
 
 	/** How many of them may be here, and how that is shared out. */
@@ -152,6 +204,7 @@ public final class Field {
 			b.count();
 		}
 		if (age % 20 == 7) drive();
+		if (age % 20 == 12) sky();
 		if (age % 60 == 3 && !e.over) for (boolean first : new boolean[]{true, false}) roll(first);
 		if (age == 30 || age == 130) c.speak(e, e.side(age == 30), Engagement.voice(e.side(age == 30).formation), false); // whoever has just come here hears what they are up to
 		if (e.over) {

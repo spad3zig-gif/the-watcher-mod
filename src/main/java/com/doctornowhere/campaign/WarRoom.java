@@ -170,6 +170,7 @@ public final class WarRoom {
 			past.add(k);
 		}
 		o.add("past", past);
+		o.add("people", mine != null || all ? c.people.list(f.ordinal(), p.getUuidAsString()) : new JsonArray());
 		Army with = ArmyCommand.with(c, p);
 		if (with != null) o.addProperty("with", with.fit());
 		boolean close = false;

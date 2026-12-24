@@ -573,8 +573,15 @@ public final class War {
 		if (spot.isEmpty() || Math.abs(spot.get().y - at.y) > 6) return false;
 		SoldierEntity e = SoldierEntity.spawn(world, spot.get(), f, role, s.id());
 		if (e == null) return false;
+		dress(e);
 		g.people.add(e.getUuid());
 		return true;
+	}
+
+	/** As well as their side can. */
+	static void dress(SoldierEntity e) {
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c != null && e.role().fights) e.outfit(c.realm(e.faction().ordinal()).level(com.doctornowhere.campaign.Realm.Tech.ARMOR) / 2, false);
 	}
 
 	public static void died(SoldierEntity s, Entity by) {

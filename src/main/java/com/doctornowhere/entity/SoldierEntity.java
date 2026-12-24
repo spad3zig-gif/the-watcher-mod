@@ -83,6 +83,8 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	private static final TrackedData<Integer> LIMBS = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> STANCE = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> LOOK = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	/** What their side has given them to wear, 0 to 3, and 4 more for somebody who has been through a lot. */
+	private static final TrackedData<Integer> KIT = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> FEELING = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	/** What somebody is going through, for anybody who looks at them or hears them. */
 	public static final int CALM = 0, HAPPY = 1, ANGRY = 2, SCARED = 3, HURT = 4, SAD = 5, TIRED = 6;
@@ -132,6 +134,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		b.add(STANCE, NORMAL);
 		b.add(LOOK, 0);
 		b.add(FEELING, 0);
+		b.add(KIT, 0);
 	}
 
 	public Faction faction() {
@@ -265,6 +268,24 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		return this;
 	}
 
+	/** Better things than they were called up with. @param kit 0 to 3 */
+	public SoldierEntity outfit(int kit, boolean veteran) {
+		dataTracker.set(KIT, Math.max(0, Math.min(3, kit)) + (veteran ? 4 : 0));
+		if (kit >= 2 && role().fights && role() != Role.MEDIC && role() != Role.OFFICER && (gun == GunItem.Kind.PISTOL || gun == GunItem.Kind.SHOTGUN)) { // nobody goes into it with a pistol any more
+			gun = random.nextInt(3) == 0 ? GunItem.Kind.SMG : GunItem.Kind.RIFLE;
+			equipStack(EquipmentSlot.MAINHAND, new ItemStack(ModItems.gun(gun)));
+		}
+		return this;
+	}
+
+	public int kit() {
+		return dataTracker.get(KIT) & 3;
+	}
+
+	public boolean veteran() {
+		return (dataTracker.get(KIT) & 4) != 0;
+	}
+
 	private GunItem.Kind weapon(Faction f, Role r) {
 		int k = random.nextInt(10);
 		if (r == Role.SNIPER) return f == Faction.SALT_REPUBLIC ? GunItem.Kind.LONG_GLASS : f == Faction.ALDER_RANGERS ? GunItem.Kind.QUIET_BOW : GunItem.Kind.SNIPER;
@@ -293,7 +314,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 
 	/** What stops a bullet there. Nobody below elite has a helmet worth the name. */
 	public float armor(Ballistics.Part part) {
-		float a = role().armor;
+		float a = Math.min(0.78F, role().armor + (part == Ballistics.Part.HEAD ? 0 : kit() * 0.06F));
 		if (part == Ballistics.Part.HEAD) return role() == Role.ELITE || role() == Role.GUNNER || role() == Role.OFFICER ? a * 0.7F : a * 0.4F;
 		if (part == Ballistics.Part.ARM || part == Ballistics.Part.LEG) return a * 0.5F;
 		return faction() == Faction.HOLLOW_CROWN ? Math.min(0.8F, a + 0.15F) : a;

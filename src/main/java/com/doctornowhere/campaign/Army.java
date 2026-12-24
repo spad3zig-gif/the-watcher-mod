@@ -25,6 +25,10 @@ public final class Army {
 	public int most, lost, kills;
 	/** What they have that drives. */
 	public int tanks, trucks;
+	/** And what flies. */
+	public int choppers;
+	/** The side whose base they are on their way to, or -1. */
+	public int raids = -1;
 	/** The people inside a town's walls: here only for as long as the siege lasts. */
 	public boolean garrison;
 	public int engagement = -1;
@@ -59,7 +63,7 @@ public final class Army {
 
 	/** What drives, in words, or nothing. */
 	public String wheels() {
-		return tanks + trucks == 0 ? "" : (tanks > 0 ? tanks + (tanks == 1 ? " tank" : " tanks") : "") + (tanks > 0 && trucks > 0 ? " and " : "") + (trucks > 0 ? trucks + (trucks == 1 ? " truck" : " trucks") : "");
+		return tanks + trucks + choppers == 0 ? "" : tanks + trucks == 0 ? choppers + (choppers == 1 ? " helicopter" : " helicopters") : (tanks > 0 ? tanks + (tanks == 1 ? " tank" : " tanks") : "") + (tanks > 0 && trucks > 0 ? " and " : "") + (trucks > 0 ? trucks + (trucks == 1 ? " truck" : " trucks") : "") + (choppers > 0 ? ", " + choppers + (choppers == 1 ? " helicopter" : " helicopters") : "");
 	}
 
 	public int fit() {

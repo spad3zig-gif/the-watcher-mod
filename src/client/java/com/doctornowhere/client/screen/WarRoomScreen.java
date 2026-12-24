@@ -14,7 +14,7 @@ import java.util.List;
 /** The table with the map on it: how your side is doing, its armies, the battles, who is talking to whom, and your own orders. */
 public class WarRoomScreen extends Look {
 	private static final int W = 400, GOOD = 0xFF3E5A2E, WARN = 0xFF8A5A14;
-	private static final String[] TABS = {"Overview", "Armies", "Battles", "Treaties", "The past", "Orders"};
+	private static final String[] TABS = {"Overview", "Armies", "Battles", "Treaties", "Past", "Orders", "People"};
 	private JsonObject o;
 	private int tab, x0, y0, h, asked;
 	/** The side somebody has picked on the page of treaties. */
@@ -49,9 +49,9 @@ public class WarRoomScreen extends Look {
 		x0 = (width - W) / 2;
 		y0 = (height - h) / 2;
 		for (int i = 0, x = x0 + 10; i < TABS.length; i++) {
-			int t = i, w = textRenderer.getWidth(TABS[i]) + 14;
+			int t = i, w = textRenderer.getWidth(TABS[i]) + 11;
 			line(x, y0 + 24, w, i == tab ? "[" + TABS[i] + "]" : TABS[i], true, () -> show(t));
-			x += w + 4;
+			x += w + 3;
 		}
 		if (tab == 5 && is("command") && is("member")) orders();
 		if (tab == 3 && is("leads")) talks();
@@ -244,6 +244,17 @@ public class WarRoomScreen extends Look {
 					JsonObject k = e.getAsJsonObject();
 					g.drawText(textRenderer, "Day " + k.get("day").getAsInt(), x, y, INK, false);
 					y = text(g, k.get("text").getAsString(), x + 44, y, w - 44, FADED) + 3;
+				}
+			}
+			case 6 -> {
+				JsonArray a = o.getAsJsonArray("people");
+				if (a.isEmpty()) text(g, is("member") ? "Nobody has made a name for themselves yet." : "You do not know anybody here.", x, y, w, FADED);
+				for (var e : a) {
+					if (y > y0 + h - 26) break;
+					JsonObject k = e.getAsJsonObject();
+					String n = k.get("name").getAsString();
+					g.drawText(textRenderer, n, x, y, k.get("dead").getAsBoolean() ? RED : INK, false);
+					y = text(g, k.get("what").getAsString() + ".", x + 8, y + 10, w - 8, FADED) + 2;
 				}
 			}
 			default -> {
