@@ -289,7 +289,7 @@ public class BattlesTests implements FabricClientGameTest {
 			int in = 0, all = 0;
 			for (SoldierEntity e : Fight.latest().plan().line()) {
 				Vec3d v = ((Drilled) e).battles$station();
-				if (!e.isAlive() || v == null || e.stance() == SoldierEntity.DOWN) continue;
+				if (!e.isAlive() || v == null || e.stance() == SoldierEntity.DOWN || e.age < 300) continue; // or has only just come in by the gate
 				all++;
 				if (e.squaredDistanceTo(v) < 5) in++;
 			}
