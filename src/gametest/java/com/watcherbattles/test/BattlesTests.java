@@ -512,7 +512,7 @@ public class BattlesTests implements FabricClientGameTest {
 					check(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("watcher_relations"), "both add-ons are installed");
 					run("relations points @p ninth_division set 77");
 					check(ask(q -> War.get().person(me(q)).standing.getOrDefault("ninth_division", 0)) == 77, "/relations does what it says beside this");
-					battle(WarMap.Size.VILLAGE, 50, false, false);
+					battle(WarMap.Size.CITY, 50, false, false);
 					walkAway();
 					run("gamemode creative");
 					WarMap.Site t = go(WarMap.Size.CITY);
