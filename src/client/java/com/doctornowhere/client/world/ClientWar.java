@@ -26,6 +26,12 @@ import java.util.Random;
 
 /** What this computer has been told about the war, your body and the sky. Only ever for showing. */
 public final class ClientWar {
+	/** What is being done for somebody just now, and with whom. */
+	public static JsonObject mission;
+	public static long missionAt;
+	public static com.google.gson.JsonArray squad;
+	/** What a scout has seen: where, and until when. */
+	public static final java.util.Map<Integer, double[]> MARKED = new java.util.concurrent.ConcurrentHashMap<>();
 	private static final Random RANDOM = new Random();
 	private static final int[] COLORS = new int[Faction.EVERY.length];
 
@@ -95,13 +101,6 @@ public final class ClientWar {
 	public static void act(String what) {
 		command("dn act " + what);
 	}
-
-	/** What is being done for somebody just now, and with whom. */
-	public static JsonObject mission;
-	public static long missionAt;
-	public static com.google.gson.JsonArray squad;
-	/** What a scout has seen: where, and until when. */
-	public static final java.util.Map<Integer, double[]> MARKED = new java.util.concurrent.ConcurrentHashMap<>();
 
 	public static void command(String c) {
 		var p = MinecraftClient.getInstance().player;
