@@ -227,6 +227,11 @@ public abstract class BattleMixin implements BattleView {
 	}
 
 	@Override
+	public double[] battles$held() {
+		return held;
+	}
+
+	@Override
 	public int battles$size() {
 		return battles$size;
 	}

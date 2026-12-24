@@ -429,6 +429,7 @@ public final class Plan {
 			else regain();
 		}
 		if (fallen && counter == null && age > counterAt && reserve.size() + line.size() >= Math.max(4, b.battles$size() / 6)) counter(age);
+		if (fallen && age % 100 == 0) guard();
 		if (counter != null) {
 			if (counter.count()) push(age);
 			else counter = null; // nobody left to go
@@ -436,6 +437,20 @@ public final class Plan {
 		if (!visited && BattlesMod.settings().monstersOnTheField && age > WHISTLE + 500 && age % 100 == 0) {
 			visited = r.nextInt(w.isNight() ? 4 : 12) == 0;
 			if (visited) visit();
+		}
+	}
+
+	/** Whoever is not out there goes where it is worst, the hall before anything else. */
+	private void guard() {
+		double[] held = b.battles$held();
+		int worst = -1;
+		for (int i = 0; i < held.length; i++) if (held[i] > 0 && (worst < 0 || held[i] < 1 || held[worst] >= 1)) worst = i;
+		Vec3d to = b.battles$points().get(worst < 0 ? 0 : worst);
+		var r = w.getRandom();
+		for (List<SoldierEntity> l : List.of(reserve, line)) for (SoldierEntity s : l) {
+			if (!s.isAlive() || s.stance() == SoldierEntity.DOWN || busy(s) || counter != null && counter.men.contains(s) || s.getTarget() != null || s.squaredDistanceTo(to) < 11 * 11) continue;
+			Squad.free(s);
+			s.orders = to.add(r.nextInt(11) - 5, 0, r.nextInt(11) - 5);
 		}
 	}
 
@@ -481,7 +496,7 @@ public final class Plan {
 		}
 	}
 
-	/** Everybody who can still stand, in a wedge, back the way they came. */
+	/** Everybody who can still stand, in ranks, back the way they came. */
 	private void counter(int age) {
 		counterAt = age + 1500;
 		counter = new Squad(0, 0, -15, Squad.Shape.WEDGE);
@@ -499,8 +514,7 @@ public final class Plan {
 			SoldierEntity s = counter.men.get(i);
 			if (s.stance() == SoldierEntity.DOWN || busy(s)) continue;
 			able++;
-			int rank = (i + 1) / 2;
-			Vec3d at = trench.at((i % 2 == 0 ? 1 : -1) * rank * 2.0, counter.d - rank * 1.7);
+			Vec3d at = trench.at((i % 9 - 4) * 2.4 + (i / 9 % 2), counter.d - i / 9 * 2.4); // nine abreast
 			if (Squad.there(s, at, 5)) near++;
 			Squad.order(s, at, 1.3);
 		}

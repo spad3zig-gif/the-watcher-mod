@@ -64,6 +64,8 @@ public final class Fight {
 	private Stage stage = Stage.SIREN;
 	private int clock, since, nextRelief, nextDraft;
 	private boolean last;
+	/** Ticks that this one goes on for at the very least. No two are the same length. */
+	private final int hold = least() + (int) (Math.random() * (most() - least()) * 0.45);
 	/** How much of a garrison the town had to begin with. The dead of one battle do not count against the next relief. */
 	private double strong;
 
@@ -115,12 +117,12 @@ public final class Fight {
 
 	/** Whether it is too early for anybody to have won. */
 	public boolean holds() {
-		return b.battles$age() < least() && !audience().isEmpty();
+		return b.battles$age() < hold && !audience().isEmpty();
 	}
 
 	/** Ticks between one tank and the next. */
 	public int vehicleGap() {
-		return Math.max(500, least() / 8);
+		return Math.max(500, hold / 8);
 	}
 
 	// ---------------------------------------------------------------- who
@@ -396,7 +398,7 @@ public final class Fight {
 		}
 		WarSave.Town town = b.battles$war().town(site);
 		town.strength = Math.max(town.strength, strong * 0.5);
-		if (age >= least() - 2400) { // two minutes from the end of the beginning
+		if (age >= hold - 2400) { // two minutes from the end of the beginning
 			if (!last) {
 				last = true;
 				b.battles$draft(Math.max(0, (int) (size * 0.7) - b.battles$left()));

@@ -38,6 +38,9 @@ public interface BattleView {
 
 	List<Vec3d> battles$points();
 
+	/** How far gone each of them is, from 0 to 1. */
+	double[] battles$held();
+
 	int battles$size();
 
 	void battles$enlist(SoldierEntity s);
