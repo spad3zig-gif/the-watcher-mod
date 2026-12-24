@@ -44,7 +44,7 @@ public final class Army {
 
 	/** The road it is on, worked out again after loading. */
 	transient double[][] path;
-	transient double length;
+	public transient double length;
 	/** Its people on the road, while somebody can see them. */
 	public transient Detachment seen;
 	/** Not on the road before this tick: the ones who were in the battle are still walking off. */
