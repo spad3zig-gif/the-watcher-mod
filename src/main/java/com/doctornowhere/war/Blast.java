@@ -26,7 +26,11 @@ import java.util.UUID;
 
 /** Explosions, fire, gas and the light of flares. */
 public final class Blast {
-	private record Glow(ServerWorld world, BlockPos at) {}
+	private record Glow(ServerWorld world, BlockPos at, BlockPos low) {
+		void out() {
+			for (BlockPos p : new BlockPos[]{at, low}) if (p != null && world.getBlockState(p).isOf(Blocks.LIGHT)) world.setBlockState(p, Blocks.AIR.getDefaultState());
+		}
+	}
 
 	private static final Map<UUID, Glow> LIGHTS = new HashMap<>();
 
@@ -104,22 +108,26 @@ public final class Blast {
 		w.spawnEntity(c);
 	}
 
-	/** Moves the light of a flare along with it. */
+	/** Moves the light of a flare along with it, and what falls on the ground under it. */
 	public static void light(ServerWorld w, Vec3d at, Entity of) {
 		dark(of);
-		BlockPos p = BlockPos.ofFloored(at);
+		BlockPos p = BlockPos.ofFloored(at), low = null;
 		if (!w.getBlockState(p).isAir()) return;
+		for (int i = 1; i <= 26 && low == null; i++) if (!w.getBlockState(p.down(i)).isAir()) low = p.down(i - 4);
+		if (low != null && low.getY() > p.getY() - 5) low = null; // it is down there itself by now
 		w.setBlockState(p, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 15));
-		LIGHTS.put(of.getUuid(), new Glow(w, p));
+		if (low != null && w.getBlockState(low).isAir()) w.setBlockState(low, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 13));
+		else low = null;
+		LIGHTS.put(of.getUuid(), new Glow(w, p, low));
 	}
 
 	public static void dark(Entity of) {
 		Glow g = LIGHTS.remove(of.getUuid());
-		if (g != null && g.world.getBlockState(g.at).isOf(Blocks.LIGHT)) g.world.setBlockState(g.at, Blocks.AIR.getDefaultState());
+		if (g != null) g.out();
 	}
 
 	public static void allDark() {
-		for (Glow g : LIGHTS.values()) if (g.world.getBlockState(g.at).isOf(Blocks.LIGHT)) g.world.setBlockState(g.at, Blocks.AIR.getDefaultState());
+		for (Glow g : LIGHTS.values()) g.out();
 		LIGHTS.clear();
 	}
 }
