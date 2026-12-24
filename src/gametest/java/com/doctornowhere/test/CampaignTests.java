@@ -970,7 +970,7 @@ public class CampaignTests implements FabricClientGameTest {
 		shot("map");
 		context.runOnClient(c -> c.setScreen(null));
 		String s = ask(p -> {
-			com.google.gson.JsonObject o = com.doctornowhere.war.Dawn.map(p);
+			com.google.gson.JsonObject o = com.doctornowhere.war.Dawn.map(War.get(), p, false);
 			return o.getAsJsonArray("armies").size() + " armies and " + o.getAsJsonArray("fights").size() + " battles";
 		});
 		say("on the map: " + s);
