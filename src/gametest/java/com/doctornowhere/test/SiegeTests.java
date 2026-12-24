@@ -100,6 +100,7 @@ public class SiegeTests implements FabricClientGameTest {
 	}
 
 	private void reset() {
+		if (ask(p -> com.doctornowhere.war.Horde.current() != null)) return; // in the middle of one
 		server(p -> {
 			for (WatcherEntity w : List.copyOf(HorrorDirector.get().watchers())) w.discard();
 			for (var e : War.get().world.iterateEntities()) if (e instanceof WatcherEntity || e instanceof com.doctornowhere.entity.GiantEntity || e instanceof SoldierEntity && com.doctornowhere.war.Horde.current() == null) e.discard();
