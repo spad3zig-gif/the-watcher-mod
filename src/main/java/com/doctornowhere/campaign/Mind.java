@@ -45,7 +45,7 @@ public final class Mind {
 			double v = switch (k) {
 				case LINE -> 40 + (s.defending ? 22 : 0) + (s.odds < 1 ? 14 : 0) + (o.caution - 50) * 0.35 + (o.discipline - 50) * 0.2 - s.rough * 14;
 				case WEDGE -> 34 + (s.odds > 1.05 ? 14 : -4) + (s.enemyMorale < 48 ? 14 : 0) + (o.bravery - 50) * 0.3 + (o.aggression - 50) * 0.3 - (s.defending ? 22 : 0) - (s.mine < 9 ? 12 : 0);
-				case FLANK -> 33 + (s.odds > 0.85 && s.mine >= 16 ? 14 : -16) + s.room * 12 + (o.intelligence - 50) * 0.35 - (s.defending ? 8 : 0);
+				case FLANK -> 31 + (s.odds > 0.85 && s.mine >= 16 ? 12 : -16) + s.room * 8 + (o.intelligence - 50) * 0.35 - (s.defending ? 8 : 0);
 				case ENCIRCLE -> s.odds < 1.35 || s.mine < 24 ? -20 : 32 + (s.odds - 1.35) * 24 + s.room * 14 + (o.aggression - 50) * 0.25;
 				case SKIRMISH -> 35 + s.rough * 26 + (1 - s.room) * 10 + (s.odds < 0.75 ? 12 : 0) + (o.adaptability - 50) * 0.25;
 				case RESERVE -> s.morale < 34 ? 46 + (o.caution - 50) * 0.3 : -30;

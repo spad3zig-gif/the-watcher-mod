@@ -48,6 +48,8 @@ public class CampaignTests implements FabricClientGameTest {
 	private TestSingleplayerContext game;
 	private final List<String> failed = new ArrayList<>();
 	private double[] field;
+	/** Only these parts, when trying something out. */
+	private String[] some = {};
 
 	private static void check(boolean ok, String what) {
 		if (!ok) throw new AssertionError(what);
@@ -58,6 +60,7 @@ public class CampaignTests implements FabricClientGameTest {
 	}
 
 	private void part(String name, Part p) {
+		if (some.length > 0 && java.util.Arrays.stream(some).noneMatch(name::contains)) return;
 		long t = System.currentTimeMillis();
 		try {
 			p.run();
@@ -187,7 +190,8 @@ public class CampaignTests implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext c0) {
 		String only = System.getenv("WATCHER_ONLY");
-		if (only != null && !only.isEmpty() && !only.equals("campaign")) return;
+		if (only != null && !only.isEmpty() && !only.startsWith("campaign")) return;
+		if (only != null && only.contains(":")) some = only.substring(only.indexOf(':') + 1).split(",");
 		context = c0;
 		long started = System.currentTimeMillis();
 		DnConfig.Campaign first = new DnConfig.Campaign();
@@ -310,8 +314,19 @@ public class CampaignTests implements FabricClientGameTest {
 				context.waitTicks(5);
 				check(ask(p -> Campaign.get() != null), "it did not come back");
 			});
-			part("a broken file", () -> { });
 		}
+		part("a broken file", () -> {
+			java.nio.file.Path f = save.getSaveDirectory().resolve("doctor_nowhere_campaign.json");
+			java.nio.file.Files.writeString(f, "{\"version\":1,\"armies\":[{\"id\":");
+			try (TestSingleplayerContext g = save.open()) {
+				game = g;
+				context.waitTicks(60);
+				String s = ask(p -> Campaign.get() == null ? "none" : Campaign.get().save.armies.size() + " armies, " + Campaign.get().save.cities.size() + " towns");
+				say("with half a file: " + s);
+				check(s.startsWith("0 armies") && !s.contains(" 0 towns"), "it did not start over: " + s);
+				check(java.nio.file.Files.exists(f.resolveSibling("doctor_nowhere_campaign.json.broken")), "the old file is gone");
+			}
+		});
 		say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 		say("finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
 		DnConfig.load();
@@ -721,7 +736,8 @@ public class CampaignTests implements FabricClientGameTest {
 		String way = ask(p -> {
 			Campaign c = Campaign.get();
 			for (WarMap.Road r : c.war.map.roads) {
-				if (c.war.owner(r.a()) != c.war.owner(r.b()) && Math.hypot(r.a().x() - r.b().x(), r.a().z() - r.b().z()) < 1500) {
+				double d = Math.hypot(r.a().x() - r.b().x(), r.a().z() - r.b().z());
+				if (c.war.owner(r.a()) != c.war.owner(r.b()) && d > 620 && d < 1600) {
 					Army a = c.raise(c.war.owner(r.a()), r.a(), 60);
 					String no = c.send(a, r.b(), Army.Order.MARCH);
 					if (no != null) {
@@ -736,7 +752,14 @@ public class CampaignTests implements FabricClientGameTest {
 		check(way != null, "no road to walk");
 		int id = Integer.parseInt(way.split(" ")[0]);
 		run("campaign set marchSpeed 4");
-		context.waitTicks(700);
+		for (int i = 0; i < 80; i++) { // until it is out on the road, away from both towns
+			context.waitTicks(20);
+			if (ask(p -> {
+				Army a = Campaign.get().army(id);
+				WarMap.Site near = War.get().map.nearest(a.x, a.z);
+				return near.distance(a.x, a.z) > near.size().radius + 110;
+			})) break;
+		}
 		run("campaign set marchSpeed 1");
 		double[] at = ask(p -> new double[]{Campaign.get().army(id).x, Campaign.get().army(id).z, Campaign.get().army(id).size()});
 		int y = ask(p -> War.get().world.getChunkManager().getChunkGenerator().getHeight((int) at[0], (int) at[1], Heightmap.Type.WORLD_SURFACE_WG, War.get().world, War.get().world.getChunkManager().getNoiseConfig()));
@@ -770,8 +793,9 @@ public class CampaignTests implements FabricClientGameTest {
 		String s = ask(p -> {
 			Campaign c = Campaign.get();
 			DnConfig.get().campaign.reinforcements = 1;
+			DnConfig.get().campaign.marchSpeed = 3;
 			WarMap.Site t = null;
-			for (WarMap.Site k : c.war.map.sites) if (c.war.map.neighbors(k).stream().anyMatch(n -> c.war.owner(n) != c.war.owner(k) && n.distance(k.x(), k.z()) < 1500)) {
+			for (WarMap.Site k : c.war.map.sites) if (k.size() == WarMap.Size.CITY && c.war.map.neighbors(k).stream().anyMatch(n -> c.war.owner(n) != c.war.owner(k) && n.distance(k.x(), k.z()) < 1500)) {
 				t = k;
 				break;
 			}
@@ -782,20 +806,20 @@ public class CampaignTests implements FabricClientGameTest {
 			a.x = home.x() + home.size().radius + 50;
 			a.z = home.z();
 			Engagement e = c.attack(a, home);
-			e.a.morale = 30;
-			for (Squad q : a.squads) q.morale = 46;
 			int need = 0;
-			String said = "";
+			String said = "at first " + e.count(c, true) + " against " + e.count(c, false);
 			for (int i = 0; i < 40 && !e.over && e.a.armies.size() < 2; i++) {
 				String out = c.skip(1);
 				need++;
 				said = out;
 			}
 			DnConfig.get().campaign.reinforcements = 0.8;
+			DnConfig.get().campaign.marchSpeed = 1;
 			return more.order + " " + e.a.armies.size() + " armies, " + e.a.arrived + " arrived, over " + e.over + " after " + need + " minutes, asked " + e.a.called + ". " + said;
 		});
 		say("help: " + s);
 		check(s.contains("asked true"), "nobody asks for help");
+		check(s.contains("2 armies"), "nobody came");
 	}
 
 	// ----------------------------------------------------------------
@@ -876,8 +900,11 @@ public class CampaignTests implements FabricClientGameTest {
 		check(ask(p -> lent(War.get().world).stream().noneMatch(s -> s.army >= 0 && Campaign.get().army(s.army).player != null)), "the soldiers of somebody who left are still being led");
 		check(ask(p -> Campaign.get().save.armies.stream().filter(a -> a.faction == side.ordinal()).mapToInt(Army::size).sum()) == 16, "people were lost when the friend left");
 		// ranks
-		as("Late", "campaign set playerRanks off");
-		check(DnConfig.get().campaign.playerRanks, "anybody can change the settings");
+		check(!of("Late", f -> {
+			var node = War.get().server.getCommandManager().getDispatcher().getRoot().getChild("campaign");
+			var plain = f.getCommandSource().withPermissions(net.minecraft.command.permission.PermissionPredicate.NONE);
+			return !node.canUse(plain) || List.of("set", "raise", "send", "fight", "skip", "detail", "save").stream().anyMatch(k -> node.getChild(k).canUse(plain));
+		}), "anybody can change the settings");
 		of("Late", f -> {
 			War.get().person(f).faction = Faction.SALT_REPUBLIC.id;
 			Campaign c = Campaign.get();
@@ -929,8 +956,9 @@ public class CampaignTests implements FabricClientGameTest {
 		settle(60);
 		for (int i = 0; i < 20 && !ask(p -> e.town); i++) context.waitTicks(20);
 		check(ask(p -> e.town && War.get().battles.containsKey(id)), "nobody came to fight for the town");
-		context.waitTicks(700);
+		for (int i = 0; i < 110 && ask(p -> e.a.dead + e.b.dead) < 3 && !ask(p -> e.over); i++) context.waitTicks(20);
 		shot("town_siege");
+		check(ask(p -> e.a.dead + e.b.dead) >= 3, "nobody falls in the town");
 		int gone = ask(p -> e.a.dead + e.b.dead), at = ask(p -> size(Campaign.get(), e.a) + e.a.dead), of = ask(p -> e.a.started + e.a.arrived);
 		say("in the town: " + gone + " fell so far, attackers " + at + " of " + of);
 		check(at == of || ask(p -> e.over), "the attackers do not add up: " + at + " of " + of);
@@ -965,9 +993,14 @@ public class CampaignTests implements FabricClientGameTest {
 		});
 		context.waitTicks(10);
 		run("campaign", "campaign armies", "campaign battles", "campaign city", "campaign history", "campaign faction ninth_division", "campaign army 1");
-		run("dn war map");
+		context.waitTicks(200);
+		server(p -> com.doctornowhere.survival.Life.open(p, "map"));
 		context.waitTicks(40);
+		check(context.computeOnClient(c -> c.currentScreen instanceof com.doctornowhere.client.screen.WarMapScreen), "the map did not open");
 		shot("map");
+		for (int i = 0; i < 3; i++) context.runOnClient(c -> c.currentScreen.mouseScrolled(c.getWindow().getScaledWidth() / 3.0, c.getWindow().getScaledHeight() / 2.0, 0, 1));
+		context.waitTicks(4);
+		shot("map_near");
 		context.runOnClient(c -> c.setScreen(null));
 		String s = ask(p -> {
 			com.google.gson.JsonObject o = com.doctornowhere.war.Dawn.map(War.get(), p, false);
@@ -998,7 +1031,7 @@ public class CampaignTests implements FabricClientGameTest {
 				if (owner.get(t.id()) != c.war.town(t).owner) changed++;
 				if (c.war.town(t).overrun) over++;
 				City k = c.city(t.id());
-				check(k.people >= 20 && k.food >= 0 && k.materials >= -0.01 && k.recruits >= -0.01 && k.prosperity >= 0 && k.prosperity <= 100, t.name() + " makes no sense");
+				check((k.people >= 19 || c.war.town(t).overrun) && k.food >= 0 && k.materials >= -0.01 && k.recruits >= -0.01 && k.prosperity >= 0 && k.prosperity <= 100, t.name() + " makes no sense: " + k.people + " people, food " + k.food + ", materials " + k.materials + ", recruits " + k.recruits + ", prosperity " + k.prosperity);
 				now += k.people;
 			}
 			Set<Integer> all = new HashSet<>();

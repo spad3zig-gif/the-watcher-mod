@@ -47,8 +47,9 @@ public final class Organizer {
 		List<Squad> weak = new ArrayList<>();
 		for (Squad s : a.squads) if (s.size() == 0 || s.size() < 4 && a.squads.size() > 1 && !s.shown) weak.add(s);
 		for (Squad s : weak) {
+			if (s.size() >= 4) continue; // others have joined it in the meantime
 			if (s.size() > 0) {
-				Squad to = a.squads.stream().filter(o -> o != s && !weak.contains(o) && o.size() + s.size() <= 12).min(Comparator.comparingInt((Squad o) -> o.group == s.group ? 0 : 1).thenComparingInt(Squad::size)).orElse(null);
+				Squad to = a.squads.stream().filter(o -> o != s && o.size() > 0 && o.size() + s.size() <= 12).min(Comparator.comparingInt((Squad o) -> o.group == s.group ? 0 : 1).thenComparingInt(Squad::size)).orElse(null);
 				if (to == null) continue;
 				to.morale = (to.morale * to.size() + s.morale * s.size()) / (to.size() + s.size());
 				for (int i = 0; i < s.size(); i++) to.men.add(s.men.get(i));

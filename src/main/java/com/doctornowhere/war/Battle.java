@@ -307,10 +307,16 @@ public final class Battle {
 	void tick() {
 		if (over) return;
 		if (campaign != null) {
-			alone = audience().isEmpty() ? alone + 1 : 0;
-			if (alone > 300) {
-				suspend();
+			if (audience().isEmpty()) { // nothing is decided while the land is being put away
+				if (++alone > 300) suspend();
 				return;
+			}
+			if (alone > 0) { // they are back before anybody else was sent home; whoever was put away with the land comes again
+				alone = 0;
+				for (var it = mine.iterator(); it.hasNext(); ) if (w.getEntity(it.next()) == null) {
+					it.remove();
+					left++;
+				}
 			}
 		}
 		age++;
