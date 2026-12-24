@@ -78,7 +78,7 @@ public class GiantEntity extends PathAwareEntity {
 	public Horde horde;
 	/** The game knows no more than 1024 of health. This is how many times that it really has. */
 	public float tough;
-	private int doing, cooldown = 40, legs, firm, rush, squeezed, corpse, scan, walked, roar = 200;
+	private int doing, cooldown = 40, legs, firm, rush, squeezed, corpse, scan, plan = -1, walked, roar = 200;
 	private float going, walkedFar;
 	private double floor = Double.NaN;
 	private boolean landed;
@@ -260,6 +260,8 @@ public class GiantEntity extends PathAwareEntity {
 	}
 
 	private LivingEntity last;
+	/** Who this arm has already hit. */
+	private final java.util.Set<Integer> swept = new java.util.HashSet<>();
 
 	private boolean fair(LivingEntity e) {
 		if (!e.isAlive() || e.hasVehicle()) return false;
@@ -324,12 +326,17 @@ public class GiantEntity extends PathAwareEntity {
 		}
 		if (prey == null) return;
 		if (distance > (low() ? 10 : 8.5)) return;
-		int k = random.nextInt(10);
-		rush = 0;
+		if (plan < 0) plan = random.nextInt(10);
+		int k = plan;
 		if (distance < 3.6) act(STOMP);
-		else if (k < 6 && getPassengerList().isEmpty() && Math.abs(distance - (low() ? 6.6 : 5.6)) < 2.2) act(GRAB); // only as far as an arm goes
+		else if (k < 6 && getPassengerList().isEmpty()) { // only as far as an arm goes
+			if (distance > (low() ? 8.6 : 7.4)) return;
+			act(GRAB);
+		}
 		else if (k < 7) act(SWEEP);
 		else act(STOMP);
+		plan = -1;
+		rush = 0;
 		cooldown = 80 + random.nextInt(50);
 	}
 
@@ -339,19 +346,22 @@ public class GiantEntity extends PathAwareEntity {
 			case POUND -> {
 				if (doing % 32 == 9) {
 					Vec3d at = horde == null ? null : horde.wall(this);
-					if (at != null) horde.struck(this, at, low() ? 190 : 140);
+					if (at != null) horde.struck(this, at, low() ? 84 : 62);
 					noise("blast_far", 2.4F, 0.6F, 120);
 				}
 				if (doing > 66) act(NONE);
 			}
 			case SWEEP -> {
-				if (doing == 10) noise("minecraft:entity.player.attack.sweep", 3F, 0.35F, 50);
+				if (doing == 10) {
+					noise("minecraft:entity.player.attack.sweep", 3F, 0.35F, 50);
+					swept.clear();
+				}
 				if (doing >= 14 && doing <= 26 && doing % 4 == 2) {
 					double k = (doing - 14) / 12.0, a = (1 - k * 1.7) * 1.1;
 					for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(8, 1, 8), this::fair)) {
 						Vec3d d = Mc.pos(e).subtract(Mc.pos(this));
 						double flat = Math.hypot(d.x, d.z), side = MathHelper.wrapDegrees(Mc.yawTo(Mc.pos(this), Mc.pos(e)) - getBodyYaw());
-						if (flat < 9.5 && flat > 2 && Math.abs(side - Math.toDegrees(a)) < 34) hurt(w, e, 9, 1.35);
+						if (flat < 9.5 && flat > 2 && Math.abs(side - Math.toDegrees(a)) < 34 && swept.add(e.getId())) hurt(w, e, 13, 1.35);
 					}
 				}
 				if (doing > 46) act(NONE);
@@ -499,6 +509,17 @@ public class GiantEntity extends PathAwareEntity {
 	@Override
 	public boolean shouldRender(double squaredDistance) {
 		return squaredDistance < 320 * 320;
+	}
+
+	/** There is too much of it to burn. */
+	@Override
+	public boolean isFireImmune() {
+		return true;
+	}
+
+	@Override
+	public boolean doesRenderOnFire() {
+		return false;
 	}
 
 	/** It does not wait for anybody to come back. */
