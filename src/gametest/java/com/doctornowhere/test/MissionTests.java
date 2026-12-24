@@ -463,7 +463,7 @@ public class MissionTests implements FabricClientGameTest {
 		shot("wreck_before");
 		String[] of = {"scrap_metal", "gun_parts", "ceramic_plate", "fuel"};
 		for (String i : of) {
-			run("item replace entity @s weapon.mainhand with doctor_nowhere:" + i + " 32");
+			run("item replace entity @s weapon.mainhand with doctor_nowhere:" + i + " " + (i.equals("fuel") ? 16 : 32));
 			for (int k = 0; k < 30 && ask(p -> !v.isRemoved()); k++) {
 				server(p -> v.interact(p, net.minecraft.util.Hand.MAIN_HAND));
 				context.waitTicks(15);

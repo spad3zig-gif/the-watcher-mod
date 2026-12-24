@@ -382,7 +382,7 @@ public abstract class Mission {
 			s.outfit(2, i == 0);
 			hands.add(s);
 		}
-		if (!hands.isEmpty()) tell(hands.size() + " of theirs are waiting for you here. They go where you go.", Formatting.GRAY);
+		if (!hands.isEmpty()) tell(hands.size() == 1 ? "One of theirs is waiting for you here. He goes where you go." : hands.size() + " of theirs are waiting for you here. They go where you go.", Formatting.GRAY);
 	}
 
 	private void lead(List<ServerPlayerEntity> on) {

@@ -279,7 +279,7 @@ final class Raids {
 		@Override
 		protected void second() {
 			walk(17);
-			if (alarm) {
+			if (alarm && step < 5) { // once
 				bonus -= 60;
 				step = 5;
 			}
