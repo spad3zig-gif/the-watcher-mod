@@ -67,7 +67,8 @@ public final class Instinct {
 	private int crept, bears;
 	private int cooldown, pause, stuck, blocked, blows, lowFor, frozen, calls, hunches = 3, searched, hits;
 	private Vec3d goal, was = Vec3d.ZERO;
-	private BlockPos barrier;
+	private BlockPos barrier, entrance;
+	private long asked, hung;
 	Pack pack;
 	private boolean struck;
 
@@ -277,6 +278,8 @@ public final class Instinct {
 		if (old && state != State.LEAVE && state != State.WINDUP && state != State.STRIKE && !(state == State.CHARGE && seesPrey)) leave();
 		if (!bold && aware > 30 && patience-- <= 0 && me.dangerous(prey)) bold = true; // it has seen enough
 		if (watched()) return;
+		if (me.over()) return; // busy up there
+		climb();
 		stand(w);
 		if (since % 20 == 0) stuck();
 		switch (state) {
@@ -303,12 +306,38 @@ public final class Instinct {
 
 	private boolean go(Vec3d at, float pace) {
 		if (me.over()) return true;
+		if (n.climbs() && at.y - me.getY() > 1.7 && Math.hypot(at.x - me.getX(), at.z - me.getZ()) < 4.5 + me.getWidth()) { // straight up
+			if (up == null) climbed = 0;
+			up = at;
+			upwards = Math.max(0.12F, pace * 0.6F);
+			me.getNavigation().stop();
+			return true;
+		}
+		if (up != null) return true;
 		return me.getNavigation().startMovingTo(at.x, at.y, at.z, pace);
+	}
+
+	private Vec3d up;
+	private float upwards;
+	private int climbed;
+
+	/** Hand over hand, until it is there or there is nothing left to hold on to. */
+	private void climb() {
+		if (up == null) return;
+		if (++climbed > 160 || up.y - me.getY() < 0.3 && me.isOnGround() || state == State.LEAVE || state == State.STAGGER || Math.hypot(up.x - me.getX(), up.z - me.getZ()) > 8) {
+			up = null;
+			return;
+		}
+		me.getMoveControl().moveTo(up.x, up.y, up.z, upwards);
+	}
+
+	boolean climbing() {
+		return up != null;
 	}
 
 	/** Never moves while it is looked at, or only pretends that it was not moving. */
 	private boolean watched() {
-		if (!n.freezes() || state == State.STRIKE || state == State.STAGGER || state == State.LEAVE || state == State.RETREAT) return false;
+		if (!n.freezes() || state == State.ARRIVE || state == State.STRIKE || state == State.STAGGER || state == State.LEAVE || state == State.RETREAT) return false;
 		for (ServerPlayerEntity p : ((ServerWorld) me.getEntityWorld()).getPlayers()) if (to(p) < 48 && Mc.isLookingAt(p, me, 0.72)) {
 			frozen = 6;
 			if (p == prey) last = Mc.pos(p);
@@ -462,6 +491,7 @@ public final class Instinct {
 			return;
 		}
 		goal = last;
+		if (since < 20 * 40 && enters(w, last, n.walk() * 1.8F)) return;
 		if (since % 12 == 1) go(last, n.walk() * (aware > 50 ? 2 : 1.3F));
 		if (n.low() && since % 40 == 39 && roofed(last) && me.getNavigation().isIdle()) low(true);
 		if (arrived(2) || since > 20 * 22) {
@@ -480,6 +510,12 @@ public final class Instinct {
 		boolean looked = prey instanceof ServerPlayerEntity p && Mc.isLookingAt(p, me, 0.86);
 		me.getLookControl().lookAt(prey, 24, 24);
 		crept++;
+		if (n.ceiling() && !looked && d > 4.5 && d < 20 && me.getEntityWorld().getTime() > hung && roofed(Mc.pos(me)) && roofed(Mc.pos(prey))) {
+			boolean first = hung == 0;
+			hung = me.getEntityWorld().getTime() + 300;
+			if (first || random().nextInt(3) > 0) hang(w);
+			if (me.over()) return;
+		}
 		// seen, and close enough to make it: no reason to hide any longer
 		boolean spotted = looked && d < 26 && n.run() > 0.4F && searched == 12 && random().nextInt(3) == 0;
 		if (bold && (d < 9 || d < 15 && !looked && seesPrey || spotted || crept > bears && d < 45)) {
@@ -525,12 +561,17 @@ public final class Instinct {
 				low(true);
 				me.flag(WatcherEntity.OVER, true);
 				me.setNoGravity(true);
+				overFor = 0;
+				held = false;
 				me.getNavigation().stop();
 				me.noise("crawl", 0.6F, 1F, 18);
 			}
 			return;
 		}
 	}
+
+	private int overFor;
+	private boolean held;
 
 	private void letGo() {
 		me.flag(WatcherEntity.OVER, false);
@@ -541,8 +582,9 @@ public final class Instinct {
 	void crawlOver(ServerWorld w) {
 		Vec3d to = prey != null && seesPrey ? Mc.pos(prey) : last;
 		BlockPos above = BlockPos.ofFloored(me.getX(), me.getY() + me.getHeight() + 0.3, me.getZ());
-		boolean holds = !w.getBlockState(above).getCollisionShape(w, above).isEmpty(), air = me.getVelocity().y > 0.05 && since < 400;
-		if (to == null || state == State.LEAVE || state == State.STAGGER || !holds && !air && me.age % 4 == 0) {
+		boolean holds = !w.getBlockState(above).getCollisionShape(w, above).isEmpty();
+		held |= holds;
+		if (to == null || state == State.LEAVE || state == State.STAGGER || ++overFor > 400 || !holds && (held || overFor > 45)) {
 			letGo();
 			return;
 		}
@@ -556,13 +598,14 @@ public final class Instinct {
 			return;
 		}
 		Vec3d v = way.normalize().multiply(frozen > 0 ? 0 : 0.11);
+		if (!held) v = Vec3d.ZERO; // up first
 		me.setVelocity(v.x, holds ? 0.03 : 0.24, v.z);
 		me.turn(to, 9);
 	}
 
 	/** Each of them takes a side before any of them moves. */
 	private void surround(ServerWorld w) {
-		if (pack == null || prey == null || pack.loose || since > 20 * 16) {
+		if (pack == null || prey == null || pack.loose || since > 20 * 20) {
 			if (pack != null) pack.loose = true;
 			if (prey != null) attack();
 			else to(State.SEARCH);
@@ -573,16 +616,16 @@ public final class Instinct {
 		boolean driver = pack.role(me) == 0;
 		me.flag(WatcherEntity.CROUCH, !driver);
 		if (since % 14 == 1) {
-			Vec3d p = pack.place(me, prey);
+			Vec3d p = pack.way(me, prey);
 			goal = Mc.standNear(w, p, 2F).orElse(p);
-			go(goal, driver ? n.walk() * 1.5F : n.run() * 0.62F);
+			go(goal, driver ? n.walk() * 1.3F : n.run() * 0.75F);
 		}
 		if (driver && arrived(4) && since % 90 == 30) {
 			me.act(WatcherEntity.CALL);
 			me.noise(me.creature.sound, 1.6F, 0.9F, 90);
 			pack.answer(me);
 		}
-		if (to(prey) < 8 || pack.ready()) {
+		if (to(prey) < 6 || pack.ready()) {
 			pack.loose = true;
 			attack();
 		}
@@ -598,6 +641,12 @@ public final class Instinct {
 		if (me.special(w, prey, d, seesPrey)) return;
 		boolean turn = pack == null || pack.may(me);
 		if (d < reach + 0.7 + me.speedNow() * 2 && Math.abs(prey.getY() - me.getY()) < me.getHeight() + 0.8 && cooldown == 0 && turn && seesPrey) {
+			float off = Math.abs(MathHelper.wrapDegrees(Mc.yawTo(Mc.pos(me), Mc.pos(prey)) - me.getYaw()));
+			if (off > 42) { // round to you first
+				me.getNavigation().stop();
+				me.turn(Mc.pos(prey), n.turn() * 1.3F);
+				return;
+			}
 			if (pack != null) pack.strikes(me);
 			to(State.WINDUP);
 			return;
@@ -620,6 +669,7 @@ public final class Instinct {
 			Path p = me.getNavigation().getCurrentPath();
 			blocked = p == null || !p.reachesTarget() && Math.sqrt(prey.squaredDistanceTo(p.getEnd().getPos())) > 3.5 ? blocked + 1 : 0;
 		}
+		if ((blocked > 3 || barrier != null || entrance != null && since % 200 > 20) && enters(w, Mc.pos(prey), n.run() * 0.8F)) return;
 		if (blocked > 8) {
 			blocked = 0;
 			if (n.low() && !me.low() && (roofed(Mc.pos(prey)) || roofed(Mc.pos(me)))) low(true);
@@ -710,6 +760,7 @@ public final class Instinct {
 			return;
 		}
 		if (pause > 0) return;
+		if (since > 60 && since < 20 * 25 && (me.getId() + searched) % 3 > 0 && enters(w, last, n.walk() * 1.6F)) return;
 		if (goal == null || arrived(1.8) || me.getNavigation().isIdle() && since % 40 == 39) {
 			if (goal != null && random().nextInt(3) > 0) {
 				me.act(random().nextBoolean() ? WatcherEntity.SNIFF : WatcherEntity.LISTEN);
@@ -813,6 +864,47 @@ public final class Instinct {
 
 	// ---------------------------------------------------------------- what is in the way
 
+	/** The nearest way into the house somebody has gone into: a door, or a window if it fits through one. */
+	private BlockPos entrance(ServerWorld w, Vec3d inside) {
+		if (w.getTime() - asked < 60) return entrance;
+		asked = w.getTime();
+		entrance = null;
+		double best = 1e9;
+		boolean may = DnConfig.get().war.blockDamage;
+		for (BlockPos b : BlockPos.iterate(BlockPos.ofFloored(inside).add(-9, -2, -9), BlockPos.ofFloored(inside).add(9, 3, 9))) {
+			BlockState s = w.getBlockState(b);
+			boolean door = s.getBlock() instanceof DoorBlock && s.isIn(BlockTags.WOODEN_DOORS) && s.get(Properties.DOUBLE_BLOCK_HALF) == net.minecraft.block.enums.DoubleBlockHalf.LOWER;
+			if (!door && !(may && n.low() && Homes.isGlass(s))) continue;
+			boolean out = false;
+			for (Direction d : Direction.Type.HORIZONTAL) out |= w.isSkyVisible(b.offset(d, 2)) || w.isSkyVisible(b.offset(d));
+			double v = Math.sqrt(me.squaredDistanceTo(Vec3d.ofCenter(b))) + (door ? 0 : 5);
+			if (out && v < best) {
+				best = v;
+				entrance = b.toImmutable();
+			}
+		}
+		return entrance;
+	}
+
+	/** Goes for the door of a house somebody is hiding in. @return whether it is busy with that */
+	private boolean enters(ServerWorld w, Vec3d inside, float pace) {
+		if (barrier != null) return true;
+		if (inside == null || me.over() || roofed(Mc.pos(me)) || !roofed(inside) || Math.sqrt(me.squaredDistanceTo(inside)) > 30) return false;
+		BlockPos b = entrance(w, inside);
+		if (b == null) return false;
+		BlockState s = w.getBlockState(b);
+		boolean door = s.getBlock() instanceof DoorBlock;
+		if (door ? s.get(Properties.OPEN) : !Homes.isGlass(s)) { // open: through it
+			if (n.low() && me.getHeight() > 1.9F) low(true);
+			if (since % 8 == 0) go(inside, pace);
+			return true;
+		}
+		Vec3d at = Vec3d.ofBottomCenter(b);
+		if (Math.hypot(at.x - me.getX(), at.z - me.getZ()) < 1.6 + me.getWidth() * 0.5 && Math.abs(at.y - me.getY()) < 2.5) barrier = b;
+		else if (since % 10 == 0) go(at, pace);
+		return true;
+	}
+
 	/** Doors do not open for it. It knocks, and after a while there is no door any more. */
 	private void barrier(ServerWorld w) {
 		if (me.age % 4 != 0 || last == null) return;
@@ -834,7 +926,7 @@ public final class Instinct {
 			Vec3d at = Vec3d.ofCenter(barrier);
 			me.noise(glass ? "glass_tap" : "knock", 1.6F, 0.75F, 40);
 			w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, s), at.x, at.y, at.z, 14, 0.25, 0.4, 0.25, 0.05);
-			int needs = glass ? 2 : n.heavy() ? 2 : 6;
+			int needs = glass ? 2 : n.heavy() ? 2 : 12;
 			if (blows < needs) return;
 			blows = 0;
 			boolean may = DnConfig.get().war.blockDamage;
