@@ -975,6 +975,20 @@ public final class Rails {
 		return b;
 	}
 
+	/** Whoever leaves takes the rails with him, or at least makes sure that nobody else can use them. */
+	public static void ruin(War war, Rail r, WarMap.Site t, String by) {
+		boolean end = link(war, r).b().id() == t.id();
+		double at = end ? 0.86 : 0.1;
+		Break b;
+		if (r.line != null) b = cut(war, r, (int) (at * (r.line.n - 1)), 14, false, by, true);
+		else {
+			b = new Break(at, 14, false, by, clock);
+			b.ruined = true;
+			r.breaks.add(b);
+		}
+		known(war, r, b);
+	}
+
 	private static void known(War war, Rail r, Break b) {
 		if (b.known) return;
 		b.known = true;

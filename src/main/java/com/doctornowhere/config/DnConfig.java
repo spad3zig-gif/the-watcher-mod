@@ -236,6 +236,8 @@ public final class DnConfig {
 		// the ground, walls and roads
 		/** Hills, woods, rivers and the dark change how a battle goes and what officers do about it. */
 		public boolean landMatters = true;
+		/** Whole sides make plans, and officers in a battle remember things that have worked before. */
+		public boolean warPlans = true, tactics = true;
 		/** Walls have to be broken open first, holes stay until somebody has filled them in, and gates are shut. */
 		public boolean sieges = true;
 		/** How long a wall lasts. */

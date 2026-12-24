@@ -199,6 +199,12 @@ public final class Campaign {
 	}
 
 	/** Who really leads an army in a fight: the best commander there. */
+	List<Army> armies(Engagement.Side s) {
+		List<Army> out = new ArrayList<>();
+		for (int id : s.armies) if (army(id) != null) out.add(army(id));
+		return out;
+	}
+
 	Officer commander(Engagement.Side s) {
 		Officer best = null;
 		int most = -1;
@@ -677,6 +683,10 @@ public final class Campaign {
 		}
 		boolean hostile = !peace(Faction.at(a.faction), war.owner(to)) || war.town(to).overrun;
 		double left = to.distance(a.x, a.z);
+		if (a.rings == to.id() && left < to.size().radius + 150) { // and here they sit down
+			release(a);
+			return;
+		}
 		if (a.order == Army.Order.MARCH && hostile && left < to.size().radius + 62) {
 			if (war.town(to).overrun) { // nobody to fight but what is in there, and they have brought enough
 				war.resolve(to, Faction.at(a.faction), true, false);
@@ -741,6 +751,13 @@ public final class Campaign {
 			return e;
 		}
 		Engagement e = open(s.x(), s.z(), s.id(), s.name());
+		if (a.quiet) {
+			a.quiet = false;
+			if (dark()) {
+				e.surprise = 24;
+				war.news("They came to " + s.name() + " in the dark, when nobody would, and half of the garrison was still looking for its boots.");
+			}
+		}
 		e.heading = Math.atan2(s.z() - a.z, s.x() - a.x);
 		e.a.faction = a.faction;
 		e.b.faction = war.town(s).owner;
@@ -1204,7 +1221,8 @@ public final class Campaign {
 				r.lastRaised = ticks;
 			}
 		}
-		for (Army a : List.copyOf(save.armies)) if (a.faction == f.ordinal() && a.fights() && a.player == null && a.engagement < 0 && a.order == Army.Order.REST) orders(a, f, mine);
+		Guard.run("a plan", () -> Plans.turn(this, f, mine, random));
+		for (Army a : List.copyOf(save.armies)) if (a.faction == f.ordinal() && a.fights() && a.player == null && a.engagement < 0 && a.order == Army.Order.REST && !Plans.busy(this, a)) orders(a, f, mine);
 		Guard.run("supply columns", () -> Supply.turn(this, f, mine, random));
 		raid(f);
 	}
