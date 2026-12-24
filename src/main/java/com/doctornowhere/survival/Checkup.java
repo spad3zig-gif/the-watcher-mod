@@ -145,6 +145,7 @@ public final class Checkup {
 			return false;
 		}
 		int length = kind.equals("splint") ? 60 : kind.equals("bandage") ? 36 : 28; // as long as doing it by hand
+		length = com.doctornowhere.mission.Skills.treat(p, length);
 		Job j = new Job(o.getUuid(), kind, p.getEntityWorld().getServer().getTicks() + length, length, Mc.pos(p));
 		JOBS.put(p.getUuid(), j);
 		p.stopUsingItem();
@@ -160,7 +161,7 @@ public final class Checkup {
 		ServerPlayerEntity o = p.getEntityWorld().getServer().getPlayerManager().getPlayer(j.who);
 		if (!p.isAlive() || Survival.isDown(p) || !reaches(p, o) || Mc.pos(p).squaredDistanceTo(j.at) > 2.2 * 2.2) {
 			if (p.isAlive()) tell(p, "You stopped before it was done.");
-		} else if (has(p, j.kind) > 0 && Injuries.wants(o, j.kind) && Injuries.treat(o, j.kind)) {
+		} else if (has(p, j.kind) > 0 && Injuries.wants(o, j.kind) && Injuries.treat(p, o, j.kind)) {
 			if (!p.isCreative()) for (int i = 0; i < p.getInventory().size(); i++) {
 				ItemStack s = p.getInventory().getStack(i);
 				if (!s.isOf(item(j.kind))) continue;

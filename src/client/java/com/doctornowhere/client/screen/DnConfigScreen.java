@@ -125,6 +125,34 @@ public class DnConfigScreen extends Screen {
 				toggle("Giants", () -> c.monsters.giants, v -> c.monsters.giants = v),
 				toggle("Short films in a siege", () -> c.monsters.clips, v -> c.monsters.clips = v),
 				number("Dead ones stay for", new double[]{20, 60, 180, 600}, " s", () -> c.monsters.bodiesStay, v -> c.monsters.bodiesStay = (int) v))));
+		pages.add(new Page("Missions and squads", List.of(
+				toggle("Missions in towns", () -> c.missions.enabled, v -> c.missions.enabled = v),
+				number("What they pay", new double[]{0.25, 0.5, 1, 1.5, 2, 4}, "x", () -> c.missions.pay, v -> c.missions.pay = v),
+				toggle("Soldiers come along when you are few", () -> c.missions.helpers, v -> c.missions.helpers = v),
+				number("Missions at the same time", new double[]{1, 2, 4, 6, 10}, "", () -> c.missions.atOnce, v -> c.missions.atOnce = (int) v),
+				toggle("Roles in a squad", () -> c.missions.roles, v -> c.missions.roles = v),
+				toggle("Land for sale in towns", () -> c.missions.land, v -> c.missions.land = v),
+				number("What land costs", new double[]{0, 0.5, 1, 2, 4}, "x", () -> c.missions.landPrice, v -> c.missions.landPrice = v),
+				toggle("The war spares your land", () -> c.missions.landSafe, v -> c.missions.landSafe = v),
+				number("Supply drops", new double[]{0, 0.5, 1, 2, 5}, "x", () -> c.missions.supplyDrops, v -> c.missions.supplyDrops = v),
+				toggle("Locked armories", () -> c.missions.lockedArmories, v -> c.missions.lockedArmories = v),
+				toggle("Wrecks can be repaired", () -> c.missions.repairs, v -> c.missions.repairs = v),
+				toggle("Your squad in the corner", () -> c.missions.squadList, v -> c.missions.squadList = v),
+				toggle("Skills that grow", () -> c.missions.skills, v -> c.missions.skills = v),
+				number("How fast they grow", new double[]{0.25, 0.5, 1, 2, 5}, "x", () -> c.missions.skillSpeed, v -> c.missions.skillSpeed = v))));
+		pages.add(new Page("Prisoners", List.of(
+				toggle("Soldiers take prisoners", () -> c.prison.enabled, v -> c.prison.enabled = v),
+				number("How often", new double[]{0.25, 0.5, 0.65, 0.8, 1}, "", () -> c.prison.chance, v -> c.prison.chance = v),
+				number("Days until an exchange", new double[]{1, 2, 3, 5, 8}, "", () -> c.prison.exchangeDays, v -> c.prison.exchangeDays = (int) v),
+				number("Guards", new double[]{0.5, 1, 1.5, 2}, "x", () -> c.prison.guards, v -> c.prison.guards = v),
+				toggle("Dogs", () -> c.prison.dogs, v -> c.prison.dogs = v),
+				number("How long the tunnel takes", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.prison.tunnel, v -> c.prison.tunnel = v))));
+		pages.add(new Page("Trains", List.of(
+				toggle("Railways", () -> c.rail.enabled, v -> c.rail.enabled = v),
+				number("Speed", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.rail.speed, v -> c.rail.speed = v),
+				toggle("Armies take the train", () -> c.rail.armies, v -> c.rail.armies = v),
+				toggle("Lines are cut by the other side", () -> c.rail.sabotage, v -> c.rail.sabotage = v),
+				number("Time for repairs", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.rail.repairs, v -> c.rail.repairs = v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),
@@ -144,6 +172,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Less when it runs slowly", () -> c.campaign.adaptive, v -> c.campaign.adaptive = v))));
 		pages.add(new Page("Land, walls and roads", List.of(
 				toggle("Hills, woods and dark matter", () -> c.campaign.landMatters, v -> c.campaign.landMatters = v),
+				toggle("Sides make plans from real wars", () -> c.campaign.warPlans, v -> c.campaign.warPlans = v),
+				toggle("Officers know old tricks", () -> c.campaign.tactics, v -> c.campaign.tactics = v),
 				toggle("Walls must be broken", () -> c.campaign.sieges, v -> c.campaign.sieges = v),
 				number("Walls last", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.campaign.siegeLength, v -> c.campaign.siegeLength = v),
 				toggle("Supply columns", () -> c.campaign.supplyLines, v -> c.campaign.supplyLines = v),

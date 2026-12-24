@@ -165,6 +165,10 @@ public class WarRoomScreen extends Look {
 					}
 					y = text(g, t.get("building").getAsString() + ". Food costs " + t.get("bread").getAsInt() + "% of the usual here, and everything else " + t.get("goods").getAsInt() + "%.", x, y + 13, w, FADED) + 8;
 				}
+				if (o.has("plans")) for (var e : o.getAsJsonArray("plans")) {
+					y = text(g, "The plan. " + e.getAsJsonObject().get("title").getAsString(), x, y, w, INK);
+					y = text(g, e.getAsJsonObject().get("text").getAsString(), x, y + 1, w, FADED) + 6;
+				}
 				if (o.has("base")) y = text(g, o.get("base").getAsString(), x, y, w, INK) + 6;
 				JsonArray past = o.getAsJsonArray("past");
 				if (!past.isEmpty() && y < y0 + h - 40) {
