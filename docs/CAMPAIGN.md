@@ -1,6 +1,54 @@
-# The campaign (0.19.0)
+# Guide to The Watcher (0.21.0)
 
-Every side in the war has real armies now. This page is for players and for whoever runs the server.
+The monsters first, then the war. This page is for players and for whoever runs the server.
+
+# The monsters
+
+They are animals that hunt, not ghosts. Each knows only what it has noticed.
+
+**What gives you away**
+- Being seen: by day they see a walking person from 26 to 110 blocks, depending on the kind. Darkness halves that, sneaking halves it again, standing still helps.
+- Being heard: running carries about 20 blocks, walking 10, sneaking hardly at all. Shots and explosions bring everything nearby.
+- Being smelled: when you bleed. Kennels follow blood from 80 blocks away.
+
+**What they do about it**
+- A noise makes them stop, listen and come to look. Then they stalk: closer while you look away, still or behind something while you look.
+- They lose you when you are out of sight and quiet. They go to where they last knew you to be, search around it, follow your tracks, look into windows. After a while they give up.
+- If you shut yourself in and they know it, they come to the door. It holds for about ten seconds (heavy ones need two blows). Some kinds go down on their hands and come through windows. Iron doors stop all of them.
+- Some climb walls, some hang from ceilings, some come out of the ground.
+
+**Fighting them**
+- Before every blow they lift an arm. That is the moment to step aside.
+- They tire. The fast ones run for about ten seconds and then need a break.
+- Hurt one badly and it runs off, and comes back from another side with less courage, or not at all. The slow, heavy ones never run off.
+- In a pack only two strike at a time. When one of them dies the others back away.
+- The Tenant only moves while nobody looks at it.
+
+**Snow, swamp, forest, desert**: those in the snow wait under it and are tougher; in swamps they smell twice as well and never tire, and their hands slow you down; in forests they hear better and jump; in deserts they are thin, fast and see very far.
+
+**Old ones** have a name and a country they do not leave. You hear about them in the news, town boards ask for them ("Work"), and killing one pays 22 to 48 emeralds. It takes a gun and company.
+
+**Raids on nests**: when you are near a nest that has grown, the radio may tell you that soldiers are going in. Be there, hold with them while the ground opens, and let the flamethrowers do the rest, or go down and break the heart yourself. The more of them come home, the more you are paid.
+
+**When they come for a whole town.** Once in a while, at dusk, while you are in one:
+1. *The signs.* The birds leave, the dogs start, somebody finds tracks around the wall, the lamps go out, and out in the dark there is a bell. That is about a minute and a half to get ready. Then the gates are shut, and everybody who cannot fight hides in a few houses.
+2. *The wall.* Each kind has something it does. Choirs scream until soldiers hold their ears, and break stone. Swarms and tenants climb. Maws come up through the floor inside. Kennels wait for the hole. The garrison is on the wall, sends up flares, and brings out its tank. If the wall holds long enough, they leave.
+3. *The streets.* When the wall falls they go for the houses with people in them. A door with somebody next to it holds, one that is left alone does not. Go in, and up to eight people follow you: bring them to the hall in the middle of town.
+4. *After.* You are paid for the town, for everybody who lived, and more for each one you brought in yourself. If the town falls, it is theirs.
+
+A village has no wall and no giants, but fewer of them come. The bigger the town, and the more of you, the more come.
+
+**Giants** come with them to cities. Most of a giant does not care about bullets.
+- *The Steeple* is as tall as a house with a church on its back. Its weak place is the bell in its ribs. Enough shots into its legs, or shells, and it goes down on its knees: then the bell is easy to hit.
+- *The Ditcher* crawls and digs through walls and houses. Its weak place is its open back: from behind, from above, or while it is down.
+- They stamp, sweep with an arm and pick people up. Whoever is in its hand is thrown, unless enough hits land on it in time. Look at the arm, and do not stand still five or six steps in front of one.
+- Tank shells and rockets do five times as much to them.
+- A garrison alone does not bring one down for good. You do.
+
+To try things: `/dn war do old`, `/dn war do pack`, `/dn war do nest` and then `/dn war do raidnest`, `/dn war do siege` (in a town; quicker than the real thing), `/dn war do siegewon`, `/dn war do siegelost`, `/dn war do steeple`, `/dn war do ditcher`. Everything can be switched off under J, page "Monsters".
+
+# The war
+
 
 ## What happens by itself
 - **Towns** have people, food, materials, homes, workshops, farms, markets, barracks and offices. They grow when they are fed and safe, and shrink when they are hungry, crowded or fought over. Some of the people become recruits.
@@ -111,6 +159,6 @@ Old worlds work: towns, owners and people you know stay as they were, and cities
 - The server decides everything, so only the server's settings count.
 
 ## What is next
-1. The monsters: how they move, hunt and appear, kinds for every kind of land, and nights when they come for a whole city.
+1. Nights when they come for a whole city: warnings, a job for every kind, giants, and fighting from street to street.
 2. Strategies out of real wars, prison camps, trains, ships and harbors.
 3. Missions for a squad, squad roles, skills that grow, locked armories, old bunkers, wrecks to repair, land to buy.

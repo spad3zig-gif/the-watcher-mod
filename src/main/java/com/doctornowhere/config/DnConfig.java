@@ -73,6 +73,14 @@ public final class DnConfig {
 		public boolean oldOnes = true;
 		/** Armies going into nests, and taking you along. */
 		public boolean nestRaids = true;
+		/** Nights when they come for a whole town. */
+		public boolean sieges = true;
+		public double siegeFrequency = 1.0;
+		/** How many come, and how much the giants can take. */
+		public double siegeSize = 1.0;
+		public boolean giants = true;
+		/** Short films when the wall falls and when a giant does. */
+		public boolean clips = true;
 		/** Seconds a dead one stays where it fell. */
 		public int bodiesStay = 180;
 	}
@@ -442,6 +450,8 @@ public final class DnConfig {
 		if (campaign == null) campaign = new Campaign();
 		if (monsters == null) monsters = new Monsters();
 		monsters.bodiesStay = (int) clamp(monsters.bodiesStay, 5, 1200);
+		monsters.siegeFrequency = clamp(monsters.siegeFrequency, 0.05, 10);
+		monsters.siegeSize = clamp(monsters.siegeSize, 0.25, 4);
 		campaign.sanitize();
 		if (survival == null) survival = new Survival();
 		if (graphics == null) graphics = new Graphics();

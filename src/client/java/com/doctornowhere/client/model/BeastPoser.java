@@ -1,9 +1,10 @@
 package com.doctornowhere.client.model;
 
 import com.doctornowhere.entity.Creature;
+import com.doctornowhere.entity.Grip;
 import org.joml.Vector3f;
 
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -17,9 +18,9 @@ public final class BeastPoser {
 	enum Build { TWO, FOUR, MANY, WAGON }
 
 	/** @param legs upper, lower and when in the cycle, for every leg; @param arms the same for what it only walks on when it is down on the ground */
-	record Shape(Build build, String[][] legs, float[] beat, float[] gallop, String[][] arms, float hip, float reach, float stride, float run, float duty, float lift, float wide) {}
+	record Shape(Build build, String[][] legs, float[] beat, float[] gallop, String[][] arms, float hip, float reach, float stride, float run, float duty, float lift, float wide, float tall) {}
 
-	private static final Map<Creature, Shape> SHAPES = new EnumMap<>(Creature.class);
+	private static final Map<String, Shape> SHAPES = new HashMap<>();
 	private static final String[][] LEGS = {{"leg_l", "shin_l"}, {"leg_r", "shin_r"}}, ARMS = {{"arm_l", "fore_l"}, {"arm_r", "fore_r"}};
 
 	static {
@@ -33,37 +34,54 @@ public final class BeastPoser {
 		two(Creature.THE_USHER, 1.45F, 0.24F, 0.22F, 1);
 		two(Creature.THE_UNDERSTUDY, 0.92F, 0.35F, 0.28F, 1);
 		two(Creature.THE_QUIET, 1.30F, 0.36F, 0.20F, 1);
-		SHAPES.put(Creature.THE_MAW, new Shape(Build.FOUR, new String[][]{{"arm_l", "fore_l"}, {"arm_r", "fore_r"}, {"leg_l", "shin_l"}, {"leg_r", "shin_r"}}, new float[]{0, 0.5F, 0.55F, 0.05F}, new float[]{0, 0.14F, 0.50F, 0.62F}, new String[0][], 1.12F, 1.15F, 1.5F, 0.48F, 0.60F, 0.26F, 1));
-		SHAPES.put(Creature.THE_KENNEL, new Shape(Build.FOUR, new String[][]{{"arm_l", "fore_l"}, {"arm_r", "fore_r"}, {"leg_l", "shin_l"}, {"leg_r", "shin_r"}, {"mid_l", "midb_l"}, {"mid_r", "midb_r"}}, new float[]{0, 0.5F, 0.55F, 0.05F, 0.28F, 0.78F}, new float[]{0, 0.12F, 0.52F, 0.64F, 0.26F, 0.38F}, new String[0][], 1.12F, 1.1F, 1.4F, 0.50F, 0.58F, 0.24F, 1));
-		SHAPES.put(Creature.HOLLOW_SWARM, new Shape(Build.MANY, new String[][]{{"leg0_l", "leg0b_l"}, {"leg0_r", "leg0b_r"}, {"leg1_l", "leg1b_l"}, {"leg1_r", "leg1b_r"}, {"leg2_l", "leg2b_l"}, {"leg2_r", "leg2b_r"}}, new float[]{0, 0.5F, 0.5F, 0, 0, 0.5F}, null, new String[0][], 0.95F, 1.4F, 0.95F, 0.46F, 0.55F, 0.30F, 1));
+		SHAPES.put(Creature.THE_MAW.id, new Shape(Build.FOUR, new String[][]{{"arm_l", "fore_l"}, {"arm_r", "fore_r"}, {"leg_l", "shin_l"}, {"leg_r", "shin_r"}}, new float[]{0, 0.5F, 0.55F, 0.05F}, new float[]{0, 0.14F, 0.50F, 0.62F}, new String[0][], 1.12F, 1.15F, 1.5F, 0.48F, 0.60F, 0.26F, 1, Creature.THE_MAW.height));
+		SHAPES.put(Creature.THE_KENNEL.id, new Shape(Build.FOUR, new String[][]{{"arm_l", "fore_l"}, {"arm_r", "fore_r"}, {"leg_l", "shin_l"}, {"leg_r", "shin_r"}, {"mid_l", "midb_l"}, {"mid_r", "midb_r"}}, new float[]{0, 0.5F, 0.55F, 0.05F, 0.28F, 0.78F}, new float[]{0, 0.12F, 0.52F, 0.64F, 0.26F, 0.38F}, new String[0][], 1.12F, 1.1F, 1.4F, 0.50F, 0.58F, 0.24F, 1, Creature.THE_KENNEL.height));
+		SHAPES.put(Creature.HOLLOW_SWARM.id, new Shape(Build.MANY, new String[][]{{"leg0_l", "leg0b_l"}, {"leg0_r", "leg0b_r"}, {"leg1_l", "leg1b_l"}, {"leg1_r", "leg1b_r"}, {"leg2_l", "leg2b_l"}, {"leg2_r", "leg2b_r"}}, new float[]{0, 0.5F, 0.5F, 0, 0, 0.5F}, null, new String[0][], 0.95F, 1.4F, 0.95F, 0.46F, 0.55F, 0.30F, 1, Creature.HOLLOW_SWARM.height));
 		String[][] limbs = new String[7][];
 		float[] beat = new float[7];
 		for (int i = 0; i < 7; i++) {
 			limbs[i] = new String[]{"limb" + i, "limb" + i + "b"};
 			beat[i] = i * 3 % 7 / 7F;
 		}
-		SHAPES.put(Creature.THE_CHOIR, new Shape(Build.MANY, limbs, beat, null, new String[0][], 1.06F, 1.1F, 0.7F, 0.15F, 0.72F, 0.16F, 1));
-		SHAPES.put(Creature.THE_WIDOW_MACHINE, new Shape(Build.WAGON, new String[][]{{"arm_l", "fore_l"}, {"arm_r", "fore_r"}, {"leg_l", "shin_l"}, {"leg_r", "shin_r"}}, new float[]{0, 0.5F, 0.7F, 0.2F}, null, new String[0][], 1.03F, 1.6F, 1.6F, 0.26F, 0.66F, 0.42F, 1));
+		SHAPES.put(Creature.THE_CHOIR.id, new Shape(Build.MANY, limbs, beat, null, new String[0][], 1.06F, 1.1F, 0.7F, 0.15F, 0.72F, 0.16F, 1, Creature.THE_CHOIR.height));
+		SHAPES.put(Creature.THE_WIDOW_MACHINE.id, new Shape(Build.WAGON, new String[][]{{"arm_l", "fore_l"}, {"arm_r", "fore_r"}, {"leg_l", "shin_l"}, {"leg_r", "shin_r"}}, new float[]{0, 0.5F, 0.7F, 0.2F}, null, new String[0][], 1.03F, 1.6F, 1.6F, 0.26F, 0.66F, 0.42F, 1, Creature.THE_WIDOW_MACHINE.height));
 	}
 
 	private static void two(Creature c, float hip, float run, float lift, float wide) {
 		boolean robe = c == Creature.PALE_WITNESS || c == Creature.THE_MOURNER || c == Creature.THE_QUIET;
-		SHAPES.put(c, new Shape(Build.TWO, LEGS, new float[]{0, 0.5F}, null, ARMS, hip, robe ? hip * 0.36F : hip * 0.78F, hip * (robe ? 0.75F : 1.35F), run, 0.62F, hip * lift * (robe ? 0.6F : 1), wide));
+		SHAPES.put(c.id, new Shape(Build.TWO, LEGS, new float[]{0, 0.5F}, null, ARMS, hip, robe ? hip * 0.36F : hip * 0.78F, hip * (robe ? 0.75F : 1.35F), run, 0.62F, hip * lift * (robe ? 0.6F : 1), wide, c.height));
+	}
+
+	static {
+		SHAPES.put("the_steeple", new Shape(Build.TWO, LEGS, new float[]{0, 0.5F}, null, ARMS, 6.74F, 4.0F, 9.0F, 0.24F, 0.64F, 1.9F, 1.1F, 15.6F));
+		SHAPES.put("the_ditcher", new Shape(Build.WAGON, new String[][]{{"arm_l", "fore_l"}, {"arm_r", "fore_r"}, {"leg_l", "shin_l"}, {"leg_r", "shin_r"}}, new float[]{0, 0.5F, 0.6F, 0.1F}, null, new String[0][], 5.1F, 7.5F, 7.0F, 0.22F, 0.62F, 2.4F, 1, 7));
 	}
 
 	private BeastPoser() {}
 
 	public static float stride(Creature c) {
-		return SHAPES.get(c).stride;
+		return SHAPES.get(c.id).stride;
 	}
 
 	public static float run(Creature c) {
-		return SHAPES.get(c).run;
+		return SHAPES.get(c.id).run;
+	}
+
+	public static float stride(String id) {
+		return SHAPES.get(id).stride;
+	}
+
+	public static float run(String id) {
+		return SHAPES.get(id).run;
 	}
 
 	/** Where its feet are when it does nothing, for finding the ground under them. */
 	public static double[][] feet(CreatureMesh m, Creature c) {
-		Shape s = SHAPES.get(c);
+		return feet(m, c.id);
+	}
+
+	public static double[][] feet(CreatureMesh m, String id) {
+		Shape s = SHAPES.get(id);
 		double[][] out = new double[s.legs.length][];
 		for (int i = 0; i < out.length; i++) {
 			float[] t = m.tip(s.legs[i][1], true);
@@ -113,6 +131,14 @@ public final class BeastPoser {
 
 	/** What the whole of it does, after the turn to where it is facing: x, y, z moved, turned forward and sideways, and how much it has to lie on the ground. */
 	public static float[] pose(CreatureMesh m, Creature c, BeastMotion s) {
+		return pose(m, c, SHAPES.get(c.id), s);
+	}
+
+	public static float[] pose(CreatureMesh m, String id, BeastMotion s) {
+		return pose(m, null, SHAPES.get(id), s);
+	}
+
+	private static float[] pose(CreatureMesh m, Creature c, Shape b, BeastMotion s) {
 		m.rest();
 		if (c != Creature.THE_WIDOW_MACHINE) switch (s.land) { // built for where it lives
 			case 1 -> m.grow("chest", 1.10F);
@@ -124,7 +150,6 @@ public final class BeastPoser {
 			}
 			default -> { }
 		}
-		Shape b = SHAPES.get(c);
 		float[] root = new float[6];
 		float run = Math.min(1, s.speed / b.run), t = s.time + s.seed * 17;
 		if (s.act == BeastMotion.DEAD) {
@@ -136,14 +161,15 @@ public final class BeastPoser {
 			case FOUR -> four(m, c, b, s, run, t, root);
 			default -> many(m, c, b, s, run, t, root);
 		}
-		accents(m, c, s, run, t);
+		if (c != null) accents(m, c, s, run, t);
+		else colossal(m, b, s, run, t);
 		if (s.act == BeastMotion.EMERGE) {
 			float k = 1 - smooth(s.actAge / 38);
-			root[1] -= k * c.height * 1.02F;
+			root[1] -= k * b.tall * 1.02F;
 			root[0] += k * 0.05F * sin(t * 1.4F);
 		} else if (s.act == BeastMotion.BURROW) {
 			float k = smooth(s.actAge / 30);
-			root[1] -= k * c.height * 1.05F;
+			root[1] -= k * b.tall * 1.05F;
 			root[0] += 0.05F * sin(t * 1.7F) * k;
 		}
 		return root;
@@ -165,13 +191,15 @@ public final class BeastPoser {
 		float rise = s.act == BeastMotion.EMERGE ? 1 - smooth((s.actAge - 12) / 26) : s.act == BeastMotion.BURROW ? smooth(s.actAge / 16) : 0;
 		float call = s.act == BeastMotion.CALL ? swell(s.actAge, 7, 22, 10) : 0;
 		float pound = s.act == BeastMotion.POUND ? Math.max(0, sin(s.actAge * 0.42F)) : 0;
-		float crouch = Math.max(s.crouch, feed) * up + hit * 0.25F * up + reel * 0.2F;
+		float kneel = s.act == BeastMotion.KNEEL ? swell(s.actAge, 26, 110, 34) : 0, sweep = s.act == BeastMotion.SWEEP ? swell(s.actAge, 14, 14, 16) : 0, stomp = s.act == BeastMotion.STOMP ? s.actAge : -1;
+		float grab = s.act == BeastMotion.GRAB ? swell(s.actAge, 10, Grip.OVER - 26, 16) : 0, bend = s.act == BeastMotion.GRAB ? swell(s.actAge, Grip.CLOSES, 2, Grip.UP - Grip.CLOSES) : 0;
+		float crouch = Math.max(s.crouch, feed) * up + hit * 0.25F * up + reel * 0.2F + bend * 1.05F + kneel * 1.35F;
 
 		float stretch = L - (float) Math.sqrt(Math.max(0.01F, L * L - half * half)), drop = stretch * 0.92F + L * (0.012F + 0.05F * run * go + 0.33F * crouch);
 		float bob = go * L * (0.014F + 0.035F * run) * cos(cycle * 2 + (run > 0.6F ? 0.6F : 0)), sway = go * (1 - 0.6F * run) * 0.045F * L * cos(cycle) + s.lean * 0.12F * L;
 		float breathe = sin(s.breath * 2 * PI) * (0.018F + 0.035F * s.tired);
 		float hips = lerp(down, L - drop + bob, L * 0.44F + bob * 0.5F);
-		float forward = -(0.05F + 0.30F * run * go + Math.max(-0.25F, Math.min(0.35F, s.push * 3.2F)) + 0.55F * crouch - 0.16F * wind + 0.42F * hit - 0.45F * reel + 0.25F * sniff - 0.22F * call + 0.10F * pound);
+		float forward = -(0.05F + 0.30F * run * go + Math.max(-0.25F, Math.min(0.35F, s.push * 3.2F)) + 0.55F * crouch - 0.16F * wind + 0.42F * hit - 0.45F * reel + 0.25F * sniff - 0.22F * call + 0.10F * pound + 0.38F * sweep + 0.45F * bend - 0.20F * kneel);
 		float pitch = lerp(down, forward, -1.22F - 0.06F * hit), roll = s.lean * 0.9F * up + reel * 0.15F * (s.seed % 2 == 0 ? 1 : -1);
 
 		float lower = hips - L;
@@ -195,6 +223,15 @@ public final class BeastPoser {
 				z = lerp(down, z, cz);
 			}
 			if (rise > 0) z = lerp(rise, z, tip[2]);
+			if (kneel > 0) { // one knee on the ground, the other foot in front
+				z = lerp(kneel, z, d > 0 ? -0.34F * L : 0.62F * L);
+				x = lerp(kneel, x, d * 0.17F * L);
+			}
+			if (stomp >= 0 && d > 0) { // up, and down
+				float k2 = stomp < 14 ? smooth(stomp / 14) : stomp < 18 ? 1 - (stomp - 14) / 4 : 0;
+				y += k2 * 0.42F * L;
+				z -= k2 * 0.36F * L + (stomp >= 14 ? 0.30F * L * (1 - smooth((stomp - 26) / 12)) : 0);
+			}
 			m.move(LEGS[i][0], sway * up, lower, down * L * 0.30F);
 			m.reach(LEGS[i][0], LEGS[i][1], tip, x, y, z, -1, 0, d * (0.12F + 0.75F * down));
 		}
@@ -210,7 +247,7 @@ public final class BeastPoser {
 				m.turn(f, 0.12F + run * go * (0.55F + 0.25F * sin(a)) + crouch * 0.35F + feed * (0.7F + 0.25F * sin(t * 0.45F + i * 2)), 0, 0);
 				m.turn(i == 0 ? "hand_l" : "hand_r", 0.15F * run + 0.06F * sin(t * 0.07F + i), 0, 0);
 			}
-			if (wind + hit + rise + pound + call + feed > 0.02F || down >= 0.02F) {
+			if (wind + hit + rise + pound + call + feed + sweep + grab + kneel > 0.02F || down >= 0.02F) {
 				float[] tip = m.tip(f, false);
 				Vector3f sh = m.place("chest", tip[0] * 0.8F, m.pivot(u)[1], 0), now = m.place(f, tip[0], tip[1], tip[2]);
 				float len = Math.abs(m.pivot(u)[1] - tip[1]);
@@ -241,6 +278,23 @@ public final class BeastPoser {
 					x = lerp(feed, x, lerp(up2, d * 0.16F, mouth.x));
 					y = lerp(feed, y, lerp(up2, 0.10F, mouth.y));
 					z = lerp(feed, z, lerp(up2, sh.z - len * 0.45F, mouth.z));
+				}
+				if (sweep > 0) { // from far out on one side to the other
+					float k2 = smooth((s.actAge - 12) / 16), wide = d < 0 ? lerp(k2, -1.05F, 0.75F) : lerp(k2, -0.6F, 0.9F);
+					x = lerp(sweep, x, sh.x + wide * len);
+					y = lerp(sweep, y, sh.y - len * (d < 0 ? 0.42F : 0.30F));
+					z = lerp(sweep, z, sh.z - len * (0.85F - 0.35F * Math.abs(wide)));
+				}
+				if (grab > 0 && d < 0) {
+					float[] g = Grip.at(false, s.actAge);
+					x = lerp(grab, x, -g[0]);
+					y = lerp(grab, y, g[1]);
+					z = lerp(grab, z, -g[2]);
+				}
+				if (kneel > 0) { // holding itself up
+					x = lerp(kneel, x, d * 0.42F * L);
+					y = lerp(kneel, y, d > 0 ? 0.55F * L : 0.05F);
+					z = lerp(kneel, z, d > 0 ? -0.36F * L : -0.52F * L);
 				}
 				w = call * 0.8F;
 				x = lerp(w, x, sh.x + d * len * 0.55F);
@@ -308,13 +362,15 @@ public final class BeastPoser {
 		float wind = s.act == BeastMotion.WINDUP ? smooth(s.actAge / 7) : 0, hit = s.act == BeastMotion.STRIKE ? swell(s.actAge, 2.5F, 1.5F, 7) : 0, reel = s.act == BeastMotion.STAGGER ? swell(s.actAge, 2, 2, 12) : 0;
 		float feed = s.act == BeastMotion.FEED ? smooth(s.actAge / 14) : 0, listen = s.act == BeastMotion.LISTEN ? swell(s.actAge, 4, 40, 12) : 0, rise = s.act == BeastMotion.EMERGE ? 1 - smooth((s.actAge - 12) / 26) : 0;
 		float breathe = sin(s.breath * 2 * PI) * (0.015F + 0.03F * s.tired), cycle = s.phase * 2 * PI;
-		float drop = wagon ? 0 : L * (0.04F + 0.30F * Math.max(s.crouch, Math.max(wind, feed * 0.5F)));
+		boolean giant = wagon && b.tall > 6;
+		float pound = giant && s.act == BeastMotion.POUND ? Math.max(0, sin(s.actAge * 0.20F)) : 0, sweep = giant && s.act == BeastMotion.SWEEP ? swell(s.actAge, 14, 14, 16) : 0, kneel = giant && s.act == BeastMotion.KNEEL ? swell(s.actAge, 20, 116, 34) : 0, grab = giant && s.act == BeastMotion.GRAB ? swell(s.actAge, 10, Grip.OVER - 26, 16) : 0, slam = giant && s.act == BeastMotion.STOMP ? (s.actAge < 16 ? smooth(s.actAge / 16) : s.actAge < 20 ? 1 - (s.actAge - 16) / 4 : 0) : 0;
+		float drop = giant ? L * (0.05F + 0.42F * kneel) : wagon ? 0 : L * (0.04F + 0.30F * Math.max(s.crouch, Math.max(wind, feed * 0.5F)));
 		float mean = 0;
 		for (int i = 0; i < Math.min(4, b.legs.length); i++) mean += s.foot[i] / Math.min(4, b.legs.length);
 		// a wagon is dragged: it lurches whenever an arm pulls
 		float pull = wagon ? go * Math.max(0, sin(cycle * 2)) : 0;
 		m.move("body", go * 0.02F * sin(cycle), mean - drop + go * 0.02F * cos(cycle * 2), hit * -0.25F * L + pull * -0.05F);
-		m.turn("body", 0.18F * wind - 0.16F * hit - 0.2F * reel + pull * 0.035F + rise * 0.6F, wagon ? 0.03F * go * sin(cycle) : 0, s.lean * 0.6F + reel * 0.2F + (wagon ? 0.02F * go * sin(cycle) : 0));
+		m.turn("body", 0.18F * wind - 0.16F * hit - 0.2F * reel + pull * (giant ? 0.07F : 0.035F) + rise * 0.6F + 0.22F * pound + 0.30F * slam + 0.10F * sweep - 0.10F * kneel, wagon ? 0.03F * go * sin(cycle) : 0, s.lean * 0.6F + reel * 0.2F + (wagon ? 0.02F * go * sin(cycle) : 0));
 		m.turn("chest", breathe - 0.10F * hit, wagon ? -s.headYaw * PI / 180 * 0.6F : 0, 0);
 		float[] at = new float[2];
 		float fwd = s.speed < 1e-3F ? 1 : Math.max(-1, Math.min(1, s.forward / s.speed)), across = s.speed < 1e-3F ? 0 : Math.max(-1, Math.min(1, s.side / s.speed));
@@ -327,6 +383,23 @@ public final class BeastPoser {
 			if (i < 2) {
 				y += (wind * 0.55F + hit * 0.25F + rise * 1.0F) * L;
 				z -= (hit * 0.75F + rise * 0.3F) * L;
+				if (giant) {
+					y += (pound * 0.55F + slam * 1.0F) * L * (i == 0 ? 1 : 0.8F);
+					z -= (pound * 0.35F + slam * 0.10F) * L;
+					if (sweep > 0 && d < 0) {
+						float k2 = smooth((s.actAge - 12) / 16);
+						x = lerp(sweep, x, lerp(k2, -1.5F, 0.7F) * L);
+						y += sweep * 0.30F * L;
+						z = lerp(sweep, z, -(1.15F - 0.25F * Math.abs(lerp(k2, -1, 1))) * L);
+					}
+					if (grab > 0 && d < 0) {
+						float[] g = Grip.at(true, s.actAge);
+						x = lerp(grab, x, -g[0]);
+						y = lerp(grab, y, g[1]);
+						z = lerp(grab, z, -g[2]);
+					}
+					if (kneel > 0) x = lerp(kneel, x, tip[0] * 1.25F);
+				}
 			}
 			m.reach(b.legs[i][0], b.legs[i][1], tip, x, y, z, 0, 0, d);
 		}
@@ -403,11 +476,20 @@ public final class BeastPoser {
 		}
 	}
 
+	/** What the giants carry around with them. */
+	private static void colossal(CreatureMesh m, Shape b, BeastMotion s, float run, float t) {
+		float blow = s.act == BeastMotion.STAGGER || s.act == BeastMotion.KNEEL ? (float) Math.exp(-s.actAge * 0.03F) : 0;
+		m.turn("bell", (0.10F * s.moving + 0.03F + 0.6F * blow) * sin(s.moving > 0.2F ? s.phase * 4 * PI : t * 0.11F), 0, (0.06F * s.moving + 0.5F * blow) * sin(t * 0.13F + 1));
+		float open = 0.05F + 0.04F * sin(s.breath * 2 * PI) + (s.act == BeastMotion.CALL ? 0.55F * swell(s.actAge, 10, 34, 14) : 0) + (s.act == BeastMotion.GRAB ? 0.35F * swell(s.actAge, Grip.UP, 20, 14) : 0) + (s.speaking ? 0.2F : 0);
+		m.turn("jaw", -open, 0, 0);
+		if (s.act == BeastMotion.GRAB) m.turn("head", s.actAge > Grip.UP - 6 ? 0.12F : -0.18F, 0.22F, 0);
+	}
+
 	// ---------------------------------------------------------------- the end of it
 
 	/** It goes down the way something that heavy goes down: knees first, then the rest of it, and it does not stop at once. */
 	private static void dead(CreatureMesh m, Creature c, Shape b, BeastMotion s, float[] root) {
-		float a = s.actAge, knees = smooth(a / 9), over = Math.min(1, Math.max(0, a - 5) / 13), fall = over * over;
+		float a = b.tall > 6 ? s.actAge / 2.3F : s.actAge, knees = smooth(a / 9), over = Math.min(1, Math.max(0, a - 5) / 13), fall = over * over;
 		float bounce = a > 18 ? 0.05F * (float) Math.exp(-(a - 18) * 0.22F) * Math.abs(sin((a - 18) * 0.5F)) : 0, limp = smooth((a - 8) / 14), twitch = a > 24 && a < 110 ? 0.05F * sin(a * 1.9F) * (float) Math.exp(-(a - 24) * 0.05F) : 0;
 		int d = s.seed % 2 == 0 ? 1 : -1;
 		boolean back = s.seed % 3 == 0;

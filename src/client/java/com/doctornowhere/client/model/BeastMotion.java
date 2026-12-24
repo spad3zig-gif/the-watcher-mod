@@ -7,7 +7,7 @@ package com.doctornowhere.client.model;
  */
 public final class BeastMotion {
 	/** What it is busy with. The numbers are sent over the network. */
-	public static final int NONE = 0, WINDUP = 1, STRIKE = 2, STAGGER = 3, LISTEN = 4, SNIFF = 5, FEED = 6, EMERGE = 7, BURROW = 8, DEAD = 9, CALL = 10, POUND = 11;
+	public static final int NONE = 0, WINDUP = 1, STRIKE = 2, STAGGER = 3, LISTEN = 4, SNIFF = 5, FEED = 6, EMERGE = 7, BURROW = 8, DEAD = 9, CALL = 10, POUND = 11, GRAB = 12, SWEEP = 13, STOMP = 14, KNEEL = 15;
 
 	public interface Ground {
 		/** @return how high the ground is at this place, near a height */

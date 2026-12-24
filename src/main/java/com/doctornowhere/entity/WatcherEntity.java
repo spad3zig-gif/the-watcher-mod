@@ -342,7 +342,7 @@ public class WatcherEntity extends PathAwareEntity {
 
 	/** Everything a real one does in a tick. */
 	private void live(ServerWorld world) {
-		flag(CLIMB, !over() && horizontalCollision && Nature.of(creature).climbs() && !getNavigation().isIdle());
+		flag(CLIMB, !over() && horizontalCollision && Nature.of(creature).climbs() && (instinct.climbing() || !getNavigation().isIdle()));
 		if (feeding > 0) {
 			feeding--;
 			getNavigation().stop();
@@ -382,7 +382,7 @@ public class WatcherEntity extends PathAwareEntity {
 				Net.sound(target, "beat", getEyePos(), 1F, 1F);
 				if (distance < 14) Net.sound(target, "drone", getEyePos(), 0.45F, 1F);
 			}
-			if (age > 50 && distance < 40 && canSpeak() && creature != Creature.THE_QUIET && random.nextInt(isHunting() ? 130 : 420) == 0) {
+			if (age > 50 && distance < 40 && canSpeak() && creature != Creature.THE_QUIET && random.nextInt(instinct.sent() ? 1100 : isHunting() ? 130 : 420) == 0) { // a crowd of them does not chat
 				String key = Voices.next(creature.id + (isHunting() ? ".hunt" : ".idle"), "", random);
 				if (key != null) Voices.speak(this, target, key.substring(creature.id.length() + 1));
 			}

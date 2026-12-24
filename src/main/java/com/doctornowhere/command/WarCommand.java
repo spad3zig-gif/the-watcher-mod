@@ -12,6 +12,7 @@ import com.doctornowhere.war.Battle;
 import com.doctornowhere.war.Convoys;
 import com.doctornowhere.war.Dawn;
 import com.doctornowhere.war.Faction;
+import com.doctornowhere.war.Horde;
 import com.doctornowhere.war.Nests;
 import com.doctornowhere.war.Paint;
 import com.doctornowhere.war.Roads;
@@ -44,7 +45,7 @@ import static net.minecraft.server.command.CommandManager.literal;
 final class WarCommand {
 	private WarCommand() {}
 
-	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker", "old", "raidnest", "pack");
+	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker", "old", "raidnest", "pack", "siege", "siegewon", "siegelost", "steeple", "ditcher");
 
 	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
 		return literal("war").requires(op)
@@ -180,6 +181,22 @@ final class WarCommand {
 				WarSave.Nest n = Nests.near(war, p.getX(), p.getZ(), 400);
 				if (n == null) return ok(s, "There is no nest near here. /dn war do nest makes one.");
 				return com.doctornowhere.war.NestRaid.start(war, p, n) ? ok(s, "They are on their way to " + (int) com.doctornowhere.war.NestRaid.current().rally().x + " " + (int) com.doctornowhere.war.NestRaid.current().rally().z + ".") : ok(s, "Nobody near here would go.");
+			}
+			case "siege" -> {
+				if (here == null) return ok(s, "Stand in a town first.");
+				return Horde.start(war, here, 5) ? ok(s, "They are coming for " + here.name() + ".") : ok(s, "Not here, not now: a battle, a truce, or it is over already.");
+			}
+			case "siegewon", "siegelost" -> {
+				if (Horde.current() == null) return 0;
+				Horde.current().finish(what.equals("siegewon"));
+			}
+			case "steeple", "ditcher" -> {
+				com.doctornowhere.entity.GiantEntity g = com.doctornowhere.entity.ModEntities.giant(what.equals("steeple") ? com.doctornowhere.entity.GiantEntity.Kind.THE_STEEPLE : com.doctornowhere.entity.GiantEntity.Kind.THE_DITCHER).create(war.world, net.minecraft.entity.SpawnReason.EVENT);
+				Vec3d at = Mc.around(p, 0, 34);
+				g.refreshPositionAndAngles(at.x, war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) at.x, (int) at.z), at.z, p.getYaw() + 180, 0);
+				g.setBodyYaw(p.getYaw() + 180);
+				war.world.spawnEntity(g);
+				return ok(s, g.kind.title + ".");
 			}
 			case "pack" -> {
 				return ok(s, Nests.hunt(p, war, 1) + " of them.");

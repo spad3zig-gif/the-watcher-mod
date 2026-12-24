@@ -302,7 +302,7 @@ public class VehicleEntity extends Entity {
 		double least = reach * reach;
 		for (LivingEntity e : War.combatants(w)) {
 			if (!enemy(e)) continue;
-			double d = squaredDistanceTo(e);
+			double d = squaredDistanceTo(e) * (e instanceof GiantEntity ? 0.15 : 1); // first things first
 			if (d < least && (kind() == Kind.HELICOPTER || kind() == Kind.WARSHIP || clear(w, e))) {
 				least = d;
 				best = e;
@@ -318,6 +318,7 @@ public class VehicleEntity extends Entity {
 	private boolean enemy(LivingEntity e) {
 		if (e instanceof SoldierEntity s) return s.stance() != SoldierEntity.SURRENDER && s.role().fights && War.sidesEnemies(faction(), attacker, site, s);
 		if (e instanceof ServerPlayerEntity p) return War.angryVehicle(this, p);
+		if (e instanceof GiantEntity) return faction() != Faction.FORSAKEN;
 		return e instanceof WatcherEntity x && x.isHunting() && faction() != Faction.FORSAKEN;
 	}
 
