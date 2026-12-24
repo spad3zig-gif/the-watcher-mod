@@ -2,7 +2,7 @@
 
 ## 0.18.1
 - **Looting is fine.** Nobody in a town minds when you open their chests: no shooting, no warning, no worse standing. Shooting their people and sabotage still make them angry. `lootingAngers` brings the old rule back.
-- **Soldiers' bullets hurt players far less**: 15% of what they did, and only about a third of the hits leave a wound. Machine guns on vehicles count as well. Players hurt each other exactly as much as before, and so do shells and monsters. `soldierDamage` changes it.
+- **Soldiers' bullets hurt players far less**: 15% of what they did, and less than half of the hits leave a wound. Machine guns on vehicles count as well. Players hurt each other exactly as much as before, and so do shells and monsters. `soldierDamage` changes it.
 - Both are on the page "The war" under J.
 
 ## 0.18.0 - stage 2, second part
