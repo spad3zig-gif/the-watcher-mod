@@ -66,7 +66,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		state.over = entity.over();
 		state.motion = b;
 		boolean flat = entity.low() && !entity.over() && !entity.clinging();
-		int act = entity.isDead() ? BeastMotion.DEAD : entity.isFeeding() && !entity.real() ? BeastMotion.FEED : entity.busyWith();
+		int act = entity.isDead() ? BeastMotion.DEAD : entity.busyWith();
 		b.update(entity.age + tickProgress, state.x, state.y, state.z, state.bodyYaw, state.relativeHeadYaw, state.pitch, entity.crouching() || entity.isSneaking() ? 1 : 0, flat ? 1 : 0, entity.clinging() ? 1 : 0, entity.over() ? 1 : 0, act, entity.beat(), BeastPoser.stride(creature), BeastPoser.run(creature), feet,
 				entity.isPeering() || entity.over() || entity.clinging() || state.squaredDistanceToCamera > 48 * 48 ? null : (x, z, y) -> ground(entity, x, z, y));
 	}

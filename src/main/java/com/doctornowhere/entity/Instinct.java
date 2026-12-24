@@ -273,7 +273,7 @@ public final class Instinct {
 		else if (breath > 0.45) winded = false;
 		if (old && state != State.LEAVE && state != State.WINDUP && state != State.STRIKE && !(state == State.CHARGE && seesPrey)) leave();
 		if (!bold && aware > 30 && patience-- <= 0 && me.dangerous(prey)) bold = true; // it has seen enough
-		watched();
+		if (watched()) return;
 		stand(w);
 		if (since % 20 == 0) stuck();
 		switch (state) {
@@ -304,13 +304,14 @@ public final class Instinct {
 	}
 
 	/** Never moves while it is looked at, or only pretends that it was not moving. */
-	private void watched() {
-		if (!n.freezes() || state == State.STRIKE || state == State.STAGGER || state == State.LEAVE) return;
+	private boolean watched() {
+		if (!n.freezes() || state == State.STRIKE || state == State.STAGGER || state == State.LEAVE || state == State.RETREAT) return false;
 		for (ServerPlayerEntity p : ((ServerWorld) me.getEntityWorld()).getPlayers()) if (to(p) < 48 && Mc.isLookingAt(p, me, 0.72)) {
 			frozen = 6;
 			if (p == prey) last = Mc.pos(p);
 		}
-		if (frozen > 0 && !(state == State.WINDUP)) me.freeze();
+		if (frozen > 0) me.freeze();
+		return frozen > 0;
 	}
 
 	private void stuck() {

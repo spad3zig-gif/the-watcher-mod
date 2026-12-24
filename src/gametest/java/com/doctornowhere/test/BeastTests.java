@@ -114,7 +114,7 @@ public class BeastTests implements FabricClientGameTest {
 	}
 
 	private String of(WatcherEntity w) {
-		return ask(p -> w.isRemoved() ? "gone" : !w.isAlive() ? "dead" : w.instinct().state() + " aware " + (int) w.instinct().awareness() + " at " + String.format("%.1f", w.distanceTo(p)) + ", doing " + w.busyWith() + (w.low() ? ", low" : "") + (w.over() ? ", on the ceiling" : "") + (w.clinging() ? ", climbing" : "") + ", health " + (int) w.getHealth());
+		return ask(p -> w.isRemoved() ? "gone" : !w.isAlive() ? "dead" : w.instinct().state() + " aware " + (int) w.instinct().awareness() + " at " + String.format("%.1f", w.distanceTo(p)) + ", doing " + w.busyWith() + (w.low() ? ", low" : "") + (w.over() ? ", on the ceiling" : "") + (w.clinging() ? ", climbing" : "") + ", health " + (int) w.getHealth() + ", from " + (int) (p.getX() - fx) + " " + (int) (p.getY() - fy) + " " + (int) (p.getZ() - fz) + " to " + (int) (w.getX() - fx) + " " + (int) (w.getY() - fy) + " " + (int) (w.getZ() - fz));
 	}
 
 	private Instinct.State state(WatcherEntity w) {
@@ -150,29 +150,21 @@ public class BeastTests implements FabricClientGameTest {
 			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule natural_health_regeneration false", "time set 6000", "weather clear", "gamemode creative", "dn war sky clear");
 			server(p -> {
 				War war = War.get();
-				double best = 1e9;
 				java.util.Random r = new java.util.Random(7);
-				for (int i = 0; i < 500; i++) {
-					int x = r.nextInt(2400) - 1200, z = r.nextInt(2400) - 1200, lo = 999, hi = -999;
-					if (war.map.near(x, z, 170) != null) continue;
-					for (int a = -32; a <= 32; a += 16) for (int b = -32; b <= 32; b += 16) {
-						int y = war.map.surface(war.world, x + a, z + b);
-						lo = Math.min(lo, y);
-						hi = Math.max(hi, y);
-					}
-					if (lo < 64 || hi - lo >= best) continue;
-					best = hi - lo;
-					fx = x;
-					fz = z;
-				}
+				do {
+					fx = r.nextInt(2400) - 1200;
+					fz = r.nextInt(2400) - 1200;
+				} while (war.map.near(fx, fz, 260) != null);
+				fy = 150;
 				war.world.getChunk(fx >> 4, fz >> 4);
-				fy = war.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, fx, fz);
-				p.networkHandler.requestTeleport(fx + 0.5, fy + 1, fz + 0.5, 0, 0);
-				say("the field is at " + fx + " " + fy + " " + fz + ", " + best + " between its highest and its lowest, " + war.world.getBiome(new BlockPos(fx, fy, fz)).getIdAsString());
+				p.networkHandler.requestTeleport(fx + 0.5, fy + 3, fz + 0.5, 0, 0);
 			});
-			settle(60);
-			run("fill ~-40 ~1 ~-40 ~40 ~6 ~0 minecraft:air", "fill ~-40 ~1 ~0 ~40 ~6 ~40 minecraft:air", "kill @e[type=!player]"); // trees and what fell from them
-			server(p -> fy = War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, fx, fz));
+			settle(100);
+			run("fill " + (fx - 90) + " " + (fy - 1) + " " + (fz - 90) + " " + (fx + 90) + " " + (fy - 1) + " " + (fz + 90) + " minecraft:grass_block", "fill " + (fx - 90) + " " + (fy - 2) + " " + (fz - 90) + " " + (fx + 90) + " " + (fy - 2) + " " + (fz + 90) + " minecraft:dirt");
+			// a few things to be behind
+			for (int[] t : new int[][]{{-14, 20}, {12, 24}, {-22, 6}, {20, 4}, {-9, 38}, {17, 42}, {2, -16}, {-18, -12}, {24, -20}, {-30, 28}, {32, 30}}) run("fill " + (fx + t[0]) + " " + fy + " " + (fz + t[1]) + " " + (fx + t[0] + 2) + " " + (fy + 4) + " " + (fz + t[1] + 1) + " minecraft:mossy_cobblestone");
+			settle(40);
+			server(p -> say("the field is at " + fx + " " + fy + " " + fz + ", top " + War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, fx, fz) + " and " + War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, fx, fz + 80) + ", " + War.get().world.getBiome(new BlockPos(fx, fy, fz)).getIdAsString()));
 			part("noticing", this::noticing);
 			part("a hunt", this::hunt);
 			part("stepping aside", this::aside);
@@ -545,7 +537,7 @@ public class BeastTests implements FabricClientGameTest {
 			WarSave.Nest n = new WarSave.Nest();
 			n.id = War.get().save.nests.size() + 1;
 			n.x = fx + 6;
-			n.z = fz + 74;
+			n.z = fz + 62;
 			n.age = 5;
 			n.stage = 2;
 			War.get().save.nests.add(n);

@@ -82,6 +82,7 @@ public class WatcherEntity extends PathAwareEntity {
 		if (Nature.of(creature).climbs()) navigation = new net.minecraft.entity.ai.pathing.SpiderNavigation(this, world);
 		navigation.getNodeMaker().setCanOpenDoors(true);
 		navigation.getNodeMaker().setCanEnterOpenDoors(true);
+		navigation.setCanSwim(true);
 	}
 
 	// ---------------------------------------------------------------- the ones that are really there
@@ -345,7 +346,13 @@ public class WatcherEntity extends PathAwareEntity {
 		if (feeding > 0) {
 			feeding--;
 			getNavigation().stop();
-			if (!meal) return; // somebody is in its hands
+			if (!meal) { // somebody is in its hands
+				if (feeding == 0) {
+					act(NONE);
+					instinct.fed();
+				}
+				return;
+			}
 			if (age % 26 == 0) noise("crunch", 0.8F, 0.85F + random.nextFloat() * 0.2F, 26);
 			if (feeding == 0) {
 				stopFeeding();
@@ -360,6 +367,7 @@ public class WatcherEntity extends PathAwareEntity {
 			return;
 		}
 		if (life > 0) life--;
+		if (isTouchingWater() && getFluidHeight(net.minecraft.registry.tag.FluidTags.WATER) > Math.max(0.5, getHeight() * 0.45)) getJumpControl().setActive();
 		if (speakCooldown > 0) speakCooldown--;
 		if (speakTimer > 0 && --speakTimer == 0) dataTracker.set(SPEAKING, false);
 		if (held) return;
@@ -463,6 +471,8 @@ public class WatcherEntity extends PathAwareEntity {
 	/** Busy with somebody: stays where it is and does nothing else until it is done. */
 	public void feed(int ticks) {
 		feeding = ticks;
+		meal = false;
+		act(FEED);
 		getNavigation().stop();
 	}
 
@@ -575,7 +585,7 @@ public class WatcherEntity extends PathAwareEntity {
 			return;
 		}
 		if (feeding > 0) {
-			feeding--;
+			if (--feeding == 0) act(NONE);
 			getNavigation().stop();
 			return;
 		}
