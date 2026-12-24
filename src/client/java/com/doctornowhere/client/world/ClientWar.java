@@ -80,6 +80,9 @@ public final class ClientWar {
 		slow = looked = 0;
 		wordLength = 0;
 		pointName = null;
+		mission = null;
+		squad = null;
+		MARKED.clear();
 		FLASHES.clear();
 		SceneScreen.stop();
 	}
@@ -92,6 +95,13 @@ public final class ClientWar {
 	public static void act(String what) {
 		command("dn act " + what);
 	}
+
+	/** What is being done for somebody just now, and with whom. */
+	public static JsonObject mission;
+	public static long missionAt;
+	public static com.google.gson.JsonArray squad;
+	/** What a scout has seen: where, and until when. */
+	public static final java.util.Map<Integer, double[]> MARKED = new java.util.concurrent.ConcurrentHashMap<>();
 
 	public static void command(String c) {
 		var p = MinecraftClient.getInstance().player;
@@ -150,6 +160,12 @@ public final class ClientWar {
 					pointZ = o.get("z").getAsDouble();
 				}
 			}
+			case "mission" -> {
+				mission = o.has("t") ? o : null;
+				missionAt = System.currentTimeMillis();
+			}
+			case "squad" -> squad = o.getAsJsonArray("m");
+			case "mark" -> MARKED.put(o.get("id").getAsInt(), new double[]{o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), mc.player == null ? 0 : mc.player.age + 260});
 			case "horizon" -> {
 				for (int i = 0, n = o.get("n").getAsInt(), at = 0; i < n; i++) FLASHES.add(new double[]{at += 2 + RANDOM.nextInt(16), o.get("x").getAsDouble(), o.get("z").getAsDouble(), o.get("d").getAsDouble()});
 			}
