@@ -70,6 +70,8 @@ public final class Instinct {
 	private BlockPos barrier, entrance;
 	private long asked, hung;
 	Pack pack;
+	/** Where it has been sent, for as long as it has nobody in front of it. */
+	private Vec3d errand;
 	private boolean struck;
 
 	Instinct(WatcherEntity me, boolean bold) {
@@ -302,6 +304,23 @@ public final class Instinct {
 		if (state == State.CHARGE || state == State.SEARCH || state == State.CHECK) barrier(w);
 	}
 
+	/** Whether it has somewhere to be: one of many tonight. */
+	public boolean sent() {
+		return errand != null;
+	}
+
+	public void errand(Vec3d to) {
+		errand = to;
+		bold = true;
+		hunches = 9;
+	}
+
+	/** It is over. */
+	public void goHome() {
+		errand = null;
+		leave();
+	}
+
 	// ---------------------------------------------------------------- moving
 
 	private boolean go(Vec3d at, float pace) {
@@ -454,6 +473,12 @@ public final class Instinct {
 			to(State.LISTEN);
 			return;
 		}
+		if (errand != null) {
+			if (since % 15 == 1 && Math.hypot(errand.x - me.getX(), errand.z - me.getZ()) > 2.5 + me.getWidth()) go(errand, winded ? n.walk() * 1.6F : n.run() * 0.7F);
+			last = errand;
+			if (since % 4 == 0) barrier(w);
+			return;
+		}
 		if (goal == null || arrived(2.5) || since % 160 == 159 || me.getNavigation().isIdle() && since % 30 == 0) {
 			Vec3d scent = me.targetId() == null ? null : Tracks.follow(me.targetId(), Mc.pos(me), w.getTime());
 			ServerPlayerEntity whom = me.targetId() == null ? null : w.getPlayerByUuid(me.targetId()) instanceof ServerPlayerEntity p && fair(p) ? p : null;
@@ -511,8 +536,9 @@ public final class Instinct {
 		me.getLookControl().lookAt(prey, 24, 24);
 		crept++;
 		if (n.ceiling() && !looked && d > 4.5 && d < 20 && me.getEntityWorld().getTime() > hung && roofed(Mc.pos(me)) && roofed(Mc.pos(prey))) {
+			boolean first = hung == 0;
 			hung = me.getEntityWorld().getTime() + 300;
-			if (random().nextInt(3) > 0) hang(w);
+			if (first || random().nextInt(3) > 0) hang(w);
 			if (me.over()) return;
 		}
 		// seen, and close enough to make it: no reason to hide any longer
@@ -808,6 +834,11 @@ public final class Instinct {
 
 	void leave() {
 		if (state == State.LEAVE) return;
+		if (errand != null && nerve > 0) { // not before it is over
+			to(State.PROWL);
+			aware = Math.min(aware, 20);
+			return;
+		}
 		if (me.over()) letGo();
 		to(State.LEAVE);
 		if (pack != null) pack.leaves(me);
