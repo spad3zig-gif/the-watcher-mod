@@ -512,7 +512,9 @@ public abstract class Mission {
 			Skill.TRADE.learn(p, 14);
 			Net.data(p, "mission", "{}");
 			Net.sound(p, "battle_won", p.getEyePos(), 0.6F, 1.1F);
-			Scenes.text(p, kind.title, how + "  " + pay + " emeralds" + (extras.isEmpty() ? "" : " (" + String.join(", ", extras) + ")"), 110, 0xD8C890);
+			Scenes.text(p, kind.title, pay + " emeralds", 110, 0xD8C890);
+			p.sendMessage(Text.literal(how).formatted(Formatting.GRAY, Formatting.ITALIC), false);
+			p.sendMessage(Text.literal(pay + " emeralds" + (extras.isEmpty() ? "" : ", with something extra: " + String.join(", ", extras) + ".")).formatted(Formatting.GOLD), false);
 			for (ItemStack s : Missions.prize(this, r)) if (!p.giveItemStack(s)) p.dropItem(s, false);
 			war.person(p).missions++;
 		}
