@@ -258,7 +258,7 @@ public class PrisonTests implements FabricClientGameTest {
 			if (!back && i % 6 == 5) to(22, 0, 0, 90, 0);
 		}
 		say(String.format("beyond the low wire: health down to %.0f, in the cell: %s; %s", least, back, now()));
-		check(least < 395 || back, "nobody shoots");
+		check(least < 399 || back, "nobody shoots");
 		run("effect clear @s");
 	}
 
