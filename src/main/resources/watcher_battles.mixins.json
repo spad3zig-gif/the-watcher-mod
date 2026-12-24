@@ -2,6 +2,6 @@
   "required": true,
   "package": "com.watcherbattles.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["BattleMixin", "WarMixin"],
+  "mixins": ["BattleMixin", "WarMixin", "SoldierMixin", "NavigationMixin", "MonsterMixin"],
   "injectors": { "defaultRequire": 1 }
 }

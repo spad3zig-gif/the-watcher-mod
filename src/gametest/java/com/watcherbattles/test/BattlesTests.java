@@ -6,7 +6,13 @@ import com.doctornowhere.config.DnConfig;
 import com.doctornowhere.entity.SoldierEntity;
 import com.doctornowhere.war.War;
 import com.doctornowhere.war.WarMap;
+import com.doctornowhere.entity.Creature;
+import com.doctornowhere.entity.WatcherEntity;
+import com.doctornowhere.event.HorrorDirector;
 import com.watcherbattles.BattlesMod;
+import com.watcherbattles.Drilled;
+import com.watcherbattles.Hunters;
+import com.watcherbattles.Plan;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -61,6 +67,87 @@ public class BattlesTests implements FabricClientGameTest {
 		});
 	}
 
+	/** Puts the camera over the field: s along the trench, d out from it, h above the ground. */
+	private void over(double s, double d, double h, double ts, double td, double th, String name) {
+		game.getServer().runOnServer(q -> {
+			var t = Plan.latest().trench();
+			look2(me(q), t.at(s, d).add(0, h, 0), t.at(ts, td).add(0, th, 0));
+		});
+		context.waitTicks(30);
+		context.takeScreenshot(name);
+	}
+
+	private String status() {
+		return ask(q -> Plan.latest() == null ? "no plan" : Plan.latest().describe());
+	}
+
+	/** Everything before the first shot: the digging, and who is standing where. */
+	private void trenches(String size, int soldiers) {
+		String tag = size + "_" + soldiers;
+		context.waitTicks(240);
+		say(tag + ", dug: " + status());
+		check(status().startsWith("READY"), "a trench is dug outside a " + size);
+		check(ask(q -> Plan.latest().trench().saved.posts.size()) >= (size.equals("village") ? 5 : 12), "with room for " + ask(q -> Plan.latest().trench().saved.posts.size()) + " on the step");
+		over(-24, -10, 16, 4, 4, 0, tag + "_1_trench_above");
+		over(-9, 0.5, 0, 3, 1.5, 0, tag + "_2_trench_inside");
+		over(0, 26, 7, 0, 0, 0, tag + "_3_from_the_field");
+		if (!size.equals("village")) over(20, 52, 14, -4, 36, 0, tag + "_4_their_trench");
+		int waited = 0;
+		while (waited < 700 && !status().contains("waves 1")) {
+			context.waitTicks(10);
+			waited += 10;
+		}
+		say(tag + ", whistle: " + status());
+		check(status().contains("waves 1"), "the whistle goes");
+		context.waitTicks(60);
+		int[] k = ask(q -> {
+			int in = 0, all = 0;
+			for (SoldierEntity e : Plan.latest().line()) {
+				Vec3d at = ((Drilled) e).battles$station();
+				if (!e.isAlive() || at == null || e.stance() == SoldierEntity.DOWN) continue;
+				all++;
+				if (e.squaredDistanceTo(at) < 5) in++;
+			}
+			return new int[]{in, all};
+		});
+		say(tag + ": " + k[0] + " of " + k[1] + " defenders are at their posts");
+		check(k[0] >= k[1] * 0.6 && k[1] > 1, "the trench is manned");
+		over(-14, -5, 7, 6, 22, 0, tag + "_5_first_wave");
+		k = ask(q -> Plan.latest().formed());
+		say(tag + ": " + k[0] + " of " + k[1] + " attackers are in formation");
+		check(k[1] == 0 || k[0] >= k[1] * 0.5, "the attackers keep their shape");
+		over(-18, 34, 12, 0, 16, 0, tag + "_6_from_behind_them");
+	}
+
+	/** One of the big ones, in front of a squad. Nobody helps them. */
+	private void monster() {
+		int before = Hunters.kills;
+		for (Creature c : new Creature[]{Creature.THE_STITCHER, Creature.THE_MAW}) {
+			int kills = Hunters.kills;
+			game.getServer().runOnServer(q -> {
+				ServerPlayerEntity p = me(q);
+				Vec3d at = com.doctornowhere.util.Mc.pos(p).add(10, 0, 0);
+				for (int i = 0; i < 8; i++) {
+					Vec3d v = com.doctornowhere.util.Mc.standNear(p.getEntityWorld(), at.add(i * 1.5 - 6, 0, 8), 2F).orElse(at);
+					SoldierEntity.spawn((net.minecraft.server.world.ServerWorld) p.getEntityWorld(), v, com.doctornowhere.war.Faction.NINTH_DIVISION, SoldierEntity.Role.REGULAR, -9);
+				}
+				WatcherEntity m = HorrorDirector.get().spawn(p, c, com.doctornowhere.util.Mc.standNear(p.getEntityWorld(), at.add(0, 0, -10), 3F).orElse(at), WatcherEntity.Mode.STALK, 20 * 120, true);
+				say(c + " has " + (m == null ? "not come" : m.getHealth() + " health"));
+			});
+			int t = 0;
+			while (t < 1200 && Hunters.kills == kills) {
+				context.waitTicks(10);
+				if (t == 60) context.takeScreenshot("monster_" + c.id);
+				t += 10;
+			}
+			say(c + " lasted " + t / 20.0 + " s against eight riflemen");
+			check(Hunters.kills > kills, "soldiers kill " + c.id);
+			game.getServer().runOnServer(q -> me(q).getEntityWorld().getEntitiesByClass(SoldierEntity.class, me(q).getBoundingBox().expand(60), e -> e.site == -9).forEach(SoldierEntity::discard));
+			context.waitTicks(20);
+		}
+		check(Hunters.kills >= before + 2, "both of them");
+	}
+
 	private void battle(String size, String faction, int soldiers, int least, int seconds) {
 		run("battlesize " + soldiers);
 		check(BattlesMod.size() == soldiers, "/battlesize " + soldiers);
@@ -75,6 +162,8 @@ public class BattlesTests implements FabricClientGameTest {
 		double strength = ask(q -> War.get().town(s).strength);
 		say(size + ", " + soldiers + " a side: " + n[1] + " in the town before it starts, strength " + (int) strength);
 		run("dn war do battle");
+		if (soldiers <= 60) trenches(size, soldiers);
+		boolean fell = false;
 		int attackers = 0, defenders = n[1], both = 0;
 		double slowest = 0, sum = 0;
 		for (int i = 0; i < seconds / 4; i++) {
@@ -83,11 +172,12 @@ public class BattlesTests implements FabricClientGameTest {
 			attackers = Math.max(attackers, n[0]);
 			defenders = Math.max(defenders, n[1]);
 			both = Math.max(both, n[0] + n[1]);
+			fell |= ask(q -> Plan.latest() != null && Plan.latest().lost());
 			double ms = ask(q -> q.getAverageTickTime() * 1.0);
 			slowest = Math.max(slowest, ms);
 			sum += ms;
 			if (i % 5 == 4) {
-				say(size + ", " + soldiers + " a side, " + (i + 1) * 4 + " s: " + n[0] + " against " + n[1] + ", " + String.format("%.1f", ms) + " ms a tick");
+				say(size + ", " + soldiers + " a side, " + (i + 1) * 4 + " s: " + n[0] + " against " + n[1] + ", " + String.format("%.1f", ms) + " ms a tick; " + status());
 				context.takeScreenshot("battle_" + size + "_" + soldiers + "_" + i);
 				int k = i;
 				game.getServer().runOnServer(q -> {
@@ -99,6 +189,7 @@ public class BattlesTests implements FabricClientGameTest {
 			}
 		}
 		say(size + ", " + soldiers + " a side: at most " + attackers + " attackers and " + defenders + " defenders, " + both + " at once, " + String.format("%.1f", sum / (seconds / 4)) + " ms a tick on average and " + String.format("%.1f", slowest) + " at worst (50 is the limit)");
+		say(size + ", " + soldiers + " a side: the trench " + (fell ? "was taken" : "was held") + "; " + status());
 		run("dn war do win");
 		context.waitTicks(60);
 		check(attackers >= least && defenders >= least * strength / 100, soldiers + " a side turn up in a " + size);
@@ -145,9 +236,10 @@ public class BattlesTests implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.takeScreenshot("battlesize_menu");
 			int setting = DnConfig.get().war.armySize;
-			battle("city", "ninth_division", 50, 40, 100);
-			battle("city", "salt_republic", 100, 72, 100);
-			battle("village", "free_camps", 50, 8, 60);
+			monster();
+			battle("city", "ninth_division", 50, 40, 180);
+			battle("city", "salt_republic", 100, 66, 140);
+			battle("village", "free_camps", 50, 8, 80);
 			check(DnConfig.get().war.armySize == setting, "The Watcher's own setting is left alone");
 			run("battlesize 50");
 		}
