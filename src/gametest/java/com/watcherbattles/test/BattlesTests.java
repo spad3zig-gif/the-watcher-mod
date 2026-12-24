@@ -508,6 +508,25 @@ public class BattlesTests implements FabricClientGameTest {
 				}
 				case "thousand" -> battle(WarMap.Size.CITY, 1000, true, false);
 				case "village" -> battle(WarMap.Size.VILLAGE, 50, true, true);
+				case "both" -> { // Relations beside it
+					check(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("watcher_relations"), "both add-ons are installed");
+					run("relations points @p ninth_division set 77");
+					check(ask(q -> War.get().person(me(q)).standing.getOrDefault("ninth_division", 0)) == 77, "/relations does what it says beside this");
+					battle(WarMap.Size.VILLAGE, 50, false, false);
+					walkAway();
+					run("gamemode creative");
+					WarMap.Site t = go(WarMap.Size.CITY);
+					String was = ask(q -> War.get().owner(t).id);
+					run("rebellion start");
+					context.waitTicks(480); // they stand in the square first
+					int rebels = ask(q -> War.get().world.getEntitiesByClass(SoldierEntity.class, me(q).getBoundingBox().expand(140), e -> e.site == -1 && e.role().fights && t.distance(e.getX(), e.getZ()) < t.size().radius).size());
+					context.takeScreenshot("both_rebellion");
+					say("a rebellion with both: " + rebels + " with guns in the streets of " + t.name());
+					check(rebels > 2, "rebels turn up");
+					run("rebellion win");
+					context.waitTicks(40);
+					check(!ask(q -> War.get().owner(t).id).equals(was), "a rebellion works beside this, too");
+				}
 				default -> {
 					check(ask(s -> {
 						var node = s.getCommandManager().getDispatcher().getRoot().getChild("battlesize");

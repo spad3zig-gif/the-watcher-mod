@@ -30,6 +30,7 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 	modImplementation files('libs/the-watcher.jar') // the released one, exactly as players have it
+	if (file('libs/relations.jar').exists()) modLocalRuntime files('libs/relations.jar') // and the other add-on beside it
 }
 
 processResources {
