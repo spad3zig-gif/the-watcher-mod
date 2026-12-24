@@ -24,6 +24,7 @@ public final class DnConfig {
 	public Environment environment = new Environment();
 	public Monsters monsters = new Monsters();
 	public Missions missions = new Missions();
+	public Rail rail = new Rail();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
@@ -61,6 +62,20 @@ public final class DnConfig {
 		public boolean chatCommunication = true;
 		public boolean environmentalEvents = true;
 		public boolean majorEvents = true;
+	}
+
+	/** Trains between the cities, and the war about them. */
+	public static final class Rail {
+		/** Lines are laid, in new worlds and in old ones, but never through anything somebody has built. */
+		public boolean enabled = true;
+		/** How fast they go. 1 is what an engine of 1915 could do with six cars. */
+		public double speed = 1.0;
+		/** Armies take the train where there is one. */
+		public boolean armies = true;
+		/** The other side sends people with charges. */
+		public boolean sabotage = true;
+		/** Times how long a crew needs for one rail. */
+		public double repairs = 1.0;
 	}
 
 	/** Work for a squad, and what people get better at. */

@@ -252,7 +252,7 @@ public final class Armories {
 		k.done += (Squads.is(p, Job.ENGINEER) ? 2 : 1) / Skill.MECHANICS.less(p, 0.05);
 		p.sendMessage(Text.literal("The lock: " + "|".repeat(Math.min(20, (int) (k.done / 2)))).formatted(Formatting.YELLOW), true);
 		war.world.playSound(null, k.door, net.minecraft.sound.SoundEvents.BLOCK_CHAIN_STEP, net.minecraft.sound.SoundCategory.BLOCKS, 0.5F, 1.5F);
-		if (k.done % 6 < 1.5 && p.getRandom().nextInt(100) < 13 * Skill.STEALTH.less(p, 0.06)) caught(war, p, "Somebody has heard you at the lock.");
+		if (k.done % 6 < 1.5 && p.getRandom().nextInt(100) < 9 * Skill.STEALTH.less(p, 0.06)) caught(war, p, "Somebody has heard you at the lock.");
 		if (k.done < 40) return;
 		PICK.remove(p.getUuid());
 		Skill.MECHANICS.learn(p, 25);

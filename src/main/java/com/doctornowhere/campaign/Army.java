@@ -42,6 +42,10 @@ public final class Army {
 	public double load, trouble;
 	public int feeds = -1, reward;
 
+	/** The line whose train it is waiting for or sitting in, or -1; the station it got in at, and since when. */
+	public int rail = -1, railFrom = -1;
+	public long railSince;
+
 	/** The road it is on, worked out again after loading. */
 	transient double[][] path;
 	public transient double length;
