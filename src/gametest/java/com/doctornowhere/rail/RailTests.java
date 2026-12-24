@@ -347,6 +347,9 @@ public class RailTests implements FabricClientGameTest {
 		boolean over = false;
 		for (int i = 0; i < 160 && !over; i++) {
 			context.waitTicks(5);
+			server(p -> { // the land decides how fast it is, and this is not about the land
+				if (rail.train != null && rail.train.state == Rail.State.RUNNING && !rail.train.noticed) rail.train.v = Math.max(rail.train.v, 0.5);
+			});
 			over = state() == Rail.State.WRECKED || state() == Rail.State.HELD;
 		}
 		String now = say2();
@@ -451,9 +454,10 @@ public class RailTests implements FabricClientGameTest {
 		int[] s = l.step(c);
 		server(p -> {
 			Faction own = Faction.at(rail.train.faction), foe = Faction.FORSAKEN;
-			for (int i = 0; i < 8; i++) {
-				var v = Mc.standNear(War.get().world, new Vec3d(b.getX() + s[1] * 42 + i * 2 * s[0], b.getY(), b.getZ() - s[0] * 42 + i * 2 * s[1]), 2F);
-				if (v.isPresent()) SoldierEntity.spawn(War.get().world, v.get(), foe, SoldierEntity.Role.REGULAR, -3);
+			int n = 0;
+			for (int far = 42; far >= 18 && n < 6; far -= 6) for (int side : new int[]{1, -1}) for (int i = 0; i < 8 && n < 8; i++) {
+				var v = Mc.standNear(War.get().world, new Vec3d(b.getX() + s[1] * far * side + i * 2 * s[0], b.getY(), b.getZ() - s[0] * far * side + i * 2 * s[1]), 2F);
+				if (v.isPresent() && SoldierEntity.spawn(War.get().world, v.get(), foe, SoldierEntity.Role.REGULAR, -3) != null) n++;
 			}
 		});
 		int before = ask(p -> War.get().world.getEntitiesByClass(SoldierEntity.class, new net.minecraft.util.math.Box(b).expand(70), e -> e.isAlive() && e.faction() == Faction.FORSAKEN).size());

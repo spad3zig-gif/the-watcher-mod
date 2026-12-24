@@ -167,6 +167,7 @@ public final class Works {
 	}
 
 	private void column(int x, int z, int i, double d) {
+		if (d > 1.5 && (i <= 33 || i >= l.n - 34)) return; // the station has its own ground, and a house on it
 		int y = l.ys[i], g = ground(x, z), bed = y - 1;
 		boolean timber = timber(i);
 		if (tunnel(i) && g > y + 7) {

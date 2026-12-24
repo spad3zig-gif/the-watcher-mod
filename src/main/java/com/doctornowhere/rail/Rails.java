@@ -425,7 +425,7 @@ public final class Rails {
 			if (by != null) top = drive(war, r, t, by, top);
 			else if (t.taken != null) top = 0;
 			if (gap != null && by == null) {
-				double sight = war.world.isDay() ? war.world.isRaining() ? 38 : 62 : 24;
+				double sight = war.world.isDay() ? war.world.isRaining() ? 38 : 62 : 15; // as far as a carbide lamp goes
 				if (t.load == Load.ARMORED) sight *= 1.3;
 				if (gap.known || t.noticed || far < sight) {
 					if (!t.noticed && t.seen != null) whistle(war, r, t, 4);
