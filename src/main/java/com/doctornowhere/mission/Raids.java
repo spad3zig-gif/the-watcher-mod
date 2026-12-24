@@ -344,7 +344,7 @@ final class Raids {
 		protected void stage() {
 			camp(2, more(5, 1.5));
 			for (int i = 0; i < 2; i++) {
-				Vec3d at = ground(place.x - 6 + i * 12, place.z + 7);
+				Vec3d at = dry(place, 0.86 + i * 1.42, 9);
 				props.ring(at.x, at.z, 2.6, com.doctornowhere.block.ModBlocks.SANDBAGS, -1.57);
 				VehicleEntity v = vehicle(VehicleEntity.Kind.MORTAR, foe, at, 0);
 				if (v == null) continue;
@@ -375,7 +375,8 @@ final class Raids {
 			if (work(target, 3, 5, "putting a charge in the tube")) {
 				v.discard();
 				tubes.remove(v);
-				later(50, () -> Blast.at(w, null, target.add(0, 0.6, 0), 3F, false, false));
+				Vec3d where = target.add(0, 0.6, 0);
+				later(50, () -> Blast.at(w, null, where, 3F, false, false));
 				tell("Two seconds!", Formatting.RED);
 			}
 		}

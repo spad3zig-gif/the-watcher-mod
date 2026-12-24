@@ -1,3 +1,20 @@
+# What was tested in 0.22.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `MissionTests`. A test player goes to where the needle points, does what the panel says, and has more health than anybody should.
+
+| What | How | Result |
+|---|---|---|
+| All 24 missions | Each from the first word to the money | Every one can be finished, in 13 seconds to 11 minutes, and paid 96 to 194 emeralds |
+| Skills | Hits on a target, bandages | Shooting and medicine went up, and wounds were treated faster |
+| Roles | Medic and scout | 25 ticks instead of 60 for a wound; noticed from two thirds of the distance; marking works |
+| Land | Bought, shelled, broken into, sold | Three planks out of three stood after a shell; the owner could build and others could not; the price and the refund were right |
+| A supply drop | Waited for it under the plane | It floats down, lands, and there was a fight over it |
+| A locked armory | As a stranger, with a key, with a lock pick | Turned away, let in, let in after half a minute |
+| A wreck | Scrap, parts, plates, fuel | It became a tank, drove and fired |
+| Afterwards | 1,352 blocks that missions had put down | All of them gone again, and what was there before was back |
+
+**Not tested:** two real friends in one squad on two computers, and frames a second on a real gaming PC.
+
 # What was tested in 0.21.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `SiegeTests`.
@@ -15,6 +32,11 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | A village | The same without a wall or a giant | They come at once, and fewer of them |
 | It is lost | Ended by hand | The town is overrun |
 | Films | Pictures of each | The giant against the evening sky, the wall coming down, the town that held |
+| Houses with people in them | The same siege again after a change | While the wall stands their doors last much longer: 9 of 12 people lived |
+| Everything from before | All older tests again: the war (42 minutes), the horror and the dream, armies and battles (45 minutes) | All passed, except that a player's flag did not go up right beside a tree. Now it goes a step to the side |
+| With 152 mods | The whole siege, in the full pack | PACK |
+
+**Not tested:** frames a second on a real gaming PC, and real friends on a server.
 
 # What was tested in 0.20.0
 
