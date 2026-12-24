@@ -38,7 +38,7 @@ public final class Pack {
 
 	/** What one of them knows, all of them know. */
 	void onto(LivingEntity prey, Vec3d last) {
-		if (last != null) for (WatcherEntity m : all) if (m.instinct() != null && m.instinct().prey() != prey && !m.instinct().leavingNow()) m.instinct().onto(prey, 70, 2);
+		if (last != null) for (WatcherEntity m : all) if (m.instinct() != null && (m.instinct().prey() != prey || m.instinct().awareness() < 65) && !m.instinct().leavingNow()) m.instinct().onto(prey, 70, 2);
 	}
 
 	Vec3d place(WatcherEntity m, LivingEntity prey) {
@@ -46,6 +46,15 @@ public final class Pack {
 		if (Double.isNaN(front)) front = Math.atan2(all.get(0).getZ() - prey.getZ(), all.get(0).getX() - prey.getX());
 		double off = i == 0 ? 0 : i == 3 ? Math.PI : (i % 2 == 1 ? 1 : -1) * (n == 2 ? 2.6 : 1.9), r = i == 0 ? 17 : i == 3 ? 20 : 12;
 		return Mc.pos(prey).add(Math.cos(front + off) * r, 0, Math.sin(front + off) * r);
+	}
+
+	/** Where to go next to get there: round the outside, not past the one they are after. */
+	Vec3d way(WatcherEntity m, LivingEntity prey) {
+		Vec3d at = place(m, prey);
+		double now = Math.atan2(m.getZ() - prey.getZ(), m.getX() - prey.getX()), then = Math.atan2(at.z - prey.getZ(), at.x - prey.getX()), left = Math.IEEEremainder(then - now, Math.PI * 2);
+		if (Math.abs(left) < 0.75) return at;
+		double a = now + Math.signum(left) * 0.75, r = 19;
+		return Mc.pos(prey).add(Math.cos(a) * r, 0, Math.sin(a) * r);
 	}
 
 	boolean ready() {

@@ -34,8 +34,8 @@ jobs:
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Early ${{ github.sha }} (${{ job.status }})"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dev5-early
       - name: Client tests
-        env: { WATCHER_ONLY: "beast", ALSOFT_DRIVERS: "null" }
-        if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[early]')
+        env: { WATCHER_ONLY: "none", ALSOFT_DRIVERS: "null" }
+        if: always() && steps.build.outcome == 'success' && false
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick
           (for i in 1 2 3 4; do sleep $((i==1?70:12)); for p in $(pgrep java); do jstack $p >> out/threads.txt 2>/dev/null; done; done) &

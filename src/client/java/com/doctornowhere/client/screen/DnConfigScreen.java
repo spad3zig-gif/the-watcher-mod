@@ -119,6 +119,11 @@ public class DnConfigScreen extends Screen {
 				toggle("Different ones in each land", () -> c.monsters.byLand, v -> c.monsters.byLand = v),
 				toggle("Old ones with names", () -> c.monsters.oldOnes, v -> c.monsters.oldOnes = v),
 				toggle("Armies attack nests", () -> c.monsters.nestRaids, v -> c.monsters.nestRaids = v),
+				toggle("They attack whole towns", () -> c.monsters.sieges, v -> c.monsters.sieges = v),
+				number("How often", RATES, "x", () -> c.monsters.siegeFrequency, v -> c.monsters.siegeFrequency = v),
+				number("How many come", new double[]{0.5, 0.75, 1, 1.5, 2, 3}, "x", () -> c.monsters.siegeSize, v -> c.monsters.siegeSize = v),
+				toggle("Giants", () -> c.monsters.giants, v -> c.monsters.giants = v),
+				toggle("Short films in a siege", () -> c.monsters.clips, v -> c.monsters.clips = v),
 				number("Dead ones stay for", new double[]{20, 60, 180, 600}, " s", () -> c.monsters.bodiesStay, v -> c.monsters.bodiesStay = (int) v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),

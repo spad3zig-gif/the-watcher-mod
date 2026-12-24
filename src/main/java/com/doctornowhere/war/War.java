@@ -344,6 +344,7 @@ public final class War {
 				if (!all.isEmpty()) {
 					all.addAll(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(SoldierEntity.class), LivingEntity::isAlive));
 					all.addAll(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(WatcherEntity.class), LivingEntity::isAlive));
+					all.addAll(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(com.doctornowhere.entity.GiantEntity.class), LivingEntity::isAlive));
 				}
 				NEAR.put(sw, all);
 				PESTS.put(sw, all.isEmpty() ? List.of() : new ArrayList<>(sw.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(net.minecraft.entity.mob.MobEntity.class), War::pest)));
@@ -354,6 +355,7 @@ public final class War {
 		Wilds.tick(w);
 		com.doctornowhere.util.Guard.run("tracks", () -> Tracks.tick(w));
 		Convoys.tick(w);
+		com.doctornowhere.util.Guard.run("a siege of monsters", () -> Horde.tick(w));
 		if (t % 20 == 9) com.doctornowhere.util.Guard.run("ruins", () -> Ruins.second(w));
 		if (!w.save.waiting) {
 			for (Battle b : List.copyOf(w.battles.values())) b.tick();
@@ -513,6 +515,9 @@ public final class War {
 		return new Vec3d(s.x() + world.getRandom().nextInt(17) - 7.5, map.height(world, s), s.z() + world.getRandom().nextInt(17) - 7.5);
 	}
 
+	/** Somebody who lives in one of the houses the town has added. */
+	private static final String OUTSIDE = "lives_outside";
+
 	private void fill(Site s, Garrison g) {
 		WarSave.Town t = town(s);
 		g.people.removeIf(u -> !(world.getEntity(u) instanceof LivingEntity e) || !e.isAlive());
@@ -524,9 +529,11 @@ public final class War {
 		}
 		Faction f = owner(s);
 		Map<Role, Integer> have = new java.util.EnumMap<>(Role.class);
+		Map<Role, Integer> outside = new java.util.EnumMap<>(Role.class);
 		int soldiers = 0;
 		for (UUID u : g.people) if (world.getEntity(u) instanceof SoldierEntity e) {
 			if (e.role().fights) soldiers++;
+			else if (e.getCommandTags().contains(OUTSIDE)) outside.merge(e.role(), 1, Integer::sum);
 			else have.merge(e.role(), 1, Integer::sum);
 		}
 		com.doctornowhere.campaign.Campaign k = com.doctornowhere.campaign.Campaign.get();
@@ -548,14 +555,15 @@ public final class War {
 				case OFFICIAL -> new TownPlan.Kind[0];
 				default -> new TownPlan.Kind[]{TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.WORKSHOP, TownPlan.Kind.GARDEN};
 			});
-			int base = want;
-			want += Math.min(role == Role.CIVILIAN ? DnConfig.get().performance.lowEnd ? 4 : 10 : 1, out.size());
+			// the two are counted apart: when half of a city is not loaded, the other half still has its people
+			int homes = Math.min(role == Role.CIVILIAN ? DnConfig.get().performance.lowEnd ? 4 : 10 : 1, out.size());
+			for (int n = outside.getOrDefault(role, 0), tries = 0; n < homes && made < 4 && tries < homes; tries++) {
+				if (!put(s, g, f, role, out.get((n + tries) % out.size()))) continue;
+				if (world.getEntity(g.people.get(g.people.size() - 1)) instanceof SoldierEntity e) e.addCommandTag(OUTSIDE);
+				made++;
+				n++;
+			}
 			for (int n = have.getOrDefault(role, 0); n < want && made < 4; n++) {
-				if (n >= base) {
-					if (put(s, g, f, role, out.get(n - base))) made++;
-					else break;
-					continue;
-				}
 				List<TownPlan.Lot> lots = plan.all(role == Role.TRADER ? (n >= plan.all(TownPlan.Kind.TRADER).size() ? new TownPlan.Kind[]{TownPlan.Kind.MARKET} : new TownPlan.Kind[]{TownPlan.Kind.TRADER}) : role == Role.OFFICIAL ? new TownPlan.Kind[]{TownPlan.Kind.HALL}
 						: role == Role.DOCTOR ? new TownPlan.Kind[]{TownPlan.Kind.CLINIC} : new TownPlan.Kind[]{TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.INN, TownPlan.Kind.WORKSHOP});
 				if (lots.isEmpty()) break;
@@ -641,7 +649,7 @@ public final class War {
 		nextBattle.keySet().removeIf(k -> !here.contains(k));
 		for (int id : here) {
 			Site s = map.byId(id);
-			if (s == null || battles.containsKey(id) || town(s).overrun) continue;
+			if (s == null || battles.containsKey(id) || town(s).overrun || Horde.of(s) != null) continue;
 			Random r = world.getRandom();
 			long at = nextBattle.computeIfAbsent(id, k -> now + 20L * 60 * 3 + (long) (r.nextInt(20 * 60 * 9) / Math.max(0.1, DnConfig.get().war.battleFrequency)));
 			if (now < at || truce() || !DnConfig.get().war.battles) continue;
