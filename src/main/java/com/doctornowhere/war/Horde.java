@@ -322,8 +322,10 @@ public final class Horde {
 		for (int i = 0; i < 3; i++) send();
 		if (works != null && DnConfig.get().monsters.clips) {
 			double r = site.size().radius;
-			Vec3d a = out(angle - 0.16, r - 11).add(0, 12, 0), b = out(angle - 0.06, r - 3).add(0, 11, 0), c = out(angle + 0.03, r + 5).multiply(1, 0, 1).add(0, y + 10, 0);
 			GiantEntity g = giants.isEmpty() ? null : giants.get(0);
+			double up = 0;
+			if (g != null) up = seat(g);
+			Vec3d a = out(angle - 0.16, r - 11).add(0, 12 + up, 0), b = out(angle - 0.06, r - 3).add(0, 11 + up, 0), c = out(angle + 0.03, r + 5).multiply(1, 0, 1).add(0, y + 10 + up, 0);
 			// it walks while the camera looks
 			Vec3d one = g == null ? out(angle, r + 34).add(0, 2, 0) : Mc.pos(g).add(0, 8.5, 0), way = g == null ? Vec3d.ZERO : g.orders.subtract(Mc.pos(g)).multiply(1, 0, 1).normalize();
 			Vec3d two = one.add(way.multiply(7)), three = one.add(way.multiply(12)).add(0, g == null ? 0 : 2, 0);
@@ -362,6 +364,24 @@ public final class Horde {
 		int n = site.size() == Size.VILLAGE ? 0 : site.size() == Size.CITY ? 1 : 2;
 		if (audience().size() > 3 && site.size() != Size.VILLAGE) n++;
 		for (int i = 0; i < n; i++) giant(i % 2 == 0 ? GiantEntity.Kind.THE_STEEPLE : GiantEntity.Kind.THE_DITCHER, angle + (i == 0 ? 0 : i == 1 ? 0.22 : -0.22));
+	}
+
+	/** Puts it where it can be seen from the wall, not behind a hill. @return how much higher the camera has to be */
+	private double seat(GiantEntity g) {
+		double r = site.size().radius;
+		for (double up = 0; up < 13; up += 6) for (double d = 54; d > 22; d -= 6) {
+			Vec3d at = out(angle, r + d), eye = out(angle - 0.06, r - 3).add(0, 11 + up, 0);
+			if (!w.isChunkLoaded(BlockPos.ofFloored(at))) continue;
+			boolean clear = true;
+			for (double h : new double[]{7, 13}) {
+				Vec3d to = new Vec3d(at.x, Math.max(at.y, y - 6) + h, at.z);
+				clear &= w.raycast(new net.minecraft.world.RaycastContext(eye, to, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent())).getPos().squaredDistanceTo(to) < 9;
+			}
+			if (!clear) continue;
+			g.refreshPositionAndAngles(at.x, at.y, at.z, g.getYaw(), 0);
+			return up;
+		}
+		return 6;
 	}
 
 	public GiantEntity giant(GiantEntity.Kind k, double a) {
