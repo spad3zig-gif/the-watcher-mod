@@ -214,6 +214,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Mist on the ground", () -> c.graphics.mist, v -> c.graphics.mist = v),
 				toggle("Light shafts", () -> c.graphics.shafts, v -> c.graphics.shafts = v),
 				toggle("Film grain", () -> c.graphics.grain, v -> c.graphics.grain = v),
+				toggle("Backrooms look like found footage", () -> c.graphics.foundFootage, v -> c.graphics.foundFootage = v),
+				toggle("Found footage: old square picture", () -> c.graphics.tapeSquare, v -> c.graphics.tapeSquare = v),
 				toggle("Echo and muffled walls", () -> c.graphics.echo, v -> c.graphics.echo = v),
 				number("Particles", new double[]{0.25, 0.7, 1, 1.6}, "x", () -> c.graphics.particles, v -> c.graphics.particles = v),
 				toggle("Gun flashes light things up", () -> c.graphics.muzzleLight, v -> c.graphics.muzzleLight = v),
