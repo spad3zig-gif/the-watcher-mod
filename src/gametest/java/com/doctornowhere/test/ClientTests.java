@@ -641,7 +641,7 @@ public class ClientTests implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if ("war".equals(System.getenv("WATCHER_ONLY")) || "soak".equals(System.getenv("WATCHER_ONLY")) || "look".equals(System.getenv("WATCHER_ONLY"))) return;
+		if ("campaign".equals(System.getenv("WATCHER_ONLY")) || "war".equals(System.getenv("WATCHER_ONLY")) || "soak".equals(System.getenv("WATCHER_ONLY")) || "look".equals(System.getenv("WATCHER_ONLY"))) return;
 		TestWorldSave save;
 		// The war has a test of its own.
 		DnConfig.get().war.enabled = false;

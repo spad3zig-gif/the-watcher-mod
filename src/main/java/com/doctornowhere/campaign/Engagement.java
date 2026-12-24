@@ -19,7 +19,7 @@ public final class Engagement {
 		public List<Integer> armies = new ArrayList<>();
 		public Formation formation = Formation.LINE;
 		public Action action = Action.ADVANCE;
-		public int started, dead, hurt, arrived, changes;
+		public int started, dead, hurt, arrived, changes, captured;
 		public double morale = 72;
 		/** Fractions of a person who has not quite fallen yet. */
 		public double owed;
@@ -49,7 +49,7 @@ public final class Engagement {
 	public transient boolean town;
 	transient long moved;
 
-	Side side(boolean first) {
+	public Side side(boolean first) {
 		return first ? a : b;
 	}
 
@@ -94,7 +94,7 @@ public final class Engagement {
 	}
 
 	/** Two seconds of it. */
-	void step(Campaign c, Random r) {
+	public void step(Campaign c, Random r) {
 		if (over) return;
 		steps++;
 		for (boolean first : new boolean[]{true, false}) {

@@ -113,6 +113,8 @@ public final class Detachment {
 				if (s.stance() == SoldierEntity.SURRENDER) { // they have him now
 					q.men.remove(i);
 					b.army.lost++;
+					Engagement e2 = c.fight(b.army.engagement);
+					if (e2 != null) (e2.a.armies.contains(b.army.id) ? e2.a : e2.b).captured++;
 				} else q.men.set(i, Trooper.wound(q.men.get(i), s.stance() == SoldierEntity.DOWN ? 3 : s.getHealth() < s.getMaxHealth() * 0.35F ? 2 : 0));
 			}
 			s.army = -1; // so that nothing that happens to it now counts

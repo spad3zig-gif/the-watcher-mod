@@ -332,7 +332,7 @@ public final class Campaign {
 		a.x = from.x;
 		a.z = from.z;
 		a.supplies = from.supplies;
-		if (from.seen != null) from.seen.leave();
+		unsee(from);
 		List<Long> men = new ArrayList<>();
 		for (Squad q : List.copyOf(from.squads)) {
 			for (int i = q.size() - 1; i >= 0 && men.size() < n; i--) if (Trooper.wound(q.men.get(i)) == 0) men.add(q.men.remove(i));
@@ -380,12 +380,12 @@ public final class Campaign {
 		sort(a);
 	}
 
-	void sort(Army a) {
+	public void sort(Army a) {
 		Organizer.sort(a, save, temper(a.faction), random);
 	}
 
 	public void disband(Army a) {
-		if (a.seen != null) a.seen.leave();
+		unsee(a);
 		save.armies.remove(a);
 		byId.remove(a.id);
 		save.officers.remove(a.commander);
@@ -440,7 +440,7 @@ public final class Campaign {
 		a.order = how;
 		a.path = null;
 		a.travelled = 0;
-		if (a.seen != null) a.seen.leave();
+		unsee(a);
 		return null;
 	}
 
@@ -521,7 +521,7 @@ public final class Campaign {
 		a.path = null;
 		a.travelled = 0;
 		a.idleSince = ticks;
-		if (a.seen != null) a.seen.leave();
+		unsee(a);
 	}
 
 	// ---------------------------------------------------------------- battles
@@ -539,7 +539,7 @@ public final class Campaign {
 
 	private void enter(Engagement e, Engagement.Side s, Army a) {
 		if (s.armies.contains(a.id)) return;
-		if (a.seen != null) a.seen.leave();
+		unsee(a);
 		s.armies.add(a.id);
 		int n = a.fit();
 		if (s.started == 0 || e.steps == 0) s.started += n;
@@ -794,6 +794,13 @@ public final class Campaign {
 		e.moved = ticks;
 	}
 
+	/** Whoever of it is standing somewhere goes back into the records. */
+	private static void unsee(Army a) {
+		if (a.seen == null) return;
+		a.seen.leave();
+		a.seen = null;
+	}
+
 	/** An army on the road, or in camp. */
 	private void watch(Army a) {
 		boolean on = !a.garrison && a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT || a.order == Army.Order.SERVE);
@@ -801,8 +808,7 @@ public final class Campaign {
 		if (a.seen == null) {
 			if (on && ticks > a.shy && d < settings().liveDistance * 0.85 && a.order != Army.Order.SERVE) a.seen = Detachment.onTheRoad(this, a);
 		} else if (!on || d > settings().liveDistance * 1.4 && a.order != Army.Order.SERVE) {
-			a.seen.leave();
-			a.seen = null;
+			unsee(a);
 		}
 	}
 

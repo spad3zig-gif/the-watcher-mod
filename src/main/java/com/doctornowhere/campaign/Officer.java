@@ -12,7 +12,7 @@ public final class Officer {
 	public String player;
 
 	/** @param temper how a faction likes its officers: aggression above or below the middle */
-	static Officer born(int id, int experience, int temper, Random r) {
+	public static Officer born(int id, int experience, int temper, Random r) {
 		Officer o = new Officer();
 		o.id = id;
 		o.name = Trooper.name(r);

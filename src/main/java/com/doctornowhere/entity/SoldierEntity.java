@@ -646,6 +646,12 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		return SoundEvents.ENTITY_PLAYER_HURT;
 	}
 
+	/** People on loan from an army are written down with it, and never a second time with the land they stand on. */
+	@Override
+	public boolean shouldSave() {
+		return site != CAMPAIGN && super.shouldSave();
+	}
+
 	@Override
 	public boolean cannotDespawn() {
 		return true;

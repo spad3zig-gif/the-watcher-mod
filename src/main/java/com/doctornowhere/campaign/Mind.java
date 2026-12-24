@@ -37,7 +37,7 @@ public final class Mind {
 		};
 	}
 
-	static Formation formation(Officer o, Faction f, Situation s, Formation now, Random r) {
+	public static Formation formation(Officer o, Faction f, Situation s, Formation now, Random r) {
 		Formation best = now;
 		double most = -1e9, blur = (1 - o.judgment()) * 26;
 		for (Formation k : Formation.values()) {
@@ -59,7 +59,7 @@ public final class Mind {
 		return best;
 	}
 
-	static Action action(Officer o, Situation s, Random r) {
+	public static Action action(Officer o, Situation s, Random r) {
 		double blur = (1 - o.judgment()) * 0.35, odds = s.odds * (1 + r.nextGaussian() * blur) * (0.85 + o.confidence / 330.0); // what he thinks they are
 		double nerve = s.morale + (o.bravery - 50) * 0.25 + (o.morale - 50) * 0.15;
 		if (nerve < 30 || odds < 0.42 - (o.bravery - 50) * 0.003 && s.steps > 20 && !s.town) return s.defending && s.town && nerve > 20 ? Action.HOLD : Action.WITHDRAW;
