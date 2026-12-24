@@ -299,7 +299,7 @@ public final class Battle {
 	private boolean shipped;
 	private Siegeworks works;
 
-	Siegeworks works() {
+	public Siegeworks works() {
 		return works;
 	}
 

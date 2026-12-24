@@ -43,7 +43,7 @@ public final class Land {
 	}
 
 	/** How much higher one side stands than the other, from -1 to 1. */
-	double above(boolean first) {
+	public double above(boolean first) {
 		return Math.max(-1, Math.min(1, (first ? -rise : rise) / 10));
 	}
 

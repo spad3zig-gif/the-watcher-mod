@@ -28,7 +28,7 @@ import java.util.UUID;
  */
 public final class Supply {
 	/** What it is carrying: for an army, for a hungry town, or to sell. */
-	static final String ARMY = "supplies", FOOD = "food", GOODS = "goods";
+	public static final String ARMY = "supplies", FOOD = "food", GOODS = "goods";
 
 	private Supply() {}
 
@@ -43,7 +43,7 @@ public final class Supply {
 	}
 
 	/** One side's turn to look at who is short of what. */
-	static void turn(Campaign c, Faction f, List<WarMap.Site> mine, Random r) {
+	public static void turn(Campaign c, Faction f, List<WarMap.Site> mine, Random r) {
 		if (!on(c) || columns(c, f.ordinal()) >= 2) return;
 		// armies first
 		Army hungry = null;
@@ -93,7 +93,7 @@ public final class Supply {
 	}
 
 	/** @return the column, or null when there is no road that would let it through */
-	static Army send(Campaign c, Faction f, WarMap.Site from, WarMap.Site to, String what, double load, int feeds, Random r) {
+	public static Army send(Campaign c, Faction f, WarMap.Site from, WarMap.Site to, String what, double load, int feeds, Random r) {
 		City k = c.city(from.id());
 		int guards = 6 + r.nextInt(5);
 		Army a = c.column(f, from, (int) Math.min(guards, Math.max(4, k.recruits)));

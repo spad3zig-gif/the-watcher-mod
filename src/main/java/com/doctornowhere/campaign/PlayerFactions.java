@@ -217,7 +217,7 @@ public final class PlayerFactions {
 	}
 
 	/** Every forty seconds: people hear that there is a flag, and bread. */
-	static void second(Campaign c) {
+	public static void second(Campaign c) {
 		if (c.save.clock % 40 != 0) return;
 		for (CampaignSave.Own o : c.save.own) if (o.base) {
 			int towns = 0;

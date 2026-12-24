@@ -47,13 +47,13 @@ public final class Siegeworks {
 	private final Site site;
 	private final int y;
 	/** Which side of town they are on. */
-	double angle;
+	public double angle;
 	/** What the wall can still take, and what it could take when they came. */
 	private double left;
 	private final double whole, was;
 	private boolean open;
 	/** Ticks they have stood in front of it. */
-	int waited;
+	public int waited;
 
 	private Siegeworks(War war, Site site, double angle, double wall) {
 		this.war = war;
