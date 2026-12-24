@@ -181,6 +181,8 @@ public final class DnConfig {
 		public boolean playerFactions = false;
 		/** Whoever hates such a faction enough goes and looks for its base. */
 		public boolean baseRaids = true;
+		/** Tents and people at the bases of such factions. */
+		public boolean baseTents = true;
 		public double promotionSpeed = 1.0;
 		public int playerFactionLimit = 6;
 

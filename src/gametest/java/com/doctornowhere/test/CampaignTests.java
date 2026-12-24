@@ -1813,6 +1813,21 @@ public class CampaignTests implements FabricClientGameTest {
 		context.waitTicks(60);
 		shot("base");
 		int camp = ask(p -> (int) lent(War.get().world).stream().filter(x -> x.army == a.id).count());
+		for (int i = 0; i < 80 && ask(p -> own.tents.stream().filter(t -> t[4] == 1).count()) < 3; i++) context.waitTicks(20);
+		context.waitTicks(180);
+		shot("tents");
+		int[] cloth = ask(p -> {
+			int up = 0, wool = 0;
+			for (int[] t : own.tents) {
+				int n = 0;
+				for (var at : net.minecraft.util.math.BlockPos.iterate(t[0] - 3, t[1], t[2] - 3, t[0] + 3, t[1] + 2, t[2] + 3)) if (War.get().world.getBlockState(at).isIn(net.minecraft.registry.tag.BlockTags.WOOL)) n++;
+				wool += n;
+				if (n == 29) up++;
+			}
+			return new int[]{own.tents.size(), up, wool, Campaign.get().camp.people(own.slot)};
+		});
+		say(cloth[0] + " tents, " + cloth[1] + " of them finished, and " + cloth[3] + " people about");
+		check(cloth[1] >= 2 && cloth[3] >= 2, "a base with 20 people in it and nothing to see of them: " + java.util.Arrays.toString(cloth));
 		say("a base: the flag " + (flag ? "flies" : "is missing") + ", " + came + " people came to it, " + camp + " of 16 are sitting round the fire");
 		check(flag, "no flag");
 		check(came >= 16 && came <= 24, came + " people came");
@@ -1913,6 +1928,7 @@ public class CampaignTests implements FabricClientGameTest {
 		for (int i = 0; i < 30 && ask(p -> own.folk == 20); i++) context.waitTicks(20);
 		say("nobody at home: 20 people became " + ask(p -> own.folk) + ", 100 food " + ask(p -> (int) own.food) + "; they are now " + ask(p -> Campaign.get().army(left[0]) == null ? "gone" : "at " + Campaign.get().army(left[0]).order));
 		check(ask(p -> own.folk == 10 && own.food < 60 && own.base), "nothing was taken");
+		say("tents after that: " + ask(p -> own.tents.size()));
 		check(ask(p -> Campaign.get().army(left[0]) == null || Campaign.get().army(left[0]).raids < 0), "they never leave");
 		run("campaign set playerFactions off");
 		server(p -> War.get().person(p).faction = null);

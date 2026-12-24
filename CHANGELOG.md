@@ -15,6 +15,7 @@
 **Fixed**
 - `/campaign fight` and `/campaign raise` give exactly as many people as were asked for, up to 1,000, whatever `maxArmySize` says.
 - "Soldiers per side in towns" can be set up to 60 on the settings screen.
+- Two sides with a treaty who were ordered to fight by an admin only stood and looked at each other. Now the treaty is off. And nobody signs one in the middle of a battle in a town.
 
 ## 0.17.0 - stage 2, first part
 **New**

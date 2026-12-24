@@ -40,6 +40,8 @@ public final class CampaignSave {
 		public double food;
 		public int folk;
 		public long founded;
+		/** Tents: x, y, z, which way they open, and whether they are up. */
+		public List<int[]> tents = new ArrayList<>();
 	}
 
 	public record Event(long day, String kind, String text) {}
