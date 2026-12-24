@@ -250,7 +250,7 @@ public final class Ballistics {
 		if (t instanceof ServerPlayerEntity p) {
 			if (com.doctornowhere.survival.Survival.untouchable(p)) return;
 			if (shooter instanceof PlayerEntity) amount *= (float) cfg.playerDamage;
-			else amount *= switch (cfg.difficulty) {
+			else amount *= (float) War.softened(t) * switch (cfg.difficulty) {
 				case "story" -> 0.5F;
 				case "nightmare" -> 1.15F;
 				default -> 1F;
@@ -279,7 +279,7 @@ public final class Ballistics {
 				if (l instanceof SoldierEntity s) s.stun(70);
 			}
 			if (kind.is(Trait.PULL)) l.setVelocity(Mc.pos(shooter).subtract(Mc.pos(l)).normalize().multiply(1.3).add(0, 0.35, 0));
-			if (t instanceof ServerPlayerEntity p && p.isAlive()) Injuries.shot(p, part, kind, d[1] > 2);
+			if (t instanceof ServerPlayerEntity p && p.isAlive()) Injuries.shot(p, part, kind, d[1] > 2, shooter instanceof PlayerEntity ? 1 : War.wounds(p));
 			if (!(t instanceof WatcherEntity)) com.doctornowhere.event.Gore.burst(world, t, (int) Math.min(40, 8 + amount));
 		}
 	}
