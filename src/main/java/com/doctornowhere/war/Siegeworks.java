@@ -320,20 +320,30 @@ public final class Siegeworks {
 		for (LivingEntity e : War.combatants(w)) {
 			if (up.size() >= want) break;
 			if (!(e instanceof SoldierEntity s) || s.site != site.id() || s.attacker || !s.role().fights || s.role() == SoldierEntity.Role.MEDIC || s.stance() == SoldierEntity.DOWN || s.stance() == SoldierEntity.SURRENDER || w.isPlayerInRange(s.getX(), s.getY(), s.getZ(), 14)) continue;
-			int i = up.size();
-			double a = angle + (i % 2 == 0 ? 1 : -1) * (half(site) + 4 + i * 2.2) / site.size().radius, d = site.size().radius - 2.3;
-			int x = (int) Math.floor(site.x() + Math.cos(a) * d), z = (int) Math.floor(site.z() + Math.sin(a) * d);
-			BlockPos at = new BlockPos(x, y + tall(site), z);
-			if (!w.isChunkLoaded(x >> 4, z >> 4) || !w.getBlockState(at).isAir() || !w.getBlockState(at.up()).isAir() || !w.getBlockState(at.down()).isOpaqueFullCube()) continue;
-			Vec3d v = new Vec3d(x + 0.5, at.getY(), z + 0.5);
-			s.refreshPositionAndAngles(v.x, v.y, v.z, (float) Math.toDegrees(a) - 90, 0);
+			Vec3d v = perch();
+			if (v == null) return; // there is no room up there
+			s.refreshPositionAndAngles(v.x, v.y, v.z, (float) Math.toDegrees(Math.atan2(v.z - site.z(), v.x - site.x())) - 90, 0);
 			up.put(s, v);
 		}
 	}
 
+	/** The next place on top of the wall, near where it is being shot at, that somebody can stand on. Not every wall is flat up there. */
+	private Vec3d perch() {
+		for (int i = 0; i < 24; i++) for (double d : new double[]{2.3, 1.5, 3.1}) {
+			double a = angle + (i % 2 == 0 ? 1 : -1) * (half(site) + 4 + i * 1.6) / site.size().radius, r = site.size().radius - d;
+			int x = (int) Math.floor(site.x() + Math.cos(a) * r), z = (int) Math.floor(site.z() + Math.sin(a) * r);
+			if (!w.isChunkLoaded(x >> 4, z >> 4) || up.values().stream().anyMatch(o -> Math.hypot(o.x - x - 0.5, o.z - z - 0.5) < 1.8)) continue;
+			for (int h : new int[]{0, 1, -1, 2}) {
+				BlockPos at = new BlockPos(x, y + tall(site) + h, z);
+				if (w.getBlockState(at).isAir() && w.getBlockState(at.up()).isAir() && w.getBlockState(at.down()).isSideSolidFullSquare(w, at.down(), net.minecraft.util.math.Direction.UP)) return new Vec3d(x + 0.5, at.getY(), z + 0.5);
+			}
+		}
+		return null;
+	}
+
 	/** They stay up there for as long as there is anything to stand on. */
 	private void stand() {
-		up.keySet().removeIf(s -> !s.isAlive() || s.isRemoved() || s.getY() < y + tall(site) - 1.5);
+		up.keySet().removeIf(s -> !s.isAlive() || s.isRemoved() || s.getY() < y + tall(site) - 2.5);
 		up.forEach((s, v) -> s.station(v, 1));
 	}
 

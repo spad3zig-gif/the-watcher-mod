@@ -177,6 +177,8 @@ public class WarTests implements FabricClientGameTest {
 			part("faces", this::people);
 			part("machines", this::machines);
 			part("guns and armor", this::guns);
+			part("looting", this::looting);
+			part("bullets", this::bullets);
 			part("new monsters", this::monsters);
 			part("injuries", this::injuries);
 			part("going down", this::down);
@@ -770,6 +772,107 @@ public class WarTests implements FabricClientGameTest {
 		System.out.println("[war-test] a rifle took " + shots + " shots to the chest");
 		check(shots >= 1 && shots <= 4, "a rifle should need one to four shots: " + shots);
 		run("kill @e[type=!player,distance=..60]", "clear @s");
+	}
+
+	/** Somebody takes what is in a chest of the town, with a soldier looking on. */
+	private void looting() {
+		WarMap.Site s = ask(p -> {
+			WarMap.Site best = null;
+			for (WarMap.Site q : War.get().map.sites) if (!War.get().town(q).overrun && !War.get().owner(q).hostileToStrangers() && (best == null || q.distance(p.getX(), p.getZ()) < best.distance(p.getX(), p.getZ()))) best = q;
+			return best;
+		});
+		server(p -> {
+			p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+			p.networkHandler.requestTeleport(s.x() + 0.5, War.get().map.height(War.get().world, s) + 12, s.z() + 0.5, 0, 60);
+		});
+		context.waitTicks(80);
+		Faction f = ask(p -> War.get().owner(s));
+		for (boolean angry : new boolean[]{false, true}) {
+			BlockPos at = ask(p -> {
+				var w = War.get().world;
+				int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, s.x() + 3, s.z() + 3) + 6;
+				for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) w.setBlockState(new BlockPos(s.x() + 3 + a, y - 1, s.z() + 3 + b), net.minecraft.block.Blocks.STONE.getDefaultState()); // a floor of their own above the square
+				BlockPos c = new BlockPos(s.x() + 3, y, s.z() + 5);
+				w.setBlockState(c, net.minecraft.block.Blocks.CHEST.getDefaultState());
+				com.doctornowhere.config.DnConfig.get().war.lootingAngers = angry;
+				War.get().person(p).wanted.clear();
+				War.get().person(p).standing.put(f.id, 0);
+				p.networkHandler.requestTeleport(s.x() + 3.5, y, s.z() + 3.5, 0, 30);
+				p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+				SoldierEntity e = SoldierEntity.spawn(w, new Vec3d(s.x() + 0.5, y, s.z() + 3.5), f, SoldierEntity.Role.REGULAR, s.id());
+				still(e, 270);
+				return c;
+			});
+			context.waitTicks(30);
+			server(p -> p.interactionManager.interactBlock(p, War.get().world, p.getMainHandStack(), Hand.MAIN_HAND, new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(at), net.minecraft.util.math.Direction.UP, at, false)));
+			boolean open = ask(p -> p.currentScreenHandler != p.playerScreenHandler);
+			context.waitTicks(20);
+			long wanted = ask(p -> War.get().person(p).wanted.getOrDefault(f.id, 0L));
+			int think = ask(p -> War.get().person(p).standing.getOrDefault(f.id, 0));
+			System.out.println("[war-test] a chest in " + s.name() + " with a soldier watching, " + (angry ? "with towns that mind" : "as it comes") + ": open " + open + ", wanted " + (wanted > 0) + ", standing " + think);
+			server(p -> {
+				p.closeHandledScreen();
+				p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+				com.doctornowhere.config.DnConfig.get().war.lootingAngers = false;
+				War.get().person(p).wanted.clear();
+				War.get().person(p).standing.put(f.id, 0);
+			});
+			run("kill @e[type=doctor_nowhere:soldier,distance=..6]");
+			check(open, "the chest did not open");
+			if (angry) check(wanted > 0 && think < 0, "nobody was looking, so this shows nothing");
+			else check(wanted == 0 && think == 0, "they mind that somebody has opened a chest");
+		}
+	}
+
+	/** The same bullet from a soldier and from another player. */
+	private void bullets() {
+		BlockPos o = stage();
+		Vec3d v = Vec3d.ofBottomCenter(o);
+		friend("Shooter");
+		context.waitTicks(20);
+		float[] lost = new float[2];
+		int[] wounds = new int[2];
+		for (int who = 0; who < 2; who++) for (int n = 0; n < 30; n++) {
+			int k = who;
+			float d = ask(p -> {
+				p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+				p.getInventory().clear();
+				com.doctornowhere.survival.Injuries.clear(p);
+				p.clearStatusEffects();
+				p.setHealth(20);
+				p.setAbsorptionAmount(0);
+				p.networkHandler.requestTeleport(v.x, v.y, v.z, 0, 0);
+				net.minecraft.entity.LivingEntity by;
+				if (k == 0) {
+					SoldierEntity e = SoldierEntity.spawn(Mc.world(p), v.add(0, 0, 8), Faction.FORSAKEN, SoldierEntity.Role.REGULAR, -1);
+					still(e, 180);
+					by = e;
+				} else {
+					ServerPlayerEntity e = p.getEntityWorld().getServer().getPlayerManager().getPlayer("Shooter");
+					e.refreshPositionAndAngles(v.x, v.y, v.z + 8, 180, 0);
+					by = e;
+				}
+				Vec3d eye = by.getEyePos(), to = new Vec3d(v.x, v.y + p.getHeight() * 0.7, v.z);
+				com.doctornowhere.war.Ballistics.shoot(Mc.world(p), by, eye, to.subtract(eye).normalize(), GunItem.Kind.RIFLE, 0, 1, true);
+				var w = War.get().person(p);
+				if (w.bleeding || w.deepWound || w.ribs || w.brokenArm || w.brokenLeg || w.bullets > 0) wounds[k]++;
+				float left = p.getHealth();
+				com.doctornowhere.survival.Injuries.clear(p);
+				p.setHealth(20);
+				if (by instanceof SoldierEntity e) e.discard();
+				return 20 - left;
+			});
+			lost[who] += d / 30;
+		}
+		System.out.printf("[war-test] a rifle bullet in the chest costs %.1f health from a soldier and %.1f from a player; it leaves a wound %d and %d times in 30%n", lost[0], lost[1], wounds[0], wounds[1]);
+		server(p -> {
+			var e = p.getEntityWorld().getServer().getPlayerManager().getPlayer("Shooter");
+			if (e != null) p.getEntityWorld().getServer().getPlayerManager().remove(e);
+			p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+		});
+		check(lost[0] > 3 && lost[0] < 7, "a soldier's bullet costs " + lost[0]);
+		check(lost[1] > 14 && lost[1] < 19, "a player's bullet costs " + lost[1]);
+		check(wounds[0] < 18 && wounds[1] >= 28, "wounds " + wounds[0] + " and " + wounds[1]);
 	}
 
 	private void monsters() {

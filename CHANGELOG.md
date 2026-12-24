@@ -1,5 +1,10 @@
 # Changes
 
+## 0.18.1
+- **Looting is fine.** Nobody in a town minds when you open their chests: no shooting, no warning, no worse standing. Shooting their people and sabotage still make them angry. `lootingAngers` brings the old rule back.
+- **Soldiers' bullets hurt players far less**: 15% of what they did, and only about a third of the hits leave a wound. Machine guns on vehicles count as well. Players hurt each other exactly as much as before, and so do shells and monsters. `soldierDamage` changes it.
+- Both are on the page "The war" under J.
+
 ## 0.18.0 - stage 2, second part
 **New**
 - **The ground matters.** Hills, woods, rivers and the dark change how a battle goes, and officers do something about it: they keep a hill when they have one and go round it when they do not, spread out in the woods, wait behind a river. On the ground people who are holding look for a tree or a rock to be behind.
@@ -15,6 +20,7 @@
 **Fixed**
 - `/campaign fight` and `/campaign raise` give exactly as many people as were asked for, up to 1,000, whatever `maxArmySize` says.
 - "Soldiers per side in towns" can be set up to 60 on the settings screen.
+- Two sides with a treaty who were ordered to fight by an admin only stood and looked at each other. Now the treaty is off. And nobody signs one in the middle of a battle in a town.
 
 ## 0.17.0 - stage 2, first part
 **New**
