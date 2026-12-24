@@ -1957,7 +1957,7 @@ public class CampaignTests implements FabricClientGameTest {
 		context.waitTicks(10);
 		if (gone >= 0) {
 			check(ask(p -> Campaign.get().save.known.stream().anyMatch(k -> k.id == gone && k.died >= 0) && Campaign.get().people.of(gone) == null), "he is dead and nobody noticed");
-			check(ask(p -> Campaign.get().save.history.stream().anyMatch(h -> h.text.contains("was killed at"))), "nobody wrote it down");
+			check(ask(p -> Campaign.get().save.history.stream().anyMatch(h -> h.text().contains("was killed at"))), "nobody wrote it down");
 		}
 		say("hello was said, and " + (gone >= 0 ? "a death was written down" : "nobody of them was there to be killed"));
 		server(p -> War.get().person(p).faction = null);
@@ -1972,7 +1972,7 @@ public class CampaignTests implements FabricClientGameTest {
 		server(p -> {
 			for (int i = 0; i < 6; i++) {
 				SoldierEntity s = com.doctornowhere.entity.ModEntities.SOLDIER.create(War.get().world, net.minecraft.entity.SpawnReason.COMMAND);
-				s.enlist(Faction.NINTH_DIVISION, SoldierEntity.Role.RIFLEMAN, SoldierEntity.CAMPAIGN);
+				s.enlist(Faction.NINTH_DIVISION, SoldierEntity.Role.REGULAR, SoldierEntity.CAMPAIGN);
 				s.outfit(i < 4 ? i : 2, i > 3);
 				double x = field[0] - 4 + i * 1.6;
 				s.refreshPositionAndAngles(x, War.get().map.surface(War.get().world, (int) Math.floor(x), (int) field[2]) + 1, field[2], i == 5 ? 0 : 180, 0);
