@@ -279,6 +279,7 @@ public final class Instinct {
 		if (!bold && aware > 30 && patience-- <= 0 && me.dangerous(prey)) bold = true; // it has seen enough
 		if (watched()) return;
 		if (me.over()) return; // busy up there
+		climb();
 		stand(w);
 		if (since % 20 == 0) stuck();
 		switch (state) {
@@ -305,7 +306,33 @@ public final class Instinct {
 
 	private boolean go(Vec3d at, float pace) {
 		if (me.over()) return true;
+		if (n.climbs() && at.y - me.getY() > 1.7 && Math.hypot(at.x - me.getX(), at.z - me.getZ()) < 4.5 + me.getWidth()) { // straight up
+			if (up == null) climbed = 0;
+			up = at;
+			upwards = Math.max(0.12F, pace * 0.6F);
+			me.getNavigation().stop();
+			return true;
+		}
+		if (up != null) return true;
 		return me.getNavigation().startMovingTo(at.x, at.y, at.z, pace);
+	}
+
+	private Vec3d up;
+	private float upwards;
+	private int climbed;
+
+	/** Hand over hand, until it is there or there is nothing left to hold on to. */
+	private void climb() {
+		if (up == null) return;
+		if (++climbed > 160 || up.y - me.getY() < 0.3 && me.isOnGround() || state == State.LEAVE || state == State.STAGGER || Math.hypot(up.x - me.getX(), up.z - me.getZ()) > 8) {
+			up = null;
+			return;
+		}
+		me.getMoveControl().moveTo(up.x, up.y, up.z, upwards);
+	}
+
+	boolean climbing() {
+		return up != null;
 	}
 
 	/** Never moves while it is looked at, or only pretends that it was not moving. */
@@ -533,12 +560,17 @@ public final class Instinct {
 				low(true);
 				me.flag(WatcherEntity.OVER, true);
 				me.setNoGravity(true);
+				overFor = 0;
+				held = false;
 				me.getNavigation().stop();
 				me.noise("crawl", 0.6F, 1F, 18);
 			}
 			return;
 		}
 	}
+
+	private int overFor;
+	private boolean held;
 
 	private void letGo() {
 		me.flag(WatcherEntity.OVER, false);
@@ -549,8 +581,9 @@ public final class Instinct {
 	void crawlOver(ServerWorld w) {
 		Vec3d to = prey != null && seesPrey ? Mc.pos(prey) : last;
 		BlockPos above = BlockPos.ofFloored(me.getX(), me.getY() + me.getHeight() + 0.3, me.getZ());
-		boolean holds = !w.getBlockState(above).getCollisionShape(w, above).isEmpty(), air = me.getVelocity().y > 0.05 && since < 400;
-		if (to == null || state == State.LEAVE || state == State.STAGGER || !holds && !air && me.age % 4 == 0) {
+		boolean holds = !w.getBlockState(above).getCollisionShape(w, above).isEmpty();
+		held |= holds;
+		if (to == null || state == State.LEAVE || state == State.STAGGER || ++overFor > 400 || !holds && (held || overFor > 45)) {
 			letGo();
 			return;
 		}
@@ -564,6 +597,7 @@ public final class Instinct {
 			return;
 		}
 		Vec3d v = way.normalize().multiply(frozen > 0 ? 0 : 0.11);
+		if (!held) v = Vec3d.ZERO; // up first
 		me.setVelocity(v.x, holds ? 0.03 : 0.24, v.z);
 		me.turn(to, 9);
 	}
@@ -606,6 +640,12 @@ public final class Instinct {
 		if (me.special(w, prey, d, seesPrey)) return;
 		boolean turn = pack == null || pack.may(me);
 		if (d < reach + 0.7 + me.speedNow() * 2 && Math.abs(prey.getY() - me.getY()) < me.getHeight() + 0.8 && cooldown == 0 && turn && seesPrey) {
+			float off = Math.abs(MathHelper.wrapDegrees(Mc.yawTo(Mc.pos(me), Mc.pos(prey)) - me.getYaw()));
+			if (off > 42) { // round to you first
+				me.getNavigation().stop();
+				me.turn(Mc.pos(prey), n.turn() * 1.3F);
+				return;
+			}
 			if (pack != null) pack.strikes(me);
 			to(State.WINDUP);
 			return;
@@ -885,7 +925,7 @@ public final class Instinct {
 			Vec3d at = Vec3d.ofCenter(barrier);
 			me.noise(glass ? "glass_tap" : "knock", 1.6F, 0.75F, 40);
 			w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, s), at.x, at.y, at.z, 14, 0.25, 0.4, 0.25, 0.05);
-			int needs = glass ? 2 : n.heavy() ? 2 : 6;
+			int needs = glass ? 2 : n.heavy() ? 2 : 12;
 			if (blows < needs) return;
 			blows = 0;
 			boolean may = DnConfig.get().war.blockDamage;
