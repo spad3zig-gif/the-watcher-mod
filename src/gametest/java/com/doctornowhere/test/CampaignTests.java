@@ -248,6 +248,10 @@ public class CampaignTests implements FabricClientGameTest {
 			part("supply lines", this::supply);
 			part("neighbors", this::neighbors);
 			part("a base", this::base);
+			part("raiders", this::raiders);
+			part("familiar faces", this::faces);
+			part("what they wear", this::kits);
+			part("helicopters", this::wings);
 			if (pack) {
 				say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 				say("with the whole pack: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
@@ -1325,7 +1329,7 @@ public class CampaignTests implements FabricClientGameTest {
 		context.runOnClient(c -> com.doctornowhere.client.world.ClientWar.act("warroom"));
 		context.waitTicks(20);
 		check(context.computeOnClient(c -> c.currentScreen instanceof com.doctornowhere.client.screen.WarRoomScreen), "the war room did not open");
-		String[] pages = {"overview", "armies", "battles", "treaties", "past", "orders"};
+		String[] pages = {"overview", "armies", "battles", "treaties", "past", "orders", "people"};
 		for (int i = 0; i < pages.length; i++) {
 			int n = i;
 			context.runOnClient(c -> ((com.doctornowhere.client.screen.WarRoomScreen) c.currentScreen).show(n));
@@ -1840,6 +1844,207 @@ public class CampaignTests implements FabricClientGameTest {
 		context.runOnClient(c -> c.setScreen(null));
 		run("gamemode creative", "campaign set playerFactions off", "campaign set playerCommand off");
 		server(p -> War.get().person(p).faction = null);
+	}
+
+	// ---------------------------------------------------------------- 0.19
+
+	/** Somebody has seen the flag, and does not like it. */
+	private void raiders() {
+		clear();
+		var own = ask(p -> Campaign.get().save.own.stream().filter(o -> o.base).findFirst().orElse(null));
+		check(own != null, "there is no base to raid");
+		run("campaign set playerFactions on", "gamemode creative");
+		Faction them = Faction.COLLECTORS;
+		server(p -> {
+			War.get().person(p).faction = Faction.at(own.slot).id;
+			Campaign.get().realm(them.ordinal()).feeling[own.slot] = -90;
+			p.networkHandler.requestTeleport(own.x + 30, own.y + 14, own.z + 30, 135, 25);
+		});
+		settle(60);
+		// people at home, and people on their way
+		Army[] who = ask(p -> {
+			Campaign c = Campaign.get();
+			WarMap.Site s = c.war.map.nearest(own.x, own.z);
+			Army d = c.raise(Faction.at(own.slot), s, 24), a = c.raise(them, s, 30);
+			d.x = own.x + 4;
+			d.z = own.z + 4;
+			return new Army[]{a, d};
+		});
+		check(ask(p -> Campaign.get().raid(who[0], own)), "nobody would go");
+		check(ask(p -> who[0].order == Army.Order.MARCH), "they are not on the road but " + who[0].order);
+		double off = ask(p -> {
+			double[] end = Campaign.get().at(who[0], who[0].length);
+			return Math.hypot(end[0] - own.x, end[1] - own.z);
+		});
+		say("their road is " + (int) (double) ask(p -> who[0].length) + " blocks long and ends " + (int) off + " from the flag");
+		check(off < 12, "the road ends " + off + " blocks from the flag");
+		server(p -> who[0].travelled = Math.max(0, who[0].length - 70));
+		for (int i = 0; i < 60 && ask(p -> who[0].engagement < 0); i++) context.waitTicks(20);
+		check(ask(p -> who[0].engagement >= 0 && who[1].engagement == who[0].engagement), "they came, and nothing happened: " + ask(p -> who[0].order + ", " + (int) (who[0].length - who[0].travelled) + " to go"));
+		context.waitTicks(160);
+		shot("raid");
+		Engagement e = ask(p -> last());
+		int on = ask(p -> lent(War.get().world).size());
+		say("a fight at the base: " + ask(p -> census(p, e)));
+		check(on > 10, "nobody is fighting there");
+		// and once with nobody at home
+		clear();
+		look(field[0] + 900, field[1] + 60, field[2] + 900, field[0], field[1], field[2]);
+		context.waitTicks(40);
+		int[] left = ask(p -> {
+			Campaign c = Campaign.get();
+			own.folk = 20;
+			own.food = 100;
+			Army a = c.raise(them, c.war.map.nearest(own.x, own.z), 30);
+			check(c.raid(a, own), "nobody would go the second time");
+			a.travelled = Math.max(0, a.length - 40);
+			return new int[]{a.id};
+		});
+		for (int i = 0; i < 30 && ask(p -> own.folk == 20); i++) context.waitTicks(20);
+		say("nobody at home: 20 people became " + ask(p -> own.folk) + ", 100 food " + ask(p -> (int) own.food) + "; they are now " + ask(p -> Campaign.get().army(left[0]) == null ? "gone" : "at " + Campaign.get().army(left[0]).order));
+		check(ask(p -> own.folk == 10 && own.food < 60 && own.base), "nothing was taken");
+		check(ask(p -> Campaign.get().army(left[0]) == null || Campaign.get().army(left[0]).raids < 0), "they never leave");
+		run("campaign set playerFactions off");
+		server(p -> War.get().person(p).faction = null);
+	}
+
+	/** Soldiers with a name that means something to somebody. */
+	private void faces() {
+		clear();
+		go();
+		server(p -> War.get().person(p).faction = Faction.NINTH_DIVISION.id);
+		int was = ask(p -> Campaign.get().save.known.size());
+		run("campaign fight ninth_division 60 collectors 30");
+		Engagement e = ask(p -> last());
+		context.waitTicks(100);
+		server(p -> {
+			SoldierEntity s = lent(War.get().world).stream().filter(x -> x.faction() == Faction.NINTH_DIVISION).findFirst().orElseThrow();
+			p.networkHandler.requestTeleport(s.getX(), s.getY() + 8, s.getZ(), 0, 60);
+		});
+		context.waitTicks(30);
+		server(p -> Campaign.get().finish(e, true));
+		context.waitTicks(5);
+		String id = ask(p -> p.getUuidAsString());
+		var mine = ask(p -> Campaign.get().save.known.stream().filter(k -> k.beside.containsKey(id)).toList());
+		say("before " + was + " known, now " + ask(p -> Campaign.get().save.known.size()) + "; " + mine.size() + " of them stood next to the player: " + mine.stream().map(k -> k.title() + " (" + k.battles + ")").toList());
+		check(mine.size() >= 1 && mine.size() <= 3, mine.size() + " people remember the player");
+		check(ask(p -> Campaign.get().save.known.size()) > was + mine.size(), "nobody else is known for anything");
+		// they are in camp now, and know who that is
+		int hellos = ask(p -> Campaign.get().people.hellos);
+		boolean met = false;
+		for (int i = 0; i < 40 && !met; i++) {
+			context.waitTicks(20);
+			server(p -> lent(War.get().world).stream().filter(x -> mine.stream().anyMatch(k -> k.id == x.trooper)).findFirst().ifPresent(s -> p.networkHandler.requestTeleport(s.getX() + 3, s.getY(), s.getZ(), 90, 5)));
+			met = ask(p -> Campaign.get().people.hellos) > hellos;
+		}
+		context.waitTicks(4);
+		shot("known");
+		check(met, "nobody said hello; on the ground " + ask(p -> lent(War.get().world).size()));
+		// the page
+		context.runOnClient(c -> com.doctornowhere.client.world.ClientWar.act("warroom"));
+		context.waitTicks(20);
+		context.runOnClient(c -> ((com.doctornowhere.client.screen.WarRoomScreen) c.currentScreen).show(6));
+		context.waitTicks(4);
+		shot("room_people");
+		context.runOnClient(c -> c.setScreen(null));
+		// and then one of them is killed
+		int gone = ask(p -> {
+			SoldierEntity s = lent(War.get().world).stream().filter(x -> mine.stream().anyMatch(k -> k.id == x.trooper)).findFirst().orElse(null);
+			if (s == null) return -1;
+			s.damage(War.get().world, War.get().world.getDamageSources().genericKill(), 9999);
+			return s.trooper;
+		});
+		context.waitTicks(10);
+		if (gone >= 0) {
+			check(ask(p -> Campaign.get().save.known.stream().anyMatch(k -> k.id == gone && k.died >= 0) && Campaign.get().people.of(gone) == null), "he is dead and nobody noticed");
+			check(ask(p -> Campaign.get().save.history.stream().anyMatch(h -> h.text.contains("was killed at"))), "nobody wrote it down");
+		}
+		say("hello was said, and " + (gone >= 0 ? "a death was written down" : "nobody of them was there to be killed"));
+		server(p -> War.get().person(p).faction = null);
+	}
+
+	/** Four stages of the same soldier, and one who has seen a lot. */
+	private void kits() {
+		clear();
+		go();
+		look(field[0], field[1] + 2, field[2] - 6, field[0], field[1] + 2, field[2]);
+		context.waitTicks(20);
+		server(p -> {
+			for (int i = 0; i < 6; i++) {
+				SoldierEntity s = com.doctornowhere.entity.ModEntities.SOLDIER.create(War.get().world, net.minecraft.entity.SpawnReason.COMMAND);
+				s.enlist(Faction.NINTH_DIVISION, SoldierEntity.Role.RIFLEMAN, SoldierEntity.CAMPAIGN);
+				s.outfit(i < 4 ? i : 2, i > 3);
+				double x = field[0] - 4 + i * 1.6;
+				s.refreshPositionAndAngles(x, War.get().map.surface(War.get().world, (int) Math.floor(x), (int) field[2]) + 1, field[2], i == 5 ? 0 : 180, 0);
+				s.setAiDisabled(true);
+				s.setHeadYaw(s.getYaw());
+				s.setBodyYaw(s.getYaw());
+				s.addCommandTag("kit");
+				War.get().world.spawnEntity(s);
+			}
+			p.networkHandler.requestTeleport(field[0], War.get().map.surface(War.get().world, (int) field[0], (int) field[2] - 4) + 1, field[2] - 4.5, 0, 8);
+		});
+		context.waitTicks(30);
+		shot("kits");
+		check(ask(p -> War.get().world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(20), s -> s.getCommandTags().contains("kit")).stream().mapToInt(SoldierEntity::kit).sum()) == 10, "they are not wearing what they were given");
+		run("kill @e[tag=kit]");
+		// and an army that has better things than another
+		int[] sum = ask(p -> {
+			Campaign c = Campaign.get();
+			Army a = c.raise(Faction.NINTH_DIVISION, c.war.map.sites.get(0), 40);
+			for (Squad q : a.squads) for (int i = 0; i < q.size(); i++) q.men.set(i, Trooper.gear(q.men.get(i), 6));
+			a.x = field[0];
+			a.z = field[2];
+			return new int[]{a.id};
+		});
+		for (int i = 0; i < 20 && ask(p -> lent(War.get().world).size()) < 5; i++) context.waitTicks(20);
+		context.waitTicks(30);
+		shot("kits_camp");
+		int least = ask(p -> lent(War.get().world).stream().filter(s -> s.army == sum[0]).mapToInt(SoldierEntity::kit).min().orElse(-1));
+		say("everybody of an army with good things wears at least " + least + " of 3");
+		check(least >= 2, "an army with good things does not wear them");
+	}
+
+	/** Something with a rotor that belongs to somebody. */
+	private void wings() {
+		clear();
+		go();
+		run("campaign fight ninth_division 300 collectors 300");
+		Engagement e = ask(p -> last());
+		server(p -> {
+			for (Engagement.Side s : new Engagement.Side[]{e.a, e.b}) for (int id : s.armies) Campaign.get().army(id).choppers = 1;
+		});
+		context.waitTicks(100);
+		int had = ask(p -> e.a.armies.stream().mapToInt(i -> Campaign.get().army(i).choppers).sum() + e.b.armies.stream().mapToInt(i -> Campaign.get().army(i).choppers).sum());
+		server(p -> e.field.calls());
+		for (int i = 0; i < 20 && ask(p -> cars().stream().noneMatch(v -> v.kind() == com.doctornowhere.entity.VehicleEntity.Kind.HELICOPTER)); i++) context.waitTicks(20);
+		var h = ask(p -> cars().stream().filter(v -> v.kind() == com.doctornowhere.entity.VehicleEntity.Kind.HELICOPTER).findFirst().orElse(null));
+		check(h != null, "none came");
+		double[] at = ask(p -> new double[]{h.getX(), h.getY(), h.getZ()});
+		int before = ask(p -> e.a.dead + e.b.dead);
+		for (int i = 0; i < 10; i++) {
+			context.waitTicks(20);
+			server(p -> {
+				double dx = h.getX() - p.getX(), dy = h.getY() - p.getEyeY(), dz = h.getZ() - p.getZ();
+				p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+			});
+			if (i == 3) {
+				context.waitTicks(4);
+				shot("helicopter");
+			}
+		}
+		double[] to = ask(p -> new double[]{h.getX(), h.getY(), h.getZ()});
+		say("a helicopter of " + ask(p -> h.faction().id) + " flew " + (int) Math.hypot(at[0] - to[0], at[2] - to[2]) + " blocks in 10 s, at a height of " + (int) (to[1] - field[1]) + "; " + ask(p -> e.a.dead + e.b.dead - before) + " people fell in that time");
+		check(Math.hypot(at[0] - to[0], at[2] - to[2]) > 5 || to[1] > field[1] + 8, "it does not fly");
+		server(p -> h.hurt(99999, null));
+		context.waitTicks(60);
+		int now = ask(p -> e.a.armies.stream().mapToInt(i -> Campaign.get().army(i) == null ? 0 : Campaign.get().army(i).choppers).sum() + e.b.armies.stream().mapToInt(i -> Campaign.get().army(i) == null ? 0 : Campaign.get().army(i).choppers).sum());
+		check(now == had - 1, "one was shot down, and of " + had + " there are " + now);
+		Census c = ask(p -> census(p, e));
+		check(ask(p -> e.over) || c.adds(), "people went missing under it: " + c);
+		look(field[0] + 460, field[1] + 60, field[2], field[0], field[1], field[2]);
+		context.waitTicks(230);
+		check(ask(p -> cars().isEmpty()), "something was left hanging there");
 	}
 
 	/** Every side has something to say, and says it. */

@@ -141,6 +141,7 @@ public class DnConfigScreen extends Screen {
 				toggle("Players earn ranks", () -> c.campaign.playerRanks, v -> c.campaign.playerRanks = v),
 				toggle("Players lead soldiers", () -> c.campaign.playerCommand, v -> c.campaign.playerCommand = v),
 				toggle("Players start factions", () -> c.campaign.playerFactions, v -> c.campaign.playerFactions = v),
+				toggle("Their bases get raided", () -> c.campaign.baseRaids, v -> c.campaign.baseRaids = v),
 				number("Promotions", new double[]{0.5, 1, 2, 5}, "x", () -> c.campaign.promotionSpeed, v -> c.campaign.promotionSpeed = v))));
 		pages.add(new Page("Surviving", List.of(
 				toggle("Injuries", () -> c.survival.injuries, v -> c.survival.injuries = v),

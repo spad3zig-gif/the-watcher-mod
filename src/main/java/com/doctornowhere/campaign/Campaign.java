@@ -585,7 +585,7 @@ public final class Campaign {
 	}
 
 	/** @return x, z and which way the road goes there */
-	double[] at(Army a, double far) {
+	public double[] at(Army a, double far) {
 		if (a.path == null) path(a);
 		double left = Math.max(0, far);
 		for (int i = 1; i < a.path.length; i++) {
@@ -1161,6 +1161,7 @@ public final class Campaign {
 
 	/** Somebody has noticed a flag that is not on anybody's map. */
 	private void raid(Faction f) {
+		if (!settings().playerFactions || !settings().baseRaids) return;
 		for (CampaignSave.Own o : save.own) {
 			if (!o.base || peace(f, Faction.at(o.slot)) || realm(f.ordinal()).feeling[o.slot] > (f.hostileToStrangers() ? 5 : -25) || war.day() - o.founded < 2 || random.nextDouble() > 0.1 * settings().aggression) continue;
 			if (save.armies.stream().anyMatch(a -> a.raids == o.slot)) continue;

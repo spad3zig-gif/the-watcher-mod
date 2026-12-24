@@ -39,6 +39,8 @@ public final class Veterans {
 	private final Campaign c;
 	private final Map<Integer, Known> alive = new HashMap<>();
 	private final Map<String, Long> greeted = new HashMap<>();
+	/** How often somebody has said hello to somebody. */
+	public int hellos;
 
 	Veterans(Campaign c) {
 		this.c = c;
@@ -149,6 +151,7 @@ public final class Veterans {
 				String key = p.getUuidAsString() + k.id;
 				if (greeted.getOrDefault(key, -100000L) + 900 > c.save.clock) continue;
 				greeted.put(key, c.save.clock);
+				hellos++;
 				s.getLookControl().lookAt(p);
 				if (s.getRandom().nextBoolean()) s.stance(SoldierEntity.SALUTE);
 				s.say("known", 1F);

@@ -175,6 +175,8 @@ public final class DnConfig {
 		public boolean playerCommand = false;
 		/** Players start sides of their own: /faction */
 		public boolean playerFactions = false;
+		/** Whoever hates such a faction enough goes and looks for its base. */
+		public boolean baseRaids = true;
 		public double promotionSpeed = 1.0;
 		public int playerFactionLimit = 6;
 

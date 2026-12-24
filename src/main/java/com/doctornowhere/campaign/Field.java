@@ -41,6 +41,11 @@ public final class Field {
 	private final List<Wing> wings = new ArrayList<>();
 	private int nextWing = 700;
 
+	/** Somebody has asked for one right now. */
+	public void calls() {
+		nextWing = age;
+	}
+
 	int flying(boolean first) {
 		int n = 0;
 		for (Wing w : wings) if (w.first == first) n++;
