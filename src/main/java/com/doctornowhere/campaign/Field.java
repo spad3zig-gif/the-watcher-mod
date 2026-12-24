@@ -51,7 +51,7 @@ public final class Field {
 
 	/** How many of them may be here, and how that is shared out. */
 	private int share(boolean first) {
-		int mine = Math.max(1, e.count(c, true)), theirs = Math.max(1, e.count(c, false)), room = Math.max(12, c.room() - (c.active() - alive()));
+		int mine = Math.max(1, e.count(c, true)), theirs = Math.max(1, e.count(c, false)), room = Math.max(12, c.room() - (c.active() - (e.field == this ? alive() : 0))); // it is not on the list yet while it is being set up
 		double k = MathHelper.clamp(mine / (double) (mine + theirs), 0.32, 0.68);
 		return (int) (room * (first ? k : 1 - k));
 	}
@@ -216,7 +216,7 @@ public final class Field {
 
 	private net.minecraft.text.MutableText side(boolean first) {
 		Engagement.Side s = e.side(first);
-		return Text.literal(War.title(Faction.at(s.faction)).replaceFirst("^The ", "")).styled(t -> t.withColor(Campaign.bright(War.color(Faction.at(s.faction))))).append(Text.literal(": " + e.count(c, first) + ", " + s.formation.title + ", " + s.action.title).formatted(Formatting.GRAY));
+		return Text.literal(War.title(Faction.at(s.faction)).replaceFirst("^The ", "")).styled(t -> t.withColor(Campaign.bright(War.color(Faction.at(s.faction))))).append(Text.literal(" " + e.count(c, first) + ", " + s.formation.name().toLowerCase(java.util.Locale.ROOT) + ", " + s.action.brief).formatted(Formatting.GRAY));
 	}
 
 	/** Those who have won stay a little; the others do not. */

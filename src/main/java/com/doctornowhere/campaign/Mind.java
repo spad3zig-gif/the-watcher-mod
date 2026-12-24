@@ -6,12 +6,13 @@ import java.util.Random;
 
 /** What an officer makes of it. Good ones are right more often; none of them always is. */
 public final class Mind {
-	public enum Action { ADVANCE("moving up"), HOLD("holding"), PRESS("attacking with everything"), WITHDRAW("falling back");
+	public enum Action { ADVANCE("moving up", "moving up"), HOLD("holding", "holding"), PRESS("attacking with everything", "attacking"), WITHDRAW("falling back", "falling back");
 
-		public final String title;
+		public final String title, brief;
 
-		Action(String title) {
+		Action(String title, String brief) {
 			this.title = title;
+			this.brief = brief;
 		}
 	}
 

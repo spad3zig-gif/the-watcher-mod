@@ -92,7 +92,7 @@ public final class Organizer {
 			s.reserve = false;
 		}
 		// the last part of every army waits behind the rest
-		int keep = tier == 0 ? a.squads.size() / 4 : (int) Math.ceil(companies * 0.25);
+		int keep = tier == 0 ? Math.max(a.squads.size() / 4, a.squads.size() > 2 ? 1 : 0) : (int) Math.ceil(companies * 0.25);
 		if (tier == 0) for (int i = 0; i < keep; i++) a.squads.get(a.squads.size() - 1 - i).reserve = true;
 		else for (Squad s : a.squads) if (s.group >= divisions + companies - keep) s.reserve = true;
 		for (int i = 0; i < a.groups.size() && i < known.size(); i++) a.groups.get(i).officer = known.get(i);

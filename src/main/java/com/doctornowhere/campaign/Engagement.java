@@ -26,6 +26,8 @@ public final class Engagement {
 		/** Steps since they gave the order to go. */
 		public int leaving;
 		public boolean called;
+		/** Steps without anybody in the line. */
+		public int empty;
 		/** Steps until its officers look at it again. */
 		public int next;
 	}
@@ -110,7 +112,18 @@ public final class Engagement {
 			fire(c, true, pace, r);
 			fire(c, false, pace, r);
 		}
-		for (boolean first : new boolean[]{true, false}) rally(c, side(first), r);
+		for (boolean first : new boolean[]{true, false}) {
+			Side s = side(first);
+			rally(c, s, r);
+			if (town || !front(c, s).isEmpty() || squads(c, s).stream().anyMatch(q -> q.shown)) s.empty = 0;
+			else { // nobody is left in the line: whoever was kept back is not kept back any longer
+				s.empty++;
+				for (Squad q : squads(c, s)) if (q.reserve) {
+					q.reserve = false;
+					q.formation = s.formation;
+				}
+			}
+		}
 		judge(c, r);
 	}
 
@@ -175,13 +188,13 @@ public final class Engagement {
 		double sum = 0;
 		int n = 0;
 		Officer o = c.commander(s);
-		float lift = o == null ? 0.02F : 0.05F + o.discipline * 0.0011F + o.bravery * 0.0006F;
+		float lift = o == null ? 0.02F : 0.05F + o.discipline * 0.0011F + o.bravery * 0.0006F, tired = town ? 0 : Math.min(0.5F, Math.max(0, steps - 110) * 0.0011F); // nobody can do this for ever
 		for (Squad q : squads(c, s)) {
 			if (q.broken > 0 && --q.broken == 0) { // back in line, and they have not forgotten why they left it
 				q.morale = Math.max(q.morale, 40);
 				q.formation = s.formation;
 			}
-			q.morale = Math.min(90, q.morale + lift * (q.reserve || q.broken > 0 ? 3 : 1));
+			q.morale = Math.max(0, Math.min(90, q.morale + lift * (q.reserve || q.broken > 0 ? 3 : 1) - (q.reserve ? tired * 0.4F : tired)));
 			sum += q.morale * q.size();
 			n += q.size();
 		}
@@ -271,7 +284,7 @@ public final class Engagement {
 		for (boolean first : new boolean[]{true, false}) {
 			Side s = side(first);
 			int fit = count(c, first);
-			boolean gone = fit == 0 || !town && s.morale < 23 && steps > 15 || !town && fit < (s.started + s.arrived) * 0.13;
+			boolean gone = fit == 0 || s.empty > 5 || !town && s.morale < 23 && steps > 15 || !town && fit < (s.started + s.arrived) * 0.13;
 			if (s.action == Action.WITHDRAW && !town) {
 				if (++s.leaving > 9) gone = true;
 			} else s.leaving = 0;

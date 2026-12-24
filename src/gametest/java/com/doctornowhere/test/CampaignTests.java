@@ -509,7 +509,7 @@ public class CampaignTests implements FabricClientGameTest {
 			double[] best = null;
 			double least = 1e9;
 			Random r = new Random(11);
-			for (int i = 0; i < 700; i++) {
+			for (int i = 0; i < 700 && least > 4; i++) {
 				int x = (int) p.getX() + r.nextInt(3000) - 1500, z = (int) p.getZ() + r.nextInt(3000) - 1500;
 				WarMap.Site s = War.get().map.nearest(x, z);
 				if (s != null && s.distance(x, z) < s.size().radius + 130) continue;
