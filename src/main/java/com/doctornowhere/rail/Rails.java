@@ -1397,7 +1397,7 @@ public final class Rails {
 
 	/** What is in a car that is lying on its side. */
 	public static ItemStack stores(VehicleEntity v) {
-		List<ItemStack> l = Loot.town(R.nextInt(3) == 0 ? com.doctornowhere.war.TownPlan.Kind.ARMORY : com.doctornowhere.war.TownPlan.Kind.TRADER, new Random(R.nextLong()));
+		List<ItemStack> l = Loot.town(R.nextInt(3) == 0 ? Loot.Kind.ARMORY : Loot.Kind.CONVOY, new Random(R.nextLong()));
 		return l.isEmpty() ? new ItemStack(Items.BREAD, 5) : l.get(R.nextInt(l.size()));
 	}
 

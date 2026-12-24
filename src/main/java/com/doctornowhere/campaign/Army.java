@@ -47,7 +47,7 @@ public final class Army {
 	public long railSince;
 
 	/** The road it is on, worked out again after loading. */
-	transient double[][] path;
+	public transient double[][] path;
 	public transient double length;
 	/** Its people on the road, while somebody can see them. */
 	public transient Detachment seen;

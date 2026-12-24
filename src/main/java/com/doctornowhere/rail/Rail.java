@@ -105,6 +105,11 @@ public final class Rail {
 		return false;
 	}
 
+	/** Who is at the gap just now, or null. */
+	String describeGang() {
+		return gang == null ? null : gang.people.size() + " people";
+	}
+
 	boolean cut() {
 		return closed || !breaks.isEmpty();
 	}
