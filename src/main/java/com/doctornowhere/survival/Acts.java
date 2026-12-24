@@ -58,6 +58,7 @@ public final class Acts {
 			case "slip" -> Injuries.slip(p);
 			case "out" -> Injuries.out(p);
 			case "check" -> Checkup.open(p);
+			case "warroom" -> com.doctornowhere.campaign.WarRoom.open(p, rest.isEmpty());
 			case "checked" -> Checkup.close(p);
 			case "treat" -> {
 				return Checkup.treat(p, rest);

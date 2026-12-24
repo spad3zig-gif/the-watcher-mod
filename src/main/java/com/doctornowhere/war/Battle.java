@@ -139,6 +139,8 @@ public final class Battle {
 		behindA = e.count(c, true);
 		behindB = e.count(c, false);
 		heads = Math.max(1, war.soldiersFor(site));
+		int wheels = e.vehicles(c, true);
+		if (wheels > 0) vehicles = Math.max(vehicles, Math.min(6, (wheels + 1) / 2)); // they brought them along
 		total = left = Math.max(4, (int) Math.round(total * Math.max(0.6, Math.min(1.8, behindA / (double) Math.max(1, behindB))))); // as many more, or as many fewer, as there really are
 		if (e.steps > 12) age = SHELLING - 300; // it has been going on for a while; time enough for people to be where they were
 		for (int i = 0; i < held.length; i++) if (e.ground > (i + 1.0) / (held.length + 0.6)) held[i] = 1;

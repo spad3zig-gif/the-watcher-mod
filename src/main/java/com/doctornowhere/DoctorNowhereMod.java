@@ -37,6 +37,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 		com.doctornowhere.survival.Survival.register(); // before the dream: whoever is carried off has not died
 		com.doctornowhere.dream.DreamWorld.register();
 		net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.CHUNK_GENERATOR, id("cult"), com.doctornowhere.dream.CultChunkGenerator.CODEC);
+		com.doctornowhere.campaign.Growth.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> {
 			DnCommand.register(dispatcher);
 			com.doctornowhere.campaign.CampaignCommand.register(dispatcher);

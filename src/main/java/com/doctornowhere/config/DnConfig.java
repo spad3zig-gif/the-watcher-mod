@@ -136,6 +136,10 @@ public final class DnConfig {
 		public String announcements = "all";
 		/** Names and formations over the heads of squad leaders, and the numbers of both sides above the hotbar. */
 		public boolean showFormations = true, battleReport = true;
+		/** Officers say their orders out loud, and call for help on the radio. */
+		public boolean officerVoices = true;
+		/** How many tanks and trucks each side may have on the ground in a battle in the open. 0 for none. */
+		public int vehiclesPerSide = 2;
 		// performance
 		/** How near a player has to be before a battle is fought by people. */
 		public int liveDistance = 112;
@@ -147,6 +151,13 @@ public final class DnConfig {
 		// cities
 		public double cityGrowth = 1.0;
 		public int maxPopulation = 60000;
+		/** New houses outside the old towns, block by block, on wild ground only. */
+		public boolean cityBuildings = true;
+		/** How many of them there may be, and how fast one goes up. */
+		public double buildingDensity = 1.0, buildingSpeed = 1.0;
+		// diplomacy
+		/** How much sides talk to each other. 0: nobody ever makes peace. */
+		public double diplomacy = 1.0;
 		public double researchSpeed = 1.0;
 		// players, all of it off until somebody wants it
 		/** Players earn ranks in the army they have joined. */
@@ -175,6 +186,10 @@ public final class DnConfig {
 			cityGrowth = clamp(cityGrowth, 0, 20);
 			maxPopulation = (int) clamp(maxPopulation, 100, 500000);
 			researchSpeed = clamp(researchSpeed, 0, 20);
+			vehiclesPerSide = (int) clamp(vehiclesPerSide, 0, 8);
+			buildingDensity = clamp(buildingDensity, 0, 2);
+			buildingSpeed = clamp(buildingSpeed, 0.1, 20);
+			diplomacy = clamp(diplomacy, 0, 5);
 			promotionSpeed = clamp(promotionSpeed, 0.1, 50);
 			playerFactionLimit = (int) clamp(playerFactionLimit, 1, 6);
 			return this;

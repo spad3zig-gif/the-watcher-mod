@@ -19,8 +19,20 @@ public final class Realm {
 	/** How every other side stands with it, from -100 to 100, and whether they are allies. */
 	public int[] feeling = new int[0];
 	public boolean[] ally = new boolean[0];
+	/** Until when, on the campaign's own clock, they have promised not to shoot, and until when they trade. */
+	public long[] truce = new long[0], trade = new long[0];
+	/** How many battles they had lost when they last agreed on anything. */
+	public int tired;
 	public long lastRaised = -100000;
 	public int battlesWon, battlesLost, soldiersLost;
+
+	void room(int sides) {
+		if (feeling.length < sides) feeling = java.util.Arrays.copyOf(feeling, sides);
+		if (ally.length < sides) ally = java.util.Arrays.copyOf(ally, sides);
+		if (truce == null || truce.length < sides) truce = truce == null ? new long[sides] : java.util.Arrays.copyOf(truce, sides);
+		if (trade == null || trade.length < sides) trade = trade == null ? new long[sides] : java.util.Arrays.copyOf(trade, sides);
+		if (tech.length < Tech.values().length) tech = java.util.Arrays.copyOf(tech, Tech.values().length);
+	}
 
 	public int level(Tech t) {
 		return tech[t.ordinal()];

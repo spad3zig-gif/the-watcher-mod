@@ -1,0 +1,166 @@
+# who, then: what | said by a man | said by a woman. line: stand and hold. wedge: one point. flank: round the side. ring: surround them. loose: spread out. press: everything. back: retreat. keep: send in the reserve. help: asking on the radio. come: on their way.
+@collectors
+line|Two ranks. Numbers on the left. Nobody moves without a form.|Close the line. Regulation distance. Close it!
+wedge|Point formation. Unit one leads, the rest follow the list.|Form on the marker. Go through the middle of them!
+flank|Left column holds. Right column, go round and file them from the side.|Second column, round the side. Do not be seen!
+ring|Surround the premises. Nobody leaves without a stamp.|Close every exit. All of them!
+loose|Spread out. Ten paces. Record your targets.|Open order. Keep your masks on and pick your shots.
+press|All units, collect. Collect everything!|Forward! The office wants this finished today!
+back|Withdraw to the depot. This will be reported.|Fall back in order. In order, I said!
+keep|Release the reserve. Sign them out.|Send the waiting units in. All of them, now.
+help|Control, we are over our losses. Request more units.|Control, this is the field office. We need people. Any people.
+come|Control, column on the road. We will be there on schedule.|Relief units are moving. Have your papers ready.
+@forsaken
+line|Stand together, children. Shoulder to shoulder. It is watching.|Hold hands if you must. But hold.
+wedge|Follow the singing. Right through the middle.|All of you behind me. Do not look at their faces.
+flank|Some of you stay and smile at them. The rest, go round.|Go round through the dark. It will show you the way.
+ring|All around them, now. Let them feel how many we are.|Make the circle. Close the circle.
+loose|Scatter, little ones. Be everywhere.|Spread out. Let them hear us from all sides.
+press|Now! Now, while it is listening!|Bring them to it! Bring them all!
+back|Come away. It has had enough for tonight.|Back into the dark, all of you. Quietly.
+keep|Wake the others. Tell them it is time.|Let the quiet ones go in now.
+help|Brothers, sisters, it is hungry here and we are so few.|Can you hear us? Come and sing with us. Please.
+come|We are walking to you. Leave a light out.|We are coming, all of us. Do not be afraid.
+@free_camps
+line|All right, line up! Shoulder to shoulder, just like we practised!|Stay together! Nobody goes anywhere on their own!
+wedge|On me! Straight through, and do not stop!|Stick behind me, all of you! We are going through!
+flank|You lot, keep them busy! Everybody else, round the side!|Go round, go round! They are not looking that way!
+ring|We have got more than they do! Get all round them!|Get behind them! Do not let them out!
+loose|Spread out! Do not bunch up, spread out!|Get some space between you! Find something to hide behind!
+press|This is it! Everybody, come on!|Go! Go, all of you, they are breaking!
+back|That is enough! Come on, we are leaving!|Back! Get back! Bring anybody who can walk!
+keep|You at the back, your turn! Come on!|Everybody who is still sitting down, get up here!
+help|Anybody listening? We are in real trouble out here!|Please, if there is anybody close, we need you now!
+come|Hang on! We are on the road, we are coming!|We heard you! Keep your heads down, we are nearly there!
+@ninth_division
+line|On line! Two ranks, set and hold!|Defensive line! Pick your sectors and hold them!
+wedge|Wedge on me! We punch through the centre!|Form wedge! Drive it straight in!
+flank|First squad, fix them! Second squad, flank right!|Base of fire here! Everybody else, swing wide!
+ring|Cut them off! I want all four sides closed!|Close the box! Nobody walks out of this!
+loose|Skirmish order! Five metres, use your cover!|Spread it out! Bound and cover!
+press|All squads, assault! Assault through!|Push, push, push! They are done!
+back|Break contact! Fall back by squads!|Pull back! Covering fire, and pull back!
+keep|Reserve, you are up! Move, move!|Third squad, get in there!
+help|Command, we are taking heavy losses. Request support, over.|Any station, any station, we need reinforcements at our position.
+come|Command, relief column is moving. Hold on for us, over.|We have your position. We are ten minutes out.
+@lantern_guard
+line|Stand close and keep the lamps lit! We hold here!|Wall of light! Nobody steps out of it!
+wedge|Lamps to the front! Follow the light, straight in!|Behind my lantern! Keep up!
+flank|Hold them with the lights! The rest of you, round in the dark!|Shutters down on the left! Go round, quietly!
+ring|Light them up from every side!|Lamps all round! Leave them no shadow to run to!
+loose|One lamp to every five, and spread out!|Open out! Do not all stand in one light!
+press|Dawn is on our side! All together, now!|Drive them out of the light! Drive them!
+back|Shutter the lamps! Back to the gate!|Back! Back before it gets dark!
+keep|Second watch, on your feet!|Wake the night watch! Send them in!
+help|Watchtower, watchtower, our lamps are going out. Send somebody.|This is the watch. We cannot hold until morning. Please hurry.
+come|We see your light! Keep it burning, we are coming!|Second watch is on the road. Leave the gate open for us.
+@salt_republic
+line|Close up! Think of it as a queue, and nobody pushes in!|Stand firm! We have paid for this ground!
+wedge|Follow me, straight through! It is the short way!|Right down the middle! Quick and clean!
+flank|Keep them talking here! The rest of you, go round the back!|Second crew, take the side road!
+ring|Buy up every exit! They are not leaving!|Get round them! All sides, come on!
+loose|Spread out! Do not put everything in one basket!|Loosen up! Make them work for it!
+press|All in! Everything we have got!|They are bankrupt! Finish it!
+back|Cut your losses! Back to the wagons!|We are done here! Leave the crates and go!
+keep|Bring out the reserves! That is what they are for!|Everybody we were saving, send them now!
+help|We will pay double. We will pay triple. Just send somebody.|This is a losing deal out here. We need help, and quickly.
+come|Help is on its way. We will talk about the price later.|Convoy is rolling. Do not sell the place before we get there.
+@hollow_crown
+line|Stand, for the crown! Not one step back!|Dress the line! The throne is watching you!
+wedge|With me, to the heart of them!|The King's point! Through the centre!
+flank|Hold them here with honour. The rest, ride round their side!|Second company, take them where they do not look!
+ring|Encircle them! No quarter of the field shall be open!|Close about them! They will kneel!
+loose|Open order! Let each choose a worthy target!|Spread out! Even a king may duck!
+press|For the crown! Forward, all of you!|Onward! End this in the King's name!
+back|The field is lost. We withdraw with our colours!|Withdraw! With your heads up, withdraw!
+keep|Send in the household guard!|The King's own, forward!
+help|Send word to the throne. We are hard pressed and few.|In the name of the crown, any who hear this must come!
+come|The crown has heard you. We march at once.|Hold your ground. The royal column is on the road.
+@vesper_institute
+line|Form a barrier, please. Overlap your fields of fire.|Two rows. Stay behind the shields and stay calm.
+wedge|Concentrate on a single point. Their centre is weakest.|One point of pressure. Go!
+flank|Control group, stay. Test group, go round the side.|Approach from the side! The angle is better!
+ring|We have the numbers. Enclose them completely.|Contain them! Every side!
+loose|Increase your spacing! You are far too close together!|Spread out! Reduce the casualties!
+press|The result is clear! Everybody forward!|Now, while the odds are good! Go!
+back|This experiment is over! Withdraw!|Fall back! Carry the wounded first!
+keep|Introduce the second sample.|Release the reserve. Observe closely.
+help|We have an unacceptable rate of loss. Assistance is required.|This is a field team. We are running out of people to treat.
+come|Assistance is on its way. Please remain alive.|A medical column is moving to you. Keep pressure on the wounds.
+@ironmouth_union
+line|Link arms! We do not move for anybody!|Solid as a wall! Hold it!
+wedge|Like a drill! Straight in, and keep turning!|Behind me! We are going to break right through!
+flank|Day shift holds! Night shift, round the side!|Half of you stay! The rest of you, get round there!
+ring|Shut the gates on them! All round!|Close it up like a furnace door!
+loose|Spread out! You are not on the assembly line!|Give each other room! Heads down!
+press|All shifts! Everybody! Bring it down!|Full steam! Go, go, go!
+back|Down tools! We are pulling out!|That is the whistle! Back, everybody!
+keep|Next shift, you are on!|Relief crew, get in there!
+help|We need hands out here! Any hands!|The line is breaking! Send another shift!
+come|Another shift is on the way. Keep the machines running.|We are loaded up and rolling. Hold on, sister.
+@drowned_fleet
+line|Hold the rail! Nobody goes overboard!|Stand fast! Brace, and hold!
+wedge|Bow first! Straight into them!|Full ahead! Ram them!
+flank|Keep her steady here! Longboats, round the side!|Hard to starboard! Come round behind them!
+ring|Net them! All the way round!|Close the harbour! Nothing gets out!
+loose|Scatter the boats! Do not give them one target!|Loose order! Mind the swell!
+press|All hands! All hands forward!|Board them! Everybody over the side!
+back|Cut the ropes! We are pulling out!|Turn about! Back to the ships!
+keep|Wake the lower deck!|Second watch, up top, now!
+help|Mayday, mayday. We are going under out here.|Any ship, any ship. We are taking on water.
+come|We have your flare. Holding course for you.|The tide is with us. We will be there soon.
+@pale_road
+line|Wagons together! Stand between them!|Close up! We stop here, and we stay here!
+wedge|Straight down the road and through them!|Follow my tracks! Do not stop walking!
+flank|Leave a few at the fire. The rest, take the back road.|I know a way round. Come on!
+ring|Every road, every path. Cover them all!|Get round them! No way out!
+loose|Spread out along the ditch!|Do not walk together! Keep your distance!
+press|Last mile! Everybody, go!|We are nearly through! Run!
+back|This road is closed! Find another!|Turn round! Back the way we came!
+keep|Everybody in the last wagon, out! You are needed!|You have rested enough. Come on!
+help|Anybody on the road tonight? We are not going to make it.|If you are near the crossroads, please, come quickly.
+come|We are walking your way. Keep the fire going.|Not far now. We can see your smoke.
+@hearthless
+line|Stand still. Let them come to the table.|Close together now. Teeth together.
+wedge|One bite. Right in the middle.|Follow me in. Follow the smell of it.
+flank|Some of you, wave to them. The rest, come round behind.|Round the side. Softly. They are looking at me.
+ring|All round them! Nobody leaves before dinner!|Close in. Closer. Closer.
+loose|Spread out and get low. Like dogs.|Do not crowd. There is plenty for everybody.
+press|Now! Now, I am so hungry!|All of it! Take all of it!
+back|Leave it. Leave it! There will be others.|Back to the ashes. We will eat another day.
+keep|Let the thin ones go now.|You have been good. You may go in.
+help|We are cold out here. We are so cold. Come to us.|There is too much for us alone. Come and help.
+come|We can smell your fire. We are coming.|Set some more places. We are nearly there.
+@black_orchard
+line|Stand in rows! You know how to stand in rows!|Roots down! Nobody pulls us out of here!
+wedge|Plough straight through them!|Like a spade! One hard push!
+flank|Keep them at the fence! The rest of you, through the trees!|Go round by the hedge! Keep low!
+ring|Fence them in!|All round! Do not leave a gap!
+loose|Spread out between the trees!|Not so close! You are not cabbages!
+press|Harvest! Everybody! Bring it in!|They are ripe! Go and get them!
+back|Leave the field! Get back to the barn!|Frost is coming! Back, all of you!
+keep|You in the barn! It is your turn!|Bring up the young ones. God forgive me.
+help|We are farmers, not soldiers. Somebody, please.|They are in the fields! We need everybody who can hold a fork!
+come|We are bringing everybody from the next farm. Hold on.|The cart is on the road. Keep them out of the seed store.
+@alder_rangers
+line|Pick a tree. Stand by it. Nobody leaves their tree.|Hold here. Let them walk into it.
+wedge|Single point. Follow my steps exactly.|Through the middle, fast and quiet.
+flank|Two stay and make noise. The rest, with me.|Round the ridge. Do not break a branch.
+ring|Quietly. All the way round. Wait for my whistle.|Close the trap.
+loose|Fade out. Ten paces. One shot, then move.|Spread out. Be the forest.
+press|Out of the trees! Now!|All of you, go! Do not let them breathe!
+back|Into the trees. They will not follow.|Back. Leave nothing behind.
+keep|The ones on the ridge, come down.|Now the others. Go.
+help|Ranger post, this is the ridge. There are too many of them.|We are cut off in the woods. Listen for our whistle.
+come|We are coming through the trees. Do not shoot.|Half an hour, if the wind is right. Stay quiet.
+@glass_eye
+line|We saw this coming. Hold the prepared line.|Stay in your marked positions. Everything is as planned.
+wedge|There is a gap in their centre. You are looking at it.|Point formation. We know who will run first.
+flank|Observers, keep their attention. Field team, go round.|They have no eyes on their left. Use it.
+ring|Every angle covered. Close in.|Surround them. I want to see all of their faces.
+loose|Spread out. Do not let them count you.|Disperse. Each of you is being watched over.
+press|This is the moment. We calculated it. Go.|All teams, advance! We have seen how this ends!
+back|This was one of the outcomes. Withdraw.|Break off. Burn your notes.
+keep|Activate the second team.|The ones they have not seen yet. Send them.
+help|Bureau, the forecast was wrong. We need more agents.|Bureau, we have lost sight of the left side. Please respond.
+come|We knew you would call. We are already moving.|Look behind you in an hour. That will be us.

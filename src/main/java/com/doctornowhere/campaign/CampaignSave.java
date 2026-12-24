@@ -51,7 +51,8 @@ public final class CampaignSave {
 	/** What everybody was called when they were last seen. */
 	public Map<String, String> names = new HashMap<>();
 	public List<Event> history = new ArrayList<>();
-	public long steps;
+	/** Ticks and seconds this campaign has gone on for, in all. */
+	public long steps, clock;
 
 	static CampaignSave load(Path file) {
 		if (Files.exists(file)) try {

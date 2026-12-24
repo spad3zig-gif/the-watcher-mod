@@ -69,6 +69,7 @@ final class Economy {
 		if (d == District.SUBURBS) c.housing += 620;
 		c.building = -1;
 		c.level++;
+		c.last = d.ordinal();
 	}
 
 	/** What each side cares about most. */

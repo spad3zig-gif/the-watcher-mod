@@ -62,9 +62,12 @@ public final class PlayerFactions {
 		o.founded = c.war.day();
 		c.save.own.add(o);
 		c.save.realms[o.slot] = new Realm();
-		c.save.realms[o.slot].feeling = new int[Faction.EVERY.length];
-		c.save.realms[o.slot].ally = new boolean[Faction.EVERY.length];
-		for (Realm r : c.save.realms) if (r.ally.length > o.slot) r.ally[o.slot] = false;
+		c.save.realms[o.slot].room(Faction.EVERY.length);
+		for (Realm r : c.save.realms) if (r.ally.length > o.slot) {
+			r.ally[o.slot] = false;
+			r.truce[o.slot] = r.trade[o.slot] = 0;
+			r.feeling[o.slot] = 0;
+		}
 		show(c, o);
 		WarSave.Person w = c.war.person(p);
 		w.faction = slot.id;
