@@ -1,3 +1,22 @@
+# What was tested in 0.19.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The tests are in `src/gametest`.
+
+| What | How | Result |
+|---|---|---|
+| Soldiers who remember you | A fight beside your own side, then meeting them again | 5 people had a name and a history afterwards, 3 of them stood next to the player. One said hello, and a death was written down |
+| Gear you can see | An army with every armor its side can learn | Everybody wears the best of three kits |
+| Helicopters of armies | A battle with one of them in the air | It flew 105 blocks in 10 seconds, 20 blocks up, and 8 people fell in that time |
+| Soldiers answer | 120 recordings, and orders given in a battle | All there, and three replies in the time watched |
+| Raids on a base, with you at home | 30 raiders against 24 of your people | They marched to the flag and a real fight began there, 52 people on the ground |
+| Raids on a base, with nobody at home | The same, far away from it | 20 people became 10, 100 food became 40, and the raiders went home |
+| Tents | A base with 20 people | 4 tents, and people walking about between them |
+| Villagers of the game | Shooting next to a village | All 4 villagers heard the bell and went in |
+| Two and a half hours without a break | Somebody walking through the world, dying now and then | No errors, and 462 MB in use at the end against 481 at the start |
+| Everything from before | The whole campaign, a restart in the middle of a battle, a world from 0.15.1, a broken save file, battles in a village, a city and the open, the horror parts | All passed |
+
+**Not tested:** how many frames a second it makes on a real gaming PC, and a server with real friends on it.
+
 # What was tested in 0.18.2
 
 | What | How | Result |

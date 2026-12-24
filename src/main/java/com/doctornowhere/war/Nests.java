@@ -204,20 +204,27 @@ public final class Nests {
 
 	public static void killed(ServerPlayerEntity p, BlockPos at) {
 		WarSave.Nest n = at(at);
+		if (n != null) dies(n, p);
+	}
+
+	/** @param p whoever did it, or null when it burned */
+	static void dies(WarSave.Nest n, ServerPlayerEntity p) {
 		War war = War.get();
-		if (n == null) return;
+		if (war == null || !n.alive) return;
+		BlockPos at = new BlockPos(n.x, n.y == Integer.MIN_VALUE ? 60 : n.y + 1, n.z);
+		Random r = war.world.getRandom();
 		n.alive = false;
 		n.quietUntil = war.day() + 5;
 		n.drawn = 0;
 		war.news("Something died in the ground near " + war.map.nearest(n.x, n.z).name() + ". The road is quieter.");
-		for (ServerPlayerEntity o : war.world.getPlayers()) if (o.squaredDistanceTo(p) < 90 * 90) {
+		for (ServerPlayerEntity o : war.world.getPlayers()) if (Math.hypot(o.getX() - n.x, o.getZ() - n.z) < 90) {
 			Net.sound(o, "choir", Vec3d.ofCenter(at), 4F, 0.5F);
 			Net.effect(o, "shake", 60);
 			CALM.put(o.getUuid(), war.world.getTime() + 20L * 60 * 12);
 			PRESSURE.put(o.getUuid(), 0.0);
 			o.sendMessage(Text.literal("The nest is dead. This land will be quiet for a few days.").formatted(Formatting.GREEN), false);
 		}
-		for (int i = 0; i < 3; i++) Block.dropStack(war.world, at, new ItemStack(i == 0 ? ModItems.CERAMIC_PLATE : ModItems.KEVLAR_FIBER, 1 + p.getRandom().nextInt(3)));
+		for (int i = 0; p != null && i < 3; i++) Block.dropStack(war.world, at, new ItemStack(i == 0 ? ModItems.CERAMIC_PLATE : ModItems.KEVLAR_FIBER, 1 + r.nextInt(3)));
 	}
 
 	// ---------------------------------------------------------------- being hunted
@@ -279,6 +286,13 @@ public final class Nests {
 		for (String m : war.person(p).marks) for (int i = 0; i < 4; i++) if (Creature.byId(m) != null) all.add(Creature.byId(m)); // it has your mark
 		Site s = war.map.near(p.getX(), p.getZ(), 90);
 		if (s != null && war.town(s).fell > war.day() - 4) all.addAll(List.of(Creature.THE_WIDOW_MACHINE, Creature.THE_WIDOW_MACHINE));
+		switch (Legends.land(war.world, p.getBlockPos())) { // every country has its own
+			case 1 -> all.addAll(List.of(Creature.THE_MAW, Creature.THE_MAW, Creature.PALE_WITNESS, Creature.PALE_WITNESS, Creature.THE_QUIET));
+			case 2 -> all.addAll(List.of(Creature.HOLLOW_SWARM, Creature.HOLLOW_SWARM, Creature.THE_CHOIR, Creature.THE_STITCHER, Creature.HOLLOW_SWARM));
+			case 3 -> all.addAll(List.of(Creature.THE_TENANT, Creature.THE_TENANT, Creature.THE_UNDERSTUDY, Creature.THE_STITCHER, Creature.THE_KENNEL));
+			case 4 -> all.addAll(List.of(Creature.HOLLOW_SWARM, Creature.THE_KENNEL, Creature.THE_KENNEL, Creature.THE_MAW, Creature.THE_MAW));
+			default -> { }
+		}
 		all.removeIf(c -> !DnConfig.get().creature(c).enabled);
 		return all.isEmpty() ? Creature.THE_MAW : all.get(p.getRandom().nextInt(all.size()));
 	}
@@ -300,11 +314,37 @@ public final class Nests {
 			if (m == null) continue;
 			came++;
 			m.addCommandTag("unseen");
+			came += followers(m, p, war);
 		}
 		if (came > 0) {
 			Net.sound(p, "dread", p.getEyePos(), 1F, 0.9F);
 			if (h[4] > 40) outLights(p, war); // those who hide in the light lose it first
 		}
+		return came;
+	}
+
+	/** Some of them never come alone. */
+	private static int followers(WatcherEntity first, ServerPlayerEntity p, War war) {
+		if (!DnConfig.get().monsters.packs || !first.real() || !com.doctornowhere.entity.Nature.of(first.creature).pack()) return 0;
+		int n = switch (DnConfig.get().war.difficulty) {
+			case "story" -> p.getRandom().nextInt(2);
+			case "nightmare" -> 1 + p.getRandom().nextInt(3);
+			default -> 1 + p.getRandom().nextInt(2);
+		};
+		com.doctornowhere.entity.Pack pack = new com.doctornowhere.entity.Pack();
+		pack.add(first);
+		int came = 0;
+		for (int i = 0; i < n; i++) {
+			if (!HorrorDirector.get().mayAppear(p, first.creature)) break;
+			var at = Mc.standNear(war.world, Mc.pos(first).add(p.getRandom().nextInt(9) - 4, 0, p.getRandom().nextInt(9) - 4), first.creature.height);
+			if (at.isEmpty()) continue;
+			WatcherEntity m = HorrorDirector.get().spawn(p, first.creature, at.get(), WatcherEntity.Mode.HUNT, 20 * 60, true);
+			if (m == null) continue;
+			m.setHealth(m.getMaxHealth() * 0.6F); // the young ones
+			pack.add(m);
+			came++;
+		}
+		if (came > 0) first.setHealth(first.getMaxHealth() * 0.8F);
 		return came;
 	}
 
