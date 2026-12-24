@@ -53,6 +53,8 @@ public final class Line {
 	public final Link link;
 	/** Every rail: the block it lies in, and by how many eighths of a block the bed under it is raised. */
 	public final int[] xs, ys, zs, rise;
+	/** Where it stands on legs: high up, or over water. */
+	public final boolean[] timber;
 	public final int n;
 	/** Where the middle of a wagon goes: the same line without the corners, and how far along it each rail is. */
 	private final double[] px, py, pz, arc;
@@ -153,8 +155,10 @@ public final class Line {
 		}
 		// the land, every eight blocks
 		double[] g = new double[n];
+		boolean[] wet = new boolean[n / 8 + 1];
 		for (int i = 0; i < n; i += 8) {
 			int k = map.surface(w, xs[i], zs[i]);
+			wet[i / 8] = k <= 62;
 			g[i] = k <= 63 ? 67 : k; // over water, and clear of it
 		}
 		int whole = (n - 1) / 8 * 8, end = map.surface(w, xs[n - 1], zs[n - 1]);
@@ -163,6 +167,7 @@ public final class Line {
 			double to = p < whole ? g[p + 8] : end <= 63 ? 67 : end;
 			g[i] = g[p] + (to - g[p]) * (i - p) / 8.0;
 		}
+		double[] land = g.clone();
 		// level at both stations
 		for (int e : new int[]{0, 1}) {
 			double[] q = new double[YARD];
@@ -199,6 +204,8 @@ public final class Line {
 			ys[i] = Math.floorDiv(eighths, 8);
 			rise[i] = Math.floorMod(eighths, 8);
 		}
+		timber = new boolean[n];
+		for (int i = YARD; i < n - YARD; i++) if (wet[Math.min(wet.length - 1, (i + 4) / 8)] || ys[i] - 1 - land[i] > 5) for (int k = Math.max(YARD, i - 3); k < Math.min(n - YARD, i + 4); k++) timber[k] = true;
 		px = new double[n];
 		py = new double[n];
 		pz = new double[n];

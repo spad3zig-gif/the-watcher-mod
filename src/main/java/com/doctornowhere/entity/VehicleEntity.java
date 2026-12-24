@@ -204,6 +204,20 @@ public class VehicleEntity extends Entity {
 				if (!(e instanceof SoldierEntity)) i++;
 			}
 		}
+		if (kind().rails() && !(passenger instanceof SoldierEntity)) { // the ones who live here sit at the other end
+			i = 0;
+			for (Entity e : getPassengerList()) {
+				if (e == passenger) break;
+				if (!(e instanceof SoldierEntity)) i++;
+			}
+		} else if (kind() == Kind.COACH || kind() == Kind.BOXCAR || kind() == Kind.FLATCAR) {
+			int k = 0;
+			for (Entity e : getPassengerList()) {
+				if (e == passenger) break;
+				if (e instanceof SoldierEntity) k++;
+			}
+			i = Math.max(0, seats(kind()) - 1 - k);
+		}
 		Vec3d seat = convoy ? passenger instanceof SoldierEntity ? new Vec3d(0.45, 0.05, 0.5) : new Vec3d(i % 2 == 0 ? -0.5 : 0.5, 0.85, -1.0 - i / 2 * 0.75) : switch (kind()) {
 			case TRUCK -> new Vec3d(i % 2 == 0 ? 0.45 : -0.45, i < 2 ? 0.55 : 0.75, i < 2 ? 0.55 : -1.1);
 			case TRAIN -> new Vec3d(i % 2 == 0 ? 0.6 : -0.6, 0.4, -2 + i);

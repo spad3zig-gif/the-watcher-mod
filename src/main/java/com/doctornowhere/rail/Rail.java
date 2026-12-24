@@ -88,6 +88,7 @@ public final class Rail {
 	/** The repair crew: seconds of work left at the first gap, or -1 when nobody has been sent. */
 	public double crew = -1;
 
+	transient Line.Link link;
 	transient Line line;
 	transient Works works;
 	transient RepairCrew gang;

@@ -44,6 +44,9 @@ public final class CampaignSave {
 		public List<int[]> tents = new ArrayList<>();
 	}
 
+	/** What whole sides are trying to do. */
+	public List<Plans.Plan> plans = new ArrayList<>();
+
 	public record Event(long day, String kind, String text) {}
 
 	public int version = VERSION;
