@@ -482,6 +482,16 @@ public class PrisonTests implements FabricClientGameTest {
 
 	private com.doctornowhere.war.Deep.Data d;
 
+	/** For the camera, before anybody finds the generator. */
+	private void lights() {
+		server(p -> {
+			for (int i = 0; i < 20; i++) {
+				Vec3d v = com.doctornowhere.war.Deep.inside(d, i);
+				for (int h = 2; h < 4; h++) for (int dx = -3; dx <= 3; dx += 3) War.get().world.setBlockState(BlockPos.ofFloored(v).add(dx, h, 0), net.minecraft.block.Blocks.LIGHT.getDefaultState(), 2);
+			}
+		});
+	}
+
 	private void inspect(int room, String name) {
 		Vec3d at = com.doctornowhere.war.Deep.inside(d, room);
 		if (room < 0) look(at.x - 3, at.y + 0.1, at.z, at.x + 20, at.y + 1.5, at.z);
@@ -526,6 +536,7 @@ public class PrisonTests implements FabricClientGameTest {
 		shot("deep_stairs");
 		// down the stairs on foot, by the shape of them: every step can be stood on
 		com.doctornowhere.war.Deep.Room[] plan = ask(p -> com.doctornowhere.war.Deep.plan(d, War.get().map.seed));
+		lights();
 		for (int i = 0; i < 20; i++) inspect(i, "deep_" + String.format("%02d_", i) + plan[i].name().toLowerCase());
 		int seen = ask(p -> d.seen.size());
 		// fuel in the generator, then the switch

@@ -305,7 +305,7 @@ public final class Captivity {
 				else Net.effect(p, "blackout", 60);
 				continue;
 			}
-			if (c.build >= 0 || !p.isAlive()) continue;
+			if (c.build >= 0 || c.hour == null || !p.isAlive()) continue;
 			Guard.run("a prisoner", () -> prisoner(war, c, p, me));
 		}
 		HUNTS.entrySet().removeIf(e -> {
@@ -361,6 +361,7 @@ public final class Captivity {
 	private static void run(War war, Camp c) {
 		Compound k = c.c;
 		Faction f = war.owner(war.map.byId(k.d.site));
+		if (c.hour == null) for (int u = -30; u <= 30; u += 15) for (int v = -30; v <= 45; v += 15) if (!war.world.shouldTickEntityAt(k.at(u, 0, v))) return; // whoever stands on ground that is not there is gone again at once
 		c.age++;
 		if (c.alarm > 0) c.alarm--;
 		c.guards.removeIf(s -> !s.isAlive() || s.isRemoved());
@@ -496,7 +497,7 @@ public final class Captivity {
 			if (c.c.beyond(p.getX(), p.getZ(), Compound.OUT_U, Compound.OUT_V)) {
 				escaped(war, c, p, "They count three times. One is missing.");
 				wrong = true;
-			} else if (c.c.beyond(p.getX(), p.getZ(), 11, 11) || p.getY() < c.c.d.y - 1.5) {
+			} else if (c.c.beyond(p.getX(), p.getZ(), 11, 11) || hut(c.c, p) || p.getY() < c.c.d.y - 1.5) {
 				wrong = true;
 				if (++me.jailMissed >= 2) {
 					me.jailMissed = 0;
