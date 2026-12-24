@@ -11,6 +11,7 @@ public class AllTests implements FabricClientGameTest {
 		if (Boolean.getBoolean("watcher.skipDedicated")) c.waitTicks(200); // let the other mods finish starting
 		new SoakTest().runTest(c);
 		new LookTest().runTest(c);
+		new BeastTests().runTest(c);
 		new CampaignTests().runTest(c);
 		new WarTests().runTest(c);
 		new ClientTests().runTest(c);

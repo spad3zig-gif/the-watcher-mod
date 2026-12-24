@@ -420,7 +420,70 @@ def the_quiet():
     for i in range(7): x=-.04+.0133*i;s.add('head',(x+.005,2.395,-.104),(x-.005,2.35,-.104),.004,.004,mat='dark',op=2)
     s.path('head',[(0,2.76,.02),(0,2.66,.1),(0,2.3,.13)],[.1,.105,.12],mat='cloth',k=.05,sx=1.15);s.path('head',[(-.13,2.5,.05),(0,2.8,.0),(.13,2.5,.05)],[.03,.03,.03],mat='cloth',k=.06)
     return s
-SPEC=dict(the_stitcher=(the_stitcher,1.06,dict(skin=(176,160,140),cloth=(84,70,58),bone=(188,184,176),blood=(98,20,20),gum=(80,14,18),glow=(255,255,255))),
+def the_steeple():
+    """Fifteen blocks of somebody who has been carrying the church for a very long time. The bell is where the heart was."""
+    s=Body((.012,5,.016,11,.4)); humanoid(s,1.55,2.05,2.62,2.70,(.44,2.42,.02),(.66,1.62,.06),(.62,.78,-.10),.17,(.22,.82,-.06),(.20,.06,.02))
+    s.bone('bell','chest',0,2.18,-.02)
+    # a back bent under the weight, and a chest that is mostly open
+    s.path('chest',[(0,1.55,.04),(0,1.9,.14),(0,2.3,.2),(0,2.55,.10)],[.13,.10,.12,.15],k=.14)
+    s.path('body',[(-.17,1.55,0),(0,1.6,.03),(.17,1.55,0)],[.11,.13,.11],k=.12)
+    for i in range(6):
+        y=1.86+.115*i;w=.31-.05*abs(i-2.6)*.5
+        for k in(1,-1): s.path('chest',[(k*w*math.sin(q),y-.10*math.sin(q),.17-.36*(1-math.cos(q))*.62) for q in np.linspace(.15,2.45,7)],[.034,.032,.03,.028,.026,.022,.014],mat='bone',k=.035)
+    # the bell, on what is left of its rope
+    s.path('bell',[(0,2.42,0),(0,2.24,-.02)],[.012,.03],mat='shell',op=2);s.path('bell',[(0,2.23,-.02),(0,2.14,-.02),(0,2.0,-.02),(0,1.93,-.02)],[.05,.085,.115,.15],mat='shell',op=2)
+    s.add('bell',(0,1.90,-.02),(0,1.955,-.02),.115,.09,mat='dark',op=1,k=.01);s.path('bell',[(0,2.0,-.02),(0,1.86,-.02)],[.012,.03],mat='gum',op=2)
+    # what it carries: the roof of a tower grown into its shoulders, and a few boards of the rest
+    for i in range(4):
+        q=math.pi/4+i*math.pi/2;x,z=.27*math.sin(q),.25+.24*math.cos(q); s.add('chest',(x,2.35,z),(x*.94,3.02,z*.96+.01),.035,.032,mat='bark',op=2)
+        s.add('chest',(x*1.22,3.0,.25+(z-.25)*1.22),(0,3.72,.27),.05,.02,mat='shell',k=.05)
+    s.add('chest',(0,3.05,.25),(0,3.62,.27),.27,.03,mat='shell',k=.06);s.path('chest',[(0,3.68,.27),(.02,3.98,.29)],[.016,.012],mat='claw',op=2);s.path('chest',[(-.08,3.86,.28),(.12,3.84,.29)],[.013,.011],mat='claw',op=2)
+    for k,y,l in((1,2.5,.5),(-1,2.62,.42),(1,2.8,.3),(-1,2.38,.36)): s.add('chest',(k*.2,y,.3),(k*(.2+l),y-.16,.38),.028,.022,mat='bark',op=2)
+    # a head that has had to grow forward to see past it
+    s.path('neck',[(0,2.5,.08),(0,2.62,-.12),(0,2.66,-.3)],[.13,.085,.09],k=.08)
+    s.path('head',[(0,2.68,-.3),(0,2.74,-.42),(0,2.62,-.55)],[.125,.135,.09],k=.10)
+    for k in(1,-1): s.add('head',(k*.062,2.77,-.545),(k*.055,2.75,-.47),.036,.03,mat='dark',op=1,k=.03);s.add('head',(k*.056,2.752,-.478),(k*.056,2.752,-.478),.017,mat='glow',op=2)
+    s.path('head',[(-.06,2.585,-.60),(0,2.56,-.63),(.06,2.585,-.60)],[.02,.034,.02],mat='gum',op=1,k=.03);s.ring('head',(0,2.575,-.61),.062,.034,15,.034,.007,seed=8)
+    for k in(1,-1): s.path('head',[(k*.09,2.8,-.36),(k*.13,2.45,-.33),(k*.11,2.05,-.36)],[.02,.013,.004],mat='cloth',k=.03)
+    # arms that reach the ground when it bends
+    s.both('arm',(.08,2.5,.08),(.44,2.42,.02),.15,.115,k=.12);s.both('arm',(.44,2.42,.02),(.66,1.62,.06),.10,.068,k=.07);s.both('fore',(.66,1.62,.06),(.62,.78,-.10),.075,.045,k=.05);s.hand('hand',.62,.78,-.10,.46,r=.032,spread=.05)
+    s.both('leg',(.17,1.55,0),(.22,.82,-.06),.12,.075,k=.10);s.both('shin',(.22,.82,-.06),(.20,.08,.03),.08,.05,k=.05);s.path('shin_l',[(.20,.07,.06),(.21,.035,-.18)],[.055,.035],k=.05);s.path('shin_r',[(-.20,.07,.06),(-.21,.035,-.18)],[.055,.035],k=.05)
+    g=np.random.default_rng(12)
+    for i in range(12): q=g.uniform(-1.3,1.3);y=g.uniform(1.45,1.62); s.path('body',[(.17*math.sin(q),y,-.13*math.cos(q)),(.21*math.sin(q),y-g.uniform(.25,.55),-.17*math.cos(q))],[.03,.008],mat='cloth',k=.05)
+    return s
+def the_ditcher():
+    """No legs worth the name. It pulls itself along on two arms like excavators, and what it pulls itself through is walls."""
+    s=Body((.016,5,.02,10,.5)); s.bone('body',None,0,.72,.75).bone('chest','body',0,.95,.15).bone('neck','chest',0,1.12,-.35).bone('head','neck',0,1.08,-.62).bone('jaw','head',0,1.0,-.62)
+    s.pair('arm','chest',.5,1.12,-.12);s.pair('fore',None,1.02,1.28,-.30,pl='arm');s.pair('hand',None,1.0,.30,-.72,pl='fore');s.pair('leg','body',.2,.62,.95);s.pair('shin',None,.34,.34,1.35,pl='leg')
+    s.path('chest',[(0,1.05,-.32),(0,1.1,0),(0,.95,.35)],[.30,.36,.28],k=.24,sx=1.2)
+    s.path('body',[(0,.95,.35),(0,.72,.8),(0,.42,1.25)],[.28,.24,.15],k=.20,sx=1.1)
+    # the back is open from end to end: that is the only soft thing about it
+    for i in range(11):
+        z=-.22+.135*i;y=1.47-.055*max(0,i-2)-.012*max(0,i-5)**1.6; b='chest' if i<5 else 'body'
+        s.add(b,(0,y-.06,z),(0,y+.06,z+.05),.05,.012,mat='bone',k=.03)
+        for k in(1,-1): s.path(b,[(k*.05,y-.03,z),(k*.20,y-.05,z+.02),(k*.31,y-.20,z+.03)],[.028,.026,.012],mat='bone',k=.03)
+        if i<10: s.add(b,(0,y-.0,z+.067),(0,y-.05,z+.067),.055,.06,mat='gum',k=.05)
+    # shoulders like a yoke
+    s.both('arm',(.12,1.18,-.12),(.5,1.14,-.12),.26,.24,k=.18);s.both('arm',(.5,1.12,-.12),(1.02,1.28,-.30),.20,.15,k=.09);s.both('fore',(1.02,1.28,-.30),(1.03,.72,-.55),.155,.14,k=.06);s.both('fore',(1.03,.72,-.55),(1.0,.28,-.72),.14,.12,k=.06)
+    for t,k in(('l',1),('r',-1)): # hands that have become shovels
+        s.path('hand_'+t,[(k*1.0,.30,-.70),(k*.98,.14,-.95)],[.15,.13],k=.08,sx=1.5,sz=.7)
+        for i in range(4): o=(i-1.5)*.115; s.add('hand_'+t,(k*(.98+o),.13,-.98),(k*(.97+o*1.25),.03,-1.32),.055,.02,mat='claw',op=2)
+        for i in range(5): z=-.38-.06*i;s.add('fore_'+t,(k*1.15,1.0-.14*i,z),(k*1.30,1.04-.14*i,z+.05),.035,.006,mat='bone',k=.03)
+        s.path('leg_'+t,[(k*.14,.62,.9),(k*.34,.36,1.32)],[.11,.06],k=.08);s.path('shin_'+t,[(k*.34,.34,1.35),(k*.30,.07,1.72)],[.055,.03],k=.04)
+    s.path('neck',[(0,1.14,-.28),(0,1.12,-.55)],[.22,.17],k=.12)
+    s.path('head',[(0,1.14,-.56),(0,1.20,-.74),(0,1.10,-.92)],[.19,.18,.11],k=.13,sx=1.1)
+    for k in(1,-1):
+        for x,y,z,r in((.095,1.235,-.89,.036),(.155,1.19,-.80,.026)): s.add('head',(k*x,y,z),(k*x*.9,y-.01,z+.07),r,r*.8,mat='dark',op=1,k=.03);s.add('head',(k*x*.9,y-.008,z+.05),(k*x*.9,y-.008,z+.05),r*.5,mat='glow',op=2)
+    s.path('jaw',[(0,.98,-.58),(0,.90,-.80),(0,.93,-1.0)],[.15,.14,.10],k=.08,sx=1.2)
+    s.add('head',(0,1.02,-1.02),(0,1.02,-.70),.085,.09,mat='gum',op=1,k=.03,sx=1.5)
+    for i in range(9): q=(i-4)/4; s.add('jaw',(q*.13,.97,-1.05+.10*q*q),(q*.125,1.06,-1.07+.10*q*q),.018,.004,mat='tooth',op=2);s.add('head',(q*.12,1.075,-1.0+.10*q*q),(q*.115,.985,-1.03+.10*q*q),.016,.004,mat='tooth',op=2)
+    g=np.random.default_rng(3)
+    for i in range(16): # posts and wire it has been through
+        k=g.choice((1,-1));x=g.uniform(.12,.42)*k;z=g.uniform(-.25,.9);y=1.32-.2*max(0,z)-.35*abs(x); s.add('chest' if z<.35 else 'body',(x,y,z),(x*1.35+g.uniform(-.1,.1),y+g.uniform(.12,.34),z+g.uniform(-.1,.2)),.016,.012,mat='bark',op=2)
+    return s
+SPEC=dict(the_steeple=(the_steeple,4.35,dict(skin=(150,138,122),bone=(172,162,140),shell=(58,62,60),bark=(66,52,38),cloth=(60,54,46),claw=(40,38,36),gum=(88,16,20),glow=(255,255,255))),
+ the_ditcher=(the_ditcher,4.6,dict(skin=(128,112,98),bone=(168,154,128),bark=(70,54,38),gum=(124,22,26),claw=(62,58,54),glow=(255,255,255))),
+ the_stitcher=(the_stitcher,1.06,dict(skin=(176,160,140),cloth=(84,70,58),bone=(188,184,176),blood=(98,20,20),gum=(80,14,18),glow=(255,255,255))),
  the_mourner=(the_mourner,1.05,dict(skin=(170,166,160),cloth=(30,28,32),bone=(128,124,122),gum=(66,12,16),glow=(255,255,255))),
  the_usher=(the_usher,1.0,dict(skin=(196,186,172),cloth=(24,20,26),bone=(206,200,188),blood=(120,14,20),gum=(70,10,14),glow=(255,255,255))),
  the_kennel=(the_kennel,1.18,dict(skin=(122,88,74),shell=(40,30,24),cloth=(110,24,20),gum=(120,20,26),glow=(255,255,255))),
@@ -444,7 +507,7 @@ def bake(name):
     n=np.ceil((b-a)/h).astype(int);g=grid(a,h,n,P,D);V,F,_,_=marching_cubes(g,0);V=V*h+a
     import trimesh
     m=trimesh.Trimesh(V,F,process=False);cc=trimesh.graph.connected_components(m.face_adjacency,nodes=np.arange(len(F)),min_len=30);big_=max(map(len,cc));F=F[np.concatenate([q for q in cc if len(q)>30])];m=trimesh.Trimesh(V,F,process=True);m.remove_unreferenced_vertices()
-    target=6000;V,F=fast_simplification.simplify(m.vertices.astype(np.float32),m.faces.astype(np.int32),target_count=target,agg=4)
+    target=11000 if scale>3 else 6000;V,F=fast_simplification.simplify(m.vertices.astype(np.float32),m.faces.astype(np.int32),target_count=target,agg=4)
     m=trimesh.Trimesh(V,F,process=True);
     if m.volume<0: m.invert()
     at=xatlas.Atlas();at.add_mesh(m.vertices.astype(np.float32),m.faces.astype(np.uint32));po=xatlas.PackOptions();po.resolution=TEX;po.padding=2;co=xatlas.ChartOptions();co.max_cost=8;at.generate(co,po);vm,F,UV=at[0];V=np.asarray(m.vertices)[vm]
