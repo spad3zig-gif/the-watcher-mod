@@ -113,6 +113,13 @@ public class DnConfigScreen extends Screen {
 				number("And in a battle", new double[]{0.03, 0.06, 0.1, 0.15, 0.3, 1}, "x", () -> c.war.battleDamage, v -> c.war.battleDamage = v),
 				number("Their bullets injure you", new double[]{0, 0.03, 0.08, 0.15, 0.3, 1}, "x", () -> c.war.soldierInjuries, v -> c.war.soldierInjuries = v),
 				toggle("Looting makes towns angry", () -> c.war.lootingAngers, v -> c.war.lootingAngers = v))));
+		pages.add(new Page("Monsters", List.of(
+				toggle("Monsters act like animals", () -> c.monsters.realistic, v -> c.monsters.realistic = v),
+				toggle("They hunt in packs", () -> c.monsters.packs, v -> c.monsters.packs = v),
+				toggle("Different ones in each land", () -> c.monsters.byLand, v -> c.monsters.byLand = v),
+				toggle("Old ones with names", () -> c.monsters.oldOnes, v -> c.monsters.oldOnes = v),
+				toggle("Armies attack nests", () -> c.monsters.nestRaids, v -> c.monsters.nestRaids = v),
+				number("Dead ones stay for", new double[]{20, 60, 180, 600}, " s", () -> c.monsters.bodiesStay, v -> c.monsters.bodiesStay = (int) v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),

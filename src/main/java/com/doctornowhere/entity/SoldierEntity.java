@@ -352,7 +352,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		if (e == null || !e.isAlive() || e.getEntityWorld() != getEntityWorld()) return false;
 		if (e instanceof SoldierEntity s) return War.enemies(this, s) && s.stance() != SURRENDER && (s.stance() != DOWN || s.role().fights && s.gun != null);
 		if (e instanceof ServerPlayerEntity p) return hates(p);
-		if (e instanceof WatcherEntity w) return faction() != Faction.FORSAKEN && w.isHunting();
+		if (e instanceof WatcherEntity w) return faction() != Faction.FORSAKEN && (w.isHunting() || w.real() && w.squaredDistanceTo(this) < 26 * 26);
 		if (e instanceof com.doctornowhere.entity.ForsakenEntity) return faction() != Faction.FORSAKEN;
 		if (e instanceof com.doctornowhere.entity.CollectorEntity) return faction() != Faction.COLLECTORS;
 		if (!role().fights && (squaredDistanceTo(e) > 24 * 24 || post != null && e.squaredDistanceTo(post) > 40 * 40)) return false; // far enough from home
