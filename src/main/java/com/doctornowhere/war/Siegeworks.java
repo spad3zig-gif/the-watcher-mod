@@ -262,7 +262,7 @@ public final class Siegeworks {
 			Vec3d from = gun.getEntityPos().add(0, 2, 0);
 			for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(from) < 200 * 200) Net.sound(p, "cannon", from, 10F, 1F);
 			w.spawnParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y, from.z, 12, 0.3, 0.2, 0.3, 0.05);
-		} else {
+		} else if (Horde.of(site) == null) {
 			Vec3d far = new Vec3d(site.x() + Math.cos(angle) * (site.size().radius + 90), y + 6, site.z() + Math.sin(angle) * (site.size().radius + 90)); // from somewhere behind the trees
 			for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(at) < 180 * 180) Net.sound(p, "blast_far", far, 8F, 1.2F);
 		}
@@ -278,6 +278,16 @@ public final class Siegeworks {
 			}
 			war.town(site).wrecked = war.day();
 		});
+	}
+
+	/** Something hits it that is not a gun. @return whether it has just come down */
+	boolean struck(double blow) {
+		if (open || !loaded(w, site, angle)) return false;
+		hit(null);
+		left -= blow;
+		if (left > 0) return false;
+		fall();
+		return true;
 	}
 
 	private void fall() {
@@ -314,7 +324,7 @@ public final class Siegeworks {
 	private final Map<SoldierEntity, Vec3d> up = new LinkedHashMap<>();
 
 	/** A few of them go up onto the wall. */
-	private void man() {
+	void man() {
 		if (dugIn()) return;
 		int want = site.size() == Size.BIG ? 6 : 4;
 		for (LivingEntity e : War.combatants(w)) {
@@ -342,7 +352,7 @@ public final class Siegeworks {
 	}
 
 	/** They stay up there for as long as there is anything to stand on. */
-	private void stand() {
+	void stand() {
 		up.keySet().removeIf(s -> !s.isAlive() || s.isRemoved() || s.getY() < y + tall(site) - 2.5);
 		up.forEach((s, v) -> s.station(v, 1));
 	}
@@ -387,7 +397,7 @@ public final class Siegeworks {
 		WORK.values().removeIf(m -> !near.contains(m.site) || war.battles.containsKey(m.site.id()));
 		for (Site s : near) {
 			City k = c.city(s.id());
-			if (k == null || war.battles.containsKey(s.id())) continue;
+			if (k == null || war.battles.containsKey(s.id()) || Horde.of(s) != null) continue;
 			if (k.shut) {
 				k.shut = false;
 				gates(war, s, false);

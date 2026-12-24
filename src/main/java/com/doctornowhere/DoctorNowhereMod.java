@@ -54,6 +54,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.war.Convoys.clear();
 			com.doctornowhere.war.Legends.clear();
 			com.doctornowhere.war.NestRaid.clear();
+			com.doctornowhere.war.Horde.clear();
 			com.doctornowhere.war.Tracks.clear();
 			com.doctornowhere.war.Ruins.clear();
 			com.doctornowhere.war.Nests.clear();
