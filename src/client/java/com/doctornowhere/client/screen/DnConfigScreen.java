@@ -92,6 +92,7 @@ public class DnConfigScreen extends Screen {
 				number("Wake up after", new double[]{3, 5, 10, 20, 60}, " min", () -> c.dream.maximumMinutes, v -> c.dream.maximumMinutes = (int) v),
 				toggle("Creatures in the dream", () -> c.dream.creatures, v -> c.dream.creatures = v),
 				toggle("Second death world", () -> c.dream.elsewhere, v -> c.dream.elsewhere = v),
+				toggle("A friend who is not one", () -> c.dream.falseFriend, v -> c.dream.falseFriend = v),
 				toggle("Rifts in the world", () -> c.dream.rifts, v -> c.dream.rifts = v),
 				number("Rift frequency", RATES, "x", () -> c.dream.riftFrequency, v -> c.dream.riftFrequency = v),
 				number("Darkness", new double[]{0, 0.5, 1, 1.5, 2}, "x", () -> c.environment.darkness, v -> c.environment.darkness = v))));
@@ -155,6 +156,12 @@ public class DnConfigScreen extends Screen {
 				toggle("Armies take the train", () -> c.rail.armies, v -> c.rail.armies = v),
 				toggle("Lines are cut by the other side", () -> c.rail.sabotage, v -> c.rail.sabotage = v),
 				number("Time for repairs", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.rail.repairs, v -> c.rail.repairs = v))));
+		pages.add(new Page("Ships", List.of(
+				toggle("Harbors and ships", () -> c.sea.enabled, v -> c.sea.enabled = v),
+				number("Steamers for each harbor", new double[]{0.2, 0.4, 0.6, 1}, "x", () -> c.sea.ships, v -> c.sea.ships = v),
+				number("Speed", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.sea.speed, v -> c.sea.speed = v),
+				toggle("Boats close harbors", () -> c.sea.blockades, v -> c.sea.blockades = v),
+				toggle("Armies land on beaches", () -> c.sea.landings, v -> c.sea.landings = v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),
@@ -214,6 +221,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Mist on the ground", () -> c.graphics.mist, v -> c.graphics.mist = v),
 				toggle("Light shafts", () -> c.graphics.shafts, v -> c.graphics.shafts = v),
 				toggle("Film grain", () -> c.graphics.grain, v -> c.graphics.grain = v),
+				toggle("Backrooms look like found footage", () -> c.graphics.foundFootage, v -> c.graphics.foundFootage = v),
+				toggle("Found footage: old square picture", () -> c.graphics.tapeSquare, v -> c.graphics.tapeSquare = v),
 				toggle("Echo and muffled walls", () -> c.graphics.echo, v -> c.graphics.echo = v),
 				number("Particles", new double[]{0.25, 0.7, 1, 1.6}, "x", () -> c.graphics.particles, v -> c.graphics.particles = v),
 				toggle("Gun flashes light things up", () -> c.graphics.muzzleLight, v -> c.graphics.muzzleLight = v),

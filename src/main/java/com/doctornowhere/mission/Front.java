@@ -365,7 +365,7 @@ final class Front {
 			for (int i = 0; i < 4; i++) {
 				SoldierEntity s = friend(Role.REGULAR, around(place, i * 1.6 + 0.4, 5 + i * 2.2));
 				if (s == null) continue;
-				s.stance(SoldierEntity.DOWN);
+				s.goDown(20 * 900);
 				s.setHealth(9);
 				props.put(BlockPos.ofFloored(Mc.pos(s)).east(), ModBlocks.blood(i % 4));
 			}
@@ -387,7 +387,7 @@ final class Front {
 			SoldierEntity next = null;
 			ServerPlayerEntity p = nearest(place);
 			for (SoldierEntity s : friends) if (!saved.contains(s)) {
-				s.stance(SoldierEntity.DOWN);
+				if (s.stance() != SoldierEntity.DOWN) s.goDown(20 * 900);
 				if (p != null && (next == null || s.squaredDistanceTo(p) < next.squaredDistanceTo(p))) next = s;
 				if (t % 70 == 69 && !at(Mc.pos(s), 9)) s.setHealth(Math.max(0.5F, s.getHealth() - 2));
 			}
@@ -577,7 +577,7 @@ final class Front {
 			}
 			for (int i = falling.size() - 1; i >= 0; i--) {
 				VehicleEntity c = falling.get(i);
-				if (!c.isRemoved() && !c.isOnGround()) continue;
+				if (!c.isRemoved() && !c.isOnGround() && !c.isTouchingWater() && c.age < 20 * 80) continue;
 				Vec3d g = ground(c.getX(), c.getZ());
 				c.discard();
 				falling.remove(i);

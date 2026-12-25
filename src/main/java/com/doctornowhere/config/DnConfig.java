@@ -25,6 +25,7 @@ public final class DnConfig {
 	public Monsters monsters = new Monsters();
 	public Missions missions = new Missions();
 	public Rail rail = new Rail();
+	public Sea sea = new Sea();
 	public Prison prison = new Prison();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
@@ -79,6 +80,18 @@ public final class DnConfig {
 		/** Times how long the tunnel takes, and for how many seconds a night there is air in it. */
 		public double tunnel = 1.0;
 		public int nightDig = 110;
+	}
+
+	/** Harbors, ships and boats. */
+	public static final class Sea {
+		public boolean enabled = true;
+		/** Steamers for each harbor. */
+		public double ships = 0.6;
+		public double speed = 1.0;
+		/** Boats lie off a harbor and let nobody in. */
+		public boolean blockades = true;
+		/** Armies go by ship, and land on beaches. */
+		public boolean landings = true;
 	}
 
 	/** Trains between the cities, and the war about them. */
@@ -345,6 +358,10 @@ public final class DnConfig {
 		public boolean mist = true;
 		public boolean shafts = false;
 		public boolean grain = true;
+		/** The places people wake up in look like a tape that somebody has found. */
+		public boolean foundFootage = true;
+		/** With black bars left and right, the way televisions used to be. */
+		public boolean tapeSquare = false;
 		/** Gunshots roll over the hills, caves and halls echo, walls muffle. */
 		public boolean echo = true;
 		/** Which version of these settings this file knows about. */
@@ -388,6 +405,8 @@ public final class DnConfig {
 		/** Tears that open in the world and take whoever walks in. */
 		public boolean rifts = true;
 		public double riftFrequency = 1.0;
+		/** Alone in the halls while others are on the server: somebody comes who looks like one of them. */
+		public boolean falseFriend = true;
 	}
 
 	/** With friends. */

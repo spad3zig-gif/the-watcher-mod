@@ -448,7 +448,7 @@ public final class Rails {
 				}
 				return;
 			}
-			if (gap != null && t.noticed && left < 0.6 || gap != null && t.noticed && t.v < 0.004 && left < 6) {
+			if (gap != null && t.noticed && left < 0.6 && t.v < 0.1 || gap != null && t.noticed && t.v < 0.004 && left < 6) {
 				t.v = 0;
 				t.state = State.HELD;
 				t.wait = 0;
@@ -459,7 +459,8 @@ public final class Rails {
 				t.whistled = true;
 				whistle(war, r, t, 1);
 			}
-			if (left <= 0.15 || left < 1.2 && t.v < 0.01 && by == null) {
+			double rest = (goal - lead) * t.way; // not "left": stopping short of a gap is not arriving
+			if (rest <= 0.15 || rest < 1.2 && t.v < 0.01 && by == null) {
 				arrived(war, r, t, t.way > 0);
 				return;
 			}
