@@ -26,28 +26,11 @@ import java.util.UUID;
 
 /** Explosions, fire, gas and the light of flares. */
 public final class Blast {
-	private record Glow(ServerWorld world, BlockPos at, java.util.List<BlockPos> low) {
-		void out(BlockPos p) {
-			if (world.getBlockState(p).isOf(Blocks.LIGHT)) world.setBlockState(p, Blocks.AIR.getDefaultState());
-		}
-
-		void out() {
-			out(at);
-			low.forEach(this::out);
-		}
-	}
+	private record Glow(ServerWorld world, BlockPos at) {}
 
 	private static final Map<UUID, Glow> LIGHTS = new HashMap<>();
 
 	private Blast() {}
-
-	/** What somebody has built on land of his own stays where it is. */
-	private static final net.minecraft.world.explosion.ExplosionBehavior SPARING = new net.minecraft.world.explosion.ExplosionBehavior() {
-		@Override
-		public boolean canDestroyBlock(net.minecraft.world.explosion.Explosion explosion, net.minecraft.world.BlockView world, BlockPos pos, BlockState state, float power) {
-			return !com.doctornowhere.mission.Estates.spared(pos) && super.canDestroyBlock(explosion, world, pos, state, power);
-		}
-	};
 
 	/** All of the noise and none of the holes: whoever calls this sees to those. */
 	static void against(ServerWorld w, Vec3d at, float power) {
@@ -62,14 +45,14 @@ public final class Blast {
 
 	private static void at(ServerWorld w, Entity owner, Vec3d at, float power, boolean shell, boolean fire, boolean breaks) {
 		DnConfig.War cfg = DnConfig.get().war;
-		w.createExplosion(owner, Ballistics.source(w, Ballistics.SHELL, owner), SPARING, at.x, at.y, at.z, power, fire && breaks && cfg.fireSpreads, breaks ? World.ExplosionSourceType.TNT : World.ExplosionSourceType.NONE);
+		w.createExplosion(owner, Ballistics.source(w, Ballistics.SHELL, owner), null, at.x, at.y, at.z, power, fire && breaks && cfg.fireSpreads, breaks ? World.ExplosionSourceType.TNT : World.ExplosionSourceType.NONE);
 		if (breaks && shell) { // stone, iron, obsidian: it makes no difference
 			int r = Math.max(1, Math.round(power * 0.5F));
 			BlockPos c = BlockPos.ofFloored(at);
 			for (BlockPos p : BlockPos.iterate(c.add(-r, -r, -r), c.add(r, r, r))) {
 				if (p.getSquaredDistance(c) > r * r + 0.5) continue;
 				BlockState s = w.getBlockState(p);
-				if (!s.isAir() && s.getHardness(w, p) >= 0 && s.getFluidState().isEmpty() && !com.doctornowhere.mission.Estates.spared(p)) w.setBlockState(p, Blocks.AIR.getDefaultState());
+				if (!s.isAir() && s.getHardness(w, p) >= 0 && s.getFluidState().isEmpty()) w.setBlockState(p, Blocks.AIR.getDefaultState());
 			}
 		}
 		if (fire) Fires.lit(w, BlockPos.ofFloored(at));
@@ -80,7 +63,6 @@ public final class Blast {
 		w.spawnParticles(ParticleTypes.LAVA, at.x, at.y + 0.5, at.z, low ? 4 : 16, 0.5, 0.3, 0.5, 0);
 		for (ServerPlayerEntity p : w.getPlayers()) {
 			double d = Math.sqrt(p.squaredDistanceTo(at));
-			if (d < 90) Net.data(p, "blast", "{\"x\":" + at.x + ",\"y\":" + at.y + ",\"z\":" + at.z + ",\"p\":" + power + "}");
 			if (d < 220) Net.sound(p, d > 45 ? "blast_far" : "blast", at, d > 45 ? 14F : 6F, 0.9F + p.getRandom().nextFloat() * 0.2F);
 			if (d < 14 && !Survival.untouchable(p)) {
 				Net.effect(p, "shellshock", (int) (200 * (1 - d / 14)) + 40);
@@ -98,7 +80,7 @@ public final class Blast {
 		if (!DnConfig.get().war.blockDamage) return;
 		Fires.lit(w, c);
 		for (BlockPos p : BlockPos.iterate(c.add(-radius, -1, -radius), c.add(radius, 1, radius))) {
-			if (p.getSquaredDistance(c) <= radius * radius && w.getRandom().nextInt(3) > 0 && w.getBlockState(p).isAir() && AbstractFireBlock.canPlaceAt(w, p, Direction.UP) && !com.doctornowhere.mission.Estates.spared(p)) w.setBlockState(p, AbstractFireBlock.getState(w, p));
+			if (p.getSquaredDistance(c) <= radius * radius && w.getRandom().nextInt(3) > 0 && w.getBlockState(p).isAir() && AbstractFireBlock.canPlaceAt(w, p, Direction.UP)) w.setBlockState(p, AbstractFireBlock.getState(w, p));
 		}
 	}
 
@@ -122,33 +104,22 @@ public final class Blast {
 		w.spawnEntity(c);
 	}
 
-	/** Moves the light of a flare along with it. What falls on the ground under it stays where it is. */
+	/** Moves the light of a flare along with it. */
 	public static void light(ServerWorld w, Vec3d at, Entity of) {
-		Glow g = LIGHTS.get(of.getUuid());
+		dark(of);
 		BlockPos p = BlockPos.ofFloored(at);
-		if (g != null && g.at.equals(p)) return;
-		if (g != null) g.out(g.at);
 		if (!w.getBlockState(p).isAir()) return;
 		w.setBlockState(p, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 15));
-		java.util.List<BlockPos> low = g == null ? new java.util.ArrayList<>() : g.low;
-		if (g == null) for (int[] o : DnConfig.get().performance.lowEnd ? new int[][]{{0, 0}} : new int[][]{{0, 0}, {12, 0}, {-12, 0}, {0, 12}, {0, -12}}) {
-			int x = p.getX() + o[0], z = p.getZ() + o[1];
-			if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
-			BlockPos q = new BlockPos(x, w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) + 4, z);
-			if (q.getY() > p.getY() + 8 || p.getY() - q.getY() > 40 || !w.getBlockState(q).isAir()) continue;
-			w.setBlockState(q, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 14));
-			low.add(q);
-		}
-		LIGHTS.put(of.getUuid(), new Glow(w, p, low));
+		LIGHTS.put(of.getUuid(), new Glow(w, p));
 	}
 
 	public static void dark(Entity of) {
 		Glow g = LIGHTS.remove(of.getUuid());
-		if (g != null) g.out();
+		if (g != null && g.world.getBlockState(g.at).isOf(Blocks.LIGHT)) g.world.setBlockState(g.at, Blocks.AIR.getDefaultState());
 	}
 
 	public static void allDark() {
-		for (Glow g : LIGHTS.values()) g.out();
+		for (Glow g : LIGHTS.values()) if (g.world.getBlockState(g.at).isOf(Blocks.LIGHT)) g.world.setBlockState(g.at, Blocks.AIR.getDefaultState());
 		LIGHTS.clear();
 	}
 }

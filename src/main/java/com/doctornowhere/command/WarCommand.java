@@ -12,7 +12,6 @@ import com.doctornowhere.war.Battle;
 import com.doctornowhere.war.Convoys;
 import com.doctornowhere.war.Dawn;
 import com.doctornowhere.war.Faction;
-import com.doctornowhere.war.Horde;
 import com.doctornowhere.war.Nests;
 import com.doctornowhere.war.Paint;
 import com.doctornowhere.war.Roads;
@@ -45,34 +44,11 @@ import static net.minecraft.server.command.CommandManager.literal;
 final class WarCommand {
 	private WarCommand() {}
 
-	private static final List<String> DO = List.of("deep", "hangar", "helicopter", "status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker", "old", "raidnest", "pack", "siege", "siegewon", "siegelost", "steeple", "ditcher", "drop", "wreck", "wrecktank", "jail", "jailfree", "tunnel");
+	private static final List<String> DO = List.of("status", "ruin", "trail", "ride", "front", "shrine", "sing", "follow", "tracks", "torch", "mend", "battle", "win", "lose", "truce", "moon", "capture", "nest", "convoy", "refugees", "deserters", "hitchhiker", "opening", "dawn", "crash", "overrun", "hurt", "heal", "marks", "hunt", "discover", "winter", "bigcity", "bullet", "down", "replay", "bunker", "old", "raidnest", "pack");
 
 	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
 		return literal("war").requires(op)
 				.then(literal("do").then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(DO, b)).executes(c -> run(c.getSource(), StringArgumentType.getString(c, "what")))))
-				.then(literal("end").then(argument("what", StringArgumentType.word()).suggests((c, b) -> {
-					for (String k : List.of("ready", "trust", "won", "peace", "quiet", "rise", "question", "again")) if (k.startsWith(b.getRemaining())) b.suggest(k);
-					return b.buildFuture();
-				}).executes(c -> {
-					String t = com.doctornowhere.story.Ending.test(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "what"));
-					c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(t), false);
-					return 1;
-				})))
-				.then(literal("mission").then(argument("kind", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(com.doctornowhere.mission.Missions.Kind.values()).map(k -> k.name().toLowerCase(java.util.Locale.ROOT)), b)).executes(c -> {
-					String wrong = War.get() == null ? "There is no war here." : com.doctornowhere.mission.Missions.test(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "kind"));
-					if (wrong != null) c.getSource().sendError(net.minecraft.text.Text.literal(wrong));
-					return wrong == null ? 1 : 0;
-				})))
-				.then(literal("sea").then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(com.doctornowhere.sea.Sea.WHAT, b)).executes(c -> {
-					String said = War.get() == null ? "There is no war here." : com.doctornowhere.sea.Sea.run(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "what"));
-					c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(said), false);
-					return 1;
-				})))
-				.then(literal("rail").then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(com.doctornowhere.rail.RailCommand.ALL, b)).executes(c -> {
-					String said = War.get() == null ? "There is no war here." : com.doctornowhere.rail.RailCommand.run(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "what"));
-					c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(said), false);
-					return 1;
-				})))
 				.then(literal("goto").then(argument("size", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(List.of("village", "city", "big"), b)).executes(c -> go(c.getSource(), StringArgumentType.getString(c, "size"), null))
 						.then(argument("faction", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Faction.ALL).map(f -> f.id), b)).executes(c -> go(c.getSource(), StringArgumentType.getString(c, "size"), Faction.byId(StringArgumentType.getString(c, "faction")))))))
 				.then(literal("soldier").then(argument("faction", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(Faction.ALL).map(f -> f.id), b))
@@ -204,60 +180,6 @@ final class WarCommand {
 				WarSave.Nest n = Nests.near(war, p.getX(), p.getZ(), 400);
 				if (n == null) return ok(s, "There is no nest near here. /dn war do nest makes one.");
 				return com.doctornowhere.war.NestRaid.start(war, p, n) ? ok(s, "They are on their way to " + (int) com.doctornowhere.war.NestRaid.current().rally().x + " " + (int) com.doctornowhere.war.NestRaid.current().rally().z + ".") : ok(s, "Nobody near here would go.");
-			}
-			case "drop" -> {
-				return com.doctornowhere.mission.Drops.start(war, p) ? ok(s, "Look up.") : ok(s, "There is nowhere for it to come down here.");
-			}
-			case "wreck", "wrecktank" -> {
-				com.doctornowhere.entity.VehicleEntity.hulk(war.world, com.doctornowhere.util.Mc.around(p, 0, 6), what.equals("wreck") ? com.doctornowhere.entity.VehicleEntity.Kind.HULK : com.doctornowhere.entity.VehicleEntity.Kind.HULK_TANK, com.doctornowhere.war.Faction.NINTH_DIVISION, p.getYaw(), 6);
-				return ok(s, "There.");
-			}
-			case "deep", "hangar" -> {
-				var d = com.doctornowhere.war.Deep.nearest(war, p.getX(), p.getZ(), 3, what.equals("hangar"));
-				if (d == null) return ok(s, "There is none anywhere near.");
-				war.world.getChunk(d.x - 20 >> 4, d.z >> 4);
-				BlockPos b = com.doctornowhere.war.Deep.entry(war, d);
-				p.teleportTo(new TeleportTarget(war.world, new Vec3d(b.getX() + 0.5 + (what.equals("hangar") ? 40 : 0), b.getY() + 1, b.getZ() + 0.5), Vec3d.ZERO, -90F, 0F, TeleportTarget.NO_OP));
-				return ok(s, d.ready ? "There." : "It takes a few seconds before it is there.");
-			}
-			case "helicopter" -> {
-				var v = com.doctornowhere.entity.VehicleEntity.spawn(war.world, com.doctornowhere.util.Mc.around(p, 0, 7), com.doctornowhere.entity.VehicleEntity.Kind.HELICOPTER, Faction.FREE_CAMPS, p.getYaw());
-				if (v == null) return 0;
-				v.grounded(1);
-				v.fuel(2400);
-				return ok(s, "It is yours.");
-			}
-			case "jail" -> {
-				com.doctornowhere.war.WarMap.Site t = null;
-				for (var x : war.map.sites) if (x.size() != com.doctornowhere.war.WarMap.Size.VILLAGE && war.owner(x) != Faction.FORSAKEN && !war.owner(x).id.equals(war.person(p).faction) && (t == null || x.distance(p.getX(), p.getZ()) < t.distance(p.getX(), p.getZ()))) t = x;
-				if (t == null || !com.doctornowhere.prison.Captivity.take(p, war.owner(t))) return ok(s, "They have nowhere to put you.");
-			}
-			case "jailfree" -> {
-				if (!com.doctornowhere.prison.Captivity.held(p)) return ok(s, "You are free.");
-				war.person(p).jailDay = -1000;
-				return ok(s, "Your name is on the list. Wait for the morning.");
-			}
-			case "tunnel" -> {
-				var k = com.doctornowhere.prison.Captivity.compound(p);
-				if (k == null) return ok(s, "You are not in a camp.");
-				while (k.d.dug < com.doctornowhere.prison.Compound.LENGTH - 1) k.dig();
-				return ok(s, "It is almost there. One more night, under the stove of the first hut.");
-			}
-			case "siege" -> {
-				if (here == null) return ok(s, "Stand in a town first.");
-				return Horde.start(war, here, 5) ? ok(s, "They are coming for " + here.name() + ".") : ok(s, "Not here, not now: a battle, a truce, or it is over already.");
-			}
-			case "siegewon", "siegelost" -> {
-				if (Horde.current() == null) return 0;
-				Horde.current().finish(what.equals("siegewon"));
-			}
-			case "steeple", "ditcher" -> {
-				com.doctornowhere.entity.GiantEntity g = com.doctornowhere.entity.ModEntities.giant(what.equals("steeple") ? com.doctornowhere.entity.GiantEntity.Kind.THE_STEEPLE : com.doctornowhere.entity.GiantEntity.Kind.THE_DITCHER).create(war.world, net.minecraft.entity.SpawnReason.EVENT);
-				Vec3d at = Mc.around(p, 0, 34);
-				g.refreshPositionAndAngles(at.x, war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) at.x, (int) at.z), at.z, p.getYaw() + 180, 0);
-				g.setBodyYaw(p.getYaw() + 180);
-				war.world.spawnEntity(g);
-				return ok(s, g.kind.title + ".");
 			}
 			case "pack" -> {
 				return ok(s, Nests.hunt(p, war, 1) + " of them.");

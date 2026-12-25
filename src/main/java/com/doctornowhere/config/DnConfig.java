@@ -23,12 +23,6 @@ public final class DnConfig {
 	public Map<String, CreatureSettings> creatures = new LinkedHashMap<>();
 	public Environment environment = new Environment();
 	public Monsters monsters = new Monsters();
-	public Missions missions = new Missions();
-	public Rail rail = new Rail();
-	public Sea sea = new Sea();
-	public Ending ending = new Ending();
-	public Guns guns = new Guns();
-	public Prison prison = new Prison();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
@@ -68,99 +62,6 @@ public final class DnConfig {
 		public boolean majorEvents = true;
 	}
 
-	/** Camps for prisoners of war. */
-	public static final class Prison {
-		/** Soldiers take you along instead of leaving you to die. */
-		public boolean enabled = true;
-		/** How often they do. */
-		public double chance = 0.65;
-		/** Days until your name is on a list. */
-		public int exchangeDays = 3;
-		/** How many of them there are, and how close they are behind you. */
-		public double guards = 1.0;
-		public boolean dogs = true;
-		/** Times how long the tunnel takes, and for how many seconds a night there is air in it. */
-		public double tunnel = 1.0;
-		public int nightDig = 110;
-	}
-
-	/** What you see of a gun in your own hands. */
-	public static final class Guns {
-		/** How much is in it, for a moment after a shot. */
-		public boolean count = true;
-		/** A small dot in the middle while you do not aim. */
-		public boolean dot = true;
-		/** Whether he has been told which button does what. */
-		public boolean told = false;
-	}
-
-	/** How the war can end, and the first hours of it. */
-	public static final class Ending {
-		public boolean enabled = true;
-		/** One line in the corner that says what to do next, until somebody knows his way about. */
-		public boolean firstHour = true;
-		/** Missions against a side before its capital can be attacked, and how many capitals it takes. */
-		public int jobs = 3, capitals = 4;
-		/** How many sides have to come to the table. */
-		public int table = 7;
-		/** How long it stays quiet afterwards. A thousand is for good. */
-		public int peaceDays = 10;
-	}
-
-	/** Harbors, ships and boats. */
-	public static final class Sea {
-		public boolean enabled = true;
-		/** Steamers for each harbor. */
-		public double ships = 0.6;
-		public double speed = 1.0;
-		/** Boats lie off a harbor and let nobody in. */
-		public boolean blockades = true;
-		/** Armies go by ship, and land on beaches. */
-		public boolean landings = true;
-	}
-
-	/** Trains between the cities, and the war about them. */
-	public static final class Rail {
-		/** Lines are laid, in new worlds and in old ones, but never through anything somebody has built. */
-		public boolean enabled = true;
-		/** How fast they go. 1 is what an engine of 1915 could do with six cars. */
-		public double speed = 1.0;
-		/** Armies take the train where there is one. */
-		public boolean armies = true;
-		/** The other side sends people with charges. */
-		public boolean sabotage = true;
-		/** Times how long a crew needs for one rail. */
-		public double repairs = 1.0;
-	}
-
-	/** Work for a squad, and what people get better at. */
-	public static final class Missions {
-		public boolean enabled = true;
-		/** Times what the board says. */
-		public double pay = 1.0;
-		/** How many can go on at the same time on one server. */
-		public int atOnce = 4;
-		/** Soldiers of theirs come along when there are only one or two of you. */
-		public boolean helpers = true;
-		public boolean roles = true;
-		public boolean skills = true;
-		public double skillSpeed = 1.0;
-		/** Squares in and around towns that players can buy and build on. */
-		public boolean land = true;
-		public double landPrice = 1.0;
-		public int landMost = 3;
-		/** Other players cannot touch it, and the war does not break what stands on it. */
-		public boolean landSafe = true;
-		/** Planes that drop crates with good things in them. Rare at 1. */
-		public double supplyDrops = 1.0;
-		/** Doors of armories in big cities are locked. */
-		public boolean lockedArmories = true;
-		/** Burnt out trucks and tanks can be put together again. */
-		public boolean repairs = true;
-		/** The others in your squad in the corner of the screen. */
-		public boolean squadList = true;
-	}
-
 	/** How the ones that are really there behave. */
 	public static final class Monsters {
 		/** They see, hear, smell, get tired, lose you, look for you and die. Off: they behave as they did before version 0.20. */
@@ -172,14 +73,6 @@ public final class DnConfig {
 		public boolean oldOnes = true;
 		/** Armies going into nests, and taking you along. */
 		public boolean nestRaids = true;
-		/** Nights when they come for a whole town. */
-		public boolean sieges = true;
-		public double siegeFrequency = 1.0;
-		/** How many come, and how much the giants can take. */
-		public double siegeSize = 1.0;
-		public boolean giants = true;
-		/** Short films when the wall falls and when a giant does. */
-		public boolean clips = true;
 		/** Seconds a dead one stays where it fell. */
 		public int bodiesStay = 180;
 	}
@@ -242,10 +135,6 @@ public final class DnConfig {
 		/** Towns mind when somebody opens their chests. */
 		public boolean lootingAngers = false;
 		public boolean monstersOutsideTowns = true;
-		/** Two floors and twenty rooms, a long way from everything. */
-		public boolean deepBunkers = true;
-		/** How many of them have a hangar beside them. At 1 it is one in nine, and there are not many bunkers. */
-		public double hangars = 1.0;
 		public boolean nests = true;
 		/** Footprints, tire marks and trails, which people and monsters can follow. */
 		public boolean tracks = true;
@@ -295,8 +184,6 @@ public final class DnConfig {
 		// the ground, walls and roads
 		/** Hills, woods, rivers and the dark change how a battle goes and what officers do about it. */
 		public boolean landMatters = true;
-		/** Whole sides make plans, and officers in a battle remember things that have worked before. */
-		public boolean warPlans = true, tactics = true;
 		/** Walls have to be broken open first, holes stay until somebody has filled them in, and gates are shut. */
 		public boolean sieges = true;
 		/** How long a wall lasts. */
@@ -383,20 +270,6 @@ public final class DnConfig {
 		public boolean mist = true;
 		public boolean shafts = false;
 		public boolean grain = true;
-		/** The places people wake up in look like a tape that somebody has found. */
-		public boolean foundFootage = true;
-		/** With black bars left and right, the way televisions used to be. */
-		public boolean tapeSquare = false;
-		/** Turns the costly parts of the look down by itself when there are fewer pictures a second than this. off, 30, 45, 60 or 90. */
-		public String keepAbove = "60";
-		/** Bullet holes, burnt ground and the dust that comes off them. */
-		public boolean holes = true;
-		/** Out of a cellar into the sun, and the other way round. */
-		public boolean eyes = true;
-		/** Bodies fall with weight, and hang from the arm somebody drags them by. */
-		public boolean ragdolls = true;
-		/** Smoke that stands over towns where there is fighting, far away. */
-		public boolean columns = true;
 		/** Gunshots roll over the hills, caves and halls echo, walls muffle. */
 		public boolean echo = true;
 		/** Which version of these settings this file knows about. */
@@ -440,8 +313,6 @@ public final class DnConfig {
 		/** Tears that open in the world and take whoever walks in. */
 		public boolean rifts = true;
 		public double riftFrequency = 1.0;
-		/** Alone in the halls while others are on the server: somebody comes who looks like one of them. */
-		public boolean falseFriend = true;
 	}
 
 	/** With friends. */
@@ -570,16 +441,7 @@ public final class DnConfig {
 		if (war.difficulty == null || !java.util.List.of("story", "normal", "nightmare").contains(war.difficulty)) war.difficulty = "normal";
 		if (campaign == null) campaign = new Campaign();
 		if (monsters == null) monsters = new Monsters();
-		if (missions == null) missions = new Missions();
-		missions.pay = clamp(missions.pay, 0.1, 10);
-		missions.landPrice = clamp(missions.landPrice, 0, 20);
-		missions.landMost = (int) clamp(missions.landMost, 1, 20);
-		missions.supplyDrops = clamp(missions.supplyDrops, 0, 20);
-		missions.atOnce = (int) clamp(missions.atOnce, 1, 12);
-		missions.skillSpeed = clamp(missions.skillSpeed, 0.1, 20);
 		monsters.bodiesStay = (int) clamp(monsters.bodiesStay, 5, 1200);
-		monsters.siegeFrequency = clamp(monsters.siegeFrequency, 0.05, 10);
-		monsters.siegeSize = clamp(monsters.siegeSize, 0.25, 4);
 		campaign.sanitize();
 		if (survival == null) survival = new Survival();
 		if (graphics == null) graphics = new Graphics();

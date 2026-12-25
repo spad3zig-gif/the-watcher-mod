@@ -2,6 +2,6 @@
   "required": true,
   "package": "com.doctornowhere.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["DimensionOptionsRegistryHolderMixin", "TriggerMixin"],
+  "mixins": ["DimensionOptionsRegistryHolderMixin"],
   "injectors": { "defaultRequire": 0 }
 }

@@ -70,8 +70,6 @@ public final class Instinct {
 	private BlockPos barrier, entrance;
 	private long asked, hung;
 	Pack pack;
-	/** Where it has been sent, for as long as it has nobody in front of it. */
-	private Vec3d errand;
 	private boolean struck;
 
 	Instinct(WatcherEntity me, boolean bold) {
@@ -164,7 +162,6 @@ public final class Instinct {
 		if (p.isSprinting()) v *= 1.2;
 		Step s = STEPS.get(p.getUuid());
 		if (p instanceof ServerPlayerEntity && (s == null || s.speed < 0.02)) v *= 0.75;
-		if (p instanceof ServerPlayerEntity q) v *= com.doctornowhere.mission.Skills.shows(q);
 		return v;
 	}
 
@@ -195,7 +192,7 @@ public final class Instinct {
 				felt += 3 + 13 * (1 - d / far);
 			}
 			Step s = STEPS.get(p.getUuid());
-			double reach = s == null || s.speed < 0.03 ? 0 : (p.isSneaking() ? 2.5 : p.isSprinting() ? 21 : 10) * com.doctornowhere.mission.Skill.STEALTH.less(p, 0.03);
+			double reach = s == null || s.speed < 0.03 ? 0 : p.isSneaking() ? 2.5 : p.isSprinting() ? 21 : 10;
 			if (reach > 0 && d < (reach *= n.hearing() * (see ? 1 : 0.7))) {
 				felt += 2 + 7 * (1 - d / reach);
 				if (!see && (prey == null || prey == p)) last = around(Mc.pos(p), d * 0.12);
@@ -303,23 +300,6 @@ public final class Instinct {
 			case LEAVE -> leaving(w);
 		}
 		if (state == State.CHARGE || state == State.SEARCH || state == State.CHECK) barrier(w);
-	}
-
-	/** Whether it has somewhere to be: one of many tonight. */
-	public boolean sent() {
-		return errand != null;
-	}
-
-	public void errand(Vec3d to) {
-		errand = to;
-		bold = true;
-		hunches = 9;
-	}
-
-	/** It is over. */
-	public void goHome() {
-		errand = null;
-		leave();
 	}
 
 	// ---------------------------------------------------------------- moving
@@ -472,12 +452,6 @@ public final class Instinct {
 		}
 		if (aware >= 25 && last != null) {
 			to(State.LISTEN);
-			return;
-		}
-		if (errand != null) {
-			if (since % 15 == 1 && Math.hypot(errand.x - me.getX(), errand.z - me.getZ()) > 2.5 + me.getWidth()) go(errand, winded ? n.walk() * 1.6F : n.run() * 0.7F);
-			last = errand;
-			if (since % 4 == 0) barrier(w);
 			return;
 		}
 		if (goal == null || arrived(2.5) || since % 160 == 159 || me.getNavigation().isIdle() && since % 30 == 0) {
@@ -835,11 +809,6 @@ public final class Instinct {
 
 	void leave() {
 		if (state == State.LEAVE) return;
-		if (errand != null && nerve > 0) { // not before it is over
-			to(State.PROWL);
-			aware = Math.min(aware, 20);
-			return;
-		}
 		if (me.over()) letGo();
 		to(State.LEAVE);
 		if (pack != null) pack.leaves(me);

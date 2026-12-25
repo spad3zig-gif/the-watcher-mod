@@ -24,12 +24,8 @@ public abstract class CameraMixin {
 		double[] k = SceneScreen.camera(tick);
 		if (k == null) {
 			int low = thirdPerson ? 0 : com.doctornowhere.client.ScreenEffects.lying();
+			if (low == 0) return;
 			Camera c = (Camera) (Object) this;
-			if (low == 0) {
-				float[] hand = thirdPerson ? null : com.doctornowhere.client.world.Tape.hand(tick);
-				if (hand != null) setRotation(c.getYaw() + hand[0], Math.max(-90, Math.min(90, c.getPitch() + hand[1])));
-				return;
-			}
 			var at = c.getCameraPos();
 			if (low == 2) setRotation(c.getYaw(), Math.max(-80, Math.min(10, c.getPitch() * 0.7F - 24)));
 			setPos(at.x, at.y - (low == 2 ? 1.22 : 0.95), at.z);

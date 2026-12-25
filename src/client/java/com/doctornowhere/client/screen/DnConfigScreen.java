@@ -92,7 +92,6 @@ public class DnConfigScreen extends Screen {
 				number("Wake up after", new double[]{3, 5, 10, 20, 60}, " min", () -> c.dream.maximumMinutes, v -> c.dream.maximumMinutes = (int) v),
 				toggle("Creatures in the dream", () -> c.dream.creatures, v -> c.dream.creatures = v),
 				toggle("Second death world", () -> c.dream.elsewhere, v -> c.dream.elsewhere = v),
-				toggle("A friend who is not one", () -> c.dream.falseFriend, v -> c.dream.falseFriend = v),
 				toggle("Rifts in the world", () -> c.dream.rifts, v -> c.dream.rifts = v),
 				number("Rift frequency", RATES, "x", () -> c.dream.riftFrequency, v -> c.dream.riftFrequency = v),
 				number("Darkness", new double[]{0, 0.5, 1, 1.5, 2}, "x", () -> c.environment.darkness, v -> c.environment.darkness = v))));
@@ -106,8 +105,6 @@ public class DnConfigScreen extends Screen {
 				toggle("Fire spreads", () -> c.war.fireSpreads, v -> c.war.fireSpreads = v),
 				toggle("Monsters outside towns", () -> c.war.monstersOutsideTowns, v -> c.war.monstersOutsideTowns = v),
 				toggle("Nests", () -> c.war.nests, v -> c.war.nests = v),
-				toggle("Big old bunkers", () -> c.war.deepBunkers, v -> c.war.deepBunkers = v),
-				number("Helicopters beside them", new double[]{0, 0.5, 1, 3, 9}, "x", () -> c.war.hangars, v -> c.war.hangars = v),
 				toggle("Tracks and trails", () -> c.war.tracks, v -> c.war.tracks = v),
 				toggle("Towns and roads (new chunks)", () -> c.structures.towns, v -> c.structures.towns = v))));
 		pages.add(new Page("Bullets, wounds and looting", List.of(
@@ -122,56 +119,7 @@ public class DnConfigScreen extends Screen {
 				toggle("Different ones in each land", () -> c.monsters.byLand, v -> c.monsters.byLand = v),
 				toggle("Old ones with names", () -> c.monsters.oldOnes, v -> c.monsters.oldOnes = v),
 				toggle("Armies attack nests", () -> c.monsters.nestRaids, v -> c.monsters.nestRaids = v),
-				toggle("They attack whole towns", () -> c.monsters.sieges, v -> c.monsters.sieges = v),
-				number("How often", RATES, "x", () -> c.monsters.siegeFrequency, v -> c.monsters.siegeFrequency = v),
-				number("How many come", new double[]{0.5, 0.75, 1, 1.5, 2, 3}, "x", () -> c.monsters.siegeSize, v -> c.monsters.siegeSize = v),
-				toggle("Giants", () -> c.monsters.giants, v -> c.monsters.giants = v),
-				toggle("Short films in a siege", () -> c.monsters.clips, v -> c.monsters.clips = v),
 				number("Dead ones stay for", new double[]{20, 60, 180, 600}, " s", () -> c.monsters.bodiesStay, v -> c.monsters.bodiesStay = (int) v))));
-		pages.add(new Page("Missions and squads", List.of(
-				toggle("Missions in towns", () -> c.missions.enabled, v -> c.missions.enabled = v),
-				number("What they pay", new double[]{0.25, 0.5, 1, 1.5, 2, 4}, "x", () -> c.missions.pay, v -> c.missions.pay = v),
-				toggle("Soldiers come along when you are few", () -> c.missions.helpers, v -> c.missions.helpers = v),
-				number("Missions at the same time", new double[]{1, 2, 4, 6, 10}, "", () -> c.missions.atOnce, v -> c.missions.atOnce = (int) v),
-				toggle("Roles in a squad", () -> c.missions.roles, v -> c.missions.roles = v),
-				toggle("Land for sale in towns", () -> c.missions.land, v -> c.missions.land = v),
-				number("What land costs", new double[]{0, 0.5, 1, 2, 4}, "x", () -> c.missions.landPrice, v -> c.missions.landPrice = v),
-				toggle("The war spares your land", () -> c.missions.landSafe, v -> c.missions.landSafe = v),
-				number("Supply drops", new double[]{0, 0.5, 1, 2, 5}, "x", () -> c.missions.supplyDrops, v -> c.missions.supplyDrops = v),
-				toggle("Locked armories", () -> c.missions.lockedArmories, v -> c.missions.lockedArmories = v),
-				toggle("Wrecks can be repaired", () -> c.missions.repairs, v -> c.missions.repairs = v),
-				toggle("Your squad in the corner", () -> c.missions.squadList, v -> c.missions.squadList = v),
-				toggle("Skills that grow", () -> c.missions.skills, v -> c.missions.skills = v),
-				number("How fast they grow", new double[]{0.25, 0.5, 1, 2, 5}, "x", () -> c.missions.skillSpeed, v -> c.missions.skillSpeed = v))));
-		pages.add(new Page("Prisoners", List.of(
-				toggle("Soldiers take prisoners", () -> c.prison.enabled, v -> c.prison.enabled = v),
-				number("How often", new double[]{0.25, 0.5, 0.65, 0.8, 1}, "", () -> c.prison.chance, v -> c.prison.chance = v),
-				number("Days until an exchange", new double[]{1, 2, 3, 5, 8}, "", () -> c.prison.exchangeDays, v -> c.prison.exchangeDays = (int) v),
-				number("Guards", new double[]{0.5, 1, 1.5, 2}, "x", () -> c.prison.guards, v -> c.prison.guards = v),
-				toggle("Dogs", () -> c.prison.dogs, v -> c.prison.dogs = v),
-				number("How long the tunnel takes", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.prison.tunnel, v -> c.prison.tunnel = v))));
-		pages.add(new Page("Trains", List.of(
-				toggle("Railways", () -> c.rail.enabled, v -> c.rail.enabled = v),
-				number("Speed", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.rail.speed, v -> c.rail.speed = v),
-				toggle("Armies take the train", () -> c.rail.armies, v -> c.rail.armies = v),
-				toggle("Lines are cut by the other side", () -> c.rail.sabotage, v -> c.rail.sabotage = v),
-				number("Time for repairs", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.rail.repairs, v -> c.rail.repairs = v))));
-		pages.add(new Page("Ships", List.of(
-				toggle("Harbors and ships", () -> c.sea.enabled, v -> c.sea.enabled = v),
-				number("Steamers for each harbor", new double[]{0.2, 0.4, 0.6, 1}, "x", () -> c.sea.ships, v -> c.sea.ships = v),
-				number("Speed", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.sea.speed, v -> c.sea.speed = v),
-				toggle("Boats close harbors", () -> c.sea.blockades, v -> c.sea.blockades = v),
-				toggle("Armies land on beaches", () -> c.sea.landings, v -> c.sea.landings = v))));
-		pages.add(new Page("Guns", List.of(
-				toggle("Show how much is in it", () -> c.guns.count, v -> c.guns.count = v),
-				toggle("A small dot while you do not aim", () -> c.guns.dot, v -> c.guns.dot = v))));
-		pages.add(new Page("How it ends", List.of(
-				toggle("The war can end", () -> c.ending.enabled, v -> c.ending.enabled = v),
-				toggle("What to do next, for new players", () -> c.ending.firstHour, v -> c.ending.firstHour = v),
-				number("Missions before a capital is ripe", new double[]{1, 2, 3, 4, 6}, "", () -> c.ending.jobs, v -> c.ending.jobs = (int) v),
-				number("Capitals to win", new double[]{1, 2, 3, 4}, "", () -> c.ending.capitals, v -> c.ending.capitals = (int) v),
-				number("Sides at the table", new double[]{3, 5, 7, 9}, "", () -> c.ending.table, v -> c.ending.table = (int) v),
-				number("Days of quiet after it", new double[]{0, 5, 10, 20, 50, 1000}, "", () -> c.ending.peaceDays, v -> c.ending.peaceDays = (int) v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),
@@ -191,8 +139,6 @@ public class DnConfigScreen extends Screen {
 				toggle("Less when it runs slowly", () -> c.campaign.adaptive, v -> c.campaign.adaptive = v))));
 		pages.add(new Page("Land, walls and roads", List.of(
 				toggle("Hills, woods and dark matter", () -> c.campaign.landMatters, v -> c.campaign.landMatters = v),
-				toggle("Sides make plans from real wars", () -> c.campaign.warPlans, v -> c.campaign.warPlans = v),
-				toggle("Officers know old tricks", () -> c.campaign.tactics, v -> c.campaign.tactics = v),
 				toggle("Walls must be broken", () -> c.campaign.sieges, v -> c.campaign.sieges = v),
 				number("Walls last", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.campaign.siegeLength, v -> c.campaign.siegeLength = v),
 				toggle("Supply columns", () -> c.campaign.supplyLines, v -> c.campaign.supplyLines = v),
@@ -224,7 +170,6 @@ public class DnConfigScreen extends Screen {
 				toggle("Music", () -> c.survival.music, v -> c.survival.music = v))));
 		pages.add(new Page("Graphics", List.of(
 				choice("Preset", new String[]{"low", "medium", "high", "ultra"}, () -> c.graphics.preset, v -> c.graphics.apply(v)),
-				choice("Turn effects down below (FPS)", new String[]{"off", "30", "45", "60", "90"}, () -> c.graphics.keepAbove, v -> c.graphics.keepAbove = v),
 				number("Full detail up to", new double[]{16, 32, 64, 160}, " blocks", () -> c.graphics.detailDistance, v -> c.graphics.detailDistance = (int) v),
 				toggle("Horror shader", () -> c.graphics.shader, v -> c.graphics.shader = v),
 				toggle("Shadows in corners", () -> c.graphics.corners, v -> c.graphics.corners = v),
@@ -232,13 +177,6 @@ public class DnConfigScreen extends Screen {
 				toggle("Mist on the ground", () -> c.graphics.mist, v -> c.graphics.mist = v),
 				toggle("Light shafts", () -> c.graphics.shafts, v -> c.graphics.shafts = v),
 				toggle("Film grain", () -> c.graphics.grain, v -> c.graphics.grain = v),
-				toggle("Eyes that adjust to the dark", () -> c.graphics.eyes, v -> c.graphics.eyes = v))));
-		pages.add(new Page("Graphics, the small things", List.of(
-				toggle("Bullet holes and dust", () -> c.graphics.holes, v -> c.graphics.holes = v),
-				toggle("Bodies fall with weight (ragdolls)", () -> c.graphics.ragdolls, v -> c.graphics.ragdolls = v),
-				toggle("Smoke over far battles", () -> c.graphics.columns, v -> c.graphics.columns = v),
-				toggle("Backrooms look like found footage", () -> c.graphics.foundFootage, v -> c.graphics.foundFootage = v),
-				toggle("Found footage: old square picture", () -> c.graphics.tapeSquare, v -> c.graphics.tapeSquare = v),
 				toggle("Echo and muffled walls", () -> c.graphics.echo, v -> c.graphics.echo = v),
 				number("Particles", new double[]{0.25, 0.7, 1, 1.6}, "x", () -> c.graphics.particles, v -> c.graphics.particles = v),
 				toggle("Gun flashes light things up", () -> c.graphics.muzzleLight, v -> c.graphics.muzzleLight = v),

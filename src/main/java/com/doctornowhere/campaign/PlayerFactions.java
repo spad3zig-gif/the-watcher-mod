@@ -188,20 +188,7 @@ public final class PlayerFactions {
 	/** A pole with the banner on it. Only where there is nothing yet. */
 	private static void raise(Campaign c, CampaignSave.Own o) {
 		var at = new net.minecraft.util.math.BlockPos.Mutable((int) Math.floor(o.x), o.y, (int) Math.floor(o.z));
-		boolean room = false;
-		for (int i = 0; i < 81 && !room; i++) { // a step or two to the side if there is a tree in the way
-			int r = (int) Math.ceil((Math.sqrt(i + 1) - 1) / 2), dx = r == 0 ? 0 : (i * 7 % (2 * r + 1)) - r, dz = r == 0 ? 0 : (i * 5 % (2 * r + 1)) - r;
-			at.set((int) Math.floor(o.x) + dx, o.y, (int) Math.floor(o.z) + dz);
-			room = !c.world.getBlockState(at.setY(o.y - 1)).isReplaceable();
-			for (int k = 0; k < 6 && room; k++) {
-				var b = c.world.getBlockState(at.setY(o.y + k));
-				room = b.isReplaceable() || b.isIn(net.minecraft.registry.tag.BlockTags.LEAVES);
-			}
-			if (!room) continue;
-			o.x += dx;
-			o.z += dz;
-		}
-		if (!room) return;
+		for (int k = 0; k < 6; k++) if (!c.world.getBlockState(at.setY(o.y + k)).isReplaceable()) return;
 		for (int k = 0; k < 5; k++) c.world.setBlockState(at.setY(o.y + k), (k == 4 ? net.minecraft.block.Blocks.STRIPPED_SPRUCE_LOG : net.minecraft.block.Blocks.SPRUCE_FENCE).getDefaultState()); // a banner will not stand on a fence
 		net.minecraft.item.ItemStack s = banner(c, o);
 		at.setY(o.y + 5);

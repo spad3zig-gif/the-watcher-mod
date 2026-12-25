@@ -143,7 +143,7 @@ public final class WarRoom {
 				t.addProperty("wheels", e.vehicles(c, first));
 				t.addProperty("morale", (int) s.morale);
 				t.addProperty("form", s.formation.title);
-				t.addProperty("does", s.tactic != null ? s.tactic.title.toLowerCase(java.util.Locale.ROOT) : s.action.brief);
+				t.addProperty("does", s.action.brief);
 				k.add(first ? "a" : "b", t);
 			}
 			fights.add(k);
@@ -163,14 +163,13 @@ public final class WarRoom {
 		o.add("treaties", talks);
 		JsonArray past = new JsonArray();
 		List<CampaignSave.Event> h = c.save.history;
-		for (int i = h.size() - 1; i >= 0 && past.size() < 14; i--) if (!h.get(i).kind().equals("march") && !h.get(i).kind().equals("building") && !h.get(i).kind().equals("plan")) {
+		for (int i = h.size() - 1; i >= 0 && past.size() < 14; i--) if (!h.get(i).kind().equals("march") && !h.get(i).kind().equals("building")) {
 			JsonObject k = new JsonObject();
 			k.addProperty("day", h.get(i).day() + 1);
 			k.addProperty("text", h.get(i).text());
 			past.add(k);
 		}
 		o.add("past", past);
-		if (mine != null || all) o.add("plans", Plans.list(c, f.id));
 		o.add("known", mine != null || all ? c.people.list(f.ordinal(), p.getUuidAsString()) : new JsonArray());
 		Army with = ArmyCommand.with(c, p);
 		if (with != null) o.addProperty("with", with.fit());

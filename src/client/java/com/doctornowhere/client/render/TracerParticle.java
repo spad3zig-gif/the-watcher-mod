@@ -10,9 +10,7 @@ import net.minecraft.util.math.Vec3d;
 /** A bullet you can see go by: a short bright line that starts with a flash and stops where the bullet did. */
 public class TracerParticle extends BillboardParticle {
 	private static final double SPEED = 6.5;
-	private final double sx, sy, sz, px, py, pz, step, length;
-	private final int pellets;
-	private boolean arrived;
+	private final double sx, sy, sz, px, py, pz, step;
 
 	/** The velocity is the whole way from the gun to where it lands. */
 	public TracerParticle(ClientWorld w, double x, double y, double z, double wx, double wy, double wz, Sprite sprite) {
@@ -29,10 +27,6 @@ public class TracerParticle extends BillboardParticle {
 		collidesWithWorld = false;
 		velocityX = velocityY = velocityZ = 0;
 		scale = 0.05F;
-		length = len;
-		var kind = com.doctornowhere.client.world.Holes.fired(w, x, y, z);
-		pellets = kind == null ? 1 : kind.pellets;
-		com.doctornowhere.client.world.Dolls.shot(w, new Vec3d(sx + px * len, sy + py * len, sz + pz * len), new Vec3d(px, py, pz), kind);
 	}
 
 	@Override
@@ -40,11 +34,6 @@ public class TracerParticle extends BillboardParticle {
 		lastX = x;
 		lastY = y;
 		lastZ = z;
-		if (!arrived && (age + 1) * step >= length) {
-			arrived = true;
-			com.doctornowhere.client.world.Holes.hit(world, new Vec3d(sx + px * length, sy + py * length, sz + pz * length), new Vec3d(px, py, pz), length, pellets);
-			com.doctornowhere.client.world.Dolls.arrived(new Vec3d(sx + px * length, sy + py * length, sz + pz * length), new Vec3d(px, py, pz));
-		}
 		if (++age >= maxAge) {
 			markDead();
 			return;

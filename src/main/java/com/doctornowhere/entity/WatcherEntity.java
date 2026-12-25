@@ -382,7 +382,7 @@ public class WatcherEntity extends PathAwareEntity {
 				Net.sound(target, "beat", getEyePos(), 1F, 1F);
 				if (distance < 14) Net.sound(target, "drone", getEyePos(), 0.45F, 1F);
 			}
-			if (age > 50 && distance < 40 && canSpeak() && creature != Creature.THE_QUIET && random.nextInt(instinct.sent() ? 1100 : isHunting() ? 130 : 420) == 0) { // a crowd of them does not chat
+			if (age > 50 && distance < 40 && canSpeak() && creature != Creature.THE_QUIET && random.nextInt(isHunting() ? 130 : 420) == 0) {
 				String key = Voices.next(creature.id + (isHunting() ? ".hunt" : ".idle"), "", random);
 				if (key != null) Voices.speak(this, target, key.substring(creature.id.length() + 1));
 			}
@@ -417,7 +417,6 @@ public class WatcherEntity extends PathAwareEntity {
 		noise(creature.sound, 1.4F, 0.7F, 80);
 		if (source.getAttacker() instanceof ServerPlayerEntity p) {
 			com.doctornowhere.survival.Life.hunted(p);
-			com.doctornowhere.story.Story.did(p, "monster");
 			HorrorDirector.get().onEncounterEnd(p, this);
 		}
 		if (instinct.pack != null) instinct.pack.died(this);

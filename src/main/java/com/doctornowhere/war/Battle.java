@@ -473,8 +473,6 @@ public final class Battle {
 			Net.sound(p, won ? "battle_lost" : "battle_won", p.getEyePos(), 1F, 1F);
 			p.sendMessage(Text.literal(fell ? site.name() + " has fallen to " + War.title(attacker) + "." : won ? War.title(attacker) + " won, but the town still stands. One more loss and it is gone." : site.name() + " held.").formatted(won ? Formatting.RED : Formatting.GREEN), false);
 			boolean helped = (won ? helpedAttack : helpedDefend).contains(p.getUuid());
-			com.doctornowhere.story.Story.did(p, "battle");
-			if (helped && (fell || !won)) com.doctornowhere.story.Story.did(p, fell ? "taken" : "held");
 			Faction side = won ? attacker : defender;
 			if (helped && !war.angryTo(side, p)) {
 				war.standing(p, side, 15);

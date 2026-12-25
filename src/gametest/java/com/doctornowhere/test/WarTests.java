@@ -140,7 +140,7 @@ public class WarTests implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext c0) {
-		if (String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("campaign") || "old".equals(System.getenv("WATCHER_ONLY")) || String.valueOf(System.getenv("WATCHER_ONLY")).matches("(guns|bench|real|doll).*") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("soak") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("beast") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("siege") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("mission") || String.valueOf(System.getenv("WATCHER_ONLY")).matches("(rail|prison|sea|story).*") || "look".equals(System.getenv("WATCHER_ONLY"))) return;
+		if (String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("campaign") || "old".equals(System.getenv("WATCHER_ONLY")) || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("soak") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("beast") || "look".equals(System.getenv("WATCHER_ONLY"))) return;
 		context = c0;
 		started = System.currentTimeMillis();
 		context.runOnClient(c -> {
@@ -761,7 +761,7 @@ public class WarTests implements FabricClientGameTest {
 			server(p -> {
 				SoldierEntity e = Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(20), x -> x.isAlive()).get(0);
 				p.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES, Mc.pos(e).add(0, 1.25, 0));
-				GunItem.trigger(p);
+				p.getMainHandStack().getItem().use(Mc.world(p), p, Hand.MAIN_HAND);
 			});
 			if (shots == 1) {
 				context.waitTicks(1);
@@ -986,9 +986,10 @@ public class WarTests implements FabricClientGameTest {
 			StringBuilder out = new StringBuilder();
 			for (GunItem.Kind k : new GunItem.Kind[]{GunItem.Kind.PISTOL, GunItem.Kind.WHISPER, GunItem.Kind.RIFLE}) {
 				p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(ModItems.gun(k)));
-				int before = com.doctornowhere.item.Loading.in(p.getMainHandStack());
-				GunItem.trigger(p);
-				if (com.doctornowhere.item.Loading.in(p.getMainHandStack()) != before || GunItem.resting(p, k)) out.append(k.id).append(" fired; ");
+				p.giveItemStack(new ItemStack(ModItems.ROUNDS, 32));
+				int before = p.getInventory().count(ModItems.ROUNDS);
+				p.interactionManager.interactItem(p, Mc.world(p), p.getMainHandStack(), net.minecraft.util.Hand.MAIN_HAND);
+				if (p.getInventory().count(ModItems.ROUNDS) != before || p.getItemCooldownManager().isCoolingDown(p.getMainHandStack())) out.append(k.id).append(" fired; ");
 			}
 			return out.toString();
 		});

@@ -270,7 +270,7 @@ public final class Tracks {
 			if (trail(w, a, spot.get(), BOOT, true) < 8) return null;
 			SoldierEntity e = SoldierEntity.spawn(w, spot.get(), Faction.ALL[r.nextInt(15)], r.nextInt(5) == 0 ? SoldierEntity.Role.FAKE : SoldierEntity.Role.WOUNDED, -3);
 			if (e != null) {
-				e.goDown(20 * 300);
+				e.stance(SoldierEntity.DOWN);
 				Roads.later(20 * 60 * 9, e::discard);
 			}
 			return "wounded";

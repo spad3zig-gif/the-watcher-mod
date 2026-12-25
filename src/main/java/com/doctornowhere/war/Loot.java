@@ -44,7 +44,6 @@ public final class Loot {
 			case SHOP -> {
 				add(l, r, 80, Items.BREAD, 2, 6);
 				add(l, r, 60, ModItems.ROUNDS, 6, 20);
-				clip(l, r, 45);
 				add(l, r, 40, ModItems.BANDAGE, 1, 3);
 				add(l, r, 50, Items.EMERALD, 1, 6);
 			}
@@ -56,7 +55,6 @@ public final class Loot {
 			}
 			case BARRACKS -> {
 				add(l, r, 100, ModItems.ROUNDS, 12, 32);
-				clip(l, r, 75);
 				add(l, r, 60, ModItems.SHELLS, 4, 12);
 				add(l, r, 45, ModItems.GUN_PARTS, 1, 3);
 				add(l, r, 35, ModItems.KEVLAR_FIBER, 1, 3);
@@ -68,7 +66,6 @@ public final class Loot {
 				add(l, r, 85, ModItems.CERAMIC_PLATE, 1, 4);
 				add(l, r, 70, ModItems.GUN_PARTS, 2, 6);
 				add(l, r, 60, ModItems.ROUNDS, 24, 48);
-				clip(l, r, 45);
 				add(l, r, 40, ModItems.ROCKETS, 1, 3);
 				gun(l, r, 60, GunItem.Kind.RIFLE, GunItem.Kind.SMG, GunItem.Kind.SHOTGUN, GunItem.Kind.MACHINE_GUN);
 				int a = r.nextInt(Attach.KINDS.size() * 2);
@@ -106,13 +103,11 @@ public final class Loot {
 				add(l, r, 100, ModItems.SCRAP_METAL, 2, 7);
 				add(l, r, 40, ModItems.FUEL, 1, 1);
 				add(l, r, 30, ModItems.ROUNDS, 4, 12);
-				clip(l, r, 22);
 				add(l, r, 20, ModItems.BANDAGE, 1, 2);
 				note(l, r, 14);
 			}
 			case CONVOY -> {
 				add(l, r, 100, ModItems.ROUNDS, 32, 64);
-				clip(l, r, 75);
 				add(l, r, 100, Items.BREAD, 8, 16);
 				add(l, r, 70, ModItems.KEVLAR_FIBER, 2, 6);
 				add(l, r, 60, ModItems.PAINKILLERS, 1, 3);
@@ -128,7 +123,6 @@ public final class Loot {
 			}
 			case TUNNEL, BUNKER -> {
 				add(l, r, 100, ModItems.ROUNDS, 8, 30);
-				clip(l, r, 75);
 				add(l, r, 70, Items.BREAD, 2, 8);
 				add(l, r, 60, ModItems.KEVLAR_FIBER, 2, 5);
 				add(l, r, 40, ModItems.CERAMIC_PLATE, 1, 2);
@@ -155,19 +149,6 @@ public final class Loot {
 		return s;
 	}
 
-	/** @param used somebody has been shooting with it */
-	public static ItemStack magazine(java.util.Random r, net.minecraft.item.Item kind, boolean used) {
-		int of = ((com.doctornowhere.item.MagazineItem) kind).holds;
-		return com.doctornowhere.item.MagazineItem.with(kind, used ? 1 + r.nextInt(of) : of);
-	}
-
-	/** One of the more common ones, for a chest that has loose rounds in it as well. */
-	private static void clip(List<ItemStack> l, java.util.Random r, int chance) {
-		if (r.nextInt(100) >= chance) return;
-		int k = r.nextInt(10);
-		l.add(magazine(r, k < 4 ? ModItems.PISTOL_MAGAZINE : k < 7 ? ModItems.RIFLE_MAGAZINE : k < 9 ? ModItems.SMG_MAGAZINE : r.nextBoolean() ? ModItems.SNIPER_MAGAZINE : ModItems.BELT_BOX, r.nextInt(3) > 0));
-	}
-
 	public static List<ItemStack> pockets(SoldierEntity s, Random random) {
 		List<ItemStack> l = new ArrayList<>();
 		java.util.Random r = new java.util.Random(random.nextLong());
@@ -176,11 +157,7 @@ public final class Loot {
 			add(l, r, 30, Items.BREAD, 1, 2);
 			return l;
 		}
-		if (s.gun != null && s.gun.magazine() != null) { // what was in the pouches, some of it half empty
-			if (r.nextInt(100) < 62) l.add(magazine(r, s.gun.magazine(), true));
-			if (r.nextInt(100) < 18) l.add(magazine(r, s.gun.magazine(), false));
-			add(l, r, 24, s.gun.ammo(), 2, s.gun.ammo() == ModItems.ROUNDS ? 8 : 2);
-		} else if (s.gun != null) add(l, r, 70, s.gun.ammo(), 2, 3);
+		if (s.gun != null) add(l, r, 70, s.gun.ammo(), 2, s.gun.ammo() == ModItems.ROUNDS ? 10 : 3);
 		add(l, r, 45, ModItems.SCRAP_METAL, 1, 3);
 		add(l, r, 20, ModItems.GUN_PARTS, 1, 1);
 		add(l, r, s.role() == SoldierEntity.Role.MEDIC ? 100 : 14, ModItems.BANDAGE, 1, 2);
@@ -188,7 +165,6 @@ public final class Loot {
 		add(l, r, s.role() == SoldierEntity.Role.ELITE || s.role() == SoldierEntity.Role.OFFICER ? 14 : 0, ModItems.CERAMIC_PLATE, 1, 1);
 		if (s.role() == SoldierEntity.Role.OFFICER) {
 			if (r.nextInt(5) == 0) l.add(plans());
-			if (r.nextInt(10) == 0) l.add(com.doctornowhere.mission.Armories.key());
 			add(l, r, 25, ModItems.RADIO, 1, 1);
 			note(l, r, 12);
 		}
@@ -238,12 +214,6 @@ public final class Loot {
 		}
 		sell(o, food, new ItemStack(Items.BREAD, 6), 12);
 		sell(o, (int) Math.ceil(4 * dear), new ItemStack(ModItems.ROUNDS, f == Faction.NINTH_DIVISION ? 32 : 16), 12);
-		sell(o, (int) Math.ceil(4 * dear), new ItemStack(ModItems.PISTOL_MAGAZINE), 6);
-		if (size > 0) sell(o, (int) Math.ceil(6 * dear), new ItemStack(r.nextBoolean() ? ModItems.RIFLE_MAGAZINE : ModItems.SMG_MAGAZINE), 6);
-		if (size > 1) {
-			sell(o, (int) Math.ceil(9 * dear), new ItemStack(ModItems.SNIPER_MAGAZINE), 3);
-			sell(o, (int) Math.ceil(16 * dear), new ItemStack(ModItems.BELT_BOX), 3);
-		}
 		sell(o, (int) Math.ceil(5 * dear), new ItemStack(ModItems.SHELLS, 8), 10);
 		sell(o, (int) Math.ceil(3 * dear), new ItemStack(ModItems.BANDAGE, 2), 10);
 		sell(o, 12, new ItemStack(ModItems.PISTOL), 2);

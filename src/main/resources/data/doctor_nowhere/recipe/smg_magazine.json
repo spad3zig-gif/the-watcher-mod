@@ -1,1 +1,0 @@
-{"type":"minecraft:crafting_shaped","category":"equipment","key":{"I":"minecraft:iron_ingot","N":"minecraft:iron_nugget"},"pattern":["I ","IN","I "],"result":{"id":"doctor_nowhere:smg_magazine","count":1,"components":{"minecraft:custom_data":{"r":0}}}}
