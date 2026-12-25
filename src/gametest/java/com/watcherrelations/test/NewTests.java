@@ -120,7 +120,7 @@ public class NewTests implements FabricClientGameTest {
 
 	/** Takes a picture with the mouse on something. */
 	private void shot(String name, int slot) {
-		context.getInput().setCursorPos(640 + (slot % 9 - 4) * 36, 360 + (slot / 9 * 36 - 158));
+		context.getInput().setCursorPos(640 + (slot % 9 - 4) * 54, 108 + slot / 9 * 54);
 		context.waitTicks(4);
 		context.takeScreenshot("new_" + name);
 	}
