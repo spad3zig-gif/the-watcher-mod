@@ -269,6 +269,10 @@ public class GunItem extends Item {
 			Attach.use(stack);
 		}
 		fire(sw, p, kind, stack);
+		String by = kind == Kind.SHOTGUN || kind == Kind.REPEATER ? "pump" : kind == Kind.SNIPER ? "sniper" : null;
+		if (by != null) com.doctornowhere.war.Roads.later(kind == Kind.SNIPER ? 9 : 4, () -> {
+			if (!p.isRemoved() && p.isAlive()) Loading.click(p, by, 0.6F);
+		});
 		p.getItemCooldownManager().set(stack, (int) Math.ceil(kind.pause() * (Attach.has(stack, "ext_mag") ? 0.75 : 1) * Skill.SHOOTING.less(p, 0.02) * (heavy(kind) && Squads.is(p, Job.GUNNER) ? 0.85 : 1)));
 		if (kind.way() == Loading.Way.SINGLE && kind != Kind.FLAMETHROWER) com.doctornowhere.war.Roads.later(9, () -> { // it only holds one: the next goes in at once
 			if (!p.isRemoved() && !p.isCreative() && p.getMainHandStack().getItem() == g && Loading.in(p.getMainHandStack()) == 0) Loading.begin(p, false);

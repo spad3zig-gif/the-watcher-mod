@@ -159,7 +159,7 @@ public class GunTests implements FabricClientGameTest {
 	}
 
 	private void hold(GunItem.Kind k, ItemStack... more) {
-		run("clear @s", "gamemode survival");
+		run("clear @s", "gamemode survival", "attribute @s minecraft:max_health base set 20", "title @s actionbar \"\"");
 		server(p -> {
 			p.getInventory().setSelectedSlot(0);
 			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.gun(k)));
@@ -177,6 +177,14 @@ public class GunTests implements FabricClientGameTest {
 	private void load(int ticks) {
 		context.getInput().pressKey(com.doctornowhere.client.DoctorNowhereClient.loadKey);
 		context.waitTicks(ticks);
+	}
+
+	/** What the hands do, some moments of it. */
+	private void frames(String name, int n, int ticks) {
+		for (int i = 0; i < n; i++) {
+			context.waitTicks(Math.max(1, ticks / n));
+			shot("load_" + name + "_" + (char) ('a' + i));
+		}
 	}
 
 	private void trigger() {
@@ -210,15 +218,15 @@ public class GunTests implements FabricClientGameTest {
 		say("a submachine gun, 36 ticks: " + (32 - in()) + " rounds");
 		check(32 - in() >= 7 && 32 - in() <= 14, "a submachine gun should fire on: " + in());
 		hold(GunItem.Kind.PISTOL);
-		context.getInput().holdKey(o -> o.useKey);
-		context.waitTicks(10);
+		server(p -> p.setHealth(20));
+		context.waitTicks(40);
 		run("dn war do down");
 		context.waitTicks(10);
+		check(ask(com.doctornowhere.survival.Survival::isDown), "he should be down");
 		int down = in();
 		click();
 		context.waitTicks(10);
 		check(in() == down, "somebody who is down can shoot");
-		context.getInput().releaseKey(o -> o.useKey);
 		run("dn war do heal");
 	}
 
@@ -247,17 +255,16 @@ public class GunTests implements FabricClientGameTest {
 		context.waitTicks(14);
 		check(in() == 0, "should be empty: " + in());
 		click(); // on an empty one it loads by itself
-		context.waitTicks(38);
-		shot("load_bolt");
-		context.waitTicks(30);
+		frames("rifle", 12, 48);
+		context.waitTicks(20);
 		check(in() == 20, "a full one, and nothing in the barrel before: " + in());
 		hold(GunItem.Kind.PISTOL, MagazineItem.with(ModItems.PISTOL_MAGAZINE, 7));
 		server(p -> Loading.set(p.getMainHandStack(), 0));
 		context.waitTicks(6);
 		shot("pistol_empty");
-		load(14);
-		shot("load_pistol");
-		context.waitTicks(40);
+		load(1);
+		frames("pistol", 5, 34);
+		context.waitTicks(20);
 		check(in() == 7, "only what was in it: " + in());
 		load(10);
 		context.waitTicks(50);
@@ -292,9 +299,9 @@ public class GunTests implements FabricClientGameTest {
 		context.waitTicks(22);
 		server(p -> Loading.set(p.getMainHandStack(), 1));
 		context.waitTicks(3);
-		load(7);
-		shot("load_shell");
-		context.waitTicks(20);
+		load(1);
+		frames("shotgun", 4, 12);
+		context.waitTicks(12);
 		int some = in();
 		check(some >= 2 && some < 6, "one after the other: " + some);
 		click();
@@ -313,6 +320,19 @@ public class GunTests implements FabricClientGameTest {
 		shot("load_flare");
 		context.waitTicks(50);
 		check(in() == 1 && count(ModItems.FLARES) == 2, "the next goes in by itself: " + in() + ", " + count(ModItems.FLARES));
+		hold(GunItem.Kind.ROCKET_LAUNCHER, new ItemStack(ModItems.ROCKETS, 2));
+		server(p -> Loading.set(p.getMainHandStack(), 0));
+		context.waitTicks(3);
+		load(1);
+		frames("rocket", 6, 66);
+		context.waitTicks(12);
+		check(in() == 1, "no rocket in it");
+		hold(GunItem.Kind.SNIPER, new ItemStack(ModItems.SNIPER_MAGAZINE));
+		click();
+		context.waitTicks(8);
+		shot("load_sniper_a");
+		context.waitTicks(4);
+		shot("load_sniper_b");
 		hold(GunItem.Kind.QUIET_BOW, new ItemStack(ModItems.ROUNDS, 3));
 		click();
 		context.waitTicks(60);
@@ -404,35 +424,54 @@ public class GunTests implements FabricClientGameTest {
 		run("setblock ~ ~1 ~1 minecraft:air");
 	}
 
+	/** Somebody else, as he is seen from outside. */
+	private void other(int id, double x, double y, double z, float yaw, GunItem.Kind k, boolean aims, boolean runs, float pitch) {
+		context.runOnClient(c -> {
+			var o = new net.minecraft.client.network.OtherClientPlayerEntity(c.world, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(new byte[]{(byte) id}), "Other" + id));
+			o.setId(900000 + id);
+			o.refreshPositionAndAngles(x, y, z, yaw, pitch);
+			o.setHeadYaw(yaw);
+			o.setBodyYaw(yaw);
+			o.lastBodyYaw = yaw;
+			o.lastHeadYaw = yaw;
+			o.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.gun(k)));
+			o.setSprinting(runs);
+			o.setNoGravity(true);
+			c.world.addEntity(o);
+			if (aims) try {
+				var m = net.minecraft.entity.LivingEntity.class.getDeclaredMethod("setLivingFlag", int.class, boolean.class);
+				m.setAccessible(true);
+				m.invoke(o, 1, true);
+			} catch (ReflectiveOperationException e) {
+				say("nobody can be made to aim here: " + e);
+			}
+		});
+	}
+
 	private void third() {
-		run("gamemode survival", "tp @s ~ ~ ~ 0 0");
-		context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT));
-		for (GunItem.Kind k : new GunItem.Kind[]{GunItem.Kind.RIFLE, GunItem.Kind.PISTOL, GunItem.Kind.SHOTGUN, GunItem.Kind.ROCKET_LAUNCHER, GunItem.Kind.MACHINE_GUN}) {
-			server(p -> {
-				p.getInventory().clear();
-				p.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.gun(k)));
-				if (k.magazine() != null) p.getInventory().insertStack(new ItemStack(k.magazine()));
-				Loading.set(p.getMainHandStack(), 1);
-			});
-			context.waitTicks(30);
-			shot("others_ready_" + k.id);
-			context.getInput().holdKey(o -> o.useKey);
-			context.waitTicks(16);
-			shot("others_aim_" + k.id);
-			context.getInput().releaseKey(o -> o.useKey);
-			context.waitTicks(20);
-			if (k.magazine() == null) continue;
-			load(k.reload() / 3);
-			shot("others_load_" + k.id);
-			context.waitTicks(k.reload());
-		}
-		context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK));
-		run("item replace entity @s weapon.mainhand with doctor_nowhere:rifle");
-		context.getInput().holdKey(o -> o.useKey);
+		run("gamemode creative", "clear @s", "time set 6000");
+		context.runOnClient(c -> c.options.hudHidden = true);
+		double[] at = ask(p -> new double[]{p.getX(), p.getY(), p.getZ()});
+		double x = at[0], y = at[1] + 40, z = at[2];
+		run(String.format(java.util.Locale.ROOT, "fill %d %d %d %d %d %d minecraft:smooth_stone", (int) x - 8, (int) y - 1, (int) z - 3, (int) x + 8, (int) y - 1, (int) z + 9));
+		look(x, y, z - 1.4, x, y + 1.0, z + 5);
 		context.waitTicks(20);
-		shot("others_behind");
-		context.getInput().releaseKey(o -> o.useKey);
-		context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+		GunItem.Kind[][] rows = {{GunItem.Kind.RIFLE, GunItem.Kind.RIFLE, GunItem.Kind.RIFLE, GunItem.Kind.RIFLE, GunItem.Kind.RIFLE}, {GunItem.Kind.PISTOL, GunItem.Kind.PISTOL, GunItem.Kind.PISTOL, GunItem.Kind.PISTOL, GunItem.Kind.PISTOL}, {GunItem.Kind.SHOTGUN, GunItem.Kind.ROCKET_LAUNCHER, GunItem.Kind.MACHINE_GUN, GunItem.Kind.SNIPER, GunItem.Kind.FLAMETHROWER}};
+		int id = 0;
+		for (int r = 0; r < rows.length; r++) for (float yaw : new float[]{90, 200, 330}) {
+			int first = id;
+			for (int i = 0; i < 5; i++) other(id++, x + (2 - i) * 1.35, y, z + 2.6, yaw, rows[r][i], r == 2 ? i != 0 : i == 1 || i == 2, r != 2 && i == 3, i == 2 ? 30 : 0);
+			context.waitTicks(16);
+			if (r != 2) {
+				context.runOnClient(c -> com.doctornowhere.client.gun.GunHold.loading(900000 + first + 4, 40));
+				context.waitTicks(14);
+			}
+			shot("others_" + r + "_" + (int) yaw);
+			context.runOnClient(c -> {
+				for (int i = 0; i < 5; i++) c.world.removeEntity(900000 + first + i, net.minecraft.entity.Entity.RemovalReason.DISCARDED);
+			});
+		}
+		context.runOnClient(c -> c.options.hudHidden = false);
 	}
 
 	private void icons() {

@@ -23,7 +23,7 @@ public final class Loading {
 
 	private static final class Job {
 		int slot, t, at, end;
-		boolean loose, done;
+		boolean loose, done, empty;
 	}
 
 	private static final Map<UUID, Job> BUSY = new HashMap<>();
@@ -65,6 +65,35 @@ public final class Loading {
 		Net.effect(p, what, ticks);
 		String json = "{\"id\":" + p.getId() + ",\"t\":" + (what.equals("reload_x") ? 0 : ticks) + "}";
 		for (ServerPlayerEntity o : com.doctornowhere.util.Mc.world(p).getPlayers()) if (o.squaredDistanceTo(p) < 64 * 64) Net.data(o, "loading", json);
+	}
+
+	/** Whoever stands near hears it, and in a quiet house that may be one too many. */
+	static void click(ServerPlayerEntity p, String what, float volume) {
+		for (ServerPlayerEntity o : com.doctornowhere.util.Mc.world(p).getPlayers()) if (o.squaredDistanceTo(p) < 18 * 18) Net.sound(o, "load_" + what, p.getEyePos().add(p.getRotationVec(1F).multiply(0.4)), volume, 0.96F + p.getRandom().nextFloat() * 0.08F);
+	}
+
+	private static boolean small(GunItem.Kind k) {
+		return k == GunItem.Kind.PISTOL || k == GunItem.Kind.STUNNER;
+	}
+
+	/** What can be heard of the hands, at the moment they do it. */
+	private static void noise(ServerPlayerEntity p, GunItem.Kind k, Job j) {
+		int part = (int) (100F * j.t / j.end), was = (int) (100F * (j.t - 1) / j.end);
+		switch (k.way()) {
+			case MAGAZINE -> {
+				if (was < 20 && part >= 20) click(p, small(k) ? "pistol_out" : "out", 0.55F);
+				if (was < 52 && part >= 52) click(p, small(k) ? "pistol_in" : "in", 0.6F);
+				if (j.loose && part > 30 && part < 50 && j.t % 5 == 0) click(p, "round", 0.4F);
+				if (j.empty && was < 76 && part >= 76) click(p, small(k) ? "slide" : k == GunItem.Kind.MACHINE_GUN ? "belt" : "bolt", 0.6F);
+			}
+			case ROUNDS -> {
+				if (was < 50 && part >= 50) click(p, k == GunItem.Kind.REPEATER || k == GunItem.Kind.STUNNER ? "round" : "shell", 0.55F);
+			}
+			case SINGLE -> {
+				if (was < 15 && part >= 15) click(p, "break", 0.5F);
+				if (was < 55 && part >= 55) click(p, k == GunItem.Kind.LONG_GLASS ? "sniper" : "in", 0.55F);
+			}
+		}
 	}
 
 	private static int loose(PlayerEntity p, Item what) {
@@ -122,6 +151,7 @@ public final class Loading {
 		Job j = new Job();
 		j.slot = p.getInventory().getSelectedSlot();
 		j.loose = loose;
+		j.empty = have == 0;
 		double fast = Skill.SHOOTING.less(p, 0.02) * (Attach.has(gun, "ext_mag") ? 0.72 : 1);
 		int ticks = (int) Math.max(6, Math.ceil(k.reload() * fast + (loose ? 3 * Math.min(n, of - have) : 0)));
 		j.end = ticks;
@@ -145,6 +175,7 @@ public final class Loading {
 				continue;
 			}
 			j.t++;
+			noise(p, g.kind, j);
 			if (!j.done && j.t >= j.at) {
 				j.done = true;
 				load(p, g.kind, gun, j.loose);
