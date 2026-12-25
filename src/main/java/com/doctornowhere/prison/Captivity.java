@@ -308,14 +308,12 @@ public final class Captivity {
 			if (c.build >= 0 || c.hour == null || !p.isAlive()) continue;
 			Guard.run("a prisoner", () -> prisoner(war, c, p, me));
 		}
-		HUNTS.entrySet().removeIf(e -> {
+		for (var e : List.copyOf(HUNTS.entrySet())) { // a hunt that ends takes itself off the list
 			ServerPlayerEntity p = war.server.getPlayerManager().getPlayer(e.getKey());
-			if (p == null) {
-				callOff(e.getValue());
-				return true;
-			}
-			return Guard.get("a hunt", () -> hunt(war, p, e.getValue()), true);
-		});
+			Hunt h = e.getValue();
+			if (p == null) callOff(h);
+			if (p == null || Guard.get("a hunt", () -> hunt(war, p, h), true)) HUNTS.remove(e.getKey(), h);
+		}
 	}
 
 	private static void wake(ServerPlayerEntity p, War war, Camp c, WarSave.Person me) {
