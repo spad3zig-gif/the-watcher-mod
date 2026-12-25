@@ -66,15 +66,16 @@ public class GiantRenderer extends LivingEntityRenderer<GiantEntity, CreatureRen
 	@Override
 	public void render(CreatureRenderState state, MatrixStack m, OrderedRenderCommandQueue queue, CameraRenderState camera) {
 		float[] root = BeastPoser.pose(mesh, id, state.motion);
-		float[] bent = mesh.bend();
-		if (root[5] > 0) root[1] -= (mesh.lowest(bent, root[3], root[4]) + root[1] + 0.1F) * root[5];
+		CreatureMesh.Shape shape = mesh.shape(Pace.small(state.squaredDistanceToCamera));
+		float[] bent = mesh.bend(shape);
+		if (root[5] > 0) root[1] -= (mesh.lowest(shape, bent, root[3], root[4]) + root[1] + 0.1F) * root[5];
 		int light = state.light;
 		m.push();
 		m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - state.bodyYaw));
 		m.translate(root[0], root[1], root[2]);
 		if (root[4] != 0) m.multiply(RotationAxis.POSITIVE_Z.rotation(root[4]));
 		if (root[3] != 0) m.multiply(RotationAxis.POSITIVE_X.rotation(root[3]));
-		queue.submitCustom(m, RenderLayers.entityCutoutNoCull(getTexture(state)), (entry, to) -> mesh.draw(bent, false, entry, to, 0xFFFFFFFF, light));
+		queue.submitCustom(m, RenderLayers.entityCutoutNoCull(getTexture(state)), (entry, to) -> mesh.draw(shape, bent, 0, 0, 0, entry, to, 0xFFFFFFFF, light, net.minecraft.client.render.OverlayTexture.DEFAULT_UV));
 		m.pop();
 	}
 
