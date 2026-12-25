@@ -1,5 +1,20 @@
 # Changes
 
+## 0.27.0 - a gun in your hands
+- **Guns are held, not floated.** All 21 have new shapes, and two gloved hands on them, with sleeves in the colour of what you wear. They lag a little when you turn, move when you walk and breathe, go across your chest when you run and come up when you stand against a wall.
+- **The buttons are new.** The left button shoots, the right button aims, R loads. You are told once.
+- **You aim with the sights** on the gun. From the hip a shot goes roughly where you want it. Long rifles have glass, and you look through it while you aim, without crouching.
+- **They kick.** The gun jumps in your hands, the slide and the bolt move, brass flies out, and there is fire at the muzzle. Pump guns are pumped and bolt rifles are worked by hand.
+- **Magazines.** Pistols, submachine guns, rifles, sniper rifles and machine guns take one: five kinds, from 5 rounds to 100. What was still in the old one comes back with it, and the round in the barrel stays there.
+  - *Fill one* by holding the right button with it in your hand, as long as you have loose rounds. Crouch and use it to empty it.
+  - *No magazine?* Loose rounds still go in, one by one, and that takes far longer.
+  - They are in soldiers' pouches, in chests, at gun traders and in the prizes of missions. Empty ones can be made from iron.
+- **Everything else is loaded one by one**: shotguns shell by shell, and you can stop in the middle to shoot. Launchers, flares, harpoons and the bow take one at a time and load themselves again.
+- **Loading makes noise.** Whoever stands near hears it.
+- **Others see it as well**: at the shoulder when you aim, low when you do not, and a hand that goes down to the pouch while you load. The other hand is always on the gun.
+- What you fit to a gun is on it now: red dot, scope, suppressor, grip and light.
+- The cross in the middle is gone while you hold a gun. A small dot is there until you aim, and what is left in the gun shows for a moment after each shot. Both can be turned off under J, "Guns".
+
 ## 0.26.0 - how it ends, and how it begins
 - **The war can end now**, in three ways, and there is nobody to kill at the end of any of them. `/goals`, or the notice board in any town, shows how far you are.
   - **Win it.** Your side wins when the capitals of its four old enemies have fallen. Do three missions against one of them for your own side, give the word, and the army marches. It does not begin without you.

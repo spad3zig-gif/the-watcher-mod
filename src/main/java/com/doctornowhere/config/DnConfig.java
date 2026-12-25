@@ -27,6 +27,7 @@ public final class DnConfig {
 	public Rail rail = new Rail();
 	public Sea sea = new Sea();
 	public Ending ending = new Ending();
+	public Guns guns = new Guns();
 	public Prison prison = new Prison();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
@@ -81,6 +82,16 @@ public final class DnConfig {
 		/** Times how long the tunnel takes, and for how many seconds a night there is air in it. */
 		public double tunnel = 1.0;
 		public int nightDig = 110;
+	}
+
+	/** What you see of a gun in your own hands. */
+	public static final class Guns {
+		/** How much is in it, for a moment after a shot. */
+		public boolean count = true;
+		/** A small dot in the middle while you do not aim. */
+		public boolean dot = true;
+		/** Whether he has been told which button does what. */
+		public boolean told = false;
 	}
 
 	/** How the war can end, and the first hours of it. */
@@ -376,6 +387,14 @@ public final class DnConfig {
 		public boolean foundFootage = true;
 		/** With black bars left and right, the way televisions used to be. */
 		public boolean tapeSquare = false;
+		/** Turns the costly parts of the look down by itself when there are fewer pictures a second than this. off, 30, 45, 60 or 90. */
+		public String keepAbove = "60";
+		/** Bullet holes, burnt ground and the dust that comes off them. */
+		public boolean holes = true;
+		/** Out of a cellar into the sun, and the other way round. */
+		public boolean eyes = true;
+		/** Smoke that stands over towns where there is fighting, far away. */
+		public boolean columns = true;
 		/** Gunshots roll over the hills, caves and halls echo, walls muffle. */
 		public boolean echo = true;
 		/** Which version of these settings this file knows about. */

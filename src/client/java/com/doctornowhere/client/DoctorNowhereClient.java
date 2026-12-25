@@ -30,7 +30,7 @@ import org.lwjgl.glfw.GLFW;
 public final class DoctorNowhereClient implements ClientModInitializer {
 	private static KeyBinding configKey;
 	/** Opens the injury screen; the screen itself needs it to close again. */
-	public static KeyBinding bodyKey, warKey;
+	public static KeyBinding bodyKey, warKey, loadKey;
 	private static KeyBinding stopKey;
 
 	@Override
@@ -59,9 +59,13 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		HudElementRegistry.addLast(DoctorNowhereMod.id("overlay"), (context, counter) -> com.doctornowhere.util.Guard.run("the overlay", () -> ScreenEffects.render(context)));
 		ClientPlayNetworking.registerGlobalReceiver(Net.EffectPayload.ID, (payload, context) -> context.client().execute(() -> ScreenEffects.start(payload.effect(), payload.ticks())));
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_ENTITIES.register(com.doctornowhere.client.world.Marks::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_ENTITIES.register(com.doctornowhere.client.world.Holes::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_ENTITIES.register(com.doctornowhere.client.world.Smokes::draw);
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			com.doctornowhere.client.world.Echo.tick(mc);
 			com.doctornowhere.client.world.Marks.tick(mc);
+			com.doctornowhere.client.world.Holes.tick(mc);
+			com.doctornowhere.client.world.Smokes.tick(mc);
 			com.doctornowhere.client.world.Trains.tick(mc);
 			pilot(mc);
 			com.doctornowhere.client.world.Tape.tick(mc);
@@ -75,6 +79,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		}));
 
 		bodyKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.injuries", GLFW.GLFW_KEY_N, KeyBinding.Category.MISC));
+		loadKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.reload", GLFW.GLFW_KEY_R, KeyBinding.Category.MISC));
 		warKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.war_room", GLFW.GLFW_KEY_K, KeyBinding.Category.MISC));
 		configKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.config", GLFW.GLFW_KEY_J, KeyBinding.Category.MISC));
 		stopKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.stop_outside", GLFW.GLFW_KEY_END, KeyBinding.Category.MISC));
@@ -91,6 +96,8 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 				if (client.player != null) client.player.sendMessage(net.minecraft.text.Text.literal("The Watcher will stay inside the game. You can turn this back on in its settings."), true);
 			}
 			while (bodyKey.wasPressed()) if (client.currentScreen == null && client.player != null && !ScreenEffects.held()) com.doctornowhere.client.world.ClientWar.act("check");
+			com.doctornowhere.util.Guard.run("a gun in the hand", com.doctornowhere.client.gun.GunView::tick);
+			while (loadKey.wasPressed()) if (client.currentScreen == null && com.doctornowhere.client.gun.GunView.holds(client.player) && !com.doctornowhere.client.gun.GunView.loading()) com.doctornowhere.client.world.ClientWar.act("reload");
 			while (warKey.wasPressed()) if (client.currentScreen == null && client.player != null && !ScreenEffects.held()) com.doctornowhere.client.world.ClientWar.act("warroom");
 			while (configKey.wasPressed()) if (client.currentScreen == null) client.setScreen(new DnConfigScreen(null));
 		});
