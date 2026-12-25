@@ -150,6 +150,12 @@ void main() {
         c = 1.0 - (1.0 - c) * (1.0 - min(g, vec3(1.0)));
     }
 
+    if (abs(Eyes.x - 1.0) > 0.004) { // not used to it yet
+        float over = max(0.0, Eyes.x - 1.0);
+        c = c * Eyes.x + over * 0.05;
+        c = c / (1.0 + over * 0.45 * luma(c));
+    }
+
     float l = luma(c);
     // everything has lost its color except blood and fire
     float red = smoothstep(0.03, 0.26, c.r - max(c.g, c.b)), warm = smoothstep(0.10, 0.45, c.r - c.b);
@@ -159,6 +165,12 @@ void main() {
     c = mix(vec3(l), c, clamp(keep, 0.0, 1.2));
     // cold where it is dark, dirty yellow where it is not
     c *= mix(vec3(0.93, 1.00, 1.09), vec3(1.05, 1.0, 0.90), smoothstep(0.04, 0.55, l + warm * 0.3));
+    // the hour and the weather
+    float shade = 1.0 - smoothstep(0.04, 0.55, l);
+    c = mix(c, c * mix(vec3(1.05, 1.0, 0.95), vec3(0.80, 0.96, 1.24), shade) + vec3(0.004, 0.010, 0.020), Hour.x * 0.85);
+    c = mix(c, c * mix(vec3(1.13, 1.01, 0.82), vec3(1.02, 0.97, 0.93), shade) + vec3(0.018, 0.011, 0.002), Hour.y * 0.75);
+    c = mix(c, mix(vec3(luma(c)), c, 0.55) * vec3(0.90, 0.985, 1.06), Hour.z * 0.8);
+    c *= mix(vec3(1.0), vec3(0.76, 0.86, 0.84), Hour.w * 0.8);
     // a film curve: deep blacks, a soft shoulder
     c = clamp(c, 0.0, 1.0);
     c = mix(c, c * c * (3.0 - 2.0 * c), 0.34);
