@@ -345,7 +345,7 @@ public final class Wilds {
 			if (spot.isPresent()) HorrorDirector.get().spawn(near, war.world.getRandom().nextBoolean() ? Creature.THE_KENNEL : Creature.THE_MAW, spot.get(), WatcherEntity.Mode.HUNT, 20 * 60, true);
 		});
 		Roads.later(20 * 110, () -> {
-			if (!war.town(s).overrun && !war.battles.containsKey(s.id()) && !Horde.start(war, s, 3)) war.overrun(s);
+			if (!war.town(s).overrun && !war.battles.containsKey(s.id())) war.overrun(s);
 		});
 		return true;
 	}

@@ -31,7 +31,7 @@ public final class MachineRenderer {
 		VehicleEntity.Kind kind = VehicleEntity.Kind.TANK;
 		int color;
 		float yaw, pitch, turret, barrel, spin, broken;
-		boolean falling, inside;
+		boolean falling;
 	}
 
 	public static class Vehicle extends EntityRenderer<VehicleEntity, State> {
@@ -56,19 +56,16 @@ public final class MachineRenderer {
 			s.barrel = e.barrel();
 			s.spin = MathHelper.lerp(tick, e.lastSpin, e.spin);
 			s.falling = e.falling();
-			var mc = net.minecraft.client.MinecraftClient.getInstance();
-			s.inside = s.kind == VehicleEntity.Kind.HELICOPTER && mc.player != null && mc.player.getVehicle() == e && mc.options.getPerspective().isFirstPerson();
 			s.broken = 1 - MathHelper.clamp(e.health() / e.kind().health, 0, 1);
 		}
 
 		@Override
 		protected boolean canBeCulled(VehicleEntity e) {
-			return e.kind() != VehicleEntity.Kind.WARSHIP && e.kind() != VehicleEntity.Kind.TRAIN && !e.kind().rails();
+			return e.kind() != VehicleEntity.Kind.WARSHIP && e.kind() != VehicleEntity.Kind.TRAIN;
 		}
 
 		@Override
 		public void render(State s, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
-			if (s.inside) return; // through the glass
 			boolean dead = s.kind.dead();
 			String name = s.kind == VehicleEntity.Kind.PARKED || s.kind == VehicleEntity.Kind.HULK_TANK ? "tank" : s.kind == VehicleEntity.Kind.HULK ? "truck" : s.kind.name().toLowerCase(java.util.Locale.ROOT);
 			CreatureMesh m = MESHES.computeIfAbsent(name, n -> CreatureMesh.load("vehicles/" + n));
@@ -81,10 +78,7 @@ public final class MachineRenderer {
 			if (s.kind == VehicleEntity.Kind.HELICOPTER) m.turn("rotor", 0, turn, 0);
 			else m.turn("rotor", 0, 0, turn);
 			m.turn("tail", turn * 1.6F, 0, 0);
-			if (s.kind == VehicleEntity.Kind.HANDCAR) m.turn("barrel", 0.32F * MathHelper.sin(s.spin * 0.021F), 0, 0);
-			float small = Pace.small(s.squaredDistanceToCamera);
-			CreatureMesh.Shape shape = m.shape(small);
-			float[] bent = m.bend(shape);
+			float[] bent = m.bend();
 			int light = s.light, scorched = dead ? 158 : (int) (255 * (1 - s.broken * 0.45F)), grey = 0xFF000000 | scorched << 16 | scorched << 8 | scorched;
 			// the side's color, faded by weather
 			int r = mix(s.color >> 16 & 255, scorched), g = mix(s.color >> 8 & 255, scorched), b = mix(s.color & 255, scorched);
@@ -92,12 +86,7 @@ public final class MachineRenderer {
 			Identifier texture = DoctorNowhereMod.id("textures/entity/vehicles/" + name + ".png");
 			matrices.push();
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - s.yaw));
-			if (s.kind.rails() && s.falling) { // off the line, and leaning
-				float over = Math.min(1, s.age / 14F), roll = s.barrel * over;
-				matrices.translate(0, 0.55F * Math.min(1, Math.abs(roll) / 70F), 0);
-				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
-				matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(roll * 0.12F));
-			} else if (dead) { // over on its side, or down on one axle
+			if (dead) { // over on its side, or down on one axle
 				float side = Math.min(1.1F, Math.abs(s.barrel) / 90F * 1.1F);
 				matrices.translate(0, side - (Math.abs(s.barrel) < 30 ? 0.12F : 0), 0);
 				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(s.barrel));
@@ -112,8 +101,8 @@ public final class MachineRenderer {
 			} else if (s.pitch != 0) matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(s.pitch));
 			var layer = RenderLayers.entityCutoutNoCull(texture);
 			queue.submitCustom(matrices, layer, (entry, to) -> {
-				m.draw(shape, bent, 1, 0, small, entry, to, grey, light, OverlayTexture.DEFAULT_UV);
-				m.draw(shape, bent, 2, 0, small, entry, to, paint, light, OverlayTexture.DEFAULT_UV);
+				m.draw(bent, 1, 0, entry, to, grey, light, OverlayTexture.DEFAULT_UV);
+				m.draw(bent, 2, 0, entry, to, paint, light, OverlayTexture.DEFAULT_UV);
 			});
 			matrices.pop();
 			super.render(s, matrices, queue, camera);

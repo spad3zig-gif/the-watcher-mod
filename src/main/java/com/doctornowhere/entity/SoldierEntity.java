@@ -78,8 +78,6 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	/** Bits of {@link #LIMBS}. */
 	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 4, RIGHT_LEG = 8, LEFT_LEG = 16;
 
-	/** Only for showing: how whoever is looking at them has seen them move so far. */
-	public Object motion;
 	private static final TrackedData<Integer> FACTION = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> ROLE = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> LIMBS = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -99,8 +97,6 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	public Vec3d post, orders;
 	public SoldierEntity leader;
 	public GunItem.Kind gun;
-	/** For somebody who is part of a mission: who he shoots at, whatever the war says. */
-	public java.util.function.Predicate<ServerPlayerEntity> foe;
 	/** Players this one has personal reasons to shoot at. */
 	private ServerPlayerEntity grudge;
 	private long grudgeUntil;
@@ -339,12 +335,11 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		if (e instanceof SoldierEntity s) return !War.enemies(this, s);
 		if (e instanceof ServerPlayerEntity p) return !hates(p);
 		if (e instanceof VehicleEntity v) return v.faction() == faction() || v.getFirstPassenger() instanceof ServerPlayerEntity p && !hates(p);
-		return !(e instanceof WatcherEntity) && !(e instanceof GiantEntity) && !(e instanceof net.minecraft.entity.mob.Monster);
+		return !(e instanceof WatcherEntity) && !(e instanceof net.minecraft.entity.mob.Monster);
 	}
 
 	public boolean hates(ServerPlayerEntity p) {
 		if (p.isCreative() || p.isSpectator() || !p.isAlive() || com.doctornowhere.survival.Survival.untouchable(p)) return false;
-		if (foe != null) return foe.test(p) || grudge == p && getEntityWorld().getTime() < grudgeUntil && !com.doctornowhere.mission.Missions.friend(this);
 		return grudge == p && getEntityWorld().getTime() < grudgeUntil || War.angry(this, p);
 	}
 
@@ -357,7 +352,6 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		if (e == null || !e.isAlive() || e.getEntityWorld() != getEntityWorld()) return false;
 		if (e instanceof SoldierEntity s) return War.enemies(this, s) && s.stance() != SURRENDER && (s.stance() != DOWN || s.role().fights && s.gun != null);
 		if (e instanceof ServerPlayerEntity p) return hates(p);
-		if (e instanceof GiantEntity) return faction() != Faction.FORSAKEN;
 		if (e instanceof WatcherEntity w) return faction() != Faction.FORSAKEN && (w.isHunting() || w.real() && w.squaredDistanceTo(this) < 26 * 26);
 		if (e instanceof com.doctornowhere.entity.ForsakenEntity) return faction() != Faction.FORSAKEN;
 		if (e instanceof com.doctornowhere.entity.CollectorEntity) return faction() != Faction.COLLECTORS;
@@ -617,8 +611,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		return true;
 	}
 
-	/** On the ground, and for how long he will last there. */
-	public void goDown(int bleed) {
+	private void goDown(int bleed) {
 		stance(DOWN);
 		bleedOut = bleed;
 		getNavigation().stop();
@@ -828,7 +821,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 					}
 					if (lost > 200) setTarget(null);
 					else getNavigation().startMovingTo(to.x, to.y, to.z, 1.2);
-				} else if (d < (t instanceof GiantEntity ? 11 : 6) && !gun.scatter()) {
+				} else if (d < 6 && !gun.scatter()) {
 					Vec3d away = Mc.pos(SoldierEntity.this).subtract(Mc.pos(t)).multiply(1, 0, 1).normalize().multiply(6);
 					getNavigation().startMovingTo(getX() + away.x, getY(), getZ() + away.z, 1.1);
 				} else if (random.nextInt(3) == 0) {
@@ -866,7 +859,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 		private void fire(ServerWorld w, LivingEntity t, double d) {
 			Vec3d eye = getEyePos();
 			double low = t.getHeight() * (0.45 + random.nextDouble() * 0.35);
-			Vec3d at = t instanceof GiantEntity g ? g.act() == GiantEntity.KNEEL || random.nextInt(4) == 0 ? g.heart() : Mc.pos(g).add(0, 3 + random.nextInt(6), 0) : Mc.pos(t).add(t.getVelocity().multiply(d / 40)).add(0, low, 0);
+			Vec3d at = Mc.pos(t).add(t.getVelocity().multiply(d / 40)).add(0, low, 0);
 			double skill = role() == Role.ELITE || role() == Role.SNIPER ? 0.6 : role() == Role.MILITIA || role() == Role.DESERTER ? 1.5 : 1;
 			double spread = (0.022 + d * 0.0011) * skill * (t.isSprinting() ? 1.5 : 1) * (t.isSneaking() ? 1.15 : 1) * (gun == GunItem.Kind.SMG || gun == GunItem.Kind.MACHINE_GUN ? 1.4 : 1);
 			if ((limbs() & LEFT_ARM) != 0) spread *= 2;

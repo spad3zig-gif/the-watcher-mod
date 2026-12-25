@@ -110,7 +110,6 @@ public final class Campaign {
 		if (current == null) return;
 		Campaign c = current;
 		current = null;
-		Plans.clear();
 		for (Engagement e : c.save.fights) if (e.field != null) e.field.leave();
 		for (Army a : c.save.armies) if (a.seen != null) a.seen.leave();
 		Guard.run("building sites", c.growth::stop);
@@ -171,26 +170,9 @@ public final class Campaign {
 		if (a != b && current != null && peace(a, b)) current.talks.end(a, b, false);
 	}
 
-	/** One side has given up before another, and that is for good. */
-	public static void surrender(Faction f, Faction to) {
-		if (current == null) return;
-		current.realm(f.ordinal()).truce[to.ordinal()] = current.realm(to.ordinal()).truce[f.ordinal()] = Long.MAX_VALUE / 4;
-		current.realm(f.ordinal()).feeling[to.ordinal()] = current.realm(to.ordinal()).feeling[f.ordinal()] = 10;
-		for (Army a : current.save.armies) if (!a.garrison && a.engagement < 0 && a.order == Army.Order.MARCH && (a.faction == f.ordinal() || a.faction == to.ordinal())) {
-			WarMap.Site s = current.war.map.byId(a.target);
-			if (s != null && current.war.owner(s).ordinal() == (a.faction == f.ordinal() ? to : f).ordinal()) current.release(a);
-		}
-	}
-
-	/** Everybody who is on his way to fight somebody turns round. */
-	public static void home() {
-		if (current != null) for (Army a : List.copyOf(current.save.armies)) if (!a.garrison && a.fights() && a.engagement < 0 && a.order == Army.Order.MARCH) current.release(a);
-	}
-
 	public static boolean peace(Faction a, Faction b) {
 		if (a == b) return true;
 		Campaign c = current;
-		if (com.doctornowhere.story.Ending.quiet(a, b)) return true;
 		if (c == null || !DnConfig.get().campaign.enabled) return false;
 		Realm r = c.save.realms[a.ordinal()];
 		int i = b.ordinal();
@@ -217,12 +199,6 @@ public final class Campaign {
 	}
 
 	/** Who really leads an army in a fight: the best commander there. */
-	List<Army> armies(Engagement.Side s) {
-		List<Army> out = new ArrayList<>();
-		for (int id : s.armies) if (army(id) != null) out.add(army(id));
-		return out;
-	}
-
 	Officer commander(Engagement.Side s) {
 		Officer best = null;
 		int most = -1;
@@ -413,7 +389,6 @@ public final class Campaign {
 		Guard.run("people who are remembered", people::second);
 		Guard.run("villages", villages::second);
 		Guard.run("tents", camp::second);
-		if (save.clock % 3 == 0) Guard.run("an army that is not there", () -> Plans.look(this));
 		for (Army a : List.copyOf(save.armies)) {
 			if (a.engagement < 0 && (a.order == Army.Order.MARCH || a.order == Army.Order.RETREAT)) march(a);
 			watch(a);
@@ -684,7 +659,6 @@ public final class Campaign {
 			release(a);
 			return;
 		}
-		if (com.doctornowhere.rail.Rails.carries(this, a) || com.doctornowhere.sea.Sea.carries(this, a)) return;
 		if (a.path == null) path(a);
 		a.travelled += pace(a);
 		double[] q = at(a, a.travelled);
@@ -702,10 +676,6 @@ public final class Campaign {
 		}
 		boolean hostile = !peace(Faction.at(a.faction), war.owner(to)) || war.town(to).overrun;
 		double left = to.distance(a.x, a.z);
-		if (a.rings == to.id() && left < to.size().radius + 150) { // and here they sit down
-			release(a);
-			return;
-		}
 		if (a.order == Army.Order.MARCH && hostile && left < to.size().radius + 62) {
 			if (war.town(to).overrun) { // nobody to fight but what is in there, and they have brought enough
 				war.resolve(to, Faction.at(a.faction), true, false);
@@ -716,7 +686,7 @@ public final class Campaign {
 		if (a.travelled >= a.length - 1 || left < 10) release(a);
 	}
 
-	public void release(Army a) {
+	void release(Army a) {
 		a.engagement = -1;
 		a.order = Army.Order.REST;
 		a.route = new ArrayList<>();
@@ -770,13 +740,6 @@ public final class Campaign {
 			return e;
 		}
 		Engagement e = open(s.x(), s.z(), s.id(), s.name());
-		if (a.quiet) {
-			a.quiet = false;
-			if (dark()) {
-				e.surprise = 24;
-				war.news("They came to " + s.name() + " in the dark, when nobody would, and half of the garrison was still looking for its boots.");
-			}
-		}
 		e.heading = Math.atan2(s.z() - a.z, s.x() - a.x);
 		e.a.faction = a.faction;
 		e.b.faction = war.town(s).owner;
@@ -853,7 +816,7 @@ public final class Campaign {
 		return g;
 	}
 
-	int standing(WarMap.Site s) {
+	private int standing(WarMap.Site s) {
 		double k = switch (s.size()) {
 			case VILLAGE -> 22;
 			case CITY -> 85;
@@ -1240,8 +1203,7 @@ public final class Campaign {
 				r.lastRaised = ticks;
 			}
 		}
-		Guard.run("a plan", () -> Plans.turn(this, f, mine, random));
-		for (Army a : List.copyOf(save.armies)) if (a.faction == f.ordinal() && a.fights() && a.player == null && a.engagement < 0 && a.order == Army.Order.REST && !Plans.busy(this, a)) orders(a, f, mine);
+		for (Army a : List.copyOf(save.armies)) if (a.faction == f.ordinal() && a.fights() && a.player == null && a.engagement < 0 && a.order == Army.Order.REST) orders(a, f, mine);
 		Guard.run("supply columns", () -> Supply.turn(this, f, mine, random));
 		raid(f);
 	}
@@ -1342,10 +1304,7 @@ public final class Campaign {
 					fill(a, n);
 				}
 			} else {
-				// near a station of their own they are fed out of the cars; far from one every loaf comes on somebody's back
-				double railhead = com.doctornowhere.rail.Rails.on() ? com.doctornowhere.rail.Rails.railhead(war, f, a.x, a.z) : 700;
-				float need = railhead < 520 ? 0.5F : railhead < 1100 ? 1 : 1.35F;
-				if (settings().supplyLines) a.supplies = Math.max(0, a.supplies - 5 * need * (1 - 0.08F * r.level(Realm.Tech.SUPPLY)));
+				if (settings().supplyLines) a.supplies = Math.max(0, a.supplies - 5 * (1 - 0.08F * r.level(Realm.Tech.SUPPLY)));
 				if (a.supplies < 10) for (Squad q : a.squads) q.morale = Math.max(10, q.morale - 6);
 			}
 		}
@@ -1474,8 +1433,6 @@ public final class Campaign {
 				if (i % 2 == 0 && e.field == null && !e.town) e.step(this, random);
 			}
 			for (int k = 0; k < 5; k++) cities();
-			com.doctornowhere.rail.Rails.pass(war);
-			com.doctornowhere.sea.Sea.pass(war);
 			if (i % 10 == 0 && !war.truce()) strategy();
 			turns++;
 		}

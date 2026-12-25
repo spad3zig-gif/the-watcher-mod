@@ -117,7 +117,7 @@ public final class Legends {
 			}
 			return true;
 		});
-		if (!DnConfig.get().war.monstersOutsideTowns || war.truce() || com.doctornowhere.story.Ending.asleep()) return;
+		if (!DnConfig.get().war.monstersOutsideTowns || war.truce()) return;
 		for (ServerPlayerEntity p : war.world.getPlayers()) {
 			if (p.isCreative() || p.isSpectator() || HorrorDirector.get().data(p).safe || war.isInside(p) || HorrorDirector.get().data(p).secondsPlayed < 60 * 30) continue;
 			for (WarSave.Old o : war.save.old) if (o.alive && !OUT.containsKey(o.id) && o.rests <= war.day() && Math.hypot(o.x - p.getX(), o.z - p.getZ()) < AREA) {
@@ -174,7 +174,6 @@ public final class Legends {
 		WarSave.Old o = of(war, m);
 		if (o == null || !o.alive) return;
 		o.alive = false;
-		com.doctornowhere.story.Story.did(by, "old");
 		OUT.remove(o.id);
 		Site s = war.map.nearest(o.x, o.z);
 		war.news(o.name + " is dead" + (by == null ? "" : ". " + by.getGameProfile().name() + " did it") + ". It had taken " + o.kills + ".");

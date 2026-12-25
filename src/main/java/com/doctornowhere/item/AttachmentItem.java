@@ -38,9 +38,9 @@ public class AttachmentItem extends Item {
 	@SuppressWarnings("deprecation")
 	public void appendTooltip(ItemStack stack, TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent display, java.util.function.Consumer<Text> text, net.minecraft.item.tooltip.TooltipType type) {
 		text.accept(Text.literal(switch (Registries.ITEM.getId(this).getPath()) {
-			case "scope" -> "Aim, and you look through it";
-			case "red_dot" -> "A red dot instead of the sights, and straighter shots";
-			case "ext_mag" -> "Fires faster, and loads faster";
+			case "scope" -> "Crouch to zoom in";
+			case "red_dot" -> "Straighter shots";
+			case "ext_mag" -> "Fires faster";
 			case "grip" -> "Less kick";
 			case "gun_light" -> "Lights what you aim at";
 			default -> "Monsters and soldiers do not hear you";

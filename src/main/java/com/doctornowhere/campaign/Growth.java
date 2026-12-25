@@ -254,36 +254,6 @@ public final class Growth {
 		return null;
 	}
 
-	/** Bare squares close to the walls that could be sold, nearest first. */
-	public List<int[]> land(WarMap.Site s, int look) {
-		City k = c.city(s.id());
-		List<int[]> cells = new ArrayList<>(), out = new ArrayList<>();
-		if (k == null) return out;
-		int in = s.size().radius + 13, far = s.size().radius + 58, side = far / P + 1;
-		for (int i = -side; i <= side; i++) for (int j = -side; j <= side; j++) {
-			double f = Math.hypot(i * P, j * P);
-			int a = i, b = j;
-			if (f >= in && f <= far && !k.touched.contains(key(i, j)) && k.plots.stream().noneMatch(q -> q.i == a && q.j == b)) cells.add(new int[]{i, j, (int) (f * 4) + Math.floorMod(WarMap.mix(s.seed(), i, j), 40)});
-		}
-		cells.sort(Comparator.comparingInt(a -> a[2]));
-		int looked = 0;
-		for (int[] a : cells) {
-			Plot q = new Plot();
-			q.i = a[0];
-			q.j = a[1];
-			if (!loaded(s, q)) continue;
-			if (looked++ > look || out.size() >= 5) break;
-			if (wild(s, q)) out.add(a);
-		}
-		return out;
-	}
-
-	/** The town never builds here again. */
-	public void theirs(WarMap.Site s, int i, int j) {
-		City k = c.city(s.id());
-		if (k != null) k.touched.add(key(i, j));
-	}
-
 	/** Why the last search found nothing, for the log. */
 	public final int[] why = new int[4];
 
@@ -321,7 +291,7 @@ public final class Growth {
 	}
 
 	/** What the land grows and is made of. Anything else was put there by somebody. */
-	public static boolean natural(BlockState b) {
+	static boolean natural(BlockState b) {
 		if (b.isAir()) return true;
 		if (b.isIn(BlockTags.LEAVES)) return !b.contains(LeavesBlock.PERSISTENT) || !b.get(LeavesBlock.PERSISTENT);
 		return b.isIn(BlockTags.DIRT) || b.isIn(BlockTags.BASE_STONE_OVERWORLD) || b.isIn(BlockTags.SAND) || b.isIn(BlockTags.LOGS) || b.isIn(BlockTags.FLOWERS) || b.isIn(BlockTags.SAPLINGS) || b.isIn(BlockTags.TERRACOTTA) || b.isIn(BlockTags.SNOW)

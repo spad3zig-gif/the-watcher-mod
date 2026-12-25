@@ -1,7 +1,6 @@
 package com.doctornowhere.client.render;
 
 import com.doctornowhere.client.model.CreatureMesh;
-import com.doctornowhere.config.DnConfig;
 import com.doctornowhere.entity.CorpseEntity;
 import com.doctornowhere.entity.GibEntity;
 import com.doctornowhere.entity.SoldierEntity;
@@ -26,9 +25,6 @@ public final class RemainsRenderer {
 		SoldierEntity.Role role = SoldierEntity.Role.REGULAR;
 		int look, limbs;
 		float yaw, spin;
-		int kit;
-		boolean skip;
-		com.doctornowhere.client.world.Dolls.Doll doll;
 	}
 
 	public static class Corpse extends EntityRenderer<CorpseEntity, State> {
@@ -48,36 +44,11 @@ public final class RemainsRenderer {
 			s.role = e.role();
 			s.look = e.look();
 			s.limbs = e.limbs();
-			s.kit = e.kit();
 			s.yaw = e.getYaw(tick);
-			s.doll = e.motion instanceof com.doctornowhere.client.world.Dolls.Doll d && !d.over ? d : null;
-			if (s.doll != null) s.doll.body.pose(tick, s.doll.pose);
-			s.skip = s.doll == null && e.age < 2 && DnConfig.get().graphics.ragdolls; // it is worked out in a moment
-		}
-
-		@Override
-		protected net.minecraft.util.math.Box getBoundingBox(CorpseEntity e) {
-			return e.getBoundingBox().expand(1.5, 1.2, 1.5);
 		}
 
 		@Override
 		public void render(State s, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
-			if (s.skip) return;
-			if (s.doll != null) {
-				float small = Pace.small(s.squaredDistanceToCamera);
-				People.Part body = People.part(People.body(s.faction, s.role, s.look), false), head = People.part(People.head(s.faction, s.role, s.look), false);
-				body.mesh.rest();
-				body.mesh.force(s.doll.pose);
-				matrices.push();
-				matrices.translate(s.doll.body.ox - s.x, s.doll.body.oy - s.y, s.doll.body.oz - s.z);
-				People.draw(body, head, "blink", s.limbs, small, matrices, queue, s.light, OverlayTexture.DEFAULT_UV, 0xFFD8D0CC);
-				if ((s.kit & 15) > 0) People.wear(People.part("kit_" + (s.kit & 15), false), body, s.limbs, small, matrices, queue, s.light, OverlayTexture.DEFAULT_UV, 0xFFD8D0CC);
-				if ((s.kit & 16) != 0) People.wear(People.part("kit_vet", false), body, s.limbs, small, matrices, queue, s.light, OverlayTexture.DEFAULT_UV, 0xFFD8D0CC);
-				matrices.pop();
-				body.mesh.rest();
-				super.render(s, matrices, queue, camera);
-				return;
-			}
 			boolean far = People.far(s.squaredDistanceToCamera), back = s.look % 5 < 3;
 			People.Part body = People.part(People.body(s.faction, s.role, s.look), far), head = People.part(People.head(s.faction, s.role, s.look), far);
 			CreatureMesh m = body.mesh;
@@ -96,7 +67,7 @@ public final class RemainsRenderer {
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - s.yaw));
 			matrices.translate(0, 0.12F, back ? -0.9F : 0.9F);
 			matrices.multiply((back ? RotationAxis.POSITIVE_X : RotationAxis.NEGATIVE_X).rotationDegrees(90));
-			People.draw(body, head, "blink", s.limbs, Pace.small(s.squaredDistanceToCamera), matrices, queue, s.light, OverlayTexture.DEFAULT_UV, 0xFFD8D0CC);
+			People.draw(body, head, "blink", s.limbs, matrices, queue, s.light, OverlayTexture.DEFAULT_UV, 0xFFD8D0CC);
 			matrices.pop();
 			super.render(s, matrices, queue, camera);
 		}

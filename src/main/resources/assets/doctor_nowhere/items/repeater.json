@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"doctor_nowhere:item/repeater_icon"}}],"fallback":{"type":"minecraft:model","model":"doctor_nowhere:item/repeater"}}}
+{"model":{"type":"minecraft:model","model":"doctor_nowhere:item/repeater"}}

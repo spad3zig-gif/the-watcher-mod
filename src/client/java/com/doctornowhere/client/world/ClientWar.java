@@ -26,12 +26,6 @@ import java.util.Random;
 
 /** What this computer has been told about the war, your body and the sky. Only ever for showing. */
 public final class ClientWar {
-	/** What is being done for somebody just now, and with whom. */
-	public static JsonObject mission;
-	public static long missionAt;
-	public static com.google.gson.JsonArray squad;
-	/** What a scout has seen: where, and until when. */
-	public static final java.util.Map<Integer, double[]> MARKED = new java.util.concurrent.ConcurrentHashMap<>();
 	private static final Random RANDOM = new Random();
 	private static final int[] COLORS = new int[Faction.EVERY.length];
 
@@ -73,10 +67,6 @@ public final class ClientWar {
 	public static void reset() {
 		ClientLand.clear();
 		Marks.clear();
-		Holes.clear();
-		Smokes.clear();
-		Dolls.clear();
-		com.doctornowhere.client.render.Pace.reset();
 		Echo.clear();
 		lobby = null;
 		for (Faction f : Faction.EVERY) COLORS[f.ordinal()] = f.color;
@@ -90,9 +80,6 @@ public final class ClientWar {
 		slow = looked = 0;
 		wordLength = 0;
 		pointName = null;
-		mission = null;
-		squad = null;
-		MARKED.clear();
 		FLASHES.clear();
 		SceneScreen.stop();
 	}
@@ -126,10 +113,6 @@ public final class ClientWar {
 				if (kind.equals("map") || mc.currentScreen == null) mc.setScreen(new WarMapScreen(o, kind.equals("dawn")));
 			}
 			case "tracks" -> Marks.add(o.getAsJsonArray("m"));
-			case "blast" -> {
-				Holes.blast(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("p").getAsFloat());
-				Dolls.blast(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("p").getAsFloat());
-			}
 			case "land" -> ClientLand.tile(o);
 			case "check" -> {
 				if (mc.currentScreen instanceof com.doctornowhere.client.screen.InjuryScreen s) s.update(o);
@@ -140,21 +123,15 @@ public final class ClientWar {
 				else if (o.get("open").getAsBoolean() && mc.currentScreen == null) mc.setScreen(new com.doctornowhere.client.screen.WarRoomScreen(o));
 			}
 			case "talk" -> mc.setScreen(new TalkScreen(o));
-			case "cards" -> mc.setScreen(new com.doctornowhere.client.screen.CardsScreen(o));
 			case "choice" -> mc.setScreen(new ChoiceScreen(o));
-			case "loading" -> com.doctornowhere.client.gun.GunHold.loading(o.get("id").getAsInt(), o.get("t").getAsInt());
 			case "note" -> mc.setScreen(new NoteScreen(o));
-			case "epilogue" -> mc.setScreen(new com.doctornowhere.client.screen.EpilogueScreen(o));
 			case "walkie" -> mc.setScreen(new WalkieScreen());
 			case "lobby" -> {
 				lobby = o;
 				if (mc.currentScreen instanceof LobbyScreen l) l.update(o);
 				else if (mc.currentScreen == null || mc.currentScreen.getClass().getName().contains("LevelLoading")) mc.setScreen(DnConfig.get().graphics.chosen ? new LobbyScreen(o) : new com.doctornowhere.client.screen.PresetScreen());
 			}
-			case "scene" -> {
-				if (o.has("reel")) com.doctornowhere.client.screen.ReelScreen.play(o.get("reel").getAsString());
-				else SceneScreen.play(o);
-			}
+			case "scene" -> SceneScreen.play(o);
 			case "close" -> {
 				lobby = null;
 				if (mc.currentScreen instanceof LobbyScreen || mc.currentScreen instanceof ChoiceScreen || mc.currentScreen instanceof TalkScreen) mc.setScreen(null);
@@ -173,14 +150,7 @@ public final class ClientWar {
 					pointZ = o.get("z").getAsDouble();
 				}
 			}
-			case "mission" -> {
-				mission = o.has("t") ? o : null;
-				missionAt = System.currentTimeMillis();
-			}
-			case "squad" -> squad = o.getAsJsonArray("m");
-			case "mark" -> MARKED.put(o.get("id").getAsInt(), new double[]{o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), mc.player == null ? 0 : mc.player.age + 260});
 			case "horizon" -> {
-				if (mc.player != null) Smokes.over(mc.player.getX() + o.get("x").getAsDouble() * o.get("d").getAsDouble(), mc.player.getZ() + o.get("z").getAsDouble() * o.get("d").getAsDouble());
 				for (int i = 0, n = o.get("n").getAsInt(), at = 0; i < n; i++) FLASHES.add(new double[]{at += 2 + RANDOM.nextInt(16), o.get("x").getAsDouble(), o.get("z").getAsDouble(), o.get("d").getAsDouble()});
 			}
 			case "body" -> {
@@ -209,7 +179,7 @@ public final class ClientWar {
 	private static void speed(MinecraftClient mc) {
 		if (slow < 0 || mc.isPaused() || !mc.isWindowFocused() || mc.player.age % 20 != 0 || mc.player.age < 600 || mc.currentScreen != null) return;
 		looked++;
-		if (mc.getCurrentFps() < 26 && (com.doctornowhere.client.render.Pace.step() == com.doctornowhere.client.render.Pace.MOST || DnConfig.get().graphics.keepAbove.equals("off"))) slow++;
+		if (mc.getCurrentFps() < 26) slow++;
 		if (looked < 50) return;
 		boolean pack = com.doctornowhere.client.render.Lens.otherShaders();
 		if (slow > 38 && (pack || !DnConfig.get().graphics.preset.equals("low"))) {
@@ -243,7 +213,7 @@ public final class ClientWar {
 			raining = false;
 			mc.world.setRainGradient(mc.world.getLevelProperties().isRaining() ? 1 : 0);
 		}
-		double amount = com.doctornowhere.client.render.Pace.bits();
+		double amount = DnConfig.get().graphics.particles * (DnConfig.get().accessibility.reduceParticles ? 0.3 : 1);
 		if (shown && above && ash + black + snow + smoke > 0.05F) fall(mc, amount);
 		for (int i = FLASHES.size() - 1; i >= 0; i--) if (--FLASHES.get(i)[0] <= 0) flash(mc, FLASHES.remove(i));
 		SceneScreen.advance();
@@ -265,7 +235,6 @@ public final class ClientWar {
 	/** Somewhere past the horizon, somebody else is having a battle. */
 	private static void flash(MinecraftClient mc, double[] f) {
 		if (DnConfig.get().accessibility.disableFlashing) return;
-		Smokes.flash(f[1], f[2]);
 		Vec3d c = mc.gameRenderer.getCamera().getCameraPos();
 		double far = Math.min(f[3], mc.options.getClampedViewDistance() * 16 * 0.8), l = Math.max(1, Math.hypot(f[1], f[2]));
 		double x = c.x + f[1] / l * far + (RANDOM.nextDouble() - 0.5) * far * 0.5, z = c.z + f[2] / l * far + (RANDOM.nextDouble() - 0.5) * far * 0.5;

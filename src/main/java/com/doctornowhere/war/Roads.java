@@ -187,7 +187,7 @@ public final class Roads {
 			if (s.isEmpty()) continue;
 			SoldierEntity e = SoldierEntity.spawn(war.world, s.get(), r.nextBoolean() ? a : b, r.nextInt(4) == 0 ? Role.FAKE : Role.WOUNDED, -3);
 			if (e == null) continue;
-			e.goDown(20 * 300);
+			e.stance(SoldierEntity.DOWN);
 			later(20 * 60 * 9, e::discard);
 		}
 	}

@@ -18,7 +18,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class WorldLensMixin {
 	@Inject(method = "render", at = @At("RETURN"), require = 0)
 	private void doctorNowhere$lens(ObjectAllocator allocator, RenderTickCounter counter, boolean outline, Camera camera, Matrix4f position, Matrix4f basic, Matrix4f projection, GpuBufferSlice fog, Vector4f air, boolean sky, CallbackInfo ci) {
-		com.doctornowhere.client.render.Pace.picture(projection);
 		Lens.world(camera, position, projection, air, counter.getTickProgress(false));
 	}
 }

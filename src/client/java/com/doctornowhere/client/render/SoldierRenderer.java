@@ -51,11 +51,6 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 		s.talk = e.talking();
 		s.offset = e.getId() * 37 % 200;
 		s.swing = e.getHandSwingProgress(tick);
-		if (!(e.motion instanceof com.doctornowhere.client.model.Gait)) e.motion = new com.doctornowhere.client.model.Gait();
-		s.gait = (com.doctornowhere.client.model.Gait) e.motion;
-		s.gait.last = s;
-		s.gait.update(e.age + tick, e.getX() - e.lastX, e.getZ() - e.lastZ, s.bodyYaw, e.hurtTime, e.getId(), s.stance == SoldierEntity.AIMING);
-		s.limp = s.role == SoldierEntity.Role.FAKE || s.stance != SoldierEntity.NORMAL && s.stance != SoldierEntity.AIMING ? 0 : MathHelper.clamp(1.3F - 2.4F * e.getHealth() / Math.max(1, e.getMaxHealth()), 0, 1);
 		ItemStack hand = e.getMainHandStack();
 		s.armed = !hand.isEmpty();
 		s.gun = hand.getItem() instanceof GunItem;
@@ -65,8 +60,6 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 	@Override
 	public void render(SoldierRenderState s, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
 		boolean far = People.far(s.squaredDistanceToCamera);
-		float small = Pace.small(s.squaredDistanceToCamera);
-		int overlay = net.minecraft.client.render.OverlayTexture.DEFAULT_UV, sting = (int) (s.gait.sting * 90), color = s.shade ? 0x78101216 : 0xFF000000 | 255 - sting / 3 << 16 | 255 - sting << 8 | 255 - sting;
 		People.Part body = People.part(People.body(s.faction, s.role, s.look), far), head = People.part(People.head(s.faction, s.role, s.look), far);
 		pose(body.mesh, s);
 		matrices.push();
@@ -80,9 +73,9 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 			matrices.translate(0, 0.14F, -0.9F);
 			matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
 		}
-		Matrix4f hand = People.draw(body, head, People.face(s.feel, s.talk, s.age + s.offset), s.limbs, small, matrices, queue, s.light, overlay, color);
-		if (!s.shade && s.kit > 0) People.wear(People.part("kit_" + s.kit, far), body, s.limbs, small, matrices, queue, s.light, overlay, color);
-		if (!s.shade && s.veteran) People.wear(People.part("kit_vet", far), body, s.limbs, small, matrices, queue, s.light, overlay, color);
+		Matrix4f hand = People.draw(body, head, People.face(s.feel, s.talk, s.age + s.offset), s.limbs, matrices, queue, s.light, getOverlay(s, 0F), s.shade ? 0x78101216 : 0xFFFFFFFF);
+		if (!s.shade && s.kit > 0) People.wear(People.part("kit_" + s.kit, far), body, s.limbs, matrices, queue, s.light, getOverlay(s, 0F));
+		if (!s.shade && s.veteran) People.wear(People.part("kit_vet", far), body, s.limbs, matrices, queue, s.light, getOverlay(s, 0F));
 		if (!s.shade && s.armed && !s.held.isEmpty() && (s.limbs & SoldierEntity.RIGHT_ARM) == 0 && s.stance != SoldierEntity.SURRENDER && s.stance != SoldierEntity.HELD && s.stance != SoldierEntity.REACH && s.stance != SoldierEntity.WORSHIP) hold(s, body.mesh, hand, matrices, queue);
 		matrices.pop();
 	}
@@ -110,16 +103,7 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 		return MathHelper.sin(v);
 	}
 
-	/** How the whole of them stands or lies, without where. The same steps as in {@link #render}. */
-	public static Matrix4f stand(SoldierRenderState s) {
-		float size = 0.96F + (s.look * 7 % 9) * 0.01F, turn = MathHelper.RADIANS_PER_DEGREE;
-		Matrix4f m = new Matrix4f().rotateY((180 - s.bodyYaw) * turn).scale(size);
-		if (s.stance == SoldierEntity.DOWN) m.translate(0, 0.13F, 0.9F).rotateX(-90 * turn);
-		else if (s.stance == SoldierEntity.LYING) m.translate(0, 0.14F, -0.9F).rotateX(90 * turn);
-		return m;
-	}
-
-	public static void pose(CreatureMesh m, SoldierRenderState s) {
+	static void pose(CreatureMesh m, SoldierRenderState s) {
 		m.rest();
 		float t = s.age + s.offset, walk = s.limbSwingAnimationProgress * 0.9F, amount = Math.min(1, s.limbSwingAmplitude);
 		float yaw = -s.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE, pitch = -s.pitch * MathHelper.RADIANS_PER_DEGREE;
@@ -218,21 +202,12 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 				if (one) m.turn("body", 0, 0, 0.12F * sin(walk));
 				m.move("body", 0, amount * 0.035F * Math.abs(sin(walk)) - amount * 0.02F, 0);
 				m.turn("chest", -0.05F * amount, 0, 0);
-				s.gait.add(m, t, walk, amount, s.limp, s.offset, !s.armed);
-				float up = s.gun ? s.gait.aim() : 0;
-				if (up > 0.98F) {
+				if (s.gun && s.stance == SoldierEntity.AIMING) {
 					m.turn("chest", 0, yaw * 0.4F, 0);
 					m.turn("arm" + R, 1.36F + pitch * 0.9F, 0.10F, 0);
 					m.turn("fore" + R, 0.20F, 0.10F, 0);
 					m.turn("arm" + L, 1.38F + pitch * 0.9F, -0.62F, 0);
 					m.turn("fore" + L, 0.16F, -0.22F, 0);
-				} else if (up > 0.02F) { // on its way to the shoulder, or down from it
-					float low = 1 - up;
-					m.turn("chest", 0, yaw * 0.4F * up, 0);
-					m.turn("arm" + R, (1.36F + pitch * 0.9F) * up + 0.50F * low, 0.10F * up + 0.22F * low, 0);
-					m.turn("fore" + R, 0.20F * up + 0.52F * low, 0.10F * up + 0.28F * low, 0);
-					m.turn("arm" + L, (1.38F + pitch * 0.9F) * up + 0.72F * low, -0.62F * up - 0.46F * low, 0);
-					m.turn("fore" + L, 0.16F * up + 0.48F * low, -0.22F * up - 0.40F * low, 0);
 				} else if (s.gun) { // carried low across the body
 					m.turn("arm" + R, 0.50F + 0.03F * breath + MathHelper.cos(walk) * amount * 0.12F, 0.22F, 0);
 					m.turn("fore" + R, 0.52F, 0.28F, 0);
@@ -255,7 +230,6 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 				}
 			}
 		}
-		if (s.stance != SoldierEntity.DOWN && s.stance != SoldierEntity.LYING) s.gait.jolt(m);
 		if (s.swing > 0) {
 			float a = sin(MathHelper.sqrt(s.swing) * MathHelper.PI);
 			m.turn("arm" + R, 1.5F * a, 0.4F * a, 0);

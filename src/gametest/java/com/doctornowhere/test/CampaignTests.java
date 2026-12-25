@@ -244,8 +244,6 @@ public class CampaignTests implements FabricClientGameTest {
 			part("the map", this::map);
 			part("the war room", this::room);
 			part("the land", this::land);
-			part("old tricks", this::tricks);
-			part("plans", this::plans);
 			part("the wall", this::wall);
 			part("supply lines", this::supply);
 			part("neighbors", this::neighbors);
@@ -544,78 +542,6 @@ public class CampaignTests implements FabricClientGameTest {
 			return n;
 		});
 		check(strong >= 10, "180 beat 70 only " + strong + " times of 12");
-		clear();
-	}
-
-	/** Each of the old tricks, twenty-four times, against people who know none. */
-	private void tricks() {
-		clear();
-		var s0 = ask(p -> Campaign.get().settings());
-		StringBuilder t = new StringBuilder();
-		int bad = 0;
-		for (com.doctornowhere.campaign.Tactic k : com.doctornowhere.campaign.Tactic.values()) {
-			int[] won = ask(p -> {
-				int n = 0, caught = 0;
-				for (int i = 0; i < 24; i++) {
-					boolean def = k == com.doctornowhere.campaign.Tactic.DEPTH || k == com.doctornowhere.campaign.Tactic.NARROWS;
-					Engagement e = far(k == com.doctornowhere.campaign.Tactic.NARROWS ? 90 : 120, k == com.doctornowhere.campaign.Tactic.NARROWS ? 120 : 120, i);
-					e.b.thought = true;
-					Random r = new Random(i * 7L + k.ordinal());
-					boolean on = false;
-					while (!e.over && e.steps < 4000) {
-						if (!on && e.steps >= 4) {
-							on = true;
-							e.a.tactic = k;
-							e.a.since = e.steps;
-							e.a.thought = true;
-						}
-						e.step(Campaign.get(), r);
-						if (e.a.caught) caught++;
-					}
-					if (e.winner == 1) n++;
-				}
-				return new int[]{n, caught};
-			});
-			t.append(k).append(' ').append(won[0]).append(" of 24, ");
-			if (won[0] < (k == com.doctornowhere.campaign.Tactic.NARROWS ? 6 : 10)) bad++;
-			clear();
-		}
-		say("won with " + t);
-		// and how often anybody thinks of them
-		java.util.Map<String, Integer> seen = new java.util.TreeMap<>();
-		server(p -> {
-			for (int i = 0; i < 60; i++) {
-				Engagement e = far(60 + i * 5, 60 + i * 4, i);
-				Random r = new Random(i);
-				while (!e.over && e.steps < 200) {
-					e.step(Campaign.get(), r);
-					if (e.a.tactic != null && e.a.since == e.steps) seen.merge(e.a.tactic.name(), 1, Integer::sum);
-					if (e.b.tactic != null && e.b.since == e.steps) seen.merge(e.b.tactic.name(), 1, Integer::sum);
-				}
-			}
-		});
-		say("in 60 battles: " + seen);
-		clear();
-		check(seen.size() >= 4, "nobody has read anything: " + seen);
-		check(bad <= 1, "they make it worse: " + t);
-	}
-
-	private void plans() {
-		clear();
-		java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
-		int shown = 0;
-		long t = System.currentTimeMillis();
-		for (int i = 0; i < 24; i++) {
-			run("time add 6000");
-			server(p -> Campaign.get().skip(20));
-			for (var x : ask(p -> List.copyOf(Campaign.get().save.plans))) kinds.merge(x.kind.name() + " " + x.stage, 1, Integer::sum);
-		}
-		List<String> told = ask(p -> Campaign.get().save.history.stream().filter(e -> e.kind().equals("plan") || e.kind().equals("tactic")).map(e -> e.text()).toList());
-		for (String s : told) if (shown++ < 14) say("  " + s);
-		List<String> news = ask(p -> new ArrayList<>(War.get().save.news));
-		for (String s : news.subList(Math.max(0, news.size() - 40), news.size())) if (s.contains("tunnel") || s.contains("wall") || s.contains("gather") || s.contains("roads") || s.contains("gates") || s.contains("burning") || s.contains("line between") || s.contains("Trains") || s.contains("dark")) say("  news: " + s);
-		say("eight hours in " + (System.currentTimeMillis() - t) / 1000 + " s; " + told.size() + " told, plans and how far they were: " + kinds);
-		check(kinds.keySet().stream().map(k -> k.split(" ")[0]).distinct().count() >= 3, "they do not make plans: " + kinds);
 		clear();
 	}
 
