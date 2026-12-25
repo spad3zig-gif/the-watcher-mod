@@ -152,7 +152,7 @@ void main() {
 
     if (abs(Eyes.x - 1.0) > 0.004) { // not used to it yet
         float over = max(0.0, Eyes.x - 1.0);
-        c = c * Eyes.x + over * 0.05;
+        c = c * Eyes.x + over * 0.02 * smoothstep(0.02, 0.25, luma(c));
         c = c / (1.0 + over * 0.45 * luma(c));
     }
 

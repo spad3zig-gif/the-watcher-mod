@@ -164,14 +164,18 @@ public class BenchTests implements FabricClientGameTest {
 		double x = at[0], z = at[2];
 		run("time set 6000");
 		context.runOnClient(c -> c.options.hudHidden = true);
+		for (int i = 0; i < 40; i++) man(x - 28 + i % 10 * 5, 160, z - 32 + i / 10 * 6, 180, i, SoldierEntity.Role.REGULAR);
+		context.waitTicks(10);
+		time(160); // until the machine has got used to it
 		for (String preset : new String[]{"low", "medium", "high", "ultra"}) {
+			server(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(200), e -> true).forEach(net.minecraft.entity.Entity::discard));
 			context.runOnClient(c -> DnConfig.get().graphics.apply(preset));
 			look(x, 163, z - 44, x, 160, z);
 			settle(30);
-			double empty = time(14);
+			double empty = time(40);
 			for (int i = 0; i < 150; i++) man(x - 28 + i % 15 * 4, 160, z - 32 + i / 15 * 6, 180, i, SoldierEntity.Role.REGULAR);
 			context.waitTicks(30);
-			double people = time(14);
+			double people = time(40);
 			shot("people_" + preset);
 			server(p -> Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(200), e -> true).forEach(net.minecraft.entity.Entity::discard));
 			for (int i = 0; i < 8; i++) {
@@ -183,7 +187,7 @@ public class BenchTests implements FabricClientGameTest {
 				});
 			}
 			context.waitTicks(25);
-			double beasts = time(14);
+			double beasts = time(40);
 			shot("beasts_" + preset);
 			server(p -> List.copyOf(HorrorDirector.get().watchers()).forEach(net.minecraft.entity.Entity::discard));
 			context.waitTicks(5);

@@ -109,19 +109,19 @@ public final class Smokes {
 		double dx = o.x - eye.x, dz = o.z - eye.z, far = Math.hypot(dx, dz);
 		if (far < 70 || strong < 0.02F) return;
 		float k = (float) Math.min(1, edge / far), sx = (float) (-dz / far), sz = (float) (dx / far), x0 = (float) dx * k, z0 = (float) dz * k, y0 = (float) (o.base - 6 - eye.y) * k;
-		float grown = MathHelper.clamp((t - o.born) / (RISE * 1.6F), 0.15F, 1), tall = (118 + o.seed % 30) * grown, blow = 46 * grown, drift = MathHelper.sin(t * 0.0009F + o.seed) * 7;
+		float grown = MathHelper.clamp((t - o.born) / (RISE * 1.6F), 0.15F, 1), tall = (188 + Math.floorMod(o.seed, 40)) * grown, blow = 74 * grown, drift = MathHelper.sin(t * 0.0009F + o.seed) * 7;
 		float near = MathHelper.clamp(((float) far - 70) / 60, 0, 1);
 		for (int i = 0; i < PARTS; i++) {
 			float a = i / (float) PARTS, b = (i + 1) / (float) PARTS;
 			for (int s = 0; s < 4; s++) {
 				float h = s < 2 ? a : b, side = s == 0 || s == 3 ? -1 : 1;
-				float wide = (5 + 30 * (float) Math.pow(h, 1.25) + 2.4F * MathHelper.sin(h * 9 + t * 0.006F + o.seed)) * k, over = ((float) Math.pow(h, 1.7) * blow + drift * h) * k;
+				float wide = (8 + 46 * (float) Math.pow(h, 1.25) + 2.4F * MathHelper.sin(h * 9 + t * 0.006F + o.seed)) * k, over = ((float) Math.pow(h, 1.7) * blow + drift * h) * k;
 				// lit from below by what is burning, from above by whatever sky there is
 				float sky = 0.045F + 0.40F * day + 0.10F * day * h, fire = (float) Math.exp(-h * 9) * (0.55F - 0.35F * day) * (0.85F + 0.15F * MathHelper.sin(t * 0.23F + h * 5));
 				int red = channel(sky * 0.93F + fire), green = channel(sky * 0.88F + fire * 0.42F), blue = channel(sky * 0.85F + fire * 0.12F);
 				float alpha = strong * near * 0.80F * Math.min(1, h * 7 + 0.35F) * (float) Math.pow(1 - h, 0.75);
 				float x = x0 + sx * side * wide + 0.8F * over, y = y0 + h * tall * k, z = z0 + sz * side * wide + 0.6F * over;
-				to.vertex(e, x, y, z).color((int) (255 * MathHelper.clamp(alpha, 0, 1)) << 24 | red << 16 | green << 8 | blue).texture((side + 1) / 2, -h * 1.6F + t * 0.0016F + o.seed % 7 * 0.13F)
+				to.vertex(e, x, y, z).color((int) (255 * MathHelper.clamp(alpha, 0, 1)) << 24 | red << 16 | green << 8 | blue).texture((side + 1) / 2, -h * 1.6F + t * 0.0016F + Math.floorMod(o.seed, 7) * 0.13F)
 						.overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(e, 0, 1, 0);
 			}
 		}

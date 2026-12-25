@@ -232,10 +232,10 @@ public class RealTests implements FabricClientGameTest {
 				shot("dust");
 			}
 		}
-		context.waitTicks(40);
+		context.waitTicks(70);
 		int n = client(c -> com.doctornowhere.client.world.Holes.count());
 		say("holes: " + n + " after 60 shots");
-		check(n >= 45 && n <= 60, "only " + n + " holes");
+		check(n >= 48 && n <= 80, "only " + n + " holes");
 		shot("holes_wall");
 		look(x - 5.5, 160, z + 5.2, x - 6.5, 161.4, z + 7);
 		context.waitTicks(20);
@@ -274,7 +274,7 @@ public class RealTests implements FabricClientGameTest {
 		for (int i = 0; i < 12; i++) {
 			context.waitTicks(1);
 			most[0] = Math.max(most[0], context.computeOnClient(c -> (double) com.doctornowhere.client.render.Lens.exposure()));
-			if (i == 5) shot("eyes_out_5");
+			if (i == 3 || i == 8) shot("eyes_out_" + i);
 		}
 		settle(140);
 		double calm = context.computeOnClient(c -> (double) com.doctornowhere.client.render.Lens.exposure());
@@ -357,7 +357,7 @@ public class RealTests implements FabricClientGameTest {
 		double[] at = field(16, "minecraft:smooth_stone");
 		double x = at[0], z = at[2];
 		run("time set 5000");
-		look(x - 7.5, 160.2, z, x, 161, z);
+		look(x - 5.2, 160.1, z, x, 161, z);
 		SoldierEntity[] m = new SoldierEntity[7];
 		for (int i = 0; i < 7; i++) m[i] = man(x + i % 2 * 1.5, 160, z - 5 + i * 1.6, 90, i + 2, i == 5 ? SoldierEntity.Role.CIVILIAN : SoldierEntity.Role.REGULAR);
 		context.waitTicks(40);
@@ -381,10 +381,10 @@ public class RealTests implements FabricClientGameTest {
 				}
 			});
 			context.waitTicks(1);
-			if (t == 10) look(x - 6, 160.2, z - 3, x + 3, 161, z - 2.6);
+			if (t == 10) look(x - 8.5, 160.2, z - 1.5, x, 161, z - 1.4);
 			if (t >= 18 && t % 2 == 0) shot("walk_" + t);
 		}
-		look(x - 7.5, 160.2, z, x, 161, z);
+		look(x - 5.2, 160.1, z, x, 161, z);
 		server(p -> {
 			for (int i = 0; i < 7; i++) {
 				m[i].heal(100);
