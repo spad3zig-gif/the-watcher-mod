@@ -62,6 +62,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			com.doctornowhere.client.world.Echo.tick(mc);
 			com.doctornowhere.client.world.Marks.tick(mc);
+			com.doctornowhere.client.world.Trains.tick(mc);
 			com.doctornowhere.client.world.Tape.tick(mc);
 		});
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));
@@ -94,7 +95,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		});
 	}
 
-	private static void play(Net.SoundPayload s) {
+	public static void play(Net.SoundPayload s) {
 		Identifier id = s.sound().indexOf(':') >= 0 ? Identifier.tryParse(s.sound()) : DoctorNowhereMod.id(s.sound());
 		if (id == null) return;
 		if (s.sound().indexOf(':') < 0 && com.doctornowhere.client.world.Echo.heard(s.sound(), s.x(), s.y(), s.z(), s.volume(), s.pitch())) return;
