@@ -134,6 +134,11 @@ public final class Captivity {
 		return DnConfig.get().prison.enabled;
 	}
 
+	/** Whether men with dogs are after him. */
+	public static boolean hunted(ServerPlayerEntity p) {
+		return HUNTS.containsKey(p.getUuid());
+	}
+
 	public static boolean held(ServerPlayerEntity p) {
 		War war = War.get();
 		return war != null && war.person(p).jail >= 0;
@@ -201,6 +206,7 @@ public final class Captivity {
 		HorrorDirector.get().stop(p);
 		keep(p, me);
 		me.jail = d.site;
+		com.doctornowhere.story.Story.did(p, "jailed");
 		me.jailSide = f.ordinal();
 		me.jailDay = war.day();
 		me.jailTries = 0;
@@ -981,6 +987,7 @@ public final class Captivity {
 		WARNED.remove(p.getUuid());
 		SEEN.remove(p.getUuid());
 		Hunt h = HUNTS.remove(p.getUuid());
+		if (h != null || how.equals("You are out.")) com.doctornowhere.story.Story.did(p, "escaped");
 		if (h != null) callOff(h);
 		Net.data(p, "mission", "{}");
 		say(p, how, Formatting.GREEN);

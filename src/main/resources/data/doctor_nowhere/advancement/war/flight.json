@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:feather"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.flight.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.flight.text"
+		},
+		"frame": "challenge",
+		"announce_to_chat": true,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/vault"
+}

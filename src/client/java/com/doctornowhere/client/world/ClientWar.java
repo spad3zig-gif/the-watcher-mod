@@ -135,6 +135,7 @@ public final class ClientWar {
 			case "cards" -> mc.setScreen(new com.doctornowhere.client.screen.CardsScreen(o));
 			case "choice" -> mc.setScreen(new ChoiceScreen(o));
 			case "note" -> mc.setScreen(new NoteScreen(o));
+			case "epilogue" -> mc.setScreen(new com.doctornowhere.client.screen.EpilogueScreen(o));
 			case "walkie" -> mc.setScreen(new WalkieScreen());
 			case "lobby" -> {
 				lobby = o;

@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:iron_bars"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.jail.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.jail.text"
+		},
+		"frame": "task",
+		"announce_to_chat": false,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/side"
+}

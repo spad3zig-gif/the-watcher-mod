@@ -551,6 +551,12 @@ public abstract class Mission {
 			p.sendMessage(Text.literal(pay + " emeralds" + (extras.isEmpty() ? "" : ", with something extra: " + String.join(", ", extras) + ".")).formatted(Formatting.GOLD), false);
 			for (ItemStack s : Missions.prize(this, r)) if (!p.giveItemStack(s)) p.dropItem(s, false);
 			war.person(p).missions++;
+			com.doctornowhere.story.Story.did(p, "mission");
+			com.doctornowhere.story.Story.did(p, "work");
+		}
+		for (ServerPlayerEntity p : crew()) if (side.id.equals(war.person(p).faction)) { // once for all of them
+			com.doctornowhere.story.Ending.job(p, side, foe);
+			break;
 		}
 		war.news(war.title(side) + ": " + how);
 	}

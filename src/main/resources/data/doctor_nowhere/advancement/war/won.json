@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:bell"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.won.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.won.text"
+		},
+		"frame": "challenge",
+		"announce_to_chat": true,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/capital"
+}
