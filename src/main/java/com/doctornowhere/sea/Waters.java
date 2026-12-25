@@ -116,12 +116,7 @@ public final class Waters {
 					s.harbors.clear();
 				}
 				return s;
-			}, r -> {
-				Thread t = new Thread(r, "Doctor Nowhere: a chart of the sea");
-				t.setDaemon(true);
-				t.setPriority(Thread.MIN_PRIORITY);
-				t.start();
-			});
+			}, Waters::quietly);
 		}
 		return now.getNow(null);
 	}
@@ -180,23 +175,49 @@ public final class Waters {
 		var cm = w.getChunkManager();
 		var from = cm.getChunkGenerator().getBiomeSource();
 		var sampler = cm.getNoiseConfig().getMultiNoiseSampler();
-		for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) {
-			int x = (int) mid(i), z = (int) mid(j);
-			var b = from.getBiome(x >> 2, LEVEL >> 2, z >> 2, sampler);
-			if (left) return;
-			if (b.isIn(BiomeTags.IS_DEEP_OCEAN)) deep[i * N + j] = true; // no need to measure
-			else if (b.isIn(BiomeTags.IS_OCEAN)) deep[i * N + j] = floor(x, z) <= 55;
-		}
+		all(N, i -> {
+			for (int j = 0; j < N && !left; j++) {
+				int x = (int) mid(i), z = (int) mid(j);
+				var b = from.getBiome(x >> 2, LEVEL >> 2, z >> 2, sampler);
+				if (b.isIn(BiomeTags.IS_DEEP_OCEAN)) deep[i * N + j] = true; // no need to measure
+				else if (b.isIn(BiomeTags.IS_OCEAN)) deep[i * N + j] = floor(x, z) <= 55;
+			}
+		});
+		if (left) return;
 		seas();
 		long sea = (System.nanoTime() - t) / 1000000;
-		for (WarMap.Site s : map.sites) if (s.size() != WarMap.Size.VILLAGE) {
-			if (left) return;
-			Harbor h = harbor(s);
-			if (h != null) harbors.put(s.id(), h);
-		}
+		if (com.doctornowhere.rail.Rails.on()) com.doctornowhere.rail.Line.links(map);
+		all(map.sites.size(), i -> {
+			WarMap.Site s = map.sites.get(i);
+			Harbor h = left || s.size() == WarMap.Size.VILLAGE ? null : harbor(s);
+			if (h != null) synchronized (harbors) {
+				harbors.put(s.id(), h);
+			}
+		});
+		if (left) return;
 		floors.clear();
 		took = (System.nanoTime() - t) / 1000000;
 		DoctorNowhereMod.LOGGER.info("{} harbors on {} seas, found in {} ms, {} of them for the water", harbors.size(), sizes.size() - 1, took, sea);
+	}
+
+	/** Does this for every number, with a few hands where the machine has some to spare. */
+	private static void all(int n, java.util.function.IntConsumer what) {
+		int hands = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 3));
+		var next = new java.util.concurrent.atomic.AtomicInteger();
+		Runnable work = () -> {
+			for (int i = next.getAndIncrement(); i < n; i = next.getAndIncrement()) what.accept(i);
+		};
+		List<CompletableFuture<Void>> rest = new ArrayList<>();
+		for (int k = 1; k < hands; k++) rest.add(CompletableFuture.runAsync(work, Waters::quietly));
+		work.run();
+		rest.forEach(CompletableFuture::join);
+	}
+
+	private static void quietly(Runnable r) {
+		Thread t = new Thread(r, "Doctor Nowhere: a chart of the sea");
+		t.setDaemon(true);
+		t.setPriority(Thread.MIN_PRIORITY);
+		t.start();
 	}
 
 	/** Which water hangs together. */

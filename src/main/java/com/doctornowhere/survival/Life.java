@@ -269,6 +269,10 @@ public final class Life {
 			b.add(x[1]);
 			a.add(b);
 		}
+		var g = new com.google.gson.JsonArray();
+		g.add("How this could end");
+		g.add("dn act goals");
+		a.add(g);
 		j.add("options", a);
 		Net.data(p, "talk", j.toString());
 	}
@@ -404,6 +408,7 @@ public final class Life {
 		WarSave.Person w = war.person(p);
 		w.task = null;
 		w.taskDay = war.day();
+		com.doctornowhere.story.Story.did(p, "work");
 		if (w.warnings > 0) w.warnings--;
 		Site s = war.map.byId(t.site);
 		if (s != null) {

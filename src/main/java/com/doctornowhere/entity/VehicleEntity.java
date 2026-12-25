@@ -811,6 +811,7 @@ public class VehicleEntity extends Entity {
 		double a = Math.toRadians(getYaw());
 		setPitch(MathHelper.lerp(0.1F, getPitch(), (float) (-steer * 11)));
 		setVelocity(-Math.sin(a) * steer, lift, Math.cos(a) * steer);
+		if (age % 5 == 0 && steer > 0.05 && com.doctornowhere.war.War.get() != null) com.doctornowhere.sea.Sea.bridge(com.doctornowhere.war.War.get(), this);
 		move(MovementType.SELF, getVelocity());
 		if (horizontalCollision && Math.abs(steer) > 0.16) {
 			strike((float) (Math.abs(steer) * 70));

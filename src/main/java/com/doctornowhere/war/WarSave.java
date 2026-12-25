@@ -89,6 +89,10 @@ public final class WarSave {
 		public Set<Integer> notes = new TreeSet<>();
 		public int home = -1, warnings;
 		public Task task;
+		/** What he has done, and how often; whether he wants to be told what to do next, and whether he knows how it can end. */
+		public Map<String, Integer> tally = new HashMap<>();
+		public boolean hideGoals, told;
+		public int sawEnd;
 		public long taskDay = -1;
 		public int pointAt = -1;
 		/** What somebody has learned by doing it, and what they do in a squad. */
@@ -137,7 +141,28 @@ public final class WarSave {
 		public Map<Integer, Integer> built = new java.util.TreeMap<>();
 		/** Harbors that cannot be built, because somebody lives there. */
 		public java.util.Set<Integer> shut = new java.util.TreeSet<>();
+		/** Pieces of bridges that have been taken out for a ship, until it has gone through. */
+		public Map<String, String> open = new java.util.TreeMap<>();
 	}
+	/** How the war stands, and how it has ended when it has. */
+	public static final class Ending {
+		/** Jobs done by one side against another, as "3>7", and whose capitals a side has taken. */
+		public Map<String, Integer> ready = new java.util.TreeMap<>();
+		public Map<Integer, Set<Integer>> beaten = new java.util.TreeMap<>();
+		/** Those who would come to a table, and the city they come to. */
+		public Set<Integer> table = new TreeSet<>();
+		public int place = -1;
+		/** The capital that is being marched on, by whom, and whether they are at it. */
+		public int push = -1, pushBy = -1;
+		public boolean fighting;
+		/** won, peace, quiet, rise, or nothing while it goes on. */
+		public String over = "", how = "";
+		public int by = -1, ends;
+		public long overDay = -1, quietUntil = -1;
+		public boolean risen;
+	}
+
+	public Ending ending = new Ending();
 	public Side[] sides = new Side[0];
 	public List<Nest> nests = new ArrayList<>();
 	public List<Old> old = new ArrayList<>();

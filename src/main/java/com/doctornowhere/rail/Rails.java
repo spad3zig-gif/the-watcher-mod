@@ -736,6 +736,10 @@ public final class Rails {
 		double fast = t.v;
 		known(war, r, b);
 		t.state = State.WRECKED;
+		if (t.seen != null && r.line != null) {
+			double[] at = r.line.at(MathHelper.clamp(t.s, 0, r.length));
+			com.doctornowhere.story.Story.saw(war, new Vec3d(at[0], at[1], at[2]), 130, "wreck");
+		}
 		t.v = 0;
 		t.wait = 0;
 		Campaign c = Campaign.get();

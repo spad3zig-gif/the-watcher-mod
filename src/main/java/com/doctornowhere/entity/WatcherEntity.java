@@ -417,6 +417,7 @@ public class WatcherEntity extends PathAwareEntity {
 		noise(creature.sound, 1.4F, 0.7F, 80);
 		if (source.getAttacker() instanceof ServerPlayerEntity p) {
 			com.doctornowhere.survival.Life.hunted(p);
+			com.doctornowhere.story.Story.did(p, "monster");
 			HorrorDirector.get().onEncounterEnd(p, this);
 		}
 		if (instinct.pack != null) instinct.pack.died(this);

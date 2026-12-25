@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:target"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.skill.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.skill.text"
+		},
+		"frame": "goal",
+		"announce_to_chat": true,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/missions"
+}
