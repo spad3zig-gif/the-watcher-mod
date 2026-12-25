@@ -30,7 +30,9 @@ public class TracerParticle extends BillboardParticle {
 		velocityX = velocityY = velocityZ = 0;
 		scale = 0.05F;
 		length = len;
-		pellets = com.doctornowhere.client.world.Holes.fired(w, x, y, z);
+		var kind = com.doctornowhere.client.world.Holes.fired(w, x, y, z);
+		pellets = kind == null ? 1 : kind.pellets;
+		com.doctornowhere.client.world.Dolls.shot(w, new Vec3d(sx + px * len, sy + py * len, sz + pz * len), new Vec3d(px, py, pz), kind);
 	}
 
 	@Override
@@ -41,6 +43,7 @@ public class TracerParticle extends BillboardParticle {
 		if (!arrived && (age + 1) * step >= length) {
 			arrived = true;
 			com.doctornowhere.client.world.Holes.hit(world, new Vec3d(sx + px * length, sy + py * length, sz + pz * length), new Vec3d(px, py, pz), length, pellets);
+			com.doctornowhere.client.world.Dolls.arrived(new Vec3d(sx + px * length, sy + py * length, sz + pz * length), new Vec3d(px, py, pz));
 		}
 		if (++age >= maxAge) {
 			markDead();
