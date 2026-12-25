@@ -18,7 +18,13 @@
     "LightMixin",
     "LightningAccessor",
     "WorldLensMixin",
-    "FilmMixin"
+    "FilmMixin",
+    "GunHandMixin",
+    "GunKeysMixin",
+    "GunSwingMixin",
+    "GunArmsMixin",
+    "GunHeldMixin",
+    "CrosshairMixin"
   ],
   "injectors": {
     "defaultRequire": 0

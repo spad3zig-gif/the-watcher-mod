@@ -399,6 +399,7 @@ public final class Missions {
 		}
 		if (m.kind.pay > 105 && r.nextInt(100) < 18) out.add(Armories.key());
 		out.add(new ItemStack(r.nextBoolean() ? ModItems.ROUNDS : ModItems.SHELLS, 24 + r.nextInt(24)));
+		out.add(new ItemStack(r.nextInt(3) == 0 ? ModItems.SMG_MAGAZINE : r.nextInt(3) == 0 ? ModItems.PISTOL_MAGAZINE : ModItems.RIFLE_MAGAZINE, 1 + r.nextInt(2)));
 		if (r.nextInt(100) < 50) out.add(new ItemStack(ModItems.BANDAGE, 2 + r.nextInt(3)));
 		if (r.nextInt(100) < 35) out.add(new ItemStack(m.kind.pay > 110 ? ModItems.CERAMIC_PLATE : ModItems.KEVLAR_FIBER, 2 + r.nextInt(3)));
 		return out;

@@ -2,7 +2,7 @@
 
 Open-world horror and war for **Minecraft Java 1.21.11 (Fabric)**. Mod id `doctor_nowhere`. Unofficial, original creatures, art, voices and sound.
 
-Fifteen factions fight a war that never stops, and the monsters are winning ground in between. You wake up in a wrecked convoy at dusk with a pistol, six rounds and a torn map.
+Fifteen factions fight a war that never stops, and the monsters are winning ground in between. You wake up in a wrecked convoy at dusk with a pistol, one half-full magazine and a torn map.
 
 **Status: version 0.19.0, the warfare overhaul** ([what it does and how to change it](docs/CAMPAIGN.md), [what was tested](docs/TESTING.md), [how it is built](docs/CAMPAIGN_ARCHITECTURE.md), [changes](CHANGELOG.md)). GitHub builds it and tests it in a real client and a dedicated server (`.github/workflows/build.yml`; results land on the `ci-results` branch). Not tested: sound by ear, several real players at once, long play sessions.
 

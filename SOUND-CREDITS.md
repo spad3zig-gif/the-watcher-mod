@@ -4,7 +4,7 @@ All of them were changed: cut, slowed down, filtered, mixed. Effects that are no
 
 | Where from | What | Licence |
 |---|---|---|
-| tgstation (Space Station 13), github.com/tgstation/tgstation | gore, bones, footsteps, creaks, rustling, falling bodies, knocks, heartbeat, snoring breath, screams, scratching, devouring, moths, bees | CC BY-SA 3.0 |
+| tgstation (Space Station 13), github.com/tgstation/tgstation | gore, bones, footsteps, creaks, rustling, falling bodies, knocks, heartbeat, snoring breath, screams, scratching, devouring, moths, bees, loading of guns | CC BY-SA 3.0 |
 | - in it: goresplat by ThefitzyG, freesound 414296 | gore | CC0 |
 | Space Station 14, github.com/space-wizards/space-station-14 | breath (`deathgasp_2`), devouring (DarkIcedCoffee, with sounds by Caitlin_100, jedg and EricsSoundschmiede) | CC BY-SA 3.0 |
 | scottemoil, freesound 263776 (via Space Station 14) | crying | CC0 |
