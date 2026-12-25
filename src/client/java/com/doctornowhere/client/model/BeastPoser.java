@@ -130,6 +130,11 @@ public final class BeastPoser {
 	}
 
 	/** What the whole of it does, after the turn to where it is facing: x, y, z moved, turned forward and sideways, and how much it has to lie on the ground. */
+	/** Whether it stands on two legs, with knees and elbows like ours. */
+	public static boolean upright(Creature c) {
+		return SHAPES.get(c.id).build == Build.TWO;
+	}
+
 	public static float[] pose(CreatureMesh m, Creature c, BeastMotion s) {
 		return pose(m, c, SHAPES.get(c.id), s);
 	}

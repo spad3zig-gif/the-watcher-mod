@@ -14,6 +14,7 @@ public class AllTests implements FabricClientGameTest {
 		new GunTests().runTest(c);
 		new BenchTests().runTest(c);
 		new RealTests().runTest(c);
+		new DollTests().runTest(c);
 		new BeastTests().runTest(c);
 		new SiegeTests().runTest(c);
 		new MissionTests().runTest(c);

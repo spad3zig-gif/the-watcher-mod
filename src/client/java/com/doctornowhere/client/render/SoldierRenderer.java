@@ -53,6 +53,7 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 		s.swing = e.getHandSwingProgress(tick);
 		if (!(e.motion instanceof com.doctornowhere.client.model.Gait)) e.motion = new com.doctornowhere.client.model.Gait();
 		s.gait = (com.doctornowhere.client.model.Gait) e.motion;
+		s.gait.last = s;
 		s.gait.update(e.age + tick, e.getX() - e.lastX, e.getZ() - e.lastZ, s.bodyYaw, e.hurtTime, e.getId(), s.stance == SoldierEntity.AIMING);
 		s.limp = s.role == SoldierEntity.Role.FAKE || s.stance != SoldierEntity.NORMAL && s.stance != SoldierEntity.AIMING ? 0 : MathHelper.clamp(1.3F - 2.4F * e.getHealth() / Math.max(1, e.getMaxHealth()), 0, 1);
 		ItemStack hand = e.getMainHandStack();
@@ -109,7 +110,16 @@ public class SoldierRenderer extends LivingEntityRenderer<SoldierEntity, Soldier
 		return MathHelper.sin(v);
 	}
 
-	static void pose(CreatureMesh m, SoldierRenderState s) {
+	/** How the whole of them stands or lies, without where. The same steps as in {@link #render}. */
+	public static Matrix4f stand(SoldierRenderState s) {
+		float size = 0.96F + (s.look * 7 % 9) * 0.01F, turn = MathHelper.RADIANS_PER_DEGREE;
+		Matrix4f m = new Matrix4f().rotateY((180 - s.bodyYaw) * turn).scale(size);
+		if (s.stance == SoldierEntity.DOWN) m.translate(0, 0.13F, 0.9F).rotateX(-90 * turn);
+		else if (s.stance == SoldierEntity.LYING) m.translate(0, 0.14F, -0.9F).rotateX(90 * turn);
+		return m;
+	}
+
+	public static void pose(CreatureMesh m, SoldierRenderState s) {
 		m.rest();
 		float t = s.age + s.offset, walk = s.limbSwingAnimationProgress * 0.9F, amount = Math.min(1, s.limbSwingAmplitude);
 		float yaw = -s.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE, pitch = -s.pitch * MathHelper.RADIANS_PER_DEGREE;
