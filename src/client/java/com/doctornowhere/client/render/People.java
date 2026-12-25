@@ -57,6 +57,18 @@ public final class People {
 
 	private People() {}
 
+	static CreatureMesh meshOf(String name) {
+		return part(name, false).mesh;
+	}
+
+	public static CreatureMesh bodyOf(SoldierRenderState s) {
+		return meshOf(body(s.faction, s.role, s.look));
+	}
+
+	public static CreatureMesh headOf(SoldierRenderState s) {
+		return meshOf(head(s.faction, s.role, s.look));
+	}
+
 	public static Part part(String name, boolean far) {
 		return PARTS.computeIfAbsent(name, Part::new); // made of blocks: the same body does for near and far
 	}
