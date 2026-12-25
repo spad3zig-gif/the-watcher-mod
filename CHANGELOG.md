@@ -1,5 +1,38 @@
 # Changes
 
+## 0.29.0 - bodies have weight
+**Whoever dies falls the way a body falls**
+- **Soldiers, townspeople, survivors, guards, Collectors, the Forsaken and players** go limp in the pose they were in. Knees give way, arms trail behind, and they stay the way they land: over a fence, down a flight of stairs, slumped against a wall, half off a roof.
+- **What killed them shows.** A bullet pushes the part that it hits, a sniper rifle more than a pistol. An explosion throws people away from it.
+- **Monsters fall on their own bones**: long arms fold up, the ones with many legs go down leg by leg, the tall ones come down from high up. Only the Widow Machine and the giants still die the way they did.
+- Bodies feel later shots and explosions, move when somebody walks through them, float in water, and fall when the ground under them is dug away.
+
+**Dragging a body**
+- Crouch and use a body to take hold of the nearest hand or foot. It hangs from your hand, trails after you around corners and up steps, scrapes over the ground and leaves its trail. You are slow while you do it.
+- You can walk backwards and keep an eye on it. Do the same again, or hit something, to let go; it keeps its momentum and slumps.
+- Others see your arm reach for it.
+- Wounded friends are still picked up and carried, as before.
+
+**What it costs**
+- Every computer works it out for itself, so nothing goes over the network. A body that has come to rest costs nothing. At most 6, 14, 26 or 44 fall at the same time on Low, Medium, High and Ultra, and half of that when the game is slow; whoever is over that lies down the old way.
+- "Bodies fall with weight (ragdolls)" on the second graphics page under J turns it off.
+- Two people can see the same body lie a little differently. Where you can search it is where you see it.
+
+## 0.28.0 - looks more real, and costs less
+**It runs faster**
+- Bodies, monsters, guns and vehicles go to the graphics card with half the corners and look exactly the same. What is smaller than a pixel from where you stand is not drawn, and monsters far away get a simpler shape.
+- Mist and light shafts are worked out for a quarter of the pixels and laid over the full picture. High and Ultra cost about half of what they did.
+- **Automatic quality.** Fewer pictures a second than you want? The costly parts of the look go one by one, and come back when there is room for them again. Only on your own screen. J, "Graphics", "Turn effects down below (FPS)"; 60 to begin with, or off.
+
+**It looks more real**
+- **People have weight.** They lean into a run and into a turn, swing their shoulders against their hips, shift from leg to leg and look about when nothing is happening, breathe hard after running, limp when they are badly hurt, jerk when something hits them, and take the kick of their gun. Nobody flashes red any more.
+- **Bullets leave holes**: chips out of stone, splinters in wood, dents in iron, little craters in earth, and dust that comes off the wall. Shells burn the ground around the crater. All of it fades after a few minutes.
+- **War on the horizon.** Smoke stands over towns where there is fighting, in the true direction, and the sky lights up when something goes off there.
+- **The hour and the weather have colors**: cold blue mornings, dusty afternoons, grey rain, dark storms.
+- **Your eyes need a moment.** Out of a cellar into the sun it is too bright for a second; into the dark you see almost nothing for two or three. "No extra darkness" and "Disable flashing" keep it small.
+- Smoke from a gun is pale now, and comes out of the barrel.
+- Four new settings, on the two graphics pages under J.
+
 ## 0.27.0 - a gun in your hands
 - **Guns are held, not floated.** All 21 have new shapes, and two gloved hands on them, with sleeves in the colour of what you wear. They lag a little when you turn, move when you walk and breathe, go across your chest when you run and come up when you stand against a wall.
 - **The buttons are new.** The left button shoots, the right button aims, R loads. You are told once.

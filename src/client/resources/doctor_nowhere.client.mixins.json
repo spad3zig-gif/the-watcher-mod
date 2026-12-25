@@ -24,7 +24,8 @@
     "GunSwingMixin",
     "GunArmsMixin",
     "GunHeldMixin",
-    "CrosshairMixin"
+    "CrosshairMixin",
+    "DollMixin"
   ],
   "injectors": {
     "defaultRequire": 0
