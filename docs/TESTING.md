@@ -12,6 +12,8 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | A locked armory | As a stranger, with a key, with a lock pick | Turned away, let in, let in after half a minute |
 | A wreck | Scrap, parts, plates, fuel | It became a tank, drove and fired |
 | Found footage | Pictures in every kind of room, with and without something near, with and without the shader | It looks like a tape, tears more the closer something is, and is gone again at home |
+| New skins and sounds | All 17 monsters compared with the old ones; every new recording checked by a program that recognizes sounds | Finer everywhere, same shapes. Nobody has listened to the sounds yet, and helicopters and planes still have the old ones |
+| With 152 mods | Missions, roles, skills, land, a drop, an armory, a wreck | No crash. PACKLINE |
 | Afterwards | 1,352 blocks that missions had put down | All of them gone again, and what was there before was back |
 
 **Not tested:** two real friends in one squad on two computers, and frames a second on a real gaming PC.
@@ -35,7 +37,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | Films | Pictures of each | The giant against the evening sky, the wall coming down, the town that held |
 | Houses with people in them | The same siege again after a change | While the wall stands their doors last much longer: 9 of 12 people lived |
 | Everything from before | All older tests again: the war (42 minutes), the horror and the dream, armies and battles (45 minutes) | All passed, except that a player's flag did not go up right beside a tree. Now it goes a step to the side |
-| With 152 mods | The whole siege, in the full pack | PACK |
+| With 152 mods | The whole siege, in the full pack | No crash and nothing left out. Giants, signs, the village, holding and losing ran. The wall was still standing after three and a half minutes, so the street part was not seen there |
 
 **Not tested:** frames a second on a real gaming PC, and real friends on a server.
 
