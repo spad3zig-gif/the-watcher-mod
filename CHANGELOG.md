@@ -1,5 +1,24 @@
 # Changes
 
+## 0.25.0 - what comes over the water
+- **Harbors.** Cities that lie on a coast get one: a pier, a shed, a crane, crates and an office with a board that says which ship leaves when. In old worlds too, and never through anything somebody has built.
+- **Steamers** go from harbor to harbor with goods, people or soldiers. A passage costs 3 emeralds and nothing for the people of the side that owns the ship. They blow their horn, leave slowly, and take a while to turn into anything fast.
+- **Blockades.** Sides that are at war lay two or three patrol boats off each other's harbors. No food comes in, prices go up, people go hungry. Merchant ships turn round, and some are sunk. Break the blockade and the city pays you.
+- **Armies land on beaches.** One that wants a city by the sea may go around the front instead of through it, and its men come out of the water where nobody has looked.
+- **Ships can be sunk.** A steamer takes a lot, then she lists and goes down over half a minute, with creaking and fire, and some of what she carried floats about in boats.
+- **Wooden bridges open** when a ship comes, and close again behind her.
+- **A boat of your own**: 70 emeralds at the harbor office. It is quick, takes four, needs fuel, and has a gun in front.
+- **The war map** shows the harbors, the ships and the blockades.
+- New page under J: "Ships".
+
+## 0.24.0 - behind the wire, and under the hill
+- **Prison camps.** When soldiers bring you down they often take you along instead of leaving you to die. A camp has huts, two fences with wire between them, four towers with searchlights, dogs, and a day with a timetable: roll call, work, soup, lights out. Your things wait in a box in the office with your name on it.
+- **Getting out is hard**, the way it was. The fence is nearly hopeless. What works: a tunnel under the stove in the first hut, dug at night with boards from the beds while the earth has to go somewhere; walking away from a work party; waiting for your name on the exchange list after three days; friends who pay (`/ransom <name>`); or friends who come and clear the camp.
+- **After you are out they come looking**, with dogs that lose a trail in water. Twice they bring you back to a cell of your own.
+- **Deep bunkers.** Two floors and twenty rooms behind a steel door on a hillside, rarely more than one in 1,900 blocks. It is dark until you get the generator running, the vault opens from the command room, and somebody or something has been living there. People in towns know rumors.
+- **A helicopter you can fly.** Super rare: about one bunker in nine has a hangar beside it, with one under a net. It needs scrap and fuel first, carries four, and the second seat has the gun. It falls out of the sky when it is shot to pieces.
+- New under J: the prison camps, and on "The war" big old bunkers and how often a helicopter stands beside one.
+
 ## 0.23.0 - trains, and wars that have been fought before
 - **Somebody you know in the backrooms.** When you are alone in there and others are on the server, one of them can turn up: his skin, his name over his head, and a sign, "my vc broke, just follow". He knows a room. What happens in that room is a film made of shadows. Hit him and he stops pretending; ignore him and he gives up. It is only a figure in the game: it never writes in the chat or talks as your friend, and the end says that it was not him. Off under J, page "Dream". Try it with `/dn dream` and `/dn friend`.
 - **Railways** between the cities, in old worlds too. They climb gently, go through hills and over water on timber bridges, and stop where you have built something.
