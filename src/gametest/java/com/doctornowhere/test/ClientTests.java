@@ -428,7 +428,7 @@ public class ClientTests implements FabricClientGameTest {
 					check(context.computeOnClient(c -> c.player.getFovMultiplier(true, 1F)) < 0.4F, "the scope does not zoom");
 				}
 				game.getServer().runOnServer(s -> {
-					player(s).getItemCooldownManager().remove(com.doctornowhere.DoctorNowhereMod.id("sniper"));
+					player(s).getItemCooldownManager().remove(com.doctornowhere.DoctorNowhereMod.id("fired_sniper"));
 					com.doctornowhere.item.GunItem.trigger(player(s));
 				});
 				context.waitTicks(4);
@@ -645,7 +645,7 @@ public class ClientTests implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("campaign") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("war") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("soak") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("beast") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("siege") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("mission") || String.valueOf(System.getenv("WATCHER_ONLY")).matches("(rail|prison|sea|story).*") || "look".equals(System.getenv("WATCHER_ONLY"))) return;
+		if (String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("campaign") || String.valueOf(System.getenv("WATCHER_ONLY")).matches("(guns|bench|real).*") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("war") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("soak") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("beast") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("siege") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("mission") || String.valueOf(System.getenv("WATCHER_ONLY")).matches("(rail|prison|sea|story).*") || "look".equals(System.getenv("WATCHER_ONLY"))) return;
 		TestWorldSave save;
 		// The war has a test of its own.
 		DnConfig.get().war.enabled = false;

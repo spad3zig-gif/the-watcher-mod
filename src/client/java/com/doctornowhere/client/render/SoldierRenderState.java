@@ -12,6 +12,7 @@ public class SoldierRenderState extends LivingEntityRenderState {
 	public boolean veteran;
 	public int look, limbs, stance, offset, feel;
 	public boolean gun, armed, shade, talk;
-	public float swing;
+	public float swing, limp;
+	public com.doctornowhere.client.model.Gait gait = new com.doctornowhere.client.model.Gait();
 	public final ItemRenderState held = new ItemRenderState();
 }
