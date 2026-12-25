@@ -395,7 +395,7 @@ public class DollTests implements FabricClientGameTest {
 			shot("beasts_" + f + "_2");
 			String log = context.computeOnClient(c -> {
 				StringBuilder b = new StringBuilder();
-				for (var e : c.world.getEntities()) if (e instanceof WatcherEntity w) b.append(w.creature().id).append(w.isDead() ? "" : " LIVES").append(Dolls.all().stream().anyMatch(d -> d.body.middleX() > w.getX() - 2.4 && d.body.middleX() < w.getX() + 2.4) ? " " : " WITHOUT ");
+				for (var e : c.world.getEntities()) if (e instanceof WatcherEntity w) b.append(w.creature.id).append(w.isDead() ? "" : " LIVES").append(Dolls.all().stream().anyMatch(d -> d.body.middleX() > w.getX() - 2.4 && d.body.middleX() < w.getX() + 2.4) ? " " : " WITHOUT ");
 				return b.toString();
 			});
 			State s = state();
