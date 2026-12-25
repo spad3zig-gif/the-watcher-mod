@@ -25,6 +25,7 @@ public final class DnConfig {
 	public Monsters monsters = new Monsters();
 	public Missions missions = new Missions();
 	public Rail rail = new Rail();
+	public Sea sea = new Sea();
 	public Prison prison = new Prison();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
@@ -79,6 +80,18 @@ public final class DnConfig {
 		/** Times how long the tunnel takes, and for how many seconds a night there is air in it. */
 		public double tunnel = 1.0;
 		public int nightDig = 110;
+	}
+
+	/** Harbors, ships and boats. */
+	public static final class Sea {
+		public boolean enabled = true;
+		/** Steamers for each harbor. */
+		public double ships = 0.6;
+		public double speed = 1.0;
+		/** Boats lie off a harbor and let nobody in. */
+		public boolean blockades = true;
+		/** Armies go by ship, and land on beaches. */
+		public boolean landings = true;
 	}
 
 	/** Trains between the cities, and the war about them. */
