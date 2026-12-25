@@ -371,6 +371,8 @@ public final class DnConfig {
 		/** Tears that open in the world and take whoever walks in. */
 		public boolean rifts = true;
 		public double riftFrequency = 1.0;
+		/** Alone in the halls while others are on the server: somebody comes who looks like one of them. */
+		public boolean falseFriend = true;
 	}
 
 	/** With friends. */
