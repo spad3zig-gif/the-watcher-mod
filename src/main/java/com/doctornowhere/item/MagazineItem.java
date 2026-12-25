@@ -60,7 +60,7 @@ public class MagazineItem extends Item {
 				ItemStack empty = with(this, 0);
 				empty.setCount(s.getCount());
 				user.setStackInHand(hand, empty);
-				user.playSoundToPlayer(SoundEvents.BLOCK_CHAIN_HIT, SoundCategory.PLAYERS, 0.6F, 1.6F);
+				world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.BLOCK_CHAIN_HIT, SoundCategory.PLAYERS, 0.35F, 1.6F);
 			}
 			return ActionResult.SUCCESS;
 		}
@@ -88,7 +88,7 @@ public class MagazineItem extends Item {
 		}
 		from.decrement(1);
 		p.setStackInHand(p.getActiveHand(), with(this, have + 1));
-		p.playSoundToPlayer(SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.PLAYERS, 0.35F, 1.7F + world.getRandom().nextFloat() * 0.2F);
+		world.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.PLAYERS, 0.25F, 1.7F + world.getRandom().nextFloat() * 0.2F);
 	}
 
 	static void give(PlayerEntity p, ItemStack s) {
