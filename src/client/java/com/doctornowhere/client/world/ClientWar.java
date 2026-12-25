@@ -75,6 +75,7 @@ public final class ClientWar {
 		Marks.clear();
 		Holes.clear();
 		Smokes.clear();
+		Dolls.clear();
 		com.doctornowhere.client.render.Pace.reset();
 		Echo.clear();
 		lobby = null;
@@ -125,7 +126,10 @@ public final class ClientWar {
 				if (kind.equals("map") || mc.currentScreen == null) mc.setScreen(new WarMapScreen(o, kind.equals("dawn")));
 			}
 			case "tracks" -> Marks.add(o.getAsJsonArray("m"));
-			case "blast" -> Holes.blast(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("p").getAsFloat());
+			case "blast" -> {
+				Holes.blast(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("p").getAsFloat());
+				Dolls.blast(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("p").getAsFloat());
+			}
 			case "land" -> ClientLand.tile(o);
 			case "check" -> {
 				if (mc.currentScreen instanceof com.doctornowhere.client.screen.InjuryScreen s) s.update(o);
