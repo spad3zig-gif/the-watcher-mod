@@ -211,7 +211,7 @@ public final class GunView {
 	private static void eject(GunItem.Kind k) {
 		GunModel m = GunModel.of(k.id);
 		if (m == null || cases.size() > 20) return;
-		cases.add(new float[]{m.port.x, m.port.y, m.port.z, 0.034F + R.nextFloat() * 0.02F, 0.03F + R.nextFloat() * 0.02F, 0.012F + R.nextFloat() * 0.014F, R.nextFloat() * 90, 0, k == GunItem.Kind.SHOTGUN ? 1 : k == GunItem.Kind.SNIPER ? 1.4F : k == GunItem.Kind.PISTOL || k == GunItem.Kind.SMG || k == GunItem.Kind.WHISPER ? 0.55F : 0.9F});
+		cases.add(new float[]{m.port.x, m.port.y, m.port.z, 0.050F + R.nextFloat() * 0.025F, 0.030F + R.nextFloat() * 0.022F, -0.004F + R.nextFloat() * 0.012F, R.nextFloat() * 90, 0, k == GunItem.Kind.SHOTGUN ? 1 : k == GunItem.Kind.SNIPER ? 1.4F : k == GunItem.Kind.PISTOL || k == GunItem.Kind.SMG || k == GunItem.Kind.WHISPER ? 0.55F : 0.9F});
 	}
 
 	// ---------------------------------------------------------------- what the server says has happened
@@ -297,7 +297,7 @@ public final class GunView {
 		y -= low * 0.30F + b * 0.05F;
 		z += b * 0.10F;
 		x -= r * 0.055F;
-		y -= r * 0.035F;
+		y -= r * 0.012F;
 		matrices.translate(x, y, z);
 		float lag = 0.35F + 0.65F * hip;
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(swayX.at(tick) * 0.34F * lag + 3.2F * hip + r * 38 + side.at(tick) * lag));
@@ -311,12 +311,15 @@ public final class GunView {
 		boolean noMag = false;
 		if (busy) switch (g.kind.way()) {
 			case MAGAZINE -> {
-				float tilt = there(t, 0, 0.14F, 0.84F, 1);
-				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(tilt * (pistol ? 14 : 24)));
-				matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(tilt * (pistol ? 16 : 11) + 3 * MathHelper.sin(t * 40) * there(t, 0.52F, 0.57F, 0.58F, 0.66F)));
-				matrices.translate(-0.02F * tilt, 0.045F * tilt, 0.02F * tilt);
+				// up in front of the face, with the well turned to the left hand
+				float tilt = there(t, 0, 0.14F, 0.84F, 1), push = there(t, 0.52F, 0.56F, 0.57F, 0.66F), over = loading.equals("empty") && !pistol ? there(t, 0.66F, 0.74F, 0.88F, 0.97F) : 0;
+				matrices.translate(-0.035F * tilt, (pistol ? 0.075F : 0.105F) * tilt + 0.012F * push, -0.05F * tilt);
+				matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((pistol ? 12 : 16) * tilt));
+				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(tilt * (pistol ? -14 : -30) + over * 34));
+				matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(tilt * (pistol ? 20 : 17) + 2.5F * push));
 				float out = there(t, 0.20F, 0.36F, 0.40F, 0.57F), reach = there(t, 0.05F, 0.19F, 0.60F, 0.72F);
-				mag = -0.42F * out;
+				mag = -0.40F * out;
+				magForward = 0.05F * out;
 				float[] c = m.mesh.pivot("mag");
 				Vector3f at = new Vector3f(c[0], c[1] - (pistol ? 0.02F : 0.015F) + mag, c[2]);
 				pose.left.lerp(at, reach);
@@ -326,8 +329,8 @@ public final class GunView {
 				float pull = bolt ? there(t, 0.70F, 0.76F, 0.86F, 0.95F) : 0;
 				if (bolt) { // over the top, and back
 					float[] q = m.mesh.pivot(m.mesh.has("charge") ? "charge" : "bolt");
-					pose.left.lerp(new Vector3f(q[0] - 0.03F, q[1] + 0.035F, q[2]), pull);
 					slideBy = there(t, 0.77F, 0.83F, 0.835F, 0.86F);
+					pose.left.lerp(new Vector3f(q[0] - 0.02F, q[1] + 0.012F, q[2] + m.back * 1.6F * slideBy), pull);
 				}
 				if (loading.equals("loose")) { // pressed in one by one, with the magazine on the knee
 					float busyHand = there(t, 0.36F, 0.42F, 0.50F, 0.56F);
@@ -336,10 +339,11 @@ public final class GunView {
 			}
 			case ROUNDS -> {
 				float tilt = 1;
-				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((g.kind == GunItem.Kind.SAWN_OFF ? 8 : -26) * tilt));
+				matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((g.kind == GunItem.Kind.SAWN_OFF ? 8 : -34) * tilt));
 				matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((g.kind == GunItem.Kind.SAWN_OFF ? -24 : 14) * tilt));
-				matrices.translate(-0.03F, 0.05F, 0.02F);
-				float in = there(t, 0.10F, 0.52F, 0.66F, 0.98F);
+				matrices.translate(-0.03F, 0.075F, -0.03F);
+				matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(10));
+				float in = there(t, 0.10F, 0.50F, 0.66F, 0.98F);
 				Vector3f port = new Vector3f(m.port.x * 0.4F, m.port.y - 0.075F, m.port.z + 0.02F), pouch = new Vector3f(-0.06F, -0.36F, m.port.z + 0.14F);
 				pose.left.set(pouch.lerp(port, in));
 				pose.fist = true;
@@ -379,7 +383,8 @@ public final class GunView {
 		mesh.move("trigger", 0, 0, since < 3 ? 0.004F : 0);
 		mesh.move("string", 0, 0, Loading.in(s) == 0 && g.kind == GunItem.Kind.QUIET_BOW ? -0.11F : 0);
 		if (g.kind == GunItem.Kind.GAS_LAUNCHER) mesh.turn("mag", 0, 0, Loading.in(s) * MathHelper.PI / 3);
-		m.draw(matrices, queue, light, noMag ? mesh.mask("mag") : 0, 0xFFFFFFFF);
+		boolean optic = !m.scope && s.get(net.minecraft.component.DataComponentTypes.CUSTOM_DATA) != null && (Attach.has(s, "red_dot") || Attach.has(s, "scope"));
+		m.draw(matrices, queue, light, (noMag ? mesh.mask("mag") : 0) | (optic ? mesh.mask("irons") : 0), 0xFFFFFFFF);
 		if (g.kind == GunItem.Kind.SHOTGUN) pose.left.z += 0.085F * hand;
 		slideBy = magForward = 0;
 		fittings(s, m, matrices, queue, light);
@@ -428,7 +433,7 @@ public final class GunView {
 
 	private static CraftedSight sight(ItemStack s, GunModel m) {
 		GunModel dot = Attach.has(s, "red_dot") && !m.scope ? GunModel.of("att_red_dot") : null;
-		if (dot != null) return new CraftedSight(m.sightX, rail(m) + dot.sight, m.rear - 0.02F, Math.max(0.17F, m.eye));
+		if (dot != null) return new CraftedSight(m.sightX, rail(m) + dot.sight, m.rear - 0.05F, Math.max(0.17F, m.eye));
 		return new CraftedSight(m.sightX, m.sight, m.rear, m.eye);
 	}
 
@@ -439,7 +444,7 @@ public final class GunView {
 
 	private static void fittings(ItemStack s, GunModel m, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
 		if (s.get(net.minecraft.component.DataComponentTypes.CUSTOM_DATA) == null) return;
-		if (!m.scope && Attach.has(s, "red_dot")) fit("att_red_dot", m.sightX, rail(m), m.rear - 0.02F, matrices, queue, light);
+		if (!m.scope && Attach.has(s, "red_dot")) fit("att_red_dot", m.sightX, rail(m), m.rear - 0.05F, matrices, queue, light);
 		if (!m.scope && Attach.has(s, "scope")) fit("att_scope", m.sightX, rail(m), m.rear - 0.05F, matrices, queue, light);
 		if (Attach.has(s, "suppressor")) fit("att_suppressor", m.muzzle.x, m.muzzle.y, m.muzzle.z + 0.005F, matrices, queue, light);
 		if (m.hold.equals("rifle") && !m.leftGrip) {
@@ -492,7 +497,7 @@ public final class GunView {
 		matrices.translate(c[0] + c[3] * tick, c[1] + c[4] * tick, c[2] + c[5] * tick);
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(c[6] + (c[7] + tick) * 34));
 		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((c[7] + tick) * 47));
-		tube(matrices, queue, light, 0.0055F * Math.min(1.2F, c[8] + 0.25F), 0.045F * c[8], c[8] == 1 ? 0xFF8A1C14 : 0xFFC8963C);
+		tube(matrices, queue, light, 0.0042F * Math.min(1.3F, c[8] + 0.25F), 0.034F * c[8], c[8] == 1 ? 0xFF8A1C14 : 0xFFB8873A);
 		matrices.pop();
 	}
 
