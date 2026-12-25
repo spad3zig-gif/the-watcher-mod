@@ -99,9 +99,9 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 	private static boolean flying;
 	private static net.minecraft.client.option.Perspective before;
 
-	/** Nobody can fly one of these through a wall of instruments: the camera goes behind it, and comes back afterwards. */
+	/** Nobody can steer one of these through a wall of instruments: the camera goes behind it, and comes back afterwards. */
 	private static void pilot(MinecraftClient mc) {
-		boolean now = mc.player != null && mc.player.getVehicle() instanceof com.doctornowhere.entity.VehicleEntity v && v.kind() == com.doctornowhere.entity.VehicleEntity.Kind.HELICOPTER;
+		boolean now = mc.player != null && mc.player.getVehicle() instanceof com.doctornowhere.entity.VehicleEntity v && (v.kind() == com.doctornowhere.entity.VehicleEntity.Kind.HELICOPTER || v.kind() == com.doctornowhere.entity.VehicleEntity.Kind.PATROL);
 		if (now == flying) return;
 		flying = now;
 		if (now) {

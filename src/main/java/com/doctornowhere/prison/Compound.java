@@ -409,8 +409,8 @@ public final class Compound {
 		BlockPos behind = p.offset(i < DEEP ? Direction.SOUTH : Direction.NORTH);
 		if (shaft && !w.getBlockState(behind).isOpaqueFullCube()) w.setBlockState(behind, Blocks.DIRT.getDefaultState(), FLAGS);
 		if (!shaft) {
-			w.setBlockState(p.up(), Blocks.AIR.getDefaultState(), FLAGS);
-			for (BlockPos q : new BlockPos[]{p.down(), p.up(2), p.east(), p.west(), p.up().east(), p.up().west()}) if (!w.getBlockState(q).isOpaqueFullCube()) w.setBlockState(q, Blocks.DIRT.getDefaultState(), FLAGS);
+			if (i > DEEP) w.setBlockState(p.up(), Blocks.AIR.getDefaultState(), FLAGS);
+			for (BlockPos q : new BlockPos[]{p.down(), p.up(2), p.east(), p.west(), p.up().east(), p.up().west()}) if ((i > DEEP || q.getY() < p.getY() + 2) && !w.getBlockState(q).isOpaqueFullCube()) w.setBlockState(q, Blocks.DIRT.getDefaultState(), FLAGS);
 			if (i % 4 == 0) { // boards from the beds
 				w.setBlockState(p.up(2), Blocks.SPRUCE_PLANKS.getDefaultState(), FLAGS);
 				w.setBlockState(p.down(), Blocks.SPRUCE_PLANKS.getDefaultState(), FLAGS);
