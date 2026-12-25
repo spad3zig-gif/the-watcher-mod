@@ -332,5 +332,12 @@
  "advancements.doctor_nowhere.rise.title": "It stood up",
  "advancements.doctor_nowhere.rise.text": "You asked it to",
  "advancements.doctor_nowhere.lost.title": "The last town",
- "advancements.doctor_nowhere.lost.text": "See your side end"
+ "advancements.doctor_nowhere.lost.text": "See your side end",
+ "key.doctor_nowhere.reload": "Load the gun",
+ "item.doctor_nowhere.pistol_magazine": "Pistol magazine",
+ "item.doctor_nowhere.smg_magazine": "Submachine gun magazine",
+ "item.doctor_nowhere.rifle_magazine": "Rifle magazine",
+ "item.doctor_nowhere.sniper_magazine": "Sniper magazine",
+ "item.doctor_nowhere.belt_box": "Belt box",
+ "subtitles.doctor_nowhere.loading": "A gun is loaded"
 }

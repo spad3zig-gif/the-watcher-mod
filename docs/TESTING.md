@@ -1,10 +1,39 @@
+# What was tested in 0.27.0
+
+All of it in a real copy of Minecraft 1.21.11, played by a test that presses the real keys.
+
+| What | How | Result |
+|---|---|---|
+| The trigger | One click, holding the button, holding it with a submachine gun, lying on the ground badly hurt | One round for a click. A rifle does not go on by itself, a submachine gun does. Nobody who is down can shoot |
+| Aiming | Right button with a rifle and with a sniper rifle right after a shot | It comes up, things come closer, the scope works, and it goes down again |
+| Magazines | Three shots and R, an empty rifle, a half-full pistol magazine, changing to another item in the middle | 21 with one in the barrel, 20 without. What was left comes back. Nothing is loaded in the pocket |
+| Loose rounds | A pistol and five of them, no magazine | They go in, one after the other |
+| Shells | Ten of them, a shot in the middle, and up to six again | It can be broken off, and it stops when it is full |
+| One at a time | Flare gun, rocket launcher, bow, cutting torch | The next one goes in by itself |
+| Filling a magazine | 30 rounds, right button held, then crouching | 20 in it and 10 left, and all 30 out again. All five recipes are there |
+| Doors and blocks | A lever with the right button, a block with the left | A lever is no trigger, and the left button does not dig |
+| How it looks | 21 guns from the hip and at the eye, a rifle with everything fitted, running, in front of a wall, every step of loading, and 15 other players from three sides | Looked at in pictures |
+| Everything from before | The horror, sieges, missions, and the whole war, 33 parts in a row | Passed, nothing skipped |
+
+Not tested: how fast it runs on your computer, how the new sounds sound to somebody who hears them, and two real people looking at each other over a network.
+
 # What was tested in 0.26.0
 
 All of it in a real copy of Minecraft 1.21.11, played by a test.
 
 | What | How | Result |
 |---|---|---|
-STORYROWS
+| The first ten steps | Bandage used, walked into a town, chest, gun and a night there; work, mission, battle and a trusted side set by the test | Each one counts, the line in the corner goes on to the next, and at the end it says how the war can end |
+| Advancements | All 42 | They load, and are given when they should be |
+| Winning | Four capitals, each with its jobs done and a battle in front of the player; the first attack lost on purpose | They do not march without a reason, not before he is there, and try again after two more jobs. The film, the book and the list are right, and nobody shoots afterwards |
+| Eleven days later | Time moved on | Somebody fires a shot, and it all begins again |
+| The table | Seven sides asked, each in its own town | The cult does not talk. The others come when trusted, and it is over when the player gets to the place |
+| The question | Both answers, and an answer nobody had asked for | It asks at night, takes only an answer to its own question, and lies down or gets up |
+| Losing | The last town of the player's side taken | He hears about it and belongs to nobody. For the others the war goes on |
+| Saved and loaded | Written and read again | Nothing is forgotten |
+| The two add-ons | Big Battles 1.2 and Relations 1.1, each with this version | Passed: battles up to 1,000 a side, a city, a village, waves; every faction in the menu. Both at once was still running when this was written |
+| Everything from before | The horror, the towns, the whole war, 33 parts in a row | Passed, nothing skipped |
+| With 152 mods | All of the above, in the full pack | Passed, nothing failed, nothing skipped |
 
 **Not tested:** how long it takes real people to get to one of the ends, and several people reaching one together on different computers.
 
