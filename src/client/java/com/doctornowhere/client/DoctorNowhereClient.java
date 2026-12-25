@@ -63,6 +63,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 			com.doctornowhere.client.world.Echo.tick(mc);
 			com.doctornowhere.client.world.Marks.tick(mc);
 			com.doctornowhere.client.world.Trains.tick(mc);
+			com.doctornowhere.client.world.Tape.tick(mc);
 		});
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(Net.DataPayload.ID, (payload, context) -> context.client().execute(() -> com.doctornowhere.util.Guard.run("a message from the war", () -> com.doctornowhere.client.world.ClientWar.data(payload.kind(), payload.json()))));

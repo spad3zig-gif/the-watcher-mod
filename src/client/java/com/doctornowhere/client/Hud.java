@@ -26,7 +26,8 @@ public final class Hud {
 		int w = g.getScaledWindowWidth(), h = g.getScaledWindowHeight();
 		TextRenderer font = mc.textRenderer;
 		mind(g, w, h, ticks);
-		if (ClientWar.camera) camcorder(g, font, w, h, ticks, mc.world == null ? 0 : mc.world.getTimeOfDay());
+		com.doctornowhere.client.world.Tape.draw(g, font, w, h);
+		if (ClientWar.camera && !com.doctornowhere.client.world.Tape.on()) camcorder(g, font, w, h, ticks, mc.world == null ? 0 : mc.world.getTimeOfDay());
 		if (ClientWar.wordLength > 0) {
 			float a = Math.min(1, Math.min(ClientWar.wordAge / 10F, (ClientWar.wordLength - ClientWar.wordAge) / 14F));
 			if (a > 0.04F) SceneScreen.title(g, font, ClientWar.big, ClientWar.small, w / 2, h / 4, (int) (255 * a), ClientWar.wordColor);

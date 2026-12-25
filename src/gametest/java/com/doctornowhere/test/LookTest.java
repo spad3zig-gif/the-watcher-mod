@@ -14,6 +14,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.Function;
 
 /** Only pictures: the same places with the shader off, at each level, and what the shader itself gets to see. */
@@ -113,8 +114,193 @@ public class LookTest implements FabricClientGameTest {
 		return ask(p -> War.get().map.height(War.get().world, s));
 	}
 
+	/** Somebody with a name and no voice: he comes, writes his sign, leads the way, and the film runs. */
+	private void friend() {
+		context.runOnClient(c -> {
+			DnConfig.get().graphics.apply("medium");
+			DnConfig.get().progression.enableRandomEvents = false;
+			DnConfig.get().survival.opening = false;
+			DnConfig.get().dream.creatures = false;
+			c.options.getViewDistance().setValue(8);
+		});
+		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
+			w.setSeed("4242");
+			w.setCheatsEnabled(true);
+		}).create()) {
+			game = g;
+			settle(60);
+			run("gamerule send_command_feedback false", "effect give @s resistance 600 4 true");
+			for (int round = 0; round < 3; round++) {
+				ask(p -> com.doctornowhere.dream.DreamWorld.enter(p, com.doctornowhere.dream.DreamWorld.KEY, null, null));
+				settle(60);
+				ask(p -> {
+					com.doctornowhere.dream.DreamWorld.place(p, p.getEntityWorld().getServer().getWorld(com.doctornowhere.dream.DreamWorld.KEY), com.doctornowhere.dream.DreamLayout.Zone.HALLS);
+					return 0;
+				});
+				settle(60);
+				boolean came = ask(p -> com.doctornowhere.dream.Friend.start(p, p, true));
+				System.out.println("[friend-test] round " + round + ": he comes " + came);
+				if (!came) continue;
+				java.util.ArrayDeque<net.minecraft.util.math.Vec3d> trail = new java.util.ArrayDeque<>();
+				String was = "";
+				java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+				int in = 0;
+				for (int t = 0; t < 2600; t += 4) {
+					context.waitTicks(4);
+					String now = ask(com.doctornowhere.dream.Friend::state);
+					net.minecraft.util.math.Vec3d at = ask(com.doctornowhere.dream.Friend::where);
+					if (!now.equals(was)) {
+						System.out.println("[friend-test]   " + now + " after " + t + " ticks, he is at " + at);
+						seen.add(now);
+						was = now;
+						in = 0;
+					}
+					in += 4;
+					if (now.equals("gone")) break;
+					if (at != null && (trail.isEmpty() || trail.peekLast().squaredDistanceTo(at) > 0.5)) trail.add(at);
+					if (round == 1 && now.equals("LEADING") && in > 60) { // hit him
+						run("damage @e[type=minecraft:mannequin,limit=1] 1 minecraft:player_attack by @s");
+						context.waitTicks(12);
+						context.takeScreenshot("friend_dropped");
+						int left = ask(p -> p.getEntityWorld().getEntitiesByClass(com.doctornowhere.entity.WatcherEntity.class, p.getBoundingBox().expand(40), e -> true).size());
+						System.out.println("[friend-test]   hit: " + ask(com.doctornowhere.dream.Friend::state) + ", monsters " + left);
+						break;
+					}
+					if (round == 2 && now.equals("LEADING")) { // nobody follows
+						if (in == 400) context.takeScreenshot("friend_come_on");
+						continue;
+					}
+					if (now.equals("WAITING") && in == 24) context.takeScreenshot("friend_waits");
+					if (now.equals("WAITING") && in > 40 || now.equals("LEADING")) {
+						net.minecraft.util.math.Vec3d him = at, to = now.equals("WAITING") ? null : behind(trail, at, 3.6);
+						ask(p -> {
+							net.minecraft.util.math.Vec3d q = to != null ? to : him.add(com.doctornowhere.util.Mc.pos(p).subtract(him).normalize().multiply(4.5));
+							p.networkHandler.requestTeleport(q.x, q.y, q.z, com.doctornowhere.util.Mc.yawTo(q, him), 4);
+							return 0;
+						});
+					}
+					if (now.equals("WRITING") && in == 56) context.takeScreenshot("friend_sign");
+					if (now.equals("LEADING") && (in == 80 || in == 200)) context.takeScreenshot("friend_leads_" + in);
+					if (now.equals("INSIDE") && in == 40) context.takeScreenshot("friend_room");
+					if (now.equals("REEL") && (in == 60 || in == 180 || in == 196 || in == 240 || in == 480 || in == 600)) context.takeScreenshot("friend_reel_" + in);
+				}
+				settle(30);
+				int wrong = ask(p -> {
+					int n = 0;
+					boolean gore = DnConfig.get().environment.bloodLikeEffects;
+					var w = p.getEntityWorld().getServer().getWorld(com.doctornowhere.dream.DreamWorld.KEY);
+					var m = trail.isEmpty() ? p.getBlockPos() : net.minecraft.util.math.BlockPos.ofFloored(trail.peekFirst());
+					for (int x = -70; x <= 70; x++) for (int z = -70; z <= 70; z++) for (int y = 65; y <= 69; y++) {
+						var b = new net.minecraft.util.math.BlockPos(m.getX() + x, y, m.getZ() + z);
+						if (w.isChunkLoaded(b.getX() >> 4, b.getZ() >> 4) && w.getBlockState(b).getBlock() != com.doctornowhere.dream.DreamLayout.at(b.getX(), y, b.getZ(), gore).getBlock()) n++;
+					}
+					return n;
+				});
+				System.out.println("[friend-test] round " + round + " saw " + seen + ", blocks that are not what they were: " + wrong);
+				if (round == 0) context.takeScreenshot("friend_after");
+			}
+		}
+	}
+
+	private static net.minecraft.util.math.Vec3d behind(java.util.ArrayDeque<net.minecraft.util.math.Vec3d> trail, net.minecraft.util.math.Vec3d him, double far) {
+		var it = trail.descendingIterator();
+		while (it.hasNext()) {
+			var v = it.next();
+			if (v.distanceTo(him) >= far) return v;
+		}
+		return trail.peekFirst();
+	}
+
+	/** What somebody found in there: pictures of a tape, with and without something in front of it. */
+	private void tape() {
+		context.runOnClient(c -> {
+			DnConfig.get().graphics.apply("medium");
+			DnConfig.get().progression.enableRandomEvents = false;
+			DnConfig.get().survival.opening = false;
+			c.options.getViewDistance().setValue(8);
+		});
+		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
+			w.setSeed("4242");
+			w.setCheatsEnabled(true);
+		}).create()) {
+			game = g;
+			settle(60);
+			run("gamerule send_command_feedback false", "effect give @s resistance 600 4 true");
+			ask(p -> com.doctornowhere.dream.DreamWorld.enter(p, com.doctornowhere.dream.DreamWorld.KEY, null, null));
+			context.waitTicks(6);
+			context.takeScreenshot("tape_start");
+			settle(70);
+			for (var z : com.doctornowhere.dream.DreamLayout.Zone.values()) {
+				ask(p -> {
+					com.doctornowhere.dream.DreamWorld.place(p, p.getEntityWorld().getServer().getWorld(com.doctornowhere.dream.DreamWorld.KEY), z);
+					return 0;
+				});
+				settle(40);
+				context.takeScreenshot("tape_" + z.name().toLowerCase());
+				if (z != com.doctornowhere.dream.DreamLayout.Zone.HALLS) continue;
+				for (int i = 0; i < 4; i++) {
+					context.waitTicks(17);
+					context.takeScreenshot("tape_halls_" + i);
+				}
+				context.runOnClient(c -> DnConfig.get().graphics.tapeSquare = true);
+				context.waitTicks(5);
+				context.takeScreenshot("tape_square");
+				context.runOnClient(c -> {
+					DnConfig.get().graphics.tapeSquare = false;
+					DnConfig.get().graphics.shader = false;
+				});
+				context.waitTicks(5);
+				context.takeScreenshot("tape_no_shader");
+				context.runOnClient(c -> {
+					DnConfig.get().graphics.shader = true;
+					DnConfig.get().graphics.foundFootage = false;
+				});
+				context.waitTicks(5);
+				context.takeScreenshot("tape_off");
+				context.runOnClient(c -> DnConfig.get().graphics.foundFootage = true);
+				context.waitTicks(40);
+				for (int far : new int[]{14, 7}) {
+					ask(p -> {
+						double a = Math.toRadians(p.getYaw());
+						var at = com.doctornowhere.util.Mc.standNear(Mc.world(p), Mc.pos(p).add(-Math.sin(a) * far, 0, Math.cos(a) * far), 2.4F);
+						at.ifPresent(v -> com.doctornowhere.event.HorrorDirector.get().spawn(p, com.doctornowhere.entity.Creature.THE_USHER, v, com.doctornowhere.entity.WatcherEntity.Mode.STALK, 400, false));
+						return 0;
+					});
+					for (int i = 0; i < 3; i++) {
+						context.waitTicks(12);
+						context.takeScreenshot("tape_near_" + far + "_" + i);
+					}
+				}
+				ask(p -> {
+					for (var w : List.copyOf(com.doctornowhere.event.HorrorDirector.get().watchers())) w.discard();
+					return 0;
+				});
+			}
+			ask(p -> com.doctornowhere.dream.DreamWorld.enter(p, com.doctornowhere.dream.DreamWorld.INTAKE, null, null));
+			settle(80);
+			context.takeScreenshot("tape_intake");
+			ask(p -> {
+				com.doctornowhere.dream.DreamWorld.wake(p, null);
+				return 0;
+			});
+			settle(40);
+			context.takeScreenshot("tape_home_again");
+			System.out.println("[beast-test] tape: ok, on " + context.computeOnClient(c -> com.doctornowhere.client.world.Tape.on()) + ", shader works " + context.computeOnClient(c -> Lens.works()));
+		}
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext c0) {
+		if ("beast:friend".equals(System.getenv("WATCHER_ONLY"))) {
+			context = c0;
+			friend();
+			return;
+		}
+		if ("beast:tape".equals(System.getenv("WATCHER_ONLY"))) {
+			context = c0;
+			tape();
+			return;
+		}
 		if (!"look".equals(System.getenv("WATCHER_ONLY"))) return;
 		context = c0;
 		context.runOnClient(c -> {

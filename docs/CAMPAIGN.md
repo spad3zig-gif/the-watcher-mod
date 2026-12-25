@@ -47,6 +47,10 @@ A village has no wall and no giants, but fewer of them come. The bigger the town
 
 To try things: `/dn war do old`, `/dn war do pack`, `/dn war do nest` and then `/dn war do raidnest`, `/dn war do siege` (in a town; quicker than the real thing), `/dn war do siegewon`, `/dn war do siegelost`, `/dn war do steeple`, `/dn war do ditcher`. Everything can be switched off under J, page "Monsters".
 
+# The backrooms on tape
+
+Everything you see after you have died there is on a tape. It is only how it looks; nothing else is different. The picture gets worse when something is within about 28 blocks of you, so watch it. "Disable flashing" and "Disable visual distortion" (J, page "Accessibility") take the tearing and the shaking out, "Screen shake" the shaking alone, and "Backrooms look like found footage" (page "Graphics") all of it.
+
 # Work for a squad
 
 **Where it comes from.** Talk to an official or use the notice board in a town, and pick "Missions". Every town has a few, and other ones the next day. A needle at the top of the screen and a panel on the left tell you where to go and what to do.

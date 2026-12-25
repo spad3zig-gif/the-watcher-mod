@@ -92,6 +92,7 @@ public class DnConfigScreen extends Screen {
 				number("Wake up after", new double[]{3, 5, 10, 20, 60}, " min", () -> c.dream.maximumMinutes, v -> c.dream.maximumMinutes = (int) v),
 				toggle("Creatures in the dream", () -> c.dream.creatures, v -> c.dream.creatures = v),
 				toggle("Second death world", () -> c.dream.elsewhere, v -> c.dream.elsewhere = v),
+				toggle("A friend who is not one", () -> c.dream.falseFriend, v -> c.dream.falseFriend = v),
 				toggle("Rifts in the world", () -> c.dream.rifts, v -> c.dream.rifts = v),
 				number("Rift frequency", RATES, "x", () -> c.dream.riftFrequency, v -> c.dream.riftFrequency = v),
 				number("Darkness", new double[]{0, 0.5, 1, 1.5, 2}, "x", () -> c.environment.darkness, v -> c.environment.darkness = v))));
@@ -205,6 +206,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Mist on the ground", () -> c.graphics.mist, v -> c.graphics.mist = v),
 				toggle("Light shafts", () -> c.graphics.shafts, v -> c.graphics.shafts = v),
 				toggle("Film grain", () -> c.graphics.grain, v -> c.graphics.grain = v),
+				toggle("Backrooms look like found footage", () -> c.graphics.foundFootage, v -> c.graphics.foundFootage = v),
+				toggle("Found footage: old square picture", () -> c.graphics.tapeSquare, v -> c.graphics.tapeSquare = v),
 				toggle("Echo and muffled walls", () -> c.graphics.echo, v -> c.graphics.echo = v),
 				number("Particles", new double[]{0.25, 0.7, 1, 1.6}, "x", () -> c.graphics.particles, v -> c.graphics.particles = v),
 				toggle("Gun flashes light things up", () -> c.graphics.muzzleLight, v -> c.graphics.muzzleLight = v),
