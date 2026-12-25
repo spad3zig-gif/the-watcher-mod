@@ -69,6 +69,10 @@ public class SeaTests implements FabricClientGameTest {
 
 	private void look(double x, double y, double z, double tx, double ty, double tz) {
 		server(p -> {
+			if (p.getAbilities().allowFlying && !p.getAbilities().flying) {
+				p.getAbilities().flying = true;
+				p.sendAbilitiesUpdate();
+			}
 			double dx = tx - x, dy = ty - y - 1.62, dz = tz - z;
 			p.networkHandler.requestTeleport(x, y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
 		});
@@ -116,11 +120,11 @@ public class SeaTests implements FabricClientGameTest {
 			settle(60);
 			run("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule natural_health_regeneration false", "time set 6000", "weather clear", "gamemode creative", "dn war sky clear");
 			part("harbors", this::harbors);
+			part("a landing", this::landing);
 			part("a passage", this::passage);
 			part("sinking", this::sinking);
 			part("a blockade", this::blockade);
 			part("a boat", this::boat);
-			part("a landing", this::landing);
 			part("the chart", this::map);
 			say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 			if (!com.doctornowhere.util.Guard.failed().isEmpty()) failed.add("skipped: " + com.doctornowhere.util.Guard.failed());
@@ -165,7 +169,7 @@ public class SeaTests implements FabricClientGameTest {
 		chart = ask(p -> Waters.wait(War.get()));
 		say(chart.harbors.size() + " harbors of " + ask(p -> War.get().map.sites.size()) + " towns, found out in " + chart.took + " ms");
 		check(!chart.harbors.isEmpty(), "no city lies on a coast");
-		int ways = 0, none = 0, beaches = 0;
+		int ways = 0, over = 0, none = 0, beaches = 0;
 		double far = 0;
 		for (var a : chart.harbors.values()) {
 			if (a.beach()) beaches++;
@@ -175,14 +179,20 @@ public class SeaTests implements FabricClientGameTest {
 				else {
 					ways++;
 					far = Math.max(far, c.length());
-					for (double s = 60; s < c.length() - 60; s += 25) if (!chart.wet(c.at(s)[0], c.at(s)[1])) {
-						say("  a way from " + a.site() + " to " + b.site() + " goes over land at " + (int) c.at(s)[0] + " " + (int) c.at(s)[1]);
+					for (double s = 0; s < c.length(); s += 16) if (!chart.wet(c.at(s)[0], c.at(s)[1])) {
+						int ground = chart.floor((int) c.at(s)[0], (int) c.at(s)[1]);
+						if (ground < 60) continue;
+						say("  a way from " + a.site() + " to " + b.site() + " goes over land at " + (int) c.at(s)[0] + " " + (int) c.at(s)[1] + ", height " + ground + ", " + (int) s + " of " + (int) c.length());
+						over++;
 						break;
 					}
 				}
 			}
 		}
 		say(ways + " ways between them, " + none + " that nobody found, the longest " + (int) far + " blocks; " + beaches + " with a beach; " + (System.nanoTime() - t) / 1000000 + " ms for all of it");
+		check(over == 0, over + " ships would sail over land");
+		int trade = ask(p -> (int) chart.harbors.keySet().stream().filter(q -> Sea.trade(War.get(), q)).count());
+		say(trade + " harbors have somebody to trade with");
 		home();
 		say("the slowest piece took " + String.format("%.1f", Sea.slowest()) + " ms; " + h);
 		to(-26, 16, 24, 12, 0, 0);
@@ -343,6 +353,8 @@ public class SeaTests implements FabricClientGameTest {
 				war.town(sa).overrun = war.town(sb).overrun = false;
 				war.save.sea.ships.clear();
 				war.save.sea.blockades.clear();
+				for (var l : war.save.rails.values()) l.closed = true; // this is about ships
+				if (war.save.day % 2 == 1) war.save.day++;
 				Ship x = Sea.commission(war, a.site(), f);
 				x.wait = 200;
 				var y = c.raise(f, sa, 60);
@@ -352,7 +364,7 @@ public class SeaTests implements FabricClientGameTest {
 					say("  " + wrong);
 					continue;
 				}
-				if (y.id % 2 == 1) say("  an army with an odd number, which may walk");
+				
 				return new int[]{x.id, y.id, b.site()};
 			}
 			return null;
@@ -367,7 +379,7 @@ public class SeaTests implements FabricClientGameTest {
 			boolean on = ask(p -> c.army(ids[1]) != null && c.army(ids[1]).ship >= 0);
 			sailed |= on && x != null && ask(p -> x.state == Ship.State.SAILING);
 			if (sailed && !on) landed = true;
-			if (took % 100 == 0 || landed) say("  " + took + " s: " + s + "; the army " + ask(p -> c.army(ids[1]) == null ? "is gone" : c.army(ids[1]).order + " at " + (int) c.army(ids[1]).x + " " + (int) c.army(ids[1]).z + ", ship " + c.army(ids[1]).ship));
+			if (took % 100 == 0 || landed) say("  " + took + " s: " + s + "; the army " + ask(p -> c.army(ids[1]) == null ? "is gone" : c.army(ids[1]).order + " at " + (int) c.army(ids[1]).x + " " + (int) c.army(ids[1]).z + ", ship " + c.army(ids[1]).ship) + "; " + ask(p -> Sea.why));
 		}
 		var b = chart.harbors.get(ids[2]);
 		double off = ask(p -> c.army(ids[1]) == null ? 1e9 : Math.hypot(c.army(ids[1]).x - b.beachX(), c.army(ids[1]).z - b.beachZ()));

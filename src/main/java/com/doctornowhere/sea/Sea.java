@@ -78,6 +78,14 @@ public final class Sea {
 		return s != null && !war.town(s).overrun && !war.save.sea.shut.contains(harbor) && Campaign.friends(f, war.owner(s));
 	}
 
+	/** Whether a merchant of this side is welcome there: trade goes on between all who are not at each other's throats. */
+	private static boolean trades(War war, Faction f, int harbor) {
+		WarMap.Site s = site(war, harbor);
+		if (s == null || war.town(s).overrun || war.save.sea.shut.contains(harbor)) return false;
+		Faction o = war.owner(s);
+		return Campaign.friends(f, o) || o != Faction.FORSAKEN && f != Faction.FORSAKEN && (!War.rivals(f, o) || Campaign.peace(f, o));
+	}
+
 	/** Lets a harbor grow while somebody walks towards it, a piece at a time. */
 	private static void build(War war, Waters chart) {
 		for (ServerPlayerEntity p : war.world.getPlayers()) for (Waters.Harbor h : chart.harbors.values()) {
@@ -172,7 +180,7 @@ public final class Sea {
 		int best = -1;
 		double least = 1e9;
 		for (Waters.Harbor b : chart.harbors.values()) {
-			if (b.site() == from || b.body() != a.body() || !open(war, f, b.site())) continue;
+			if (b.site() == from || b.body() != a.body() || !trades(war, f, b.site())) continue;
 			double d = Math.hypot(b.x() - a.x(), b.z() - a.z()) * (0.6 + R.nextDouble()) + (b.site() == not ? 1500 : 0);
 			if (d < least && d < 9000 && chart.course(from, b.site(), false) != null) {
 				least = d;
@@ -180,6 +188,11 @@ public final class Sea {
 			}
 		}
 		return best;
+	}
+
+	/** Whether anything ever leaves from there. */
+	static boolean trade(War war, int harbor) {
+		return next(war, Waters.wait(war), war.owner(site(war, harbor)), harbor, -1) >= 0;
 	}
 
 	// ---------------------------------------------------------------- one ship
@@ -264,7 +277,7 @@ public final class Sea {
 				x.back = true;
 				return;
 			}
-			if (!open(war, f, x.from)) { // the city has fallen, or changed sides
+			if (x.armies.isEmpty() ? !trades(war, f, x.from) : !open(war, f, x.from)) { // the city has fallen, or changed sides
 				Faction now = war.owner(site(war, x.from));
 				if (Campaign.friends(f, now)) x.wait = 30;
 				else {
@@ -655,15 +668,16 @@ public final class Sea {
 			}
 			return true;
 		}
-		if (a.rail >= 0 || a.order != Army.Order.MARCH || a.raids >= 0 || a.escort != null || a.seen != null || a.travelled > 30 || a.route.size() < 2) return false;
+		if (a.rail >= 0 || a.order != Army.Order.MARCH || a.raids >= 0 || a.escort != null || a.seen != null || a.travelled > 30 || a.route.size() < 2) return not("it is busy: rail " + a.rail + " " + a.order + " raids " + a.raids + " seen " + (a.seen != null) + " walked " + (int) a.travelled + " route " + a.route.size());
 		WarMap.Site here = war.map.near(a.x, a.z, 100), goal = war.map.byId(a.target);
 		Waters.Harbor from = here == null ? null : chart.harbors.get(here.id()), to = goal == null ? null : chart.harbors.get(goal.id());
-		if (from == null || to == null || from.body() != to.body() || !open(war, f, here.id()) || blocked(war, here.id()) != null) return false;
+		if (from == null || to == null || from.body() != to.body()) return not("there is no water between them");
+		if (!open(war, f, here.id()) || blocked(war, here.id()) != null) return not("the harbor is shut");
 		boolean foe = !Campaign.friends(f, war.owner(goal));
-		if (foe && !to.beach() || Math.hypot(from.x() - to.x(), from.z() - to.z()) < 500 || chart.course(here.id(), goal.id(), foe) == null) return false;
-		if (foe && a.id % 2 == 1 && clock % 3 != 0) return false; // not everybody likes boats
+		if (foe && !to.beach() || Math.hypot(from.x() - to.x(), from.z() - to.z()) < 500 || chart.course(here.id(), goal.id(), foe) == null) return not("no beach, or no way");
+		if (foe && a.id % 2 == 1 && war.save.day % 2 == 1) return not("they do not like boats"); // not everybody does
 		Ship x = war.save.sea.ships.stream().filter(q -> q.from == here.id() && q.state == Ship.State.LYING && q.armies.isEmpty() && Campaign.friends(f, Faction.at(q.faction))).findFirst().orElse(null);
-		if (x == null) return false;
+		if (x == null) return not("there is no ship");
 		hide(x);
 		x.load = Ship.Load.TROOPS;
 		x.faction = f.ordinal();
@@ -675,6 +689,14 @@ public final class Sea {
 		a.ship = x.id;
 		a.shipTo = goal.id();
 		return true;
+	}
+
+	/** Why the last army that was asked did not go by sea. */
+	static String why = "nobody has asked";
+
+	private static boolean not(String reason) {
+		why = reason;
+		return false;
 	}
 
 	private static void ashore(Campaign c, Army a, double x, double z) {
@@ -824,6 +846,10 @@ public final class Sea {
 				return chart.harbors.size() + " harbors, " + war.save.sea.ships.size() + " ships, " + war.save.sea.blockades.size() + " blockades. The nearest harbor is " + site(war, h.site()).name() + " at " + h.x() + ", " + h.z() + ".";
 			}
 			case "goto" -> {
+				for (Waters.Harbor q : chart.harbors.values().stream().sorted(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x() - p.getX(), q.z() - p.getZ()))).limit(12).toList()) if (next(war, chart, war.owner(site(war, q.site())), q.site(), -1) >= 0) {
+					h = q;
+					break;
+				}
 				p.networkHandler.requestTeleport(h.x() + 0.5, Waters.LEVEL + 2.2, h.z() + 0.5, Mc.yawTo(new Vec3d(0, 0, 0), new Vec3d(h.dx(), 0, h.dz())), 4);
 				return "The harbor of " + site(war, h.site()).name() + ". It is being built around you.";
 			}
@@ -843,6 +869,8 @@ public final class Sea {
 			}
 			case "go" -> {
 				if (mine == null || mine.state != Ship.State.LYING) return "There is no ship at the pier.";
+				if (mine.to < 0) mine.to = next(war, chart, Faction.at(mine.faction), mine.from, -1);
+				if (mine.to < 0) return "There is nowhere to go from here.";
 				mine.wait = 0;
 				return "It is leaving.";
 			}
