@@ -24,6 +24,10 @@ public final class GunModel {
 	private static final GunModel NONE = new GunModel();
 
 	public final CreatureMesh mesh;
+	/** The same with a tenth of the faces, for in the hands of others. */
+	public final CreatureMesh far;
+	/** Hands and what is fitted never bend. */
+	private float[] still;
 	public final Identifier texture;
 	/** Where the line of sight is, how far the eye is from the rear sight, and how much the bolt travels. */
 	public final float sight, sightX, rear, eye, back;
@@ -32,7 +36,7 @@ public final class GunModel {
 	public final boolean leftGrip, scope, stock;
 
 	private GunModel() {
-		mesh = null;
+		mesh = far = null;
 		texture = null;
 		sight = sightX = rear = eye = back = 0;
 		muzzle = port = left = right = new Vector3f();
@@ -42,6 +46,7 @@ public final class GunModel {
 
 	private GunModel(String name, JsonObject o) {
 		mesh = CreatureMesh.load("guns/" + name);
+		far = GunModel.class.getResource("/assets/doctor_nowhere/meshes/guns/far/" + name + ".bin") == null ? mesh : CreatureMesh.load("guns/far/" + name);
 		texture = DoctorNowhereMod.id("textures/entity/guns/" + name + ".png");
 		sight = number(o, "sight", 8) / 100;
 		sightX = number(o, "sightx", 0) / 100;
@@ -87,10 +92,31 @@ public final class GunModel {
 		queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(texture), (entry, to) -> mesh.draw(bent, 0, hidden, entry, to, color, light, OverlayTexture.DEFAULT_UV));
 	}
 
+	/** What never changes its shape. */
+	public void drawStill(MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
+		float[] bent = still();
+		queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(texture), (entry, to) -> mesh.draw(bent, 0, 0, entry, to, 0xFFFFFFFF, light, OverlayTexture.DEFAULT_UV));
+	}
+
+	/** In somebody else's hands. */
+	public void drawFar(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, boolean magazine) {
+		far.rest();
+		float[] bent = far.bend();
+		long hidden = magazine ? 0 : far.mask("mag");
+		queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(texture), (entry, to) -> far.draw(bent, 0, hidden, entry, to, 0xFFFFFFFF, light, OverlayTexture.DEFAULT_UV));
+	}
+
+	private float[] still() {
+		if (still == null) {
+			mesh.rest();
+			still = mesh.bend();
+		}
+		return still;
+	}
+
 	/** A hand, with the sleeve in the colour of whatever its owner wears. */
 	public void drawHand(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int sleeve) {
-		mesh.rest();
-		float[] bent = mesh.bend();
+		float[] bent = still();
 		long s = mesh.mask("sleeve");
 		queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(texture), (entry, to) -> {
 			mesh.draw(bent, 0, s, entry, to, 0xFFFFFFFF, light, OverlayTexture.DEFAULT_UV);

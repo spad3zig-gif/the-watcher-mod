@@ -66,14 +66,14 @@ def trigger(z=-3.4, y=.5, w=.75, back=0.2, mat='gun', r=.26):
     P('steel', .7, [(z - .5, y), (z + .4, y), (z + .35, y - 1.1), (z - .15, y - 2.3), (z - .55, y - 2.6), (z - .5, y - 1.8), (z - .15, y - 1)], .1, 'trigger')
     f, b = z - 3.2, z + 2.0 + back; T(mat, [(0, y + .1, f), (0, y - 2.4, f + .1), (0, y - 3.1, f + .8), (0, y - 3.3, z), (0, y - 3.0, b - .7), (0, y - 1.2, b + .2)], r, flat=2.4)
 def post(z, y0, y1, mat='gun', w=1.5): # front sight, with ears
-    P(mat, w, [(z - 1.4, y0), (z + 1.4, y0), (z + .7, y0 + (y1 - y0) * .55), (z - .7, y0 + (y1 - y0) * .55)], .1); B('black', -.12, .12, y0 + .3, y1, z - .15, z + .15, .02)
-    for s in (-1, 1): P(mat, .28, [(z - .8, y0 + .2), (z + .8, y0 + .2), (z + .45, y1 + .5), (z - .45, y1 + .5)], .06, x=s * (w / 2 - .1))
+    P(mat, w, [(z - 1.4, y0), (z + 1.4, y0), (z + .7, y0 + (y1 - y0) * .55), (z - .7, y0 + (y1 - y0) * .55)], .1, 'irons'); B('black', -.12, .12, y0 + .3, y1, z - .15, z + .15, .02, 'irons')
+    for s in (-1, 1): P(mat, .28, [(z - .8, y0 + .2), (z + .8, y0 + .2), (z + .45, y1 + .5), (z - .45, y1 + .5)], .06, 'irons', x=s * (w / 2 - .1))
     META['front'] = [0, y1, z]
 def notch(z, y0, y1, mat='gun', w=1.9): # rear sight, open
-    cut(P(mat, w, [(z - .8, y0), (z + .8, y0), (z + .5, y1 + .25), (z - .3, y1 + .25)], .06), (-.24, .24, y1 - .45, y1 + 2, z - 3, z + 3)); META['sight'] = y1; META['rear'] = z
-    for s in (-1, 1): C('dot', .11, y1 - .08, z + .52, z + .62, x=s * .55, seg=8, bev=0)
+    cut(P(mat, w, [(z - .8, y0), (z + .8, y0), (z + .5, y1 + .25), (z - .3, y1 + .25)], .06, 'irons'), (-.24, .24, y1 - .45, y1 + 2, z - 3, z + 3)); META['sight'] = y1; META['rear'] = z
+    for s in (-1, 1): C('dot', .11, y1 - .08, z + .52, z + .62, 'irons', x=s * .55, seg=8, bev=0)
 def ring(z, y0, y1, mat='gun', r=.62): # rear sight, a hole to look through
-    P(mat, 1.7, [(z - 1, y0), (z + 1, y0), (z + .6, y1 - r), (z - .6, y1 - r)], .1); T(mat, [(r * math.cos(t), y1 + r * math.sin(t), z) for t in [i * 2 * math.pi / 18 for i in range(18)]], .17, closed=True); META['sight'] = y1; META['rear'] = z
+    P(mat, 1.7, [(z - 1, y0), (z + 1, y0), (z + .6, y1 - r), (z - .6, y1 - r)], .1, 'irons'); T(mat, [(r * math.cos(t), y1 + r * math.sin(t), z) for t in [i * 2 * math.pi / 18 for i in range(18)]], .17, 'irons', closed=True); META['sight'] = y1; META['rear'] = z
 def scope(z0, z1, y, r=1.5, mat='black'):
     m = (z0 + z1) / 2; C(mat, r * .86, y, z0 + 3, z1 - 2.5); C(mat, r * 1.45, y, z0, z0 + 4.4, r2=r * 1.45, bore=r * 1.28); C(mat, r * 1.45, y, z0 + 4.4, z0 + 6, r2=r * .86); C(mat, r * .86, y, z1 - 5, z1 - 3.6, r2=r * 1.2); C(mat, r * 1.2, y, z1 - 3.7, z1, bore=0)
     C('glass', r * 1.25, y, z0 + .55, z0 + .8, seg=20, bev=0); C('glass', r * 1.05, y, z1 - .05, z1 + .04, bev=0); V('black', r * .62, 0, m, y + r * .7, y + r * 1.5); C('black', r * .6, y, m - .8, m + .8, x=r * 1.25, axis='x'); META['scope'] = y
