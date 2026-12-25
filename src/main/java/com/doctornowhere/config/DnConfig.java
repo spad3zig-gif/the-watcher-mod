@@ -90,6 +90,8 @@ public final class DnConfig {
 		public boolean count = true;
 		/** A small dot in the middle while you do not aim. */
 		public boolean dot = true;
+		/** Whether he has been told which button does what. */
+		public boolean told = false;
 	}
 
 	/** How the war can end, and the first hours of it. */

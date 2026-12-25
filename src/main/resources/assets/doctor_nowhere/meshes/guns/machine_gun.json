@@ -1,1 +1,1 @@
-{"front": [0, 10.4, -53.4], "sight": 10.4, "rear": 4.6, "muzzle": [0, 5.4, -61], "port": [2.4, 4, -5], "left": [-1.5, 1.6, -22], "hold": "rifle", "back": 3.4, "eye": 16, "parts": ["body", "bolt", "charge", "trigger", "mag"]}
+{"front": [0, 10.4, -53.4], "sight": 10.4, "rear": 4.6, "muzzle": [0, 5.4, -61], "port": [2.4, 4, -5], "left": [-1.5, 1.6, -22], "hold": "rifle", "back": 3.4, "eye": 16, "parts": ["body", "bolt", "charge", "trigger", "mag", "irons"]}

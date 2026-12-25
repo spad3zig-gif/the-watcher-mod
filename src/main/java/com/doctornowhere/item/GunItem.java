@@ -35,7 +35,7 @@ public class GunItem extends Item {
 		PISTOL("pistol", 8, 1, 0.012, 32, 22, 48),
 		SHOTGUN("shotgun", 22, 8, 0.075, 20, 9, 26),
 		RIFLE("rifle", 16, 1, 0.004, 65, 34, 110, PIERCE),
-		/** Only straight when you crouch to aim. */
+		/** Only straight when you look through the glass. */
 		SNIPER("sniper", 55, 1, 0.045, 190, 70, 220, HEAVY_PIERCE),
 		SMG("smg", 3, 1, 0.035, 22, 20, 44),
 		MACHINE_GUN("machine_gun", 3, 1, 0.03, 34, 30, 90, PIERCE),

@@ -129,10 +129,9 @@ public final class GunHold {
 		matrices.multiply(new Quaternionf().rotationZ(MathHelper.PI)); // bodies are drawn upside down
 		matrices.scale(1.12F, 1.12F, 1.12F);
 		matrices.translate(-h.model.right.x, 0.045F - h.model.right.y, -h.model.right.z);
-		var mesh = h.model.mesh;
-		mesh.rest();
 		boolean out = h.load > 0.22F && h.load < 0.5F && h.kind.way() == Loading.Way.MAGAZINE;
-		h.model.draw(matrices, queue, light, out ? mesh.mask("mag") : 0, 0xFFFFFFFF);
+		h.model.drawFar(matrices, queue, light, !out);
+		GunView.fittings(h.stack, h.model, matrices, queue, light);
 		matrices.pop();
 		return true;
 	}
