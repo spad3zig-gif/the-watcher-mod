@@ -783,6 +783,10 @@ public final class Sea {
 			p.sendMessage(Text.literal("\"Not to you.\""), true);
 			return;
 		}
+		if (!war.world.shouldTickEntityAt(net.minecraft.util.math.BlockPos.ofFloored(berth(h)))) { // too far out for this machine just now, and nobody pays for nothing
+			p.sendMessage(Text.literal("\"She is still being brought round. Go out on the pier and ask again.\""), true);
+			return;
+		}
 		if (!Life.pay(p, Items.EMERALD, 70)) {
 			p.sendMessage(Text.literal("\"Seventy emeralds. She is worth every one.\""), true);
 			return;
@@ -791,8 +795,13 @@ public final class Sea {
 		p.sendMessage(Text.literal("She lies at the pier. Fuel goes in with a can, holes are closed with scrap metal."), false);
 	}
 
+	/** Where a boat that has been bought lies. */
+	private static Vec3d berth(Waters.Harbor h) {
+		return new Vec3d(h.px(h.length() - 6, -4.4), DRAFT, h.pz(h.length() - 6, -4.4));
+	}
+
 	static VehicleEntity launch(War war, Waters.Harbor h, ServerPlayerEntity p) {
-		VehicleEntity v = VehicleEntity.spawn(war.world, new Vec3d(h.px(h.length() - 6, -4.4), DRAFT, h.pz(h.length() - 6, -4.4)), Kind.PATROL, war.owner(site(war, h.site())), (float) Math.toDegrees(Math.atan2(-h.dx(), h.dz())));
+		VehicleEntity v = VehicleEntity.spawn(war.world, berth(h), Kind.PATROL, war.owner(site(war, h.site())), (float) Math.toDegrees(Math.atan2(-h.dx(), h.dz())));
 		if (v != null) {
 			v.ours = true;
 			v.fuel(2400);
