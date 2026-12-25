@@ -31,7 +31,7 @@ public final class MachineRenderer {
 		VehicleEntity.Kind kind = VehicleEntity.Kind.TANK;
 		int color;
 		float yaw, pitch, turret, barrel, spin, broken;
-		boolean falling;
+		boolean falling, inside;
 	}
 
 	public static class Vehicle extends EntityRenderer<VehicleEntity, State> {
@@ -56,6 +56,8 @@ public final class MachineRenderer {
 			s.barrel = e.barrel();
 			s.spin = MathHelper.lerp(tick, e.lastSpin, e.spin);
 			s.falling = e.falling();
+			var mc = net.minecraft.client.MinecraftClient.getInstance();
+			s.inside = s.kind == VehicleEntity.Kind.HELICOPTER && mc.player != null && mc.player.getVehicle() == e && mc.options.getPerspective().isFirstPerson();
 			s.broken = 1 - MathHelper.clamp(e.health() / e.kind().health, 0, 1);
 		}
 
@@ -66,6 +68,7 @@ public final class MachineRenderer {
 
 		@Override
 		public void render(State s, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
+			if (s.inside) return; // through the glass
 			boolean dead = s.kind.dead();
 			String name = s.kind == VehicleEntity.Kind.PARKED || s.kind == VehicleEntity.Kind.HULK_TANK ? "tank" : s.kind == VehicleEntity.Kind.HULK ? "truck" : s.kind.name().toLowerCase(java.util.Locale.ROOT);
 			CreatureMesh m = MESHES.computeIfAbsent(name, n -> CreatureMesh.load("vehicles/" + n));

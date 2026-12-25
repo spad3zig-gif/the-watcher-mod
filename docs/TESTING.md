@@ -1,3 +1,13 @@
+# What was tested in 0.24.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `PrisonTests`.
+
+| What | How | Result |
+|---|---|---|
+PRISONROWS
+
+**Not tested:** frames a second on a real gaming PC, and a rescue by real friends.
+
 # What was tested in 0.23.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `RailTests` and in `CampaignTests` ("old tricks" and "plans").

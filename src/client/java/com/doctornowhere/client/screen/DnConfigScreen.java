@@ -106,6 +106,8 @@ public class DnConfigScreen extends Screen {
 				toggle("Fire spreads", () -> c.war.fireSpreads, v -> c.war.fireSpreads = v),
 				toggle("Monsters outside towns", () -> c.war.monstersOutsideTowns, v -> c.war.monstersOutsideTowns = v),
 				toggle("Nests", () -> c.war.nests, v -> c.war.nests = v),
+				toggle("Big old bunkers", () -> c.war.deepBunkers, v -> c.war.deepBunkers = v),
+				number("Helicopters beside them", new double[]{0, 0.5, 1, 3, 9}, "x", () -> c.war.hangars, v -> c.war.hangars = v),
 				toggle("Tracks and trails", () -> c.war.tracks, v -> c.war.tracks = v),
 				toggle("Towns and roads (new chunks)", () -> c.structures.towns, v -> c.structures.towns = v))));
 		pages.add(new Page("Bullets, wounds and looting", List.of(
@@ -141,12 +143,25 @@ public class DnConfigScreen extends Screen {
 				toggle("Your squad in the corner", () -> c.missions.squadList, v -> c.missions.squadList = v),
 				toggle("Skills that grow", () -> c.missions.skills, v -> c.missions.skills = v),
 				number("How fast they grow", new double[]{0.25, 0.5, 1, 2, 5}, "x", () -> c.missions.skillSpeed, v -> c.missions.skillSpeed = v))));
+		pages.add(new Page("Prisoners", List.of(
+				toggle("Soldiers take prisoners", () -> c.prison.enabled, v -> c.prison.enabled = v),
+				number("How often", new double[]{0.25, 0.5, 0.65, 0.8, 1}, "", () -> c.prison.chance, v -> c.prison.chance = v),
+				number("Days until an exchange", new double[]{1, 2, 3, 5, 8}, "", () -> c.prison.exchangeDays, v -> c.prison.exchangeDays = (int) v),
+				number("Guards", new double[]{0.5, 1, 1.5, 2}, "x", () -> c.prison.guards, v -> c.prison.guards = v),
+				toggle("Dogs", () -> c.prison.dogs, v -> c.prison.dogs = v),
+				number("How long the tunnel takes", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.prison.tunnel, v -> c.prison.tunnel = v))));
 		pages.add(new Page("Trains", List.of(
 				toggle("Railways", () -> c.rail.enabled, v -> c.rail.enabled = v),
 				number("Speed", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.rail.speed, v -> c.rail.speed = v),
 				toggle("Armies take the train", () -> c.rail.armies, v -> c.rail.armies = v),
 				toggle("Lines are cut by the other side", () -> c.rail.sabotage, v -> c.rail.sabotage = v),
 				number("Time for repairs", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.rail.repairs, v -> c.rail.repairs = v))));
+		pages.add(new Page("Ships", List.of(
+				toggle("Harbors and ships", () -> c.sea.enabled, v -> c.sea.enabled = v),
+				number("Steamers for each harbor", new double[]{0.2, 0.4, 0.6, 1}, "x", () -> c.sea.ships, v -> c.sea.ships = v),
+				number("Speed", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.sea.speed, v -> c.sea.speed = v),
+				toggle("Boats close harbors", () -> c.sea.blockades, v -> c.sea.blockades = v),
+				toggle("Armies land on beaches", () -> c.sea.landings, v -> c.sea.landings = v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),

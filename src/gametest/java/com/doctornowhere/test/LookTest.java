@@ -123,7 +123,7 @@ public class LookTest implements FabricClientGameTest {
 			DnConfig.get().dream.creatures = false;
 			c.options.getViewDistance().setValue(8);
 		});
-		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
+		try (TestSingleplayerContext g = Boolean.getBoolean("watcher.skipDedicated") ? Worlds.create(context) : context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
 			w.setSeed("4242");
 			w.setCheatsEnabled(true);
 		}).create()) {
@@ -291,10 +291,10 @@ public class LookTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext c0) {
-		if ("beast:friend".equals(System.getenv("WATCHER_ONLY"))) {
+		if (String.valueOf(System.getenv("WATCHER_ONLY")).contains("false friend")) {
 			context = c0;
 			friend();
-			return;
+			if (System.getenv("WATCHER_ONLY").startsWith("beast")) return;
 		}
 		if ("beast:tape".equals(System.getenv("WATCHER_ONLY"))) {
 			context = c0;

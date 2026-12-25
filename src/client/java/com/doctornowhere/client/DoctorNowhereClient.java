@@ -63,6 +63,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 			com.doctornowhere.client.world.Echo.tick(mc);
 			com.doctornowhere.client.world.Marks.tick(mc);
 			com.doctornowhere.client.world.Trains.tick(mc);
+			pilot(mc);
 			com.doctornowhere.client.world.Tape.tick(mc);
 		});
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));
@@ -93,6 +94,20 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 			while (warKey.wasPressed()) if (client.currentScreen == null && client.player != null && !ScreenEffects.held()) com.doctornowhere.client.world.ClientWar.act("warroom");
 			while (configKey.wasPressed()) if (client.currentScreen == null) client.setScreen(new DnConfigScreen(null));
 		});
+	}
+
+	private static boolean flying;
+	private static net.minecraft.client.option.Perspective before;
+
+	/** Nobody can fly one of these through a wall of instruments: the camera goes behind it, and comes back afterwards. */
+	private static void pilot(MinecraftClient mc) {
+		boolean now = mc.player != null && mc.player.getVehicle() instanceof com.doctornowhere.entity.VehicleEntity v && v.kind() == com.doctornowhere.entity.VehicleEntity.Kind.HELICOPTER;
+		if (now == flying) return;
+		flying = now;
+		if (now) {
+			before = mc.options.getPerspective();
+			mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+		} else if (before != null) mc.options.setPerspective(before);
 	}
 
 	public static void play(Net.SoundPayload s) {
