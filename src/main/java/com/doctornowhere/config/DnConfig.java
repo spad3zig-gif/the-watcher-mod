@@ -387,6 +387,14 @@ public final class DnConfig {
 		public boolean foundFootage = true;
 		/** With black bars left and right, the way televisions used to be. */
 		public boolean tapeSquare = false;
+		/** Turns the costly parts of the look down by itself when there are fewer pictures a second than this. off, 30, 45, 60 or 90. */
+		public String keepAbove = "60";
+		/** Bullet holes, burnt ground and the dust that comes off them. */
+		public boolean holes = true;
+		/** Out of a cellar into the sun, and the other way round. */
+		public boolean eyes = true;
+		/** Smoke that stands over towns where there is fighting, far away. */
+		public boolean columns = true;
 		/** Gunshots roll over the hills, caves and halls echo, walls muffle. */
 		public boolean echo = true;
 		/** Which version of these settings this file knows about. */
