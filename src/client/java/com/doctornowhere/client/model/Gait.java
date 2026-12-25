@@ -11,6 +11,8 @@ public final class Gait {
 	/** Two springs that a blow sets off: how far over, and how fast it is going. */
 	private float backX, backV, overX, overV, kickX, kickV;
 	private int hurt;
+	/** How they were drawn last, for when they fall. */
+	public Object last;
 	/** Red in the face for a moment after being hit, 0 to 1. */
 	public float sting;
 
