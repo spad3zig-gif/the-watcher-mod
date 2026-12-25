@@ -195,7 +195,7 @@ public final class Story {
 		for (Feat f : Feat.FIRST) if (done(w, f)) have++;
 		String head = now == null ? "Three ways out of this. You need one." : "The first steps: " + have + " of " + Feat.FIRST.length + ". And three ways out of this.";
 		if (!war.save.ending.over.isEmpty()) head = Ending.standing(war);
-		Missions.cards(p, "How this could end", head, all, List.<String[]>of(new String[]{w.hideGoals ? "Show me what to do next" : "Stop telling me what to do", "dn act goals " + (w.hideGoals ? "show" : "hide")}));
+		Missions.cards(p, "How this could end", head, all, now == null ? List.of() : List.<String[]>of(new String[]{w.hideGoals ? "Show me what to do next" : "Stop telling me what to do", "dn act goals " + (w.hideGoals ? "show" : "hide")}));
 	}
 
 	public static void act(ServerPlayerEntity p, String what) {

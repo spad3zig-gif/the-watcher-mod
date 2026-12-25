@@ -134,6 +134,7 @@ public final class ClientWar {
 			case "talk" -> mc.setScreen(new TalkScreen(o));
 			case "cards" -> mc.setScreen(new com.doctornowhere.client.screen.CardsScreen(o));
 			case "choice" -> mc.setScreen(new ChoiceScreen(o));
+			case "loading" -> com.doctornowhere.client.gun.GunHold.loading(o.get("id").getAsInt(), o.get("t").getAsInt());
 			case "note" -> mc.setScreen(new NoteScreen(o));
 			case "epilogue" -> mc.setScreen(new com.doctornowhere.client.screen.EpilogueScreen(o));
 			case "walkie" -> mc.setScreen(new WalkieScreen());
