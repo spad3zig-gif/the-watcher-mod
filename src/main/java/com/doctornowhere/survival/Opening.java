@@ -214,8 +214,10 @@ public final class Opening {
 		}
 		p.teleportTo(new TeleportTarget(war.world, spot, Vec3d.ZERO, (float) WarFeature.column(war.map, war.world).get(9)[2], 0F, TeleportTarget.NO_OP));
 		p.setSpawnPoint(new ServerPlayerEntity.Respawn(net.minecraft.world.WorldProperties.SpawnPoint.create(war.world.getRegistryKey(), BlockPos.ofFloored(spot), 0F, 0F), true), false);
-		p.giveItemStack(new ItemStack(ModItems.PISTOL));
-		p.giveItemStack(new ItemStack(ModItems.ROUNDS, 6));
+		ItemStack gun = new ItemStack(ModItems.PISTOL);
+		com.doctornowhere.item.Loading.set(gun, 4); // somebody has used it already
+		p.giveItemStack(gun);
+		p.giveItemStack(com.doctornowhere.item.MagazineItem.with(ModItems.PISTOL_MAGAZINE, 5));
 		p.giveItemStack(new ItemStack(ModItems.BANDAGE));
 		p.giveItemStack(new ItemStack(ModItems.WAR_MAP));
 		p.giveItemStack(new ItemStack(net.minecraft.item.Items.TORCH, 3));

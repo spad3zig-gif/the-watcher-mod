@@ -459,7 +459,8 @@ public final class Rails {
 				t.whistled = true;
 				whistle(war, r, t, 1);
 			}
-			if (left <= 0.15 || left < 1.2 && t.v < 0.01 && by == null) {
+			double rest = (goal - lead) * t.way; // not "left": stopping short of a gap is not arriving
+			if (rest <= 0.15 || rest < 1.2 && t.v < 0.01 && by == null) {
 				arrived(war, r, t, t.way > 0);
 				return;
 			}
@@ -735,6 +736,10 @@ public final class Rails {
 		double fast = t.v;
 		known(war, r, b);
 		t.state = State.WRECKED;
+		if (t.seen != null && r.line != null) {
+			double[] at = r.line.at(MathHelper.clamp(t.s, 0, r.length));
+			com.doctornowhere.story.Story.saw(war, new Vec3d(at[0], at[1], at[2]), 130, "wreck");
+		}
 		t.v = 0;
 		t.wait = 0;
 		Campaign c = Campaign.get();

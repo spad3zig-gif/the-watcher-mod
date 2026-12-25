@@ -360,6 +360,7 @@ public final class Friend {
 				if (t == 62) {
 					body.discard();
 					Survival.safeFor(p, REEL + 60);
+					com.doctornowhere.story.Story.did(p, "friend");
 					if (DnConfig.get().survival.cutscenes) Net.data(p, "scene", "{\"reel\":\"shadow\"}");
 					go(Step.REEL);
 					if (!DnConfig.get().survival.cutscenes) t = REEL - 1;
@@ -477,7 +478,7 @@ public final class Friend {
 		body.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		w.setBlockState(b, Blocks.OAK_SIGN.getDefaultState().with(Properties.ROTATION, RotationPropertyHelper.fromYaw(Mc.yawTo(Vec3d.ofCenter(b), Mc.pos(p)))));
 		if (w.getBlockEntity(b) instanceof SignBlockEntity s) {
-			s.changeText(x -> x.withMessage(1, Text.literal("my vc broke")).withMessage(2, Text.literal("just follow")), true);
+			s.changeText(x -> x.withMessage(1, Text.literal("my vc broke")).withMessage(2, Text.literal("just follow")).withColor(net.minecraft.util.DyeColor.WHITE).withGlowing(true), true); // to be read through the tape
 			s.setWaxed(true);
 		}
 		w.playSound(null, b, SoundEvents.BLOCK_WOOD_PLACE, SoundCategory.BLOCKS, 1F, 0.8F);

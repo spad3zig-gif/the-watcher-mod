@@ -269,6 +269,7 @@ public final class DreamWorld {
 
 	public static void wake(ServerPlayerEntity p, String line) {
 		if (p.isRemoved() || !isIn(p)) return;
+		com.doctornowhere.story.Story.did(p, "halls");
 		HorrorDirector director = HorrorDirector.get();
 		director.stop(p);
 		heal(p);

@@ -39,6 +39,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 		com.doctornowhere.dream.Friend.register();
 		net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.CHUNK_GENERATOR, id("cult"), com.doctornowhere.dream.CultChunkGenerator.CODEC);
 		com.doctornowhere.campaign.Growth.register();
+		com.doctornowhere.prison.Captivity.register();
 		com.doctornowhere.mission.Estates.register();
 		com.doctornowhere.mission.Armories.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> {
@@ -65,12 +66,15 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.survival.Survival.clear();
 			com.doctornowhere.survival.Life.clear();
 			com.doctornowhere.survival.Deeds.clear();
+			com.doctornowhere.story.Story.clear();
+			com.doctornowhere.item.Loading.clear();
 			com.doctornowhere.war.Fires.clear();
 			com.doctornowhere.survival.Cult.clear();
 			com.doctornowhere.survival.Opening.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			com.doctornowhere.util.Guard.run("the war", () -> com.doctornowhere.war.War.tick(server));
+			com.doctornowhere.util.Guard.run("loading", () -> com.doctornowhere.item.Loading.tick(server));
 			com.doctornowhere.util.Guard.run("the roads", () -> com.doctornowhere.war.Roads.tick(server));
 			com.doctornowhere.util.Guard.run("survival", () -> com.doctornowhere.survival.Survival.tick(server));
 		});

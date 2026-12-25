@@ -44,6 +44,8 @@ public final class Army {
 
 	/** The line whose train it is waiting for or sitting in, or -1; the station it got in at, and since when. */
 	public int rail = -1, railFrom = -1;
+	/** The ship it is on, or is waiting for, and where that goes. */
+	public int ship = -1, shipTo = -1;
 	public long railSince;
 
 	/** The town it is sitting in front of without attacking it, or -1. */

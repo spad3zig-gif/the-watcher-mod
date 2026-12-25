@@ -25,6 +25,10 @@ public final class DnConfig {
 	public Monsters monsters = new Monsters();
 	public Missions missions = new Missions();
 	public Rail rail = new Rail();
+	public Sea sea = new Sea();
+	public Ending ending = new Ending();
+	public Guns guns = new Guns();
+	public Prison prison = new Prison();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
@@ -62,6 +66,55 @@ public final class DnConfig {
 		public boolean chatCommunication = true;
 		public boolean environmentalEvents = true;
 		public boolean majorEvents = true;
+	}
+
+	/** Camps for prisoners of war. */
+	public static final class Prison {
+		/** Soldiers take you along instead of leaving you to die. */
+		public boolean enabled = true;
+		/** How often they do. */
+		public double chance = 0.65;
+		/** Days until your name is on a list. */
+		public int exchangeDays = 3;
+		/** How many of them there are, and how close they are behind you. */
+		public double guards = 1.0;
+		public boolean dogs = true;
+		/** Times how long the tunnel takes, and for how many seconds a night there is air in it. */
+		public double tunnel = 1.0;
+		public int nightDig = 110;
+	}
+
+	/** What you see of a gun in your own hands. */
+	public static final class Guns {
+		/** How much is in it, for a moment after a shot. */
+		public boolean count = true;
+		/** A small dot in the middle while you do not aim. */
+		public boolean dot = true;
+	}
+
+	/** How the war can end, and the first hours of it. */
+	public static final class Ending {
+		public boolean enabled = true;
+		/** One line in the corner that says what to do next, until somebody knows his way about. */
+		public boolean firstHour = true;
+		/** Missions against a side before its capital can be attacked, and how many capitals it takes. */
+		public int jobs = 3, capitals = 4;
+		/** How many sides have to come to the table. */
+		public int table = 7;
+		/** How long it stays quiet afterwards. A thousand is for good. */
+		public int peaceDays = 10;
+	}
+
+	/** Harbors, ships and boats. */
+	public static final class Sea {
+		public boolean enabled = true;
+		/** Steamers for each harbor. */
+		public double ships = 0.6;
+		public double speed = 1.0;
+		/** Boats lie off a harbor and let nobody in. */
+		public boolean blockades = true;
+		/** Armies go by ship, and land on beaches. */
+		public boolean landings = true;
 	}
 
 	/** Trains between the cities, and the war about them. */
@@ -187,6 +240,10 @@ public final class DnConfig {
 		/** Towns mind when somebody opens their chests. */
 		public boolean lootingAngers = false;
 		public boolean monstersOutsideTowns = true;
+		/** Two floors and twenty rooms, a long way from everything. */
+		public boolean deepBunkers = true;
+		/** How many of them have a hangar beside them. At 1 it is one in nine, and there are not many bunkers. */
+		public double hangars = 1.0;
 		public boolean nests = true;
 		/** Footprints, tire marks and trails, which people and monsters can follow. */
 		public boolean tracks = true;

@@ -378,8 +378,9 @@ public class ClientTests implements FabricClientGameTest {
 				ServerPlayerEntity p = player(s);
 				WatcherEntity w = HorrorDirector.get().watchers().get(0);
 				p.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES, com.doctornowhere.util.Mc.pos(w).add(0, w.getHeight() * 0.5, 0));
-				net.minecraft.util.ActionResult r = p.getMainHandStack().getItem().use(p.getEntityWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
-				check(r.isAccepted(), "the pistol would not fire (shot " + n + ")");
+				int had = com.doctornowhere.item.Loading.in(p.getMainHandStack());
+				com.doctornowhere.item.GunItem.trigger(p);
+				check(p.isCreative() || com.doctornowhere.item.Loading.in(p.getMainHandStack()) == had - 1, "the pistol would not fire (shot " + n + ")");
 			});
 			if (shots == 1) {
 				context.waitTicks(2);
@@ -392,14 +393,14 @@ public class ClientTests implements FabricClientGameTest {
 		check(fired >= 4 && fired <= 9, "a pistol should take a few shots, not one and not many: " + fired);
 		game.getServer().runOnServer(s -> {
 			ServerPlayerEntity p = player(s);
-			int left = p.getInventory().count(com.doctornowhere.item.ModItems.ROUNDS);
-			check(p.isCreative() || left == 32 - fired, "each shot should use a round: " + left + " left after " + fired);
+			int left = com.doctornowhere.item.Loading.in(p.getMainHandStack());
+			check(p.isCreative() || left == 12 - fired, "each shot should use a round: " + left + " left after " + fired);
 			p.getInventory().clear();
 			HorrorDirector.get().stopAll();
 		});
 		context.waitTicks(20);
-		// The sniper: crouched and scoped. One shot for a Tenant, two for the Choir.
-		context.getInput().holdKey(o -> o.sneakKey);
+		// The sniper: aimed through its scope. One shot for a Tenant, two for the Choir.
+		context.getInput().holdKey(o -> o.useKey);
 		for (Creature k : new Creature[]{Creature.THE_TENANT, Creature.THE_CHOIR}) {
 			game.getServer().runOnServer(s -> {
 				ServerPlayerEntity p = player(s);
@@ -415,7 +416,7 @@ public class ClientTests implements FabricClientGameTest {
 				int n = i;
 				game.getServer().runOnServer(s -> {
 					ServerPlayerEntity p = player(s);
-					check(com.doctornowhere.item.GunItem.scoped(p), "crouching should scope the sniper");
+					check(com.doctornowhere.item.GunItem.scoped(p), "the right button should scope the sniper");
 					WatcherEntity w = HorrorDirector.get().watchers().get(0);
 					check(!w.isVanishing(), k.id + " went down too early, shot " + n);
 					p.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES, com.doctornowhere.util.Mc.pos(w).add(0, w.getHeight() * 0.5, 0));
@@ -426,7 +427,10 @@ public class ClientTests implements FabricClientGameTest {
 					System.out.println("[watcher-test] scope zoom: " + context.computeOnClient(c -> c.player.getFovMultiplier(true, 1F)));
 					check(context.computeOnClient(c -> c.player.getFovMultiplier(true, 1F)) < 0.4F, "the scope does not zoom");
 				}
-				game.getServer().runOnServer(s -> player(s).getMainHandStack().getItem().use(player(s).getEntityWorld(), player(s), net.minecraft.util.Hand.MAIN_HAND));
+				game.getServer().runOnServer(s -> {
+					player(s).getItemCooldownManager().remove(com.doctornowhere.DoctorNowhereMod.id("sniper"));
+					com.doctornowhere.item.GunItem.trigger(player(s));
+				});
 				context.waitTicks(4);
 			}
 			check(game.getServer().computeOnServer(s -> HorrorDirector.get().watchers().isEmpty() || HorrorDirector.get().watchers().get(0).isVanishing()), k.id + " should be gone after " + need + " sniper shots");
@@ -437,7 +441,7 @@ public class ClientTests implements FabricClientGameTest {
 			});
 			context.waitTicks(20);
 		}
-		context.getInput().releaseKey(o -> o.sneakKey);
+		context.getInput().releaseKey(o -> o.useKey);
 		context.waitTicks(5);
 	}
 
@@ -641,7 +645,7 @@ public class ClientTests implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("campaign") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("war") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("soak") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("beast") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("siege") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("mission") || String.valueOf(System.getenv("WATCHER_ONLY")).matches("(rail|prison|sea).*") || "look".equals(System.getenv("WATCHER_ONLY"))) return;
+		if (String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("campaign") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("war") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("soak") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("beast") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("siege") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("mission") || String.valueOf(System.getenv("WATCHER_ONLY")).matches("(rail|prison|sea|story).*") || "look".equals(System.getenv("WATCHER_ONLY"))) return;
 		TestWorldSave save;
 		// The war has a test of its own.
 		DnConfig.get().war.enabled = false;

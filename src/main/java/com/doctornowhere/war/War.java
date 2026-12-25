@@ -117,6 +117,9 @@ public final class War {
 		for (Garrison g : current.garrisons.values()) current.dismiss(g);
 		com.doctornowhere.mission.Missions.clear();
 		com.doctornowhere.rail.Rails.clear();
+		com.doctornowhere.sea.Sea.clear();
+		com.doctornowhere.prison.Captivity.clear();
+		Deep.clear();
 		Blast.allDark();
 		current.write();
 		current.land.close();
@@ -358,7 +361,11 @@ public final class War {
 		com.doctornowhere.util.Guard.run("tracks", () -> Tracks.tick(w));
 		Convoys.tick(w);
 		com.doctornowhere.util.Guard.run("a siege of monsters", () -> Horde.tick(w));
-		if (!w.save.waiting) com.doctornowhere.util.Guard.run("railways", () -> com.doctornowhere.rail.Rails.tick(w));
+		if (!w.save.waiting) com.doctornowhere.util.Guard.run("camps", () -> com.doctornowhere.prison.Captivity.tick(w));
+		if (!w.save.waiting) {
+			com.doctornowhere.util.Guard.run("railways", () -> com.doctornowhere.rail.Rails.tick(w));
+			com.doctornowhere.util.Guard.run("the sea", () -> com.doctornowhere.sea.Sea.tick(w));
+		}
 		if (t % 20 == 9) com.doctornowhere.util.Guard.run("ruins", () -> Ruins.second(w));
 		if (!w.save.waiting) {
 			for (Battle b : List.copyOf(w.battles.values())) b.tick();
@@ -407,9 +414,13 @@ public final class War {
 		NestRaid.second(this);
 		com.doctornowhere.mission.Missions.second(this);
 		com.doctornowhere.rail.Rails.second(this);
+		com.doctornowhere.sea.Sea.second(this);
+		com.doctornowhere.prison.Captivity.second(this);
+		com.doctornowhere.util.Guard.run("deep", () -> Deep.second(this));
 		Wilds.second(this);
 		Fires.second(this);
 		com.doctornowhere.survival.Deeds.second(this);
+		com.doctornowhere.story.Story.second(this);
 		if (now % 1200 < 20) write();
 	}
 
@@ -624,6 +635,7 @@ public final class War {
 	public static void died(SoldierEntity s, Entity by) {
 		if (current == null) return;
 		com.doctornowhere.campaign.Campaign.died(s, by);
+		com.doctornowhere.story.Story.killed(s, by);
 		Site site = current.map.byId(s.site);
 		if (site != null && !s.attacker && s.role().fights) {
 			WarSave.Town t = current.town(site);
@@ -650,6 +662,7 @@ public final class War {
 	// ---------------------------------------------------------------- battles
 
 	private void localBattles(long now) {
+		if (com.doctornowhere.story.Ending.still()) return;
 		HashSet<Integer> here = new HashSet<>(inside.values());
 		nextBattle.keySet().removeIf(k -> !here.contains(k));
 		for (int id : here) {
@@ -707,6 +720,7 @@ public final class War {
 
 	/** One decided out of sight. */
 	private void farBattle() {
+		if (com.doctornowhere.story.Ending.still()) return;
 		Random r = world.getRandom();
 		for (int tries = 0; tries < 30; tries++) {
 			Site s = map.sites.get(r.nextInt(map.sites.size()));
@@ -763,7 +777,8 @@ public final class War {
 
 	private void take(Site s, Faction f) {
 		WarSave.Town t = town(s);
-		com.doctornowhere.campaign.Campaign.taken(s, f, Faction.at(t.owner));
+		Faction from = Faction.at(t.owner);
+		com.doctornowhere.campaign.Campaign.taken(s, f, from);
 		t.owner = f.ordinal();
 		t.streak = 0;
 		t.streakBy = -1;
@@ -773,6 +788,7 @@ public final class War {
 		t.poisoned = false;
 		t.gate = false;
 		t.fell = day();
+		com.doctornowhere.util.Guard.run("a capital", () -> com.doctornowhere.story.Ending.taken(this, s, f, from));
 	}
 
 	private void destroyed(Faction f, Faction by) {
@@ -789,6 +805,7 @@ public final class War {
 			if (f.id.equals(w.faction)) {
 				w.faction = null;
 				p.sendMessage(Text.literal(s.name + " has been destroyed. You belong to nobody now.").formatted(Formatting.DARK_RED), false);
+				com.doctornowhere.story.Ending.lost(this, p, f, s.name, by);
 			}
 		}
 	}
@@ -961,6 +978,7 @@ public final class War {
 
 	/** Used by the chest rule: somebody opened what belongs to the town. */
 	public void theft(ServerPlayerEntity p, BlockPos at) {
+		if (world.getBlockEntity(at) instanceof ChestBlockEntity && siteAt(p) != null) com.doctornowhere.story.Story.did(p, "chest");
 		if (!com.doctornowhere.config.DnConfig.get().war.lootingAngers) return; // it is how people get on in this world
 		Site s = siteAt(p);
 		if (s == null || town(s).overrun || p.isCreative()) return;

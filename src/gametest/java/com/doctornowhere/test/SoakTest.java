@@ -116,7 +116,7 @@ public class SoakTest implements FabricClientGameTest {
 						if (c.player != null) c.player.setYaw(yaw);
 					});
 					context.getInput().holdKeyFor(o -> o.forwardKey, 60 + r.nextInt(120));
-					if (r.nextInt(3) == 0) context.getInput().holdKeyFor(o -> o.useKey, 10);
+					if (r.nextInt(3) == 0) context.getInput().holdKeyFor(o -> o.attackKey, 10);
 					if (r.nextInt(4) == 0) g.getServer().runOnServer(s -> {
 						ServerPlayerEntity p = s.getPlayerManager().getPlayerList().get(0);
 						SoldierEntity e = p.getEntityWorld().getClosestEntity(SoldierEntity.class, net.minecraft.entity.ai.TargetPredicate.DEFAULT, p, p.getX(), p.getY(), p.getZ(), p.getBoundingBox().expand(12));

@@ -245,7 +245,7 @@ public final class Life {
 
 	public static void board(ServerPlayerEntity p) {
 		War war = War.get();
-		if (war == null || com.doctornowhere.rail.Rails.board(p)) return;
+		if (war == null || com.doctornowhere.rail.Rails.board(p) || com.doctornowhere.sea.Sea.board(p)) return;
 		Site s = war.siteAt(p);
 		if (s == null) return;
 		WarSave.Person w = war.person(p);
@@ -269,6 +269,10 @@ public final class Life {
 			b.add(x[1]);
 			a.add(b);
 		}
+		var g = new com.google.gson.JsonArray();
+		g.add("How this could end");
+		g.add("dn act goals");
+		a.add(g);
 		j.add("options", a);
 		Net.data(p, "talk", j.toString());
 	}
@@ -404,6 +408,7 @@ public final class Life {
 		WarSave.Person w = war.person(p);
 		w.task = null;
 		w.taskDay = war.day();
+		com.doctornowhere.story.Story.did(p, "work");
 		if (w.warnings > 0) w.warnings--;
 		Site s = war.map.byId(t.site);
 		if (s != null) {
@@ -555,6 +560,7 @@ public final class Life {
 	public static void rumor(ServerPlayerEntity p, War war) {
 		Site s = war.siteAt(p);
 		if (s == null) return;
+		if (p.getRandom().nextInt(6) == 0 && com.doctornowhere.war.Deep.rumor(p, war)) return;
 		for (Site o : war.map.neighbors(s)) if (war.person(p).heard.add(o.id())) {
 			say(p, "They mention " + o.name() + ". It goes on your map.");
 			return;

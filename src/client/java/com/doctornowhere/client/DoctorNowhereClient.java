@@ -30,7 +30,7 @@ import org.lwjgl.glfw.GLFW;
 public final class DoctorNowhereClient implements ClientModInitializer {
 	private static KeyBinding configKey;
 	/** Opens the injury screen; the screen itself needs it to close again. */
-	public static KeyBinding bodyKey, warKey;
+	public static KeyBinding bodyKey, warKey, loadKey;
 	private static KeyBinding stopKey;
 
 	@Override
@@ -63,6 +63,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 			com.doctornowhere.client.world.Echo.tick(mc);
 			com.doctornowhere.client.world.Marks.tick(mc);
 			com.doctornowhere.client.world.Trains.tick(mc);
+			pilot(mc);
 			com.doctornowhere.client.world.Tape.tick(mc);
 		});
 		ClientPlayNetworking.registerGlobalReceiver(Net.SoundPayload.ID, (payload, context) -> context.client().execute(() -> play(payload)));
@@ -74,6 +75,7 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		}));
 
 		bodyKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.injuries", GLFW.GLFW_KEY_N, KeyBinding.Category.MISC));
+		loadKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.reload", GLFW.GLFW_KEY_R, KeyBinding.Category.MISC));
 		warKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.war_room", GLFW.GLFW_KEY_K, KeyBinding.Category.MISC));
 		configKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.config", GLFW.GLFW_KEY_J, KeyBinding.Category.MISC));
 		stopKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.doctor_nowhere.stop_outside", GLFW.GLFW_KEY_END, KeyBinding.Category.MISC));
@@ -90,9 +92,25 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 				if (client.player != null) client.player.sendMessage(net.minecraft.text.Text.literal("The Watcher will stay inside the game. You can turn this back on in its settings."), true);
 			}
 			while (bodyKey.wasPressed()) if (client.currentScreen == null && client.player != null && !ScreenEffects.held()) com.doctornowhere.client.world.ClientWar.act("check");
+			com.doctornowhere.util.Guard.run("a gun in the hand", com.doctornowhere.client.gun.GunView::tick);
+			while (loadKey.wasPressed()) if (client.currentScreen == null && com.doctornowhere.client.gun.GunView.holds(client.player) && !com.doctornowhere.client.gun.GunView.loading()) com.doctornowhere.client.world.ClientWar.act("reload");
 			while (warKey.wasPressed()) if (client.currentScreen == null && client.player != null && !ScreenEffects.held()) com.doctornowhere.client.world.ClientWar.act("warroom");
 			while (configKey.wasPressed()) if (client.currentScreen == null) client.setScreen(new DnConfigScreen(null));
 		});
+	}
+
+	private static boolean flying;
+	private static net.minecraft.client.option.Perspective before;
+
+	/** Nobody can steer one of these through a wall of instruments: the camera goes behind it, and comes back afterwards. */
+	private static void pilot(MinecraftClient mc) {
+		boolean now = mc.player != null && mc.player.getVehicle() instanceof com.doctornowhere.entity.VehicleEntity v && (v.kind() == com.doctornowhere.entity.VehicleEntity.Kind.HELICOPTER || v.kind() == com.doctornowhere.entity.VehicleEntity.Kind.PATROL);
+		if (now == flying) return;
+		flying = now;
+		if (now) {
+			before = mc.options.getPerspective();
+			mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+		} else if (before != null) mc.options.setPerspective(before);
 	}
 
 	public static void play(Net.SoundPayload s) {

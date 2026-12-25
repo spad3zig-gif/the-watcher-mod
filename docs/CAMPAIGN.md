@@ -1,6 +1,24 @@
-# Guide to The Watcher (0.23.0)
+# Guide to The Watcher (0.26.0)
 
 The monsters first, then work for a squad, then the war. This page is for players and for whoever runs the server.
+
+# The first hour
+
+One line in the corner says what to do next: stop the bleeding, follow the road to the lights, take work from a notice board, look into the chests, get a real gun, stay in a town for a night, find two more towns, do a mission, choose a side (or not), see a battle through. Do them in any order. `/goals` shows the next few, and has a line that turns this off.
+
+# How it ends
+
+`/goals` shows three ways out. You need one of them.
+
+**Win it.** You need a side. It wins when the capitals of its four old enemies have fallen. They are on your map with a crown. For each: do three missions against that side, for your own. Then choose the city on the `/goals` page, and they march. Go there: the battle begins when you are close, and one battle decides it. If it is lost, two more missions are enough to try again. A side whose capital has fallen gives up for good.
+
+**Stop it.** Seven sides have to come to one table. A side listens when it trusts you (40; missions give 14 each), or half of that when a friend of theirs has already agreed. Stand in one of its towns, open `/goals` and ask. Two of the fifteen talk to nobody. When there are enough, the page names a city. Go there.
+
+**Understand it.** Forty papers and tapes lie where people have died. Every one of them brings the mark on your map closer. After the last one, wait for a night on which nothing else is going on.
+
+Afterwards it is quiet for ten days, except for those who never signed anything. Then it begins again, and so do the three ways.
+
+To try things: `/dn war end ready` makes all four capitals ripe, `trust` makes every side trust you, `question` asks you, `won`, `peace`, `quiet` and `rise` show the ends, and `again` starts the war again.
 
 # The monsters
 
@@ -88,7 +106,7 @@ To try things: `/dn war mission <name>` starts any of them near you, `/dn war do
 
 **Where.** Most cities and bigger towns have a station outside the gate, with a path to it. The war map shows every line. A line is laid when somebody comes near it for the first time; what you have built is left alone, and the line ends there instead.
 
-**Riding.** The board on the platform says which train comes next. Use a coach, a boxcar or a flatcar to get in, crouch to get out. It is free, unless the town would shoot you anyway. A line of a thousand blocks takes about two minutes.
+**Riding.** The board on the platform says which train comes next. Use a coach, a boxcar or a flatcar to get in, crouch to get out. A ticket costs 2 emeralds, and nothing for the people of the side that runs the line. A town that would shoot you anyway sells none. A line of a thousand blocks takes about two minutes.
 
 **Driving.** Use the engine. Forward gives steam, back brakes, jump whistles. It needs thirty to fifty blocks to stop. Taking a train that is not yours makes its owners very angry.
 
@@ -233,7 +251,36 @@ Old worlds work: towns, owners and people you know stay as they were, and cities
 - Soldiers cross rough land and water as well as Minecraft's own pathfinding lets them; in steep hills a formation is ragged.
 - The server decides everything, so only the server's settings count.
 
-## What is next
-1. Nights when they come for a whole city: warnings, a job for every kind, giants, and fighting from street to street.
-2. Strategies out of real wars, prison camps, trains, ships and harbors.
-3. Missions for a squad, squad roles, skills that grow, locked armories, old bunkers, wrecks to repair, land to buy.
+# Prison camps
+
+Who goes down near enemy soldiers is often taken prisoner (settings under J set how often, how many guards, how long the tunnel takes, and whether there are dogs). You wake up in a hut without your things. They lie in a box in the office.
+
+**The day.** Roll call in the morning and before dark: stand on the square. Work party: stay with the others at the stones. Lights out: be in a hut. Keep away from the low wire inside the fence, because they shoot at whoever crosses it, first over your head. If you are missing at a count, or they have to bring you back, you get a cell of your own for a while.
+
+**Ways out.**
+- *The tunnel.* The boards under the stove in the first hut are loose. Crouch there at night to dig. It takes several nights: there is air for about two minutes each night, the earth has to be walked out onto the square, and boards from the beds hold up the roof. They search the hut sometimes. When you can smell grass, go through it at night.
+- *The work party.* One guard likes to talk. While nobody looks, walk. They notice at the next count.
+- *The list.* After three days your name can be on it, and you walk out through the gate with your things.
+- *Friends.* `/ransom <name>` pays for you. Or they come and fight: when no guard is left, you are free, and the boxes are open.
+
+**Outside** they come after you with dogs. Water takes your trail away. Get far enough, or into a town that likes you.
+
+# Deep bunkers
+
+Ask around in towns; now and then somebody knows of a steel door on a hill. Bring a light, food and something to fight with. Down there: the generator needs fuel, the lights and doors need the generator, and the vault is opened with the switch in the command room. The rooms tell what happened. Not every bunker is empty, and what lives there does not like the light.
+
+# The helicopter
+
+If a bunker has a hangar, there is a helicopter under a net. Repair it with scrap, give it fuel, and get in. Wait ten seconds for the blades, then: jump goes up, sprint goes down, the movement keys do the rest, crouch gets out, so land first. One can of fuel lasts about four minutes. The second seat holds jump to fire the gun with machine gun rounds. Soldiers of a side that hates you will shoot at it.
+
+# Ships
+
+Cities by the sea have a harbor. The board in the office on the pier (use it) says what lies there, where it goes and when. Use the ship to get on and crouch to get off. A passage is 3 emeralds, and free for the people of the side that owns the ship. You see her come and go on the war map.
+
+**Blockades.** When two sides are at war and share a sea, one may lay patrol boats off the harbor of the other. Then no ship comes in, the city eats up what it has, and everything gets dearer. The boats shoot at whoever is their enemy. Sink all of them, with rockets, with a gun on the beach or from a boat of your own, and the city pays everybody who helped.
+
+**Landings.** An army that goes against a city with a beach sometimes takes the ship. It lies off the beach, the men wade ashore, and the ship leaves. If she is sunk on the way, most of them are lost.
+
+**A boat of your own** costs 70 emeralds at the office. Forward, back, left and right steer it, jump fires the gun in front as long as you carry rounds for it. She needs fuel like a truck, and she floats where you leave her.
+
+To try things: `/dn war sea goto` brings you to the nearest harbor, `ship` has a steamer come in at once, `go` lets it leave, `arrive` puts it just outside the next harbor, `sink`, `blockade` and `boat` do what they say.
