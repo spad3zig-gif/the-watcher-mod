@@ -78,6 +78,23 @@ public class CorpseEntity extends Entity {
 		return dataTracker.get(LOOK);
 	}
 
+	/** Where it really ended up on this screen, a step or two from where the server has it. */
+	private net.minecraft.util.math.Vec3d lies;
+
+	public boolean lies() {
+		return lies != null;
+	}
+
+	public void lies(net.minecraft.util.math.Vec3d at) {
+		lies = at;
+		setBoundingBox(calculateBoundingBox());
+	}
+
+	@Override
+	protected net.minecraft.util.math.Box calculateDefaultBoundingBox(net.minecraft.util.math.Vec3d at) {
+		return super.calculateDefaultBoundingBox(lies == null ? at : lies);
+	}
+
 	public int from() {
 		return dataTracker.get(FROM);
 	}
@@ -122,7 +139,7 @@ public class CorpseEntity extends Entity {
 		if (p != null && p.isAlive() && !p.hasVehicle() && !p.handSwinging && squaredDistanceTo(p) < 16) { // on a rope as long as an arm
 			net.minecraft.util.math.Vec3d to = new net.minecraft.util.math.Vec3d(p.getX() - getX(), 0, p.getZ() - getZ());
 			double far = to.length();
-			if (far > 1.15) setVelocity(to.multiply((far - 1.15) / far * 0.55).add(0, p.getY() > getY() + 0.4 && horizontalCollision ? 0.42 : getVelocity().y, 0));
+			if (far > 1.4) setVelocity(to.multiply((far - 1.4) / far * 0.55).add(0, p.getY() > getY() + 0.4 && horizontalCollision ? 0.42 : getVelocity().y, 0));
 			else setVelocity(getVelocity().multiply(0.4, 1, 0.4));
 			if (far > 0.3) setYaw((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
 			p.setSprinting(false);

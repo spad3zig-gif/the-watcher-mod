@@ -373,7 +373,7 @@ public final class Ragdoll {
 		float best = 1e9F, ax = (float) (px - ox), ay = (float) (py - oy), az = (float) (pz - oz);
 		held = -1;
 		for (int p = groups; p < points; p++) {
-			float d = len(x[p * 3] - ax, x[p * 3 + 1] - ay, x[p * 3 + 2] - az) * (mass[p] > 1 ? 1.6F : 1);
+			float d = len(x[p * 3] - ax, x[p * 3 + 1] - ay, x[p * 3 + 2] - az) * (mass[p] > 0.6F ? 2.6F : 1); // by a hand or a foot, if there is one anywhere near
 			if (d < best) {
 				best = d;
 				held = p;
@@ -381,6 +381,18 @@ public final class Ragdoll {
 		}
 		if (held < 0) held = middle;
 		wake();
+	}
+
+	public double heldX() {
+		return ox + x[held * 3];
+	}
+
+	public double heldY() {
+		return oy + x[held * 3 + 1];
+	}
+
+	public double heldZ() {
+		return oz + x[held * 3 + 2];
 	}
 
 	public boolean isHeld() {
