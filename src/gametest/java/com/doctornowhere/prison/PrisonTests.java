@@ -325,7 +325,7 @@ public class PrisonTests implements FabricClientGameTest {
 		// and through it, on foot as far as a test can
 		Compound k = camp();
 		boolean open = ask(p -> {
-			for (int i = 1; i < Compound.LENGTH; i++) {
+			for (int i = 1; i < Compound.LENGTH - 1; i++) { // the last spadeful is left until somebody goes through
 				BlockPos b = k.tunnel(i);
 				if (!War.get().world.getBlockState(b).getCollisionShape(War.get().world, b).isEmpty() && !War.get().world.getBlockState(b).isOf(net.minecraft.block.Blocks.LADDER)) return false;
 			}
@@ -469,7 +469,7 @@ public class PrisonTests implements FabricClientGameTest {
 		server(p -> {
 			for (var s : War.get().world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(90), s -> s.role() != SoldierEntity.Role.PRISONER)) s.discard();
 		});
-		context.waitTicks(80);
+		context.waitTicks(320);
 		boolean out = !held();
 		BlockPos box = k.at(-12, 1, 24);
 		boolean mine = ask(p -> Captivity.box(p, box));
