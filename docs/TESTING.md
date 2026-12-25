@@ -38,7 +38,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | The map | Opened with a gap and a train on it | Lines, gaps and trains are drawn |
 | The false friend | Followed him, hit him, ignored him | He comes, writes his sign, leads the way to his room, the film plays, and afterwards not one block of the halls is different. Hit, he turns into what he is; ignored, he comes back a few times and gives up |
 | Everything from before | Monsters, towns, battles, sieges, the cult, the backrooms, all in a row | Passed, nothing skipped |
-| With 152 mods | RAILPACK |
+| With 152 mods | The line and the false friend, in the whole pack | Both work, nothing failed, nothing skipped |
 
 **Not tested:** frames a second on a real gaming PC, two people in one train on two computers, and the false friend with a second real player (in the test he wore the player's own skin).
 
