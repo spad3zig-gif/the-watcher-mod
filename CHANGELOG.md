@@ -6,6 +6,7 @@
 - **Blockades.** Sides that are at war lay two or three patrol boats off each other's harbors. No food comes in, prices go up, people go hungry. Merchant ships turn round, and some are sunk. Break the blockade and the city pays you.
 - **Armies land on beaches.** One that wants a city by the sea may go around the front instead of through it, and its men come out of the water where nobody has looked.
 - **Ships can be sunk.** A steamer takes a lot, then she lists and goes down over half a minute, with creaking and fire, and some of what she carried floats about in boats.
+- **Wooden bridges open** when a ship comes, and close again behind her.
 - **A boat of your own**: 70 emeralds at the harbor office. It is quick, takes four, needs fuel, and has a gun in front.
 - **The war map** shows the harbors, the ships and the blockades.
 - New page under J: "Ships".
