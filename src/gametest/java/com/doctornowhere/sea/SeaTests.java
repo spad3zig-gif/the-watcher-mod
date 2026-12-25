@@ -157,6 +157,8 @@ public class SeaTests implements FabricClientGameTest {
 		context.waitTicks(20);
 		run("dn war sea goto");
 		for (int i = 0; i < 60 && ask(p -> War.get().save.sea.built.getOrDefault(h.site(), 0)) < Quay.PARTS; i++) context.waitTicks(20);
+		BlockPos end = BlockPos.ofFloored(h.px(h.length(), 0), Waters.LEVEL, h.pz(h.length(), 0));
+		for (int i = 0; i < 60 && !ask(p -> War.get().world.shouldTickEntityAt(end)); i++) context.waitTicks(20);
 		check(ask(p -> War.get().save.sea.built.getOrDefault(h.site(), 0)) >= Quay.PARTS, "the harbor is not built: " + ask(p -> War.get().save.sea.built + " shut " + War.get().save.sea.shut));
 	}
 
