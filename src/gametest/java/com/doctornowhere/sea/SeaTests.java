@@ -157,7 +157,7 @@ public class SeaTests implements FabricClientGameTest {
 	}
 
 	private Ship ship() {
-		return ask(p -> War.get().save.sea.ships.stream().filter(x -> x.from == h.site() || x.to == h.site()).findFirst().orElse(null));
+		return ask(p -> War.get().save.sea.ships.stream().filter(x -> x.from == h.site() || x.to == h.site()).min(java.util.Comparator.comparingInt(x -> x.seen != null ? 0 : x.from == h.site() ? 1 : 2)).orElse(null));
 	}
 
 	private String now(Ship x) {
@@ -237,17 +237,23 @@ public class SeaTests implements FabricClientGameTest {
 		}
 		check(ask(p -> x.state == Ship.State.SAILING && x.s > 90), "it does not move: " + now(x));
 		check(ask(p -> p.getVehicle() == x.seen && x.seen != null), "the player has fallen off");
-		run("dn war sea arrive");
-		boolean there = false;
-		for (int i = 0; i < 70 && !there; i++) {
+		boolean there = false, open = false;
+		for (int i = 0; i < 420 && !there; i++) { // the whole way, like a passenger
 			context.waitTicks(20);
+			if (!open && ask(p -> War.get().save.sea.open.size() > 20)) {
+				open = true;
+				shot("ship_bridge");
+			}
 			there = ask(p -> x.state == Ship.State.LYING && x.from != home);
-			if (i % 15 == 14) say("  " + now(x) + ", rides " + ask(p -> p.hasVehicle()));
+			if (i % 40 == 39) say("  " + now(x) + ", rides " + ask(p -> p.hasVehicle()));
 		}
 		settle(30);
 		shot("ship_arrives");
 		say("fastest " + String.format("%.2f", most) + "; " + now(x) + "; the player is on it: " + ask(p -> p.hasVehicle()));
+		int left = ask(p -> War.get().save.sea.open.size());
+		say("a bridge on the way was opened: " + open + ", pieces that are still missing: " + left);
 		check(there, "it never arrives");
+		check(ask(p -> p.hasVehicle()), "it arrives without its passenger");
 		run("ride @s dismount");
 		run("gamemode creative");
 	}

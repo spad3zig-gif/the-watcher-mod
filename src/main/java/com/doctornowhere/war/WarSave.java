@@ -137,6 +137,8 @@ public final class WarSave {
 		public Map<Integer, Integer> built = new java.util.TreeMap<>();
 		/** Harbors that cannot be built, because somebody lives there. */
 		public java.util.Set<Integer> shut = new java.util.TreeSet<>();
+		/** Pieces of bridges that have been taken out for a ship, until it has gone through. */
+		public Map<String, String> open = new java.util.TreeMap<>();
 	}
 	public Side[] sides = new Side[0];
 	public List<Nest> nests = new ArrayList<>();

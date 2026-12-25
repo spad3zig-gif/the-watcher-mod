@@ -137,6 +137,12 @@ public final class Sea {
 	}
 
 	public static void second(War war) {
+		if (!war.save.sea.open.isEmpty()) Guard.run("a bridge", () -> {
+			List<Vec3d> all = new ArrayList<>();
+			for (Ship x : war.save.sea.ships) if (x.seen != null && x.state == Ship.State.SAILING) all.add(Mc.pos(x.seen));
+			for (ServerPlayerEntity p : war.world.getPlayers()) if (p.getVehicle() instanceof VehicleEntity v && v.kind() == Kind.PATROL) all.add(Mc.pos(v));
+			Bridges.close(war, all);
+		});
 		if (!on()) return;
 		Waters chart = Waters.get(war);
 		if (chart == null) return;
@@ -327,6 +333,10 @@ public final class Sea {
 		if (x.seen != null) {
 			place(chart, x, x.v);
 			if (clock % 4 == 0) smoke(war, x);
+			if (clock % 5 == 0 && x.v > 0.02 && gone > c.out && left > c.in + 20) {
+				double[] h = c.at(x.s + (x.back ? -14 : 14)), t = c.at(x.s);
+				Bridges.open(war, Mc.pos(x.seen), (float) Math.toDegrees(Math.atan2(-(h[0] - t[0]), h[1] - t[1])), -8, 26, 4);
+			}
 			if (!x.horn && left < 190) {
 				x.horn = true;
 				horn(war, x, 1);
@@ -440,6 +450,11 @@ public final class Sea {
 	}
 
 	// ---------------------------------------------------------------- going down
+
+	/** The boat of a player comes to a bridge. */
+	public static void bridge(War war, VehicleEntity v) {
+		if (on()) Bridges.open(war, Mc.pos(v), v.getYaw(), -3, 12, 2);
+	}
 
 	/** Somebody shoots at one. */
 	public static void hit(VehicleEntity v, float amount, Entity by, boolean blast) {
@@ -840,7 +855,7 @@ public final class Sea {
 		Waters.Harbor h = chart.harbors.values().stream().min(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x() - p.getX(), q.z() - p.getZ()))).orElse(null);
 		if (h == null) return "There is no city on a coast in this world.";
 		Faction f = war.owner(site(war, h.site()));
-		Ship mine = war.save.sea.ships.stream().filter(x -> x.from == h.site() || x.to == h.site()).findFirst().orElse(null);
+		Ship mine = war.save.sea.ships.stream().filter(x -> x.from == h.site() || x.to == h.site()).min(java.util.Comparator.comparingInt(x -> x.seen != null ? 0 : x.from == h.site() ? 1 : 2)).orElse(null);
 		switch (what) {
 			case "where" -> {
 				return chart.harbors.size() + " harbors, " + war.save.sea.ships.size() + " ships, " + war.save.sea.blockades.size() + " blockades. The nearest harbor is " + site(war, h.site()).name() + " at " + h.x() + ", " + h.z() + ".";
@@ -862,7 +877,7 @@ public final class Sea {
 				return "Built.";
 			}
 			case "ship" -> {
-				if (mine != null) remove(war, mine);
+				for (Ship x : List.copyOf(war.save.sea.ships)) if (x.from == h.site() || x.to == h.site()) remove(war, x);
 				Ship x = commission(war, h.site(), f);
 				x.wait = 9999;
 				show(war, chart, x);
