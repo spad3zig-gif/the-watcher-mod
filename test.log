@@ -1,0 +1,1355 @@
+
+> Configure project :
+Fabric Loom: 1.13.3
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileGametestJava
+> Task :deleteGameTestRunDir UP-TO-DATE
+> Task :acceptGameTestEula
+> Task :generateLog4jConfig
+> Task :generateRemapClasspath
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :downloadAssets
+> Task :configureClientLaunch
+> Task :processGametestResources
+> Task :gametestClasses
+
+> Task :runClientGameTest
+[18:26:43] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.18.4
+[18:26:43] [main/INFO] (FabricLoader) Loading 53 mods:
+	- doctor_nowhere 0.27.0+1.21.11
+	- fabric-api 0.141.7+1.21.11
+	- fabric-api-base 1.0.5+4ebb5c083e
+	- fabric-api-lookup-api-v1 1.6.114+20dc27073e
+	- fabric-biome-api-v1 17.1.1+4fc5413f3e
+	- fabric-block-api-v1 1.1.10+4ebb5c083e
+	- fabric-block-view-api-v2 1.0.39+4ebb5c083e
+	- fabric-client-gametest-api-v1 4.3.5+bfe9fcf43e
+	- fabric-command-api-v2 2.4.7+6b42a6003e
+	- fabric-content-registries-v0 10.2.15+4fc5413f3e
+	- fabric-convention-tags-v1 2.1.55+7f945d5b3e
+	- fabric-convention-tags-v2 2.17.3+8ef948ba3e
+	- fabric-crash-report-info-v1 0.3.23+4ebb5c083e
+	- fabric-data-attachment-api-v1 1.8.49+eed0806f3e
+	- fabric-data-generation-api-v1 23.5.1+88d7da613e
+	- fabric-dimensions-v1 4.0.28+4fc5413f3e
+	- fabric-entity-events-v1 3.1.1+1d0ab4303e
+	- fabric-events-interaction-v0 4.1.1+3b89ecf63e
+	- fabric-game-rule-api-v1 2.0.3+4fc5413f3e
+	- fabric-gametest-api-v1 3.1.28+4fc5413f3e
+	- fabric-item-api-v1 11.6.1+67f17bb43e
+	- fabric-item-group-api-v1 4.2.37+4fc5413f3e
+	- fabric-key-binding-api-v1 1.1.7+4fc5413f3e
+	- fabric-lifecycle-events-v1 2.6.15+4ebb5c083e
+	- fabric-loot-api-v2 3.0.74+3f89f5a53e
+	- fabric-loot-api-v3 2.0.21+78c8b4663e
+	- fabric-message-api-v1 6.1.12+4ebb5c083e
+	- fabric-model-loading-api-v1 6.0.15+4fc5413f3e
+	- fabric-networking-api-v1 5.1.6+6b6d71a53e
+	- fabric-object-builder-api-v1 21.1.41+4fc5413f3e
+	- fabric-particles-v1 4.2.12+4fc5413f3e
+	- fabric-recipe-api-v1 8.2.4+4ebb5c083e
+	- fabric-registry-sync-v0 6.2.6+1718722b3e
+	- fabric-renderer-api-v1 8.0.3+f4ffd2e53e
+	- fabric-renderer-indigo 5.0.3+f4ffd2e53e
+	- fabric-rendering-fluids-v1 3.1.43+4ebb5c083e
+	- fabric-rendering-v1 16.2.10+0290ad933e
+	- fabric-resource-conditions-api-v1 5.0.35+4fc5413f3e
+	- fabric-resource-loader-v0 3.3.5+4fc5413f3e
+	- fabric-resource-loader-v1 1.0.11+41ac47f03e
+	- fabric-screen-api-v1 3.1.7+4ebb5c083e
+	- fabric-screen-handler-api-v1 1.3.162+4fc5413f3e
+	- fabric-serialization-api-v1 1.0.5+4ebb5c083e
+	- fabric-sound-api-v1 1.0.51+4fc5413f3e
+	- fabric-tag-api-v1 1.3.1+88d7da613e
+	- fabric-transfer-api-v1 6.0.25+4fc5413f3e
+	- fabric-transitive-access-wideners-v1 7.1.0+014c8cec3e
+	- fabricloader 0.18.4
+	- java 21
+	- minecraft 1.21.11
+	- mixinextras 0.5.0
+	- watcher_relations 1.2.0+1.21.11
+	- watcher_relations_test 1.0.0
+[18:26:43] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.0+mixin.0.8.7/cf31463202f72d03b0ef1e1e38e8ee71b7faaab6/sponge-mixin-0.17.0+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[18:26:43] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[18:26:43] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
+[18:26:45] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.0).
+[18:26:45] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 384 milliseconds
+[18:26:50] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[18:26:50] [Render thread/INFO] (Minecraft) Setting user: Player0
+[18:26:50] [Render thread/INFO] (doctor_nowhere) The Watcher is awake. 138 events, 15 creatures.
+[18:26:50] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[18:26:51] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[18:26:51] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[18:26:55] [Render thread/INFO] (Minecraft) Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[18:26:56] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:81)
+	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18)
+	at knot//com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at knot//net.minecraft.client.util.NarratorManager.<init>(NarratorManager.java:20)
+	at knot//net.minecraft.client.MinecraftClient.<init>(MinecraftClient.java:702)
+	at knot//net.minecraft.client.main.Main.main(Main.java:234)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/gametest:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/gametest:/home/runner/.gradle/caches/fabric-loom/1.21.11/net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/mappings.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.9/c29635c8a7afa03d74b33c1884df8abb2b3f3dcc/asm-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.9/bf4fa6e66638851c1cd22c2caea0c3ee5d5f437/asm-analysis-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.9/db9165a3bf908ded6b08612d583a15d1d0c7bda0/asm-commons-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.9/f8de6eead6d24dd0f45bd065bbe112b2cda6ea21/asm-tree-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.9/42fdfc0508b43807c8078d6e82ecff2ce2112ae8/asm-util-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.0+mixin.0.8.7/cf31463202f72d03b0ef1e1e38e8ee71b7faaab6/sponge-mixin-0.17.0+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.0/91a83dfb7abd320f6236bd1fcf5c0ff143d59a13/mixinextras-fabric-0.5.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/dev-launch-injector/0.2.1+build.8/da8bef7e6e2f952da707f282bdb46882a0fce5e3/dev-launch-injector-0.2.1+build.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-log4j-util/1.0.2/ef0b3fb613356feb75a67d54f2fad6f03a006648/fabric-log4j-util-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.8.1/1f30a180ee04ccd53339a716aec13cae60a013b5/lz4-java-1.8.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.13.2/48b8230771e573b54ce6e867a9001e75977fe78e/gson-2.13.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.5.0-jre/8699de25f2f979108d6c1b804a7ba38cda1116bc/guava-33.5.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/77.1/38693cf0b1d7362a8b726af74dc06026a7c23809/icu4j-77.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.23.1/6c722b514873b24a4e1ce9c22dca36ea3c22bdbe/msal4j-1.23.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/7.0.61/efee1e6b54e863108576eb3b3ae71144626aaefc/authlib-7.0.61.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/9.0.19/4e91f9712fa1e83231d1501625381b0210a977da/datafixerupper-9.0.19.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/a3fb649b2e2b2288d2978f0b0bc3d83f62809d1e/jtracy-1.0.37.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/e1b4395227af41195da9e2ead13c48ee0b7d31cd/jtracy-1.0.37-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.6.11/fd147240733010c158249d986323f9ef98977fe/logging-1.6.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.18.11/e853a12cdd6ba4f4836e8f4bf3b37844a13482b6/text2speech-1.18.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.19.0/8c0dbe3ae883fceda9b50a6c76e745e548073388/commons-codec-1.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.7.Final/5555ff561643bf2f8430fb57c24403c0efe15994/netty-buffer-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.7.Final/915e381ebabcf115f1c7ff7032d55c48afb50210/netty-codec-base-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.7.Final/572341bc1ca90fd9d6e47f1d2694aab5258566e9/netty-codec-compression-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.7.Final/b734c108854099c421fd94d92d9f865e4d4da853/netty-codec-http-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.7.Final/11aa30df26af4fca3239ac1917f303a280f301e1/netty-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.7.Final/7ad8a1f851e2e6fe93cdd091871fda2b81c03b5b/netty-handler-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.7.Final/5f3e5ef8de03992cd4fb46960dc0085ec1a12a12/netty-resolver-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.7.Final/1075c09f48a78eef9d819fbfd9096b903fdd362a/netty-transport-classes-epoll-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.7.Final/bdec7c23c75caabd848426d073c09568e8d5f94e/netty-transport-classes-kqueue-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/98d02251c98c8f07a23ac5ea27657d9e0ef57614/netty-transport-native-epoll-4.2.7.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/e83998bfc10b5289d9bcbe807c4079ef0eed8e6f/netty-transport-native-epoll-4.2.7.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.7.Final/89953f04259ea7502cffb313630dd51e00e60669/netty-transport-native-unix-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.7.Final/83ea548981d0d8c4a98027cc1a6f9624f902e142/netty-transport-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.19.0/d6524b169a6574cd253760c472d419b47bfd37e6/commons-lang3-3.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.25.2/292c1a2b1702f1e1e3adb13e1c57e5bff60335ff/log4j-api-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.25.2/d4d0ad2e51e03e531f784891fbfff1bae1e13a12/log4j-core-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.25.2/5eec0c392661dee8a366baec17e8896900dd978f/log4j-slf4j2-impl-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-2ae02fda0f/1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/minecraft-merged-2ae02fda0f-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.7.Final/40868fd4e43bce2798245f790624b58803dc26b6/netty-transport-native-kqueue-4.2.7.Final-osx-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.7.Final/e5a0feef41410c8a5ae00c6cb4e0c99bd0aded6a/netty-transport-native-kqueue-4.2.7.Final-osx-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.18.4/dc4682125d5db647d6ce80a98b98945835adcd4b/fabric-loader-0.18.4.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-16c8840d/0.141.7+1.21.11/fabric-api-16c8840d-0.141.7+1.21.11.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transfer-api-v1-16c8840d/6.0.25+4fc5413f3e/fabric-transfer-api-v1-16c8840d-6.0.25+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-lookup-api-v1-16c8840d/1.6.114+20dc27073e/fabric-api-lookup-api-v1-16c8840d-1.6.114+20dc27073e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-command-api-v2-16c8840d/2.4.7+6b42a6003e/fabric-command-api-v2-16c8840d-2.4.7+6b42a6003e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-content-registries-v0-16c8840d/10.2.15+4fc5413f3e/fabric-content-registries-v0-16c8840d-10.2.15+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-generation-api-v1-16c8840d/23.5.1+88d7da613e/fabric-data-generation-api-v1-16c8840d-23.5.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-convention-tags-v1-16c8840d/2.1.55+7f945d5b3e/fabric-convention-tags-v1-16c8840d-2.1.55+7f945d5b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-convention-tags-v2-16c8840d/2.17.3+8ef948ba3e/fabric-convention-tags-v2-16c8840d-2.17.3+8ef948ba3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-attachment-api-v1-16c8840d/1.8.49+eed0806f3e/fabric-data-attachment-api-v1-16c8840d-1.8.49+eed0806f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-entity-events-v1-16c8840d/3.1.1+1d0ab4303e/fabric-entity-events-v1-16c8840d-3.1.1+1d0ab4303e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-events-interaction-v0-16c8840d/4.1.1+3b89ecf63e/fabric-events-interaction-v0-16c8840d-4.1.1+3b89ecf63e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-game-rule-api-v1-16c8840d/2.0.3+4fc5413f3e/fabric-game-rule-api-v1-16c8840d-2.0.3+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-gametest-api-v1-16c8840d/3.1.28+4fc5413f3e/fabric-gametest-api-v1-16c8840d-3.1.28+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-api-v1-16c8840d/11.6.1+67f17bb43e/fabric-item-api-v1-16c8840d-11.6.1+67f17bb43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-group-api-v1-16c8840d/4.2.37+4fc5413f3e/fabric-item-group-api-v1-16c8840d-4.2.37+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-recipe-api-v1-16c8840d/8.2.4+4ebb5c083e/fabric-recipe-api-v1-16c8840d-8.2.4+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-model-loading-api-v1-16c8840d/6.0.15+4fc5413f3e/fabric-model-loading-api-v1-16c8840d-6.0.15+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-renderer-indigo-16c8840d/5.0.3+f4ffd2e53e/fabric-renderer-indigo-16c8840d-5.0.3+f4ffd2e53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-renderer-api-v1-16c8840d/8.0.3+f4ffd2e53e/fabric-renderer-api-v1-16c8840d-8.0.3+f4ffd2e53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-v1-16c8840d/16.2.10+0290ad933e/fabric-rendering-v1-16c8840d-16.2.10+0290ad933e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-lifecycle-events-v1-16c8840d/2.6.15+4ebb5c083e/fabric-lifecycle-events-v1-16c8840d-2.6.15+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-loot-api-v2-16c8840d/3.0.74+3f89f5a53e/fabric-loot-api-v2-16c8840d-3.0.74+3f89f5a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-loot-api-v3-16c8840d/2.0.21+78c8b4663e/fabric-loot-api-v3-16c8840d-2.0.21+78c8b4663e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-message-api-v1-16c8840d/6.1.12+4ebb5c083e/fabric-message-api-v1-16c8840d-6.1.12+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-particles-v1-16c8840d/4.2.12+4fc5413f3e/fabric-particles-v1-16c8840d-4.2.12+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-object-builder-api-v1-16c8840d/21.1.41+4fc5413f3e/fabric-object-builder-api-v1-16c8840d-21.1.41+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-handler-api-v1-16c8840d/1.3.162+4fc5413f3e/fabric-screen-handler-api-v1-16c8840d-1.3.162+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-registry-sync-v0-16c8840d/6.2.6+1718722b3e/fabric-registry-sync-v0-16c8840d-6.2.6+1718722b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-networking-api-v1-16c8840d/5.1.6+6b6d71a53e/fabric-networking-api-v1-16c8840d-5.1.6+6b6d71a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-fluids-v1-16c8840d/3.1.43+4ebb5c083e/fabric-rendering-fluids-v1-16c8840d-3.1.43+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-tag-api-v1-16c8840d/1.3.1+88d7da613e/fabric-tag-api-v1-16c8840d-1.3.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v0-16c8840d/3.3.5+4fc5413f3e/fabric-resource-loader-v0-16c8840d-3.3.5+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v1-16c8840d/1.0.11+41ac47f03e/fabric-resource-loader-v1-16c8840d-1.0.11+41ac47f03e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-api-v1-16c8840d/3.1.7+4ebb5c083e/fabric-screen-api-v1-16c8840d-3.1.7+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-base-16c8840d/1.0.5+4ebb5c083e/fabric-api-base-16c8840d-1.0.5+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-biome-api-v1-16c8840d/17.1.1+4fc5413f3e/fabric-biome-api-v1-16c8840d-17.1.1+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-api-v1-16c8840d/1.1.10+4ebb5c083e/fabric-block-api-v1-16c8840d-1.1.10+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-view-api-v2-16c8840d/1.0.39+4ebb5c083e/fabric-block-view-api-v2-16c8840d-1.0.39+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-client-gametest-api-v1-16c8840d/4.3.5+bfe9fcf43e/fabric-client-gametest-api-v1-16c8840d-4.3.5+bfe9fcf43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-crash-report-info-v1-16c8840d/0.3.23+4ebb5c083e/fabric-crash-report-info-v1-16c8840d-0.3.23+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-dimensions-v1-16c8840d/4.0.28+4fc5413f3e/fabric-dimensions-v1-16c8840d-4.0.28+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-key-binding-api-v1-16c8840d/1.1.7+4fc5413f3e/fabric-key-binding-api-v1-16c8840d-1.1.7+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-conditions-api-v1-16c8840d/5.0.35+4fc5413f3e/fabric-resource-conditions-api-v1-16c8840d-5.0.35+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-serialization-api-v1-16c8840d/1.0.5+4ebb5c083e/fabric-serialization-api-v1-16c8840d-1.0.5+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-sound-api-v1-16c8840d/1.0.51+4fc5413f3e/fabric-sound-api-v1-16c8840d-1.0.51+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transitive-access-wideners-v1-16c8840d/7.1.0+014c8cec3e/fabric-transitive-access-wideners-v1-16c8840d-7.1.0+014c8cec3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/unspecified/the-watcher-16c8840d/8e383b8dcb/the-watcher-16c8840d-8e383b8dcb.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/main:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/main)
+	at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:79)
+	... 9 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 12 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 12 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/gametest:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/gametest:/home/runner/.gradle/caches/fabric-loom/1.21.11/net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/mappings.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.9/c29635c8a7afa03d74b33c1884df8abb2b3f3dcc/asm-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.9/bf4fa6e66638851c1cd22c2caea0c3ee5d5f437/asm-analysis-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.9/db9165a3bf908ded6b08612d583a15d1d0c7bda0/asm-commons-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.9/f8de6eead6d24dd0f45bd065bbe112b2cda6ea21/asm-tree-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.9/42fdfc0508b43807c8078d6e82ecff2ce2112ae8/asm-util-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.0+mixin.0.8.7/cf31463202f72d03b0ef1e1e38e8ee71b7faaab6/sponge-mixin-0.17.0+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.0/91a83dfb7abd320f6236bd1fcf5c0ff143d59a13/mixinextras-fabric-0.5.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/dev-launch-injector/0.2.1+build.8/da8bef7e6e2f952da707f282bdb46882a0fce5e3/dev-launch-injector-0.2.1+build.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-log4j-util/1.0.2/ef0b3fb613356feb75a67d54f2fad6f03a006648/fabric-log4j-util-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.8.1/1f30a180ee04ccd53339a716aec13cae60a013b5/lz4-java-1.8.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.13.2/48b8230771e573b54ce6e867a9001e75977fe78e/gson-2.13.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.5.0-jre/8699de25f2f979108d6c1b804a7ba38cda1116bc/guava-33.5.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/77.1/38693cf0b1d7362a8b726af74dc06026a7c23809/icu4j-77.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.23.1/6c722b514873b24a4e1ce9c22dca36ea3c22bdbe/msal4j-1.23.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/7.0.61/efee1e6b54e863108576eb3b3ae71144626aaefc/authlib-7.0.61.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/9.0.19/4e91f9712fa1e83231d1501625381b0210a977da/datafixerupper-9.0.19.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/a3fb649b2e2b2288d2978f0b0bc3d83f62809d1e/jtracy-1.0.37.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/e1b4395227af41195da9e2ead13c48ee0b7d31cd/jtracy-1.0.37-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.6.11/fd147240733010c158249d986323f9ef98977fe/logging-1.6.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.18.11/e853a12cdd6ba4f4836e8f4bf3b37844a13482b6/text2speech-1.18.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.19.0/8c0dbe3ae883fceda9b50a6c76e745e548073388/commons-codec-1.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.7.Final/5555ff561643bf2f8430fb57c24403c0efe15994/netty-buffer-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.7.Final/915e381ebabcf115f1c7ff7032d55c48afb50210/netty-codec-base-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.7.Final/572341bc1ca90fd9d6e47f1d2694aab5258566e9/netty-codec-compression-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.7.Final/b734c108854099c421fd94d92d9f865e4d4da853/netty-codec-http-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.7.Final/11aa30df26af4fca3239ac1917f303a280f301e1/netty-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.7.Final/7ad8a1f851e2e6fe93cdd091871fda2b81c03b5b/netty-handler-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.7.Final/5f3e5ef8de03992cd4fb46960dc0085ec1a12a12/netty-resolver-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.7.Final/1075c09f48a78eef9d819fbfd9096b903fdd362a/netty-transport-classes-epoll-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.7.Final/bdec7c23c75caabd848426d073c09568e8d5f94e/netty-transport-classes-kqueue-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/98d02251c98c8f07a23ac5ea27657d9e0ef57614/netty-transport-native-epoll-4.2.7.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/e83998bfc10b5289d9bcbe807c4079ef0eed8e6f/netty-transport-native-epoll-4.2.7.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.7.Final/89953f04259ea7502cffb313630dd51e00e60669/netty-transport-native-unix-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.7.Final/83ea548981d0d8c4a98027cc1a6f9624f902e142/netty-transport-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.19.0/d6524b169a6574cd253760c472d419b47bfd37e6/commons-lang3-3.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.25.2/292c1a2b1702f1e1e3adb13e1c57e5bff60335ff/log4j-api-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.25.2/d4d0ad2e51e03e531f784891fbfff1bae1e13a12/log4j-core-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.25.2/5eec0c392661dee8a366baec17e8896900dd978f/log4j-slf4j2-impl-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-2ae02fda0f/1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/minecraft-merged-2ae02fda0f-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.7.Final/40868fd4e43bce2798245f790624b58803dc26b6/netty-transport-native-kqueue-4.2.7.Final-osx-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.7.Final/e5a0feef41410c8a5ae00c6cb4e0c99bd0aded6a/netty-transport-native-kqueue-4.2.7.Final-osx-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.18.4/dc4682125d5db647d6ce80a98b98945835adcd4b/fabric-loader-0.18.4.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-16c8840d/0.141.7+1.21.11/fabric-api-16c8840d-0.141.7+1.21.11.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transfer-api-v1-16c8840d/6.0.25+4fc5413f3e/fabric-transfer-api-v1-16c8840d-6.0.25+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-lookup-api-v1-16c8840d/1.6.114+20dc27073e/fabric-api-lookup-api-v1-16c8840d-1.6.114+20dc27073e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-command-api-v2-16c8840d/2.4.7+6b42a6003e/fabric-command-api-v2-16c8840d-2.4.7+6b42a6003e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-content-registries-v0-16c8840d/10.2.15+4fc5413f3e/fabric-content-registries-v0-16c8840d-10.2.15+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-generation-api-v1-16c8840d/23.5.1+88d7da613e/fabric-data-generation-api-v1-16c8840d-23.5.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-convention-tags-v1-16c8840d/2.1.55+7f945d5b3e/fabric-convention-tags-v1-16c8840d-2.1.55+7f945d5b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-convention-tags-v2-16c8840d/2.17.3+8ef948ba3e/fabric-convention-tags-v2-16c8840d-2.17.3+8ef948ba3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-attachment-api-v1-16c8840d/1.8.49+eed0806f3e/fabric-data-attachment-api-v1-16c8840d-1.8.49+eed0806f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-entity-events-v1-16c8840d/3.1.1+1d0ab4303e/fabric-entity-events-v1-16c8840d-3.1.1+1d0ab4303e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-events-interaction-v0-16c8840d/4.1.1+3b89ecf63e/fabric-events-interaction-v0-16c8840d-4.1.1+3b89ecf63e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-game-rule-api-v1-16c8840d/2.0.3+4fc5413f3e/fabric-game-rule-api-v1-16c8840d-2.0.3+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-gametest-api-v1-16c8840d/3.1.28+4fc5413f3e/fabric-gametest-api-v1-16c8840d-3.1.28+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-api-v1-16c8840d/11.6.1+67f17bb43e/fabric-item-api-v1-16c8840d-11.6.1+67f17bb43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-group-api-v1-16c8840d/4.2.37+4fc5413f3e/fabric-item-group-api-v1-16c8840d-4.2.37+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-recipe-api-v1-16c8840d/8.2.4+4ebb5c083e/fabric-recipe-api-v1-16c8840d-8.2.4+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-model-loading-api-v1-16c8840d/6.0.15+4fc5413f3e/fabric-model-loading-api-v1-16c8840d-6.0.15+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-renderer-indigo-16c8840d/5.0.3+f4ffd2e53e/fabric-renderer-indigo-16c8840d-5.0.3+f4ffd2e53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-renderer-api-v1-16c8840d/8.0.3+f4ffd2e53e/fabric-renderer-api-v1-16c8840d-8.0.3+f4ffd2e53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-v1-16c8840d/16.2.10+0290ad933e/fabric-rendering-v1-16c8840d-16.2.10+0290ad933e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-lifecycle-events-v1-16c8840d/2.6.15+4ebb5c083e/fabric-lifecycle-events-v1-16c8840d-2.6.15+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-loot-api-v2-16c8840d/3.0.74+3f89f5a53e/fabric-loot-api-v2-16c8840d-3.0.74+3f89f5a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-loot-api-v3-16c8840d/2.0.21+78c8b4663e/fabric-loot-api-v3-16c8840d-2.0.21+78c8b4663e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-message-api-v1-16c8840d/6.1.12+4ebb5c083e/fabric-message-api-v1-16c8840d-6.1.12+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-particles-v1-16c8840d/4.2.12+4fc5413f3e/fabric-particles-v1-16c8840d-4.2.12+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-object-builder-api-v1-16c8840d/21.1.41+4fc5413f3e/fabric-object-builder-api-v1-16c8840d-21.1.41+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-handler-api-v1-16c8840d/1.3.162+4fc5413f3e/fabric-screen-handler-api-v1-16c8840d-1.3.162+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-registry-sync-v0-16c8840d/6.2.6+1718722b3e/fabric-registry-sync-v0-16c8840d-6.2.6+1718722b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-networking-api-v1-16c8840d/5.1.6+6b6d71a53e/fabric-networking-api-v1-16c8840d-5.1.6+6b6d71a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-fluids-v1-16c8840d/3.1.43+4ebb5c083e/fabric-rendering-fluids-v1-16c8840d-3.1.43+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-tag-api-v1-16c8840d/1.3.1+88d7da613e/fabric-tag-api-v1-16c8840d-1.3.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v0-16c8840d/3.3.5+4fc5413f3e/fabric-resource-loader-v0-16c8840d-3.3.5+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v1-16c8840d/1.0.11+41ac47f03e/fabric-resource-loader-v1-16c8840d-1.0.11+41ac47f03e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-api-v1-16c8840d/3.1.7+4ebb5c083e/fabric-screen-api-v1-16c8840d-3.1.7+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-base-16c8840d/1.0.5+4ebb5c083e/fabric-api-base-16c8840d-1.0.5+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-biome-api-v1-16c8840d/17.1.1+4fc5413f3e/fabric-biome-api-v1-16c8840d-17.1.1+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-api-v1-16c8840d/1.1.10+4ebb5c083e/fabric-block-api-v1-16c8840d-1.1.10+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-view-api-v2-16c8840d/1.0.39+4ebb5c083e/fabric-block-view-api-v2-16c8840d-1.0.39+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-client-gametest-api-v1-16c8840d/4.3.5+bfe9fcf43e/fabric-client-gametest-api-v1-16c8840d-4.3.5+bfe9fcf43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-crash-report-info-v1-16c8840d/0.3.23+4ebb5c083e/fabric-crash-report-info-v1-16c8840d-0.3.23+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-dimensions-v1-16c8840d/4.0.28+4fc5413f3e/fabric-dimensions-v1-16c8840d-4.0.28+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-key-binding-api-v1-16c8840d/1.1.7+4fc5413f3e/fabric-key-binding-api-v1-16c8840d-1.1.7+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-conditions-api-v1-16c8840d/5.0.35+4fc5413f3e/fabric-resource-conditions-api-v1-16c8840d-5.0.35+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-serialization-api-v1-16c8840d/1.0.5+4ebb5c083e/fabric-serialization-api-v1-16c8840d-1.0.5+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-sound-api-v1-16c8840d/1.0.51+4fc5413f3e/fabric-sound-api-v1-16c8840d-1.0.51+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transitive-access-wideners-v1-16c8840d/7.1.0+014c8cec3e/fabric-transitive-access-wideners-v1-16c8840d-7.1.0+014c8cec3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/unspecified/the-watcher-16c8840d/8e383b8dcb/the-watcher-16c8840d-8e383b8dcb.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/main:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/main)
+		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 12 more
+[18:26:56] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[18:26:56] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, doctor_nowhere, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, watcher_relations, doctor_nowhere:bleak
+[18:26:57] [Worker-Main-3/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[18:26:57] [Worker-Main-1/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[18:26:57] [Worker-Main-3/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[18:26:58] [Render thread/INFO] (Minecraft) OpenAL initialized on device No Output
+[18:26:58] [Render thread/INFO] (Minecraft) Sound engine started
+[18:26:58] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[18:26:58] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[18:26:58] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[18:26:58] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[18:26:58] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[18:26:58] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[18:26:59] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[18:26:59] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[18:26:59] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[18:26:59] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[18:26:59] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[18:26:59] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[18:26:59] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[18:26:59] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[18:26:59] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[18:26:59] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[18:27:02] [Render thread/INFO] (Minecraft) Loaded 1536 recipes
+[18:27:02] [Render thread/INFO] (Minecraft) Loaded 1626 advancements
+[18:27:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.MessageScreen@5d17b8da
+[18:27:03] [Render thread/INFO] (BiomeModificationImpl) Applied 270 biome modifications to 54 of 66 new biomes in 8.986 ms
+[18:27:03] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[18:27:03] [Server thread/INFO] (Minecraft) Generating keypair
+[18:27:03] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[18:27:06] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[18:27:06] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:06] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[18:27:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[18:27:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:08] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:08] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:08] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:08] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Server thread/INFO] (Minecraft) Preparing spawn area: 53%
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2019ms or 40 ticks behind
+[18:27:11] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[18:27:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:11] [Server thread/INFO] (Minecraft) Time elapsed: 7721 ms
+[18:27:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:11] [Server thread/INFO] (Minecraft) Player0[local:E:d99b5aab] logged in with entity id 13 at (10.5, 68.0, 9.5)
+[18:27:11] [Server thread/INFO] (Minecraft) Player0 joined the game
+[18:27:11] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[18:27:11] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[18:27:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:11] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[18:27:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:11] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[18:27:12] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:12] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[18:27:12] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:12] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[18:27:13] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:13] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[18:27:13] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:13] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[18:27:13] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:13] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:13] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3890ad05
+[18:27:13] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[18:27:15] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[18:27:17] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[18:27:20] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[18:27:29] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[18:27:46] [Server thread/INFO] (Minecraft) The difficulty did not change; it is already set to normal
+[18:27:46] [Server thread/INFO] (Minecraft) Gamerule send_command_feedback is now set to: false
+[18:27:47] [Server thread/INFO] (Minecraft) Friend[embedded] logged in with entity id 698 at (0.0, 0.0, 0.0)
+[18:27:47] [Server thread/INFO] (Minecraft) Friend joined the game
+[18:27:47] [Render thread/INFO] (Minecraft) [System] [CHAT] Friend joined the game
+[18:27:51] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: two players in a world with a war
+[18:27:51] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: before anything: camps let you in, Collectors shoot
+[18:27:51] [Server thread/INFO] (Minecraft) Player0 and The Free Camps: Hostile (-60)
+[18:27:51] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: hostile: the camps shoot now
+[18:27:51] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: but only at the one player
+[18:27:51] [Server thread/INFO] (Minecraft) Player0 and The Free Camps: Neutral (0)
+[18:27:52] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: neutral: they stop
+[18:27:52] [Server thread/INFO] (Minecraft) Player0 and The Collectors: Friendly (60)
+[18:27:52] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: friendly: even the Collectors let that player by, and still shoot the other one
+[18:27:52] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: friendly ends when they do something bad
+[18:27:52] [Server thread/INFO] (Minecraft) Player0 and The Collectors: Friendly (60)
+[18:27:52] [Render thread/INFO] (Minecraft) [System] [CHAT] The Collectors will shoot you on sight.
+[18:27:52] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: forgive calls it off
+[18:27:52] [Server thread/INFO] (Minecraft) Player0 and The Forsaken: Ally, always (100)
+[18:27:52] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: ally: not even then
+[18:27:52] [Server thread/INFO] (Minecraft) Player0 and The Lantern Guard: Enemy, always (-100)
+[18:27:52] [Render thread/INFO] (Minecraft) [System] [CHAT] The Forsaken will shoot you on sight.
+[18:27:52] [Server thread/INFO] (Minecraft) Player0 and The Lantern Guard: Enemy, always (100)
+[18:27:53] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 26951ms or 539 ticks behind
+[18:27:53] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: enemy: whatever the points say
+[18:27:53] [Server thread/INFO] (Minecraft) Player0 and The Salt Republic: Member (25)
+[18:27:53] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: join
+[18:27:53] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: joining somebody else changes nothing about the enemy
+[18:27:53] [Server thread/INFO] (Minecraft) Player0 and The Pale Road: Friendly (40)
+[18:27:53] [Render thread/INFO] (Minecraft) Loaded 20 advancements
+[18:27:53] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: points add
+[18:27:53] [Server thread/INFO] (Minecraft) Player0 and The Salt Republic: Enemy, always (-100)
+[18:27:54] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: an enemy cannot stay a member
+[18:27:54] [Server thread/INFO] (Minecraft) Player0 and The Glass Eye Bureau: Enemy, always (-100)
+[18:27:54] [Server thread/INFO] (Minecraft) Friend and The Glass Eye Bureau: Enemy, always (-100)
+[18:27:54] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: @a does everybody
+[18:27:54] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: only for admins
+[18:27:54] [Server thread/INFO] (Minecraft) There is no faction called "nobody_at_all".
+[18:27:54] [Server thread/INFO] (Minecraft) "lovely" is not one of: ally, friendly, neutral, hostile, enemy.
+[18:27:54] [Server thread/INFO] (Minecraft) Player0 and the factions:
+[18:27:54] [Server thread/INFO] (Minecraft) The Collectors: Friendly (60)
+[18:27:54] [Server thread/INFO] (Minecraft) The Forsaken: Ally, always (100)
+[18:27:54] [Server thread/INFO] (Minecraft) The Free Camps: Neutral (0)
+[18:27:54] [Server thread/INFO] (Minecraft) The Ninth Division: Neutral (0)
+[18:27:54] [Server thread/INFO] (Minecraft) The Lantern Guard: Enemy, always (100)
+[18:27:54] [Server thread/INFO] (Minecraft) The Salt Republic: Enemy, always (-100)
+[18:27:54] [Server thread/INFO] (Minecraft) The Hollow Crown: Neutral (0)
+[18:27:54] [Server thread/INFO] (Minecraft) The Vesper Institute: Neutral (0)
+[18:27:54] [Server thread/INFO] (Minecraft) The Ironmouth Union: Neutral (0)
+[18:27:54] [Server thread/INFO] (Minecraft) The Drowned Fleet: Neutral (0)
+[18:27:54] [Server thread/INFO] (Minecraft) The Pale Road: Friendly (40)
+[18:27:54] [Server thread/INFO] (Minecraft) The Hearthless: Hostile to every stranger (0)
+[18:27:54] [Server thread/INFO] (Minecraft) The Black Orchard: Neutral (0)
+[18:27:54] [Server thread/INFO] (Minecraft) The Alder Rangers: Neutral (0)
+[18:27:54] [Server thread/INFO] (Minecraft) The Glass Eye Bureau: Enemy, always (-100)
+[18:27:55] [Server thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: a raider cannot even be pointed at a friend
+[18:27:58] [Server thread/INFO] (Minecraft) Named entity SurvivorEntity['Survivor'/442, l='ServerLevel[New World]', x=65.19, y=64.00, z=-174.51] died: Survivor was slain by Collector
+[18:28:03] [Server thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: four seconds later it still has nothing against them
+[18:28:03] [Server thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: and as an enemy it does
+[18:28:03] [Server thread/INFO] (Minecraft) Player0 is a stranger to every faction again.
+[18:28:03] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: reset: a stranger again
+[18:28:03] [Server thread/INFO] (Minecraft) Set the time to 6000
+[18:28:04] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: the menu opens
+[18:28:06] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[18:28:08] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Collectors: Ally, always (100)]
+[18:28:08] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: the ally button
+[18:28:09] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Collectors: Enemy, always (-100)]
+[18:28:10] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: the enemy button
+[18:28:10] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Collectors: Enemy, always (-100)]
+[18:28:10] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Collectors: Enemy, always (-75)]
+[18:28:11] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Collectors: Enemy, always (-50)]
+[18:28:12] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: the points buttons
+[18:28:12] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Collectors: Member (25)]
+[18:28:12] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: the join button
+[18:28:12] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Collectors: Hostile to every stranger (25)]
+[18:28:13] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: and out again
+[18:28:13] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Collectors: Ally, always (100)]
+[18:28:17] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: nothing can be taken out of the menu
+[18:28:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16443ms or 328 ticks behind
+[18:28:32] [Render thread/INFO] (Minecraft) [System] [CHAT] You have a bandage. Everyone else is dead.
+[18:28:32] [Render thread/INFO] (Minecraft) [System] [CHAT] There are lights down the road. Go quietly.
+[18:28:38] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: and nothing of theirs is lost in it
+[18:28:39] [Server thread/INFO] (Minecraft) [Player0: Player0 and every faction: ally.]
+[18:28:39] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: every faction at once
+[18:28:40] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:28:44] [Server thread/INFO] (Minecraft) [Player0: Friend and The Collectors: Enemy, always (-100)]
+[18:28:45] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: somebody leaving does not break it
+[18:28:45] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: and they can still be changed
+[18:28:45] [Server thread/INFO] (Minecraft) Player0 and The Hearthless: Ally, always (100)
+[18:28:45] [Server thread/INFO] (Minecraft) Player0 and The Alder Rangers: Friendly (77)
+[18:28:46] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[18:28:46] [Server thread/INFO] (Minecraft) Player0 left the game
+[18:28:46] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[18:28:46] [Server thread/INFO] (Minecraft) Stopping server
+[18:28:46] [Server thread/INFO] (Minecraft) Saving players
+[18:28:46] [Server thread/INFO] (Minecraft) Saving worlds
+[18:28:46] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[18:28:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:cult
+[18:28:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:elsewhere
+[18:28:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[18:28:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[18:28:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:dream
+[18:28:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:intake
+[18:28:47] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
+[18:28:47] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (cult): All chunks are saved
+[18:28:47] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (elsewhere): All chunks are saved
+[18:28:47] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[18:28:47] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[18:28:47] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (dream): All chunks are saved
+[18:28:47] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (intake): All chunks are saved
+[18:28:47] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[18:28:48] [Render thread/INFO] (Minecraft) Loaded 1536 recipes
+[18:28:48] [Render thread/INFO] (Minecraft) Loaded 1626 advancements
+[18:28:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.MessageScreen@2cf22cb6
+[18:28:48] [Render thread/INFO] (BiomeModificationImpl) Applied 270 biome modifications to 54 of 66 new biomes in 29.11 ms
+[18:28:48] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[18:28:48] [Server thread/INFO] (Minecraft) Generating keypair
+[18:28:48] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[18:28:48] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[18:28:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:48] [Server thread/INFO] (Minecraft) Loading 49 chunks for player spawn...
+[18:28:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Server thread/INFO] (Minecraft) Time elapsed: 2310 ms
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Server thread/INFO] (Minecraft) Player0[local:E:9a911af6] logged in with entity id 892 at (15.5, 70.0, -212.5)
+[18:28:50] [Server thread/INFO] (Minecraft) Player0 joined the game
+[18:28:50] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[18:28:50] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[18:28:50] [Render thread/INFO] (Minecraft) Loaded 20 advancements
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@7bb3c04
+[18:28:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[18:28:52] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2005ms or 40 ticks behind
+[18:28:54] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: it is all still there after leaving and coming back
+[18:28:54] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[18:28:54] [Server thread/INFO] (Minecraft) Player0 left the game
+[18:28:54] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[18:28:54] [Server thread/INFO] (Minecraft) Stopping server
+[18:28:54] [Server thread/INFO] (Minecraft) Saving players
+[18:28:54] [Server thread/INFO] (Minecraft) Saving worlds
+[18:28:54] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[18:28:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:cult
+[18:28:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:elsewhere
+[18:28:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[18:28:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[18:28:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:dream
+[18:28:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:intake
+[18:28:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
+[18:28:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (cult): All chunks are saved
+[18:28:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (elsewhere): All chunks are saved
+[18:28:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[18:28:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[18:28:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (dream): All chunks are saved
+[18:28:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (intake): All chunks are saved
+[18:28:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[18:28:55] [Render thread/INFO] (Minecraft) Loaded 1536 recipes
+[18:28:55] [Render thread/INFO] (Minecraft) Loaded 1626 advancements
+[18:28:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.MessageScreen@72c16465
+[18:28:55] [Render thread/INFO] (BiomeModificationImpl) Applied 270 biome modifications to 54 of 66 new biomes in 4.770 ms
+[18:28:55] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[18:28:55] [Server thread/INFO] (Minecraft) Generating keypair
+[18:28:55] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[18:28:55] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[18:28:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:56] [Server thread/INFO] (Minecraft) Loading 49 chunks for player spawn...
+[18:28:56] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:56] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:56] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:57] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:28:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:58] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:58] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:58] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:58] [Server thread/INFO] (Minecraft) Time elapsed: 2329 ms
+[18:28:58] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:58] [Server thread/INFO] (Minecraft) Player0[local:E:4da81993] logged in with entity id 1219 at (15.5, 70.0, -212.5)
+[18:28:58] [Server thread/INFO] (Minecraft) Player0 joined the game
+[18:28:58] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[18:28:58] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[18:28:58] [Render thread/INFO] (Minecraft) Loaded 20 advancements
+[18:28:58] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:58] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:58] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2da516f
+[18:28:58] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[18:28:58] [Render thread/WARN] (Minecraft) Received passengers for unknown entity
+[18:29:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2035ms or 40 ticks behind
+[18:29:01] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: a file from an older version is read
+[18:29:01] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] ok: and it counts
+[18:29:01] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[18:29:01] [Server thread/INFO] (Minecraft) Player0 left the game
+[18:29:01] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[18:29:01] [Server thread/INFO] (Minecraft) Stopping server
+[18:29:01] [Server thread/INFO] (Minecraft) Saving players
+[18:29:01] [Server thread/INFO] (Minecraft) Saving worlds
+[18:29:01] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[18:29:02] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:cult
+[18:29:02] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:elsewhere
+[18:29:02] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[18:29:02] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[18:29:02] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:dream
+[18:29:02] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:intake
+[18:29:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
+[18:29:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (cult): All chunks are saved
+[18:29:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (elsewhere): All chunks are saved
+[18:29:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[18:29:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[18:29:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (dream): All chunks are saved
+[18:29:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (intake): All chunks are saved
+[18:29:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[18:29:02] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-test] relations passed
+[18:29:02] [Render thread/INFO] (Minecraft) Loaded 1536 recipes
+[18:29:02] [Render thread/INFO] (Minecraft) Loaded 1626 advancements
+[18:29:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.MessageScreen@78ace798
+[18:29:02] [Render thread/INFO] (BiomeModificationImpl) Applied 270 biome modifications to 54 of 66 new biomes in 1.322 ms
+[18:29:02] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[18:29:02] [Server thread/INFO] (Minecraft) Generating keypair
+[18:29:02] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[18:29:04] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[18:29:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:29:04] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[18:29:04] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Server thread/INFO] (Minecraft) Loading 47 chunks for player spawn...
+[18:29:05] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:29:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:05] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 100%
+[18:29:07] [Server thread/INFO] (Minecraft) Time elapsed: 5017 ms
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:07] [Server thread/INFO] (Minecraft) Player0[local:E:310ea691] logged in with entity id 1445 at (-4.5, 63.0, -9.5)
+[18:29:07] [Server thread/INFO] (Minecraft) Player0 joined the game
+[18:29:07] [Server thread/INFO] (Minecraft) Changing view distance to 6, from 10
+[18:29:07] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[18:29:07] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[18:29:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c13fa21
+[18:29:08] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[18:29:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2064ms or 41 ticks behind
+[18:29:38] [Server thread/INFO] (Minecraft) [Player0: Set own game mode to Creative Mode]
+[18:29:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Set own game mode to Creative Mode
+[18:29:38] [Server thread/INFO] (Minecraft) [Player0: Gamerule spawn_mobs is now set to: false]
+[18:29:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Gamerule spawn_mobs is now set to: false
+[18:29:39] [Server thread/INFO] (Minecraft) [Player0: Gamerule advance_time is now set to: false]
+[18:29:39] [Render thread/INFO] (Minecraft) [System] [CHAT] Gamerule advance_time is now set to: false
+[18:29:40] [Server thread/INFO] (Minecraft) [Player0: Set the time to 5000]
+[18:29:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Set the time to 5000
+[18:29:40] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:29:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:29:41] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: there is a campaign
+[18:29:41] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Pale Road: war. They trust each other (65).]
+[18:29:41] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road: war. They trust each other (65).
+[18:29:41] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road are allies. They will fight for each other.
+[18:29:42] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: allies, and both of them know it
+[18:29:42] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Pale Road: war. They trust each other (80).]
+[18:29:42] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road: war. They trust each other (80).
+[18:29:42] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: only trade now
+[18:29:42] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Pale Road: war. They hate each other (-85).]
+[18:29:42] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road: war. They hate each other (-85).
+[18:29:42] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps have broken their word to The Pale Road.
+[18:29:43] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: betrayed: -100
+[18:29:43] [Server thread/INFO] (Minecraft) [Player0: Taken back: The Free Camps and The Pale Road: betrayal]
+[18:29:43] [Render thread/INFO] (Minecraft) [System] [CHAT] Taken back: The Free Camps and The Pale Road: betrayal
+[18:29:44] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and taken back
+[18:29:44] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Pale Road: war. They trust each other (88).]
+[18:29:44] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road: war. They trust each other (88).
+[18:29:44] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Pale Road: truce, and it stays that way. They trust each other (94).]
+[18:29:45] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road: truce, and it stays that way. They trust each other (94).
+[18:29:45] [Server thread/INFO] (Minecraft) Named entity SurvivorEntity['Survivor'/1890, l='ServerLevel[New World]', x=62.14, y=64.83, z=-172.66] died: Survivor was slain by Collector
+[18:29:45] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: somebody breaks it
+[18:29:49] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 23011ms or 460 ticks behind
+[18:29:57] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and it holds all the same, because an admin said so
+[18:29:57] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Pale Road: truce. They trust each other (94).]
+[18:29:58] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road: truce. They trust each other (94).
+[18:29:58] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Pale Road: war. They do not like each other (-45).]
+[18:29:58] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road: war. They do not like each other (-45).
+[18:29:58] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road are not allies any more.
+[18:29:59] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: war again
+[18:29:59] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Pale Road: war. They like each other (40).]
+[18:29:59] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road: war. They like each other (40).
+[18:29:59] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: they can be made to like each other
+[18:29:59] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] factions: ok
+[18:30:00] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:01] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic will shoot you on sight.
+[18:30:01] [Render thread/INFO] (Minecraft) [System] [CHAT] He looks at you as if he will know you again.
+[18:30:01] [Render thread/INFO] (Minecraft) Loaded 3 advancements
+[18:30:04] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic -6: you killed one of theirs.
+[18:30:04] [Render thread/INFO] (Minecraft) [System] [CHAT] The Lantern Guard +3: you traded with them.
+[18:30:04] [Render thread/INFO] (Minecraft) [System] [CHAT] The Pale Road +10: you saved one of theirs.
+[18:30:08] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new]   pale_road 10: you saved one of theirs
+[18:30:08] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new]   lantern_guard 3: you traded with them
+[18:30:08] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new]   salt_republic -6: you killed one of theirs
+[18:30:08] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: killing one, in one line
+[18:30:08] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: three deals, in one line
+[18:30:08] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: saving one
+[18:30:08] [Render thread/INFO] (Minecraft) [System] [CHAT] What they think of you:
+[18:30:08] [Render thread/INFO] (Minecraft) [System] [CHAT] The Lantern Guard: Neutral (3)
+[18:30:08] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic: Hunting them for 597 more seconds (-6)
+[18:30:08] [Render thread/INFO] (Minecraft) [System] [CHAT] The Pale Road: Neutral (10)
+[18:30:08] [Render thread/INFO] (Minecraft) [System] [CHAT] What they remember:
+[18:30:08] [Render thread/INFO] (Minecraft) [System] [CHAT] The Pale Road +10: you saved one of theirs. just now
+[18:30:08] [Render thread/INFO] (Minecraft) [System] [CHAT] The Lantern Guard +3: you traded with them. just now
+[18:30:08] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic -6: you killed one of theirs. just now
+[18:30:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Do not tell me when it changes] 
+[18:30:09] [Render thread/INFO] (Minecraft) [System] [CHAT] You will not be told any more. /standing still shows it.
+[18:30:09] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: somebody does not want to be told
+[18:30:09] [Render thread/INFO] (Minecraft) [System] [CHAT] You are told whenever somebody thinks better or worse of you.
+[18:30:10] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:10] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:11] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] reasons: ok
+[18:30:11] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:11] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:12] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Free Camps: Neutral (12)]
+[18:30:12] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Free Camps: Neutral (12)
+[18:30:12] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Free Camps: Enemy, always (-100), for 10 more min]
+[18:30:13] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Free Camps: Enemy, always (-100), for 10 more min
+[18:30:13] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Free Camps: Hostile (-60), for 30 more min]
+[18:30:13] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Free Camps: Hostile (-60), for 30 more min
+[18:30:14] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: hostile for half an hour
+[18:30:19] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and as it was before both of them: 12
+[18:30:19] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Free Camps: Enemy, always (-100), for 10 more min]
+[18:30:19] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Free Camps: Enemy, always (-100), for 10 more min
+[18:30:19] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Free Camps: Friendly (60)]
+[18:30:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Free Camps: Friendly (60)
+[18:30:20] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: something for good stops the clock
+[18:30:20] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] for a while: ok
+[18:30:21] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:21] [Server thread/INFO] (Minecraft) Friend[embedded] logged in with entity id 2237 at (0.0, 0.0, 0.0)
+[18:30:21] [Server thread/INFO] (Minecraft) Friend joined the game
+[18:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Friend joined the game
+[18:30:23] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 18994ms or 379 ticks behind
+[18:30:27] [Server thread/INFO] (Minecraft) [Player0: Friend and The Free Camps: Enemy, always (-100)]
+[18:30:27] [Render thread/INFO] (Minecraft) [System] [CHAT] Friend and The Free Camps: Enemy, always (-100)
+[18:30:28] [Server thread/INFO] (Minecraft) [Player0: Friend and The Salt Republic: Neutral (0)]
+[18:30:28] [Render thread/INFO] (Minecraft) [System] [CHAT] Friend and The Salt Republic: Neutral (0)
+[18:30:28] [Render thread/INFO] (Minecraft) [System] [CHAT] You have a bandage. Everyone else is dead.
+[18:30:28] [Render thread/INFO] (Minecraft) [System] [CHAT] There are lights down the road. Go quietly.
+[18:30:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody by that name has ever been in this world.
+[18:30:29] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: nobody is made up
+[18:30:29] [Server thread/INFO] (Minecraft) Friend[embedded] logged in with entity id 2239 at (0.0, 0.0, 0.0)
+[18:30:29] [Server thread/INFO] (Minecraft) Friend joined the game
+[18:30:29] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: changed while they were away, and it counts when they come back
+[18:30:29] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] away: ok
+[18:30:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Friend joined the game
+[18:30:30] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:30] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:30] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:31] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:31] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Salt Republic: Member (25)]
+[18:30:31] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Salt Republic: Member (25)
+[18:30:32] [Render thread/INFO] (Minecraft) Loaded 21 advancements
+[18:30:32] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Salt Republic: Member (80)]
+[18:30:32] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Salt Republic: Member (80)
+[18:30:32] [Server thread/INFO] (Minecraft) [Player0: Player0 and every faction: done. /relations view Player0 shows them all.]
+[18:30:33] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and every faction: done. /relations view Player0 shows them all.
+[18:30:33] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: everybody hates them, and they are thrown out
+[18:30:33] [Server thread/INFO] (Minecraft) [Player0: Taken back: Player0 and every faction: enemy]
+[18:30:33] [Render thread/INFO] (Minecraft) [System] [CHAT] Taken back: Player0 and every faction: enemy
+[18:30:34] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: taken back: a member again, 80 points
+[18:30:34] [Server thread/INFO] (Minecraft) [Player0: Taken back: Player0 and The Salt Republic: set to 80 points]
+[18:30:34] [Render thread/INFO] (Minecraft) [System] [CHAT] Taken back: Player0 and The Salt Republic: set to 80 points
+[18:30:35] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: undo again goes one further back: 25
+[18:30:35] [Server thread/INFO] (Minecraft) [Player0: Taken back: Player0 and The Salt Republic: joined]
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] Taken back: Player0 and The Salt Republic: joined
+[18:30:35] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and again
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #30 Took back: Player0 and The Salt Republic: joined (Player0, just now) [Undo] 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #29 Took back: Player0 and The Salt Republic: set to 80 points (Player0, just now) [Undo] 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #28 Took back: Player0 and every faction: enemy (Player0, just now) [Undo] 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #27 Player0 and every faction: enemy (Player0, just now) 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #26 Player0 and The Salt Republic: set to 80 points (Player0, just now) 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #25 Player0 and The Salt Republic: joined (Player0, just now) 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #24 Player0 and every faction: is a stranger to every faction again (Player0, just now) [Undo] 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #23 Player0 and every faction: is a stranger to every faction again (Player0, just now) [Undo] 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #22 Friend and The Salt Republic: trading: never (Player0, just now) [Undo] 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #21 Friend and The Free Camps: enemy (Player0, just now) [Undo] 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #20 Player0 and every faction: is a stranger to every faction again (Player0, just now) [Undo] 
+[18:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] #19 Player0 and The Free Camps: friendly (Player0, just now) [Undo] 
+[18:30:36] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: 30 things written down
+[18:30:36] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:36] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:37] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] undo: ok
+[18:30:37] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:38] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Salt Republic: Friendly (55)]
+[18:30:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Salt Republic: Friendly (55)
+[18:30:39] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Collectors: Ally, always (100)]
+[18:30:39] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Collectors: Ally, always (100)
+[18:30:40] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Free Camps: Neutral (0)]
+[18:30:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Free Camps: Neutral (0)
+[18:30:40] [Server thread/INFO] (Minecraft) [Player0: Saved how the factions treat Player0 as "mine".]
+[18:30:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Saved how the factions treat Player0 as "mine".
+[18:30:41] [Server thread/INFO] (Minecraft) [Player0: "hated" is on Player0 now.]
+[18:30:41] [Render thread/INFO] (Minecraft) [System] [CHAT] "hated" is on Player0 now.
+[18:30:42] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: hated by everybody
+[18:30:42] [Server thread/INFO] (Minecraft) [Player0: "mine" is on Player0 now.]
+[18:30:42] [Render thread/INFO] (Minecraft) [System] [CHAT] "mine" is on Player0 now.
+[18:30:42] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and as it was saved
+[18:30:42] [Server thread/INFO] (Minecraft) [Player0: "outlaw" is on Player0 now.]
+[18:30:42] [Render thread/INFO] (Minecraft) [System] [CHAT] "outlaw" is on Player0 now.
+[18:30:43] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: outlaw
+[18:30:43] [Server thread/INFO] (Minecraft) [Player0: It is called "mine_too" now.]
+[18:30:43] [Render thread/INFO] (Minecraft) [System] [CHAT] It is called "mine_too" now.
+[18:30:44] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: renamed
+[18:30:44] [Server thread/INFO] (Minecraft) [Player0: Deleted "mine_too".]
+[18:30:44] [Render thread/INFO] (Minecraft) [System] [CHAT] Deleted "mine_too".
+[18:30:45] [Render thread/INFO] (Minecraft) [System] [CHAT] That one is always there.
+[18:30:45] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: deleted
+[18:30:45] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:46] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] setups: ok
+[18:30:46] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:30:46] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:30:48] [Server thread/INFO] (Minecraft) [Player0: High Lamp, The Lantern Guard, at 206 -150.]
+[18:30:48] [Render thread/INFO] (Minecraft) [System] [CHAT] High Lamp, The Lantern Guard, at 206 -150.
+[18:30:49] [Render thread/INFO] (Minecraft) Loaded 31 advancements
+[18:30:51] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: a village: High Lamp
+[18:30:59] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 21572ms or 431 ticks behind
+[18:31:36] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 21719ms or 434 ticks behind
+[18:31:40] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] High Lamp belongs to The Lantern Guard
+[18:31:40] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Friendly (60)]
+[18:31:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Friendly (60)
+[18:31:41] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Friendly (60)]
+[18:31:41] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Friendly (60)
+[18:31:42] [Render thread/INFO] (Minecraft) [System] [CHAT] The Lantern Guard do not want you in High Lamp. You have 10 seconds to turn round.
+[18:31:48] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: they are asked to leave first
+[18:31:48] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[18:31:57] [Doctor Nowhere: a chart of the sea/INFO] (doctor_nowhere) 55 harbors on 164 seas, found in 159363 ms, 65960 of them for the water
+[18:32:03] [Render thread/INFO] (Minecraft) [System] [CHAT] They have stopped asking.
+[18:32:04] [Render thread/INFO] (Minecraft) [System] [CHAT] "Did you check the cellar light?"
+[18:32:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15959ms or 319 ticks behind
+[18:32:08] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and after that they are shot at
+[18:32:08] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Hostile (-60)]
+[18:32:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Hostile (-60)
+[18:32:08] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Hostile (-60)]
+[18:32:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Hostile (-60)
+[18:32:08] [Render thread/INFO] (Minecraft) [System] [CHAT] This is running slowly. Press J, open Graphics and pick Low.
+[18:32:09] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: hated, but allowed in
+[18:32:11] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: outside of it nothing has changed
+[18:32:12] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Hostile (-60)]
+[18:32:12] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Hostile (-60)
+[18:32:12] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Hostile (-60)]
+[18:32:12] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Hostile (-60)
+[18:32:13] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Friendly (60)]
+[18:32:13] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Friendly (60)
+[18:32:13] [Render thread/INFO] (Minecraft) [System] [CHAT] "You're making it flicker. Leave."
+[18:32:13] [Render thread/INFO] (Minecraft) [System] [CHAT] "Not to you." The Lantern Guard do not sell you anything.
+[18:32:13] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: liked, but they do not sell to them
+[18:32:13] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Friendly (60)]
+[18:32:13] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Friendly (60)
+[18:32:14] [Render thread/INFO] (Minecraft) [System] [CHAT] "Light is cheap. Dark is what costs you."
+[18:32:14] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and now they do
+[18:32:14] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Friendly (60)]
+[18:32:14] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Friendly (60)
+[18:32:15] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: no work for them
+[18:32:15] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Friendly (60)]
+[18:32:15] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Friendly (60)
+[18:32:15] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Hostile (-60)]
+[18:32:15] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Hostile (-60)
+[18:32:16] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: hated, but there is work for them
+[18:32:16] [Render thread/INFO] (Minecraft) [System] [CHAT] "There are eight mines in that road and we did not put them there. Get them out before the bread comes through."
+[18:32:16] [Render thread/INFO] (Minecraft) [System] [CHAT] You let it go. They will remember that for a day or two.
+[18:32:19] [Render thread/INFO] (Minecraft) [System] [CHAT] The Lantern Guard -4: you gave up on a mission of theirs.
+[18:32:21] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: giving up on it is remembered
+[18:32:21] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:32:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:32:22] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] doors: ok
+[18:32:22] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:32:22] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:32:23] [Server thread/INFO] (Minecraft) [Player0: High Watch, The Lantern Guard, at 1747 -181.]
+[18:32:24] [Render thread/INFO] (Minecraft) [System] [CHAT] High Watch, The Lantern Guard, at 1747 -181.
+[18:32:27] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: a big: High Watch
+[18:32:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15014ms or 300 ticks behind
+[18:32:50] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: an iron door in High Watch
+[18:32:52] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Ally, always (100)]
+[18:32:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Ally, always (100)
+[18:32:53] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Ally, always (100)]
+[18:32:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Ally, always (100)
+[18:32:53] [Render thread/INFO] (Minecraft) [System] [CHAT] "For our own people, and for people we owe something. You are neither." (Do more for The Lantern Guard.)
+[18:32:53] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: a friend who is not let in
+[18:32:53] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Ally, always (0)]
+[18:32:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Ally, always (0)
+[18:32:54] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Lantern Guard: Ally, always (0)]
+[18:32:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Lantern Guard: Ally, always (0)
+[18:32:54] [Render thread/INFO] (Minecraft) [System] [CHAT] "Take what you need. We count it afterwards."
+[18:32:55] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: a stranger who is
+[18:32:55] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:32:55] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:32:55] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] armory: ok
+[18:32:55] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:32:56] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:32:57] [Server thread/INFO] (Minecraft) [Player0: Far Long Beacon, The Lantern Guard, at 2179 152.]
+[18:32:57] [Render thread/INFO] (Minecraft) [System] [CHAT] Far Long Beacon, The Lantern Guard, at 2179 152.
+[18:32:58] [Render thread/INFO] (Minecraft) Loaded 35 advancements
+[18:32:59] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: a village: Far Long Beacon
+[18:33:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15834ms or 316 ticks behind
+[18:33:33] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9742ms or 194 ticks behind
+[18:33:40] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:33:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:33:40] [Server thread/INFO] (Minecraft) [Player0: A rebellion is starting in Far Long Beacon, against The Lantern Guard. The Salt Republic are behind it.]
+[18:33:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Something is wrong in Far Long Beacon. People are coming out into the square, and they are not talking to the guards.
+[18:33:40] [Render thread/INFO] (Minecraft) [System] [CHAT] Which side are you on? [The rebels] [The town] [Neither] 
+[18:33:40] [Render thread/INFO] (Minecraft) [System] [CHAT] A rebellion is starting in Far Long Beacon, against The Lantern Guard. The Salt Republic are behind it.
+[18:33:53] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5531ms or 110 ticks behind
+[18:34:01] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody has got hold of the bell.
+[18:34:08] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic have been handing out guns. One of the guards has changed sides.
+[18:34:10] [Server thread/INFO] (Minecraft) [Player0: The rebellion in Far Long Beacon is called off. Nothing has changed.]
+[18:34:11] [Render thread/INFO] (Minecraft) [System] [CHAT] The people of Far Long Beacon are going home.
+[18:34:11] [Render thread/INFO] (Minecraft) [System] [CHAT] The rebellion in Far Long Beacon is called off. Nothing has changed.
+[18:34:14] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6070ms or 121 ticks behind
+[18:34:21] [Render thread/INFO] (Minecraft) [System] [CHAT] "Close his eyes. Please, will you close his eyes?"
+[18:34:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6411ms or 128 ticks behind
+[18:34:49] [Render thread/INFO] (Minecraft) [System] [CHAT] "We came here together. With one camel."
+[18:34:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5951ms or 119 ticks behind
+[18:35:04] [Render thread/INFO] (Minecraft) [System] [CHAT] "They only came in where it was dark!"
+[18:35:14] [Render thread/INFO] (Minecraft) [System] [CHAT] Rebellion in Far Long Beacon, against The Lantern Guard. Who is behind it?\n[Start it] [Collectors] [Forsaken] [Free Camps] [Ninth Division] [Salt Republic] [Hollow Crown] [Vesper Institute] [Ironmouth Union] [Drowned Fleet] [Pale Road] [Hearthless] [Black Orchard] [Alder Rangers] [Glass Eye Bureau] \nHow many: [Small] [Normal] [Strong] [Huge] [It can spread] \nSomewhere else: [Last Lamp] [East Last Beacon] [Bright Beacon] [High Watch] [Lower High Lamp] 
+[18:35:15] [Server thread/INFO] (Minecraft) [Player0: A rebellion is starting in Far Long Beacon, against The Lantern Guard. The Salt Republic are behind it.]
+[18:35:15] [Render thread/INFO] (Minecraft) [System] [CHAT] Something is wrong in Far Long Beacon. People are coming out into the square, and they are not talking to the guards.
+[18:35:15] [Render thread/INFO] (Minecraft) [System] [CHAT] Which side are you on? [The rebels] [The town] [Neither] 
+[18:35:15] [Render thread/INFO] (Minecraft) [System] [CHAT] A rebellion is starting in Far Long Beacon, against The Lantern Guard. The Salt Republic are behind it.
+[18:35:15] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: a big one that can spread
+[18:35:15] [Render thread/INFO] (Minecraft) [System] [CHAT] You are with the rebels in Far Long Beacon. The guards will shoot at you.
+[18:35:16] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: with the rebels
+[18:35:16] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: nobody knows yet
+[18:35:18] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6134ms or 122 ticks behind
+[18:35:36] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody has got hold of the bell.
+[18:35:39] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6191ms or 123 ticks behind
+[18:35:43] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic have been handing out guns.
+[18:35:46] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] small: 4 and 3 more; huge: 4 and 13 more
+[18:35:46] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: a big one is bigger
+[18:35:46] [Server thread/INFO] (Minecraft) [STDOUT]: [relations-new] 3 guards, 4 rebels
+[18:35:46] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: the guards shoot at them, the rebels do not
+[18:35:46] [Render thread/INFO] (Minecraft) [System] [CHAT] It is too late to change sides. They have all seen you.
+[18:35:47] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: it is too late to change sides
+[18:35:47] [Server thread/INFO] (Minecraft) [Player0: The rebels have Far Long Beacon.]
+[18:35:47] [Render thread/INFO] (Minecraft) [System] [CHAT] Far Long Beacon has thrown out The Lantern Guard. It belongs to The Salt Republic now.
+[18:35:47] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic will remember that you were there.
+[18:35:47] [Render thread/INFO] (Minecraft) [System] [CHAT] The rebels have Far Long Beacon.
+[18:35:47] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: they won, and know who stood with them: 0, 8
+[18:35:49] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic +8: you stood with them in the rebellion.
+[18:35:49] [Render thread/INFO] (Minecraft) [System] [CHAT] "Reopen in ten minutes."
+[18:35:50] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] sides: ok
+[18:35:50] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:35:50] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:35:50] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] 2 towns are going to hear of it
+[18:35:50] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: it spreads to 2
+[18:35:54] [Render thread/INFO] (Minecraft) [System] [CHAT] "Reopen in ten minutes."
+[18:35:59] [Render thread/INFO] (Minecraft) [System] [CHAT] "Collect the brass. All of it."
+[18:36:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6078ms or 121 ticks behind
+[18:36:01] [Render thread/INFO] (Minecraft) [System] [CHAT] "Salt on the door, salt on the bed. Salt in the shoes."
+[18:36:04] [Render thread/INFO] (Minecraft) [System] [CHAT] "Collect the brass. All of it."
+[18:36:20] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5774ms or 115 ticks behind
+[18:36:23] [Render thread/INFO] (Minecraft) [System] [CHAT] "Seven, eight, nine. Someone has been counting this before me."
+[18:36:41] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5874ms or 117 ticks behind
+[18:36:50] [Render thread/INFO] (Minecraft) [System] [CHAT] "I dream in prices."
+[18:37:05] [Render thread/INFO] (Minecraft) [System] [CHAT] "Salt on the door, salt on the bed. Salt in the shoes."
+[18:37:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10741ms or 214 ticks behind
+[18:37:16] [Render thread/INFO] (Minecraft) [System] [CHAT] It has reached Last Lamp. They are rising there, too.
+[18:37:21] [Render thread/INFO] (Minecraft) [System] [CHAT] "The Institute pays for anything that's still moving."
+[18:37:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15070ms or 301 ticks behind
+[18:37:51] [Render thread/INFO] (Minecraft) [System] [CHAT] "The scale is wrong again. It says he weighs nothing."
+[18:38:05] [Render thread/INFO] (Minecraft) [System] [CHAT] It has reached East Last Beacon. They are rising there, too.
+[18:38:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15081ms or 301 ticks behind
+[18:38:15] [Render thread/INFO] (Minecraft) [System] [CHAT] "I dream in prices."
+[18:38:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15061ms or 301 ticks behind
+[18:38:55] [Render thread/INFO] (Minecraft) [System] [CHAT] "Never buy a boat from a wet man."
+[18:39:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15038ms or 300 ticks behind
+[18:39:21] [Render thread/INFO] (Minecraft) [System] [CHAT] It has reached High Watch. They are rising there, too.
+[18:39:23] [Render thread/INFO] (Minecraft) [System] [CHAT] "She paid me in advance. For what, I wonder."
+[18:39:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15065ms or 301 ticks behind
+[18:39:44] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] after 130 s: 3 still waiting, 14 more lines of news
+[18:39:44] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: the next town rises by itself
+[18:39:44] [Server thread/INFO] (Minecraft) [Player0: It will not spread any further.]
+[18:39:44] [Render thread/INFO] (Minecraft) [System] [CHAT] It will not spread any further.
+[18:39:45] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and an admin can stop it there
+[18:39:45] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] spreading: ok
+[18:39:45] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:39:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:39:46] [Server thread/INFO] (Minecraft) [Player0: Far Long Beacon, The Salt Republic, at 2179 152.]
+[18:39:46] [Render thread/INFO] (Minecraft) [System] [CHAT] Far Long Beacon, The Salt Republic, at 2179 152.
+[18:39:49] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: a village: Far Long Beacon
+[18:40:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15043ms or 300 ticks behind
+[18:40:29] [Server thread/INFO] (Minecraft) [Player0: Far Long Beacon is about to change sides. Watch the square.]
+[18:40:29] [Render thread/INFO] (Minecraft) [System] [CHAT] They are taking the flag down in Far Long Beacon. Nobody is stopping them.
+[18:40:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Far Long Beacon is about to change sides. Watch the square.
+[18:40:29] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: for a moment they only take the flag down
+[18:40:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15070ms or 301 ticks behind
+[18:40:59] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] 6 people before, 6 under the new flag, 0 under the old one
+[18:40:59] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: the town has changed sides, and its people with it
+[18:40:59] [Server thread/INFO] (Minecraft) [Player0: Taken back: Far Long Beacon went over from The Salt Republic to The Pale Road without a shot]
+[18:40:59] [Render thread/INFO] (Minecraft) [System] [CHAT] Taken back: Far Long Beacon went over from The Salt Republic to The Pale Road without a shot
+[18:41:01] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and it can be taken back
+[18:41:01] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] switch: ok
+[18:41:01] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:41:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:41:02] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Free Camps: Friendly (70)]
+[18:41:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Free Camps: Friendly (70)
+[18:41:03] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Pale Road: Friendly (40)]
+[18:41:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Pale Road: Friendly (40)
+[18:41:03] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Pale Road: war. They trust each other (65).]
+[18:41:03] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road: war. They trust each other (65).
+[18:41:03] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Pale Road are allies. They will fight for each other.
+[18:41:04] [Server thread/INFO] (Minecraft) [Player0: Marla Moreau is in charge of The Free Camps now, instead of Sabine Kessler. All of their treaties are off, and they have forgotten who their friends were.]
+[18:41:04] [Render thread/INFO] (Minecraft) [System] [CHAT] Marla Moreau is in charge of The Free Camps now, instead of Sabine Kessler. All of their treaties are off, and they have forgotten who their friends were.
+[18:41:04] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] Sabine Kessler is gone, Marla Moreau has come
+[18:41:04] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: somebody new, no more treaties, and no more friends
+[18:41:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15158ms or 303 ticks behind
+[18:41:08] [Server thread/INFO] (Minecraft) [Player0: Taken back: Marla Moreau took over The Free Camps from Sabine Kessler]
+[18:41:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Taken back: Marla Moreau took over The Free Camps from Sabine Kessler
+[18:41:08] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and taken back
+[18:41:08] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:41:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:41:09] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] coup: ok
+[18:41:09] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:41:10] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:41:10] [Server thread/INFO] (Minecraft) [Player0: The Free Camps surrendered to The Salt Republic: 12 towns changed hands, and there is a truce between them.]
+[18:41:10] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps surrendered to The Salt Republic: 12 towns changed hands, and there is a truce between them.
+[18:41:11] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] Camps 23 to 11, Salt 29 to 41
+[18:41:11] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: about half of the towns, not the capital, and a truce
+[18:41:11] [Server thread/INFO] (Minecraft) [Player0: Taken back: The Free Camps surrendered to The Salt Republic, and gave up 12 towns]
+[18:41:11] [Render thread/INFO] (Minecraft) [System] [CHAT] Taken back: The Free Camps surrendered to The Salt Republic, and gave up 12 towns
+[18:41:11] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and taken back
+[18:41:11] [Server thread/INFO] (Minecraft) [Player0: The Glass Eye Bureau surrendered to The Salt Republic: 26 towns changed hands, and that was all of them.]
+[18:41:11] [Render thread/INFO] (Minecraft) [System] [CHAT] The Glass Eye Bureau surrendered to The Salt Republic: 26 towns changed hands, and that was all of them.
+[18:41:12] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: everything: they are gone, until they come back
+[18:41:12] [Server thread/INFO] (Minecraft) [Player0: Taken back: Player0 and every faction: is a stranger to every faction again]
+[18:41:12] [Render thread/INFO] (Minecraft) [System] [CHAT] Taken back: Player0 and every faction: is a stranger to every faction again
+[18:41:12] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and that cannot be taken back
+[18:41:12] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] 77 things written down
+[18:41:12] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] surrender: ok
+[18:41:13] [Server thread/INFO] (Minecraft) [Player0: Player0 is a stranger to every faction again.]
+[18:41:13] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 is a stranger to every faction again.
+[18:41:17] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Free Camps, trading: always, for 10 min.]
+[18:41:17] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Free Camps, trading: always, for 10 min.
+[18:41:18] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: trading: always
+[18:41:18] [Server thread/INFO] (Minecraft) [Player0: Player0 and The Free Camps: Ally, always (100), for 10 more min]
+[18:41:18] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 and The Free Camps: Ally, always (100), for 10 more min
+[18:41:18] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: ally, for ten minutes
+[18:41:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Saved as "player0-1". [Give it another name]
+[18:41:20] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: saved from the menu
+[18:41:20] [Server thread/INFO] (Minecraft) [Player0: Deleted "player0-1".]
+[18:41:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Deleted "player0-1".
+[18:41:21] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and deleted
+[18:41:24] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Ninth Division: alliance. They trust each other (65).]
+[18:41:24] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Ninth Division are allies. They will fight for each other.
+[18:41:24] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Ninth Division: alliance. They trust each other (65).
+[18:41:25] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: an alliance from the menu
+[18:41:25] [Server thread/INFO] (Minecraft) [Player0: The Free Camps and The Ninth Division: alliance, and it stays that way. They trust each other (65).]
+[18:41:25] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps and The Ninth Division: alliance, and it stays that way. They trust each other (65).
+[18:41:25] [Render thread/INFO] (Minecraft) [System] [CHAT] "Seven, eight, nine. Someone has been counting this before me."
+[18:41:25] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: and it stays
+[18:41:27] [Server thread/INFO] (Minecraft) [Player0: Taken back: The Free Camps and The Ninth Division: it stays as it is]
+[18:41:27] [Render thread/INFO] (Minecraft) [System] [CHAT] Taken back: The Free Camps and The Ninth Division: it stays as it is
+[18:41:27] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: taken back from the menu
+[18:41:32] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9714ms or 194 ticks behind
+[18:41:33] [Server thread/INFO] (Minecraft) [Player0: Marla Dray is in charge of The Ninth Division now, instead of Marla Reuter. All of their treaties are off, and they have forgotten who their friends were.]
+[18:41:33] [Render thread/INFO] (Minecraft) [System] [CHAT] Marla Dray is in charge of The Ninth Division now, instead of Marla Reuter. All of their treaties are off, and they have forgotten who their friends were.
+[18:41:33] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] ok: a coup from the menu, and it closes so that one can see it
+[18:41:33] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] menu: ok
+[18:41:33] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[18:41:33] [Server thread/INFO] (Minecraft) Player0 left the game
+[18:41:33] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[18:41:33] [Server thread/INFO] (Minecraft) Stopping server
+[18:41:33] [Server thread/INFO] (Minecraft) Saving players
+[18:41:33] [Server thread/INFO] (Minecraft) Saving worlds
+[18:41:33] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[18:41:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:cult
+[18:41:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:elsewhere
+[18:41:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[18:41:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[18:41:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:dream
+[18:41:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:intake
+[18:41:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World (1)): All chunks are saved
+[18:41:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (cult): All chunks are saved
+[18:41:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (elsewhere): All chunks are saved
+[18:41:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[18:41:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[18:41:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (dream): All chunks are saved
+[18:41:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (intake): All chunks are saved
+[18:41:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[18:41:34] [Test thread/INFO] (Minecraft) [STDOUT]: [relations-new] everything new passed
+[18:41:34] [Render thread/INFO] (Minecraft) Loaded 1536 recipes
+[18:41:34] [Render thread/INFO] (Minecraft) Loaded 1626 advancements
+[18:41:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.MessageScreen@7da0b3dc
+[18:41:34] [Render thread/INFO] (BiomeModificationImpl) Applied 270 biome modifications to 54 of 66 new biomes in 2.564 ms
+[18:41:34] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[18:41:34] [Server thread/INFO] (Minecraft) Generating keypair
+[18:41:35] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[18:41:37] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[18:41:37] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:41:37] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[18:41:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:37] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[18:41:37] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:41:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:37] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:41:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:37] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:41:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:37] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:41:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:37] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:41:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Server thread/INFO] (Minecraft) Time elapsed: 4787 ms
+[18:41:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:39] [Server thread/INFO] (Minecraft) Player0[local:E:42dbee19] logged in with entity id 2984 at (5.5, 65.0, 4.5)
+[18:41:39] [Server thread/INFO] (Minecraft) Player0 joined the game
+[18:41:39] [Server thread/INFO] (Minecraft) Changing view distance to 7, from 10
+[18:41:39] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[18:41:40] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@1546a30f
+[18:41:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[18:41:45] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2011ms or 40 ticks behind
+[18:42:09] [Server thread/INFO] (Minecraft) [Player0: Set own game mode to Creative Mode]
+[18:42:09] [Render thread/INFO] (Minecraft) [System] [CHAT] Set own game mode to Creative Mode
+[18:42:10] [Server thread/INFO] (Minecraft) [Player0: Gamerule spawn_mobs is now set to: false]
+[18:42:10] [Render thread/INFO] (Minecraft) [System] [CHAT] Gamerule spawn_mobs is now set to: false
+[18:42:11] [Server thread/INFO] (Minecraft) [Player0: Gamerule advance_time is now set to: false]
+[18:42:11] [Render thread/INFO] (Minecraft) [System] [CHAT] Gamerule advance_time is now set to: false
+[18:42:12] [Server thread/INFO] (Minecraft) [Player0: Set the time to 5000]
+[18:42:12] [Render thread/INFO] (Minecraft) [System] [CHAT] Set the time to 5000
+[18:42:12] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: only for admins
+[18:42:13] [Server thread/INFO] (Minecraft) [Player0: High Wick, The Lantern Guard, at 657 -370.]
+[18:42:14] [Render thread/INFO] (Minecraft) [System] [CHAT] High Wick, The Lantern Guard, at 657 -370.
+[18:42:16] [Render thread/INFO] (Minecraft) Loaded 25 advancements
+[18:42:17] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: a city: High Wick
+[18:42:29] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 29432ms or 588 ticks behind
+[18:42:58] [Render thread/INFO] (Minecraft) [System] [CHAT] "There was a moth. There hasn't been a moth in years."
+[18:43:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15743ms or 314 ticks behind
+[18:43:00] [Render thread/INFO] (Minecraft) [System] [CHAT] You have a bandage. Everyone else is dead.
+[18:43:00] [Render thread/INFO] (Minecraft) [System] [CHAT] There are lights down the road. Go quietly.
+[18:43:10] [Render thread/INFO] (Minecraft) [System] [CHAT] Rebellion in High Wick, against The Lantern Guard. Who is behind it?\n[Start it] [Collectors] [Forsaken] [Free Camps] [Ninth Division] [Salt Republic] [Hollow Crown] [Vesper Institute] [Ironmouth Union] [Drowned Fleet] [Pale Road] [Hearthless] [Black Orchard] [Alder Rangers] [Glass Eye Bureau] \nHow many: [Small] [Normal] [Strong] [Huge] [It stays here] \nSomewhere else: [Long Beacon] [High Lamp] [Bright Candle] [Last Watch] [Mile Zero] 
+[18:43:11] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: looking at the menu starts nothing
+[18:43:11] [Server thread/INFO] (Minecraft) [Player0: A rebellion is starting in High Wick, against The Lantern Guard. The Free Camps are behind it.]
+[18:43:11] [Render thread/INFO] (Minecraft) [System] [CHAT] Something is wrong in High Wick. People are coming out into the square, and they are not talking to the guards.
+[18:43:11] [Render thread/INFO] (Minecraft) [System] [CHAT] Which side are you on? [The rebels] [The town] [Neither] 
+[18:43:11] [Render thread/INFO] (Minecraft) [System] [CHAT] A rebellion is starting in High Wick, against The Lantern Guard. The Free Camps are behind it.
+[18:43:11] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: it starts where the player is
+[18:43:11] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] High Wick, The Lantern Guard with 14 soldiers and 8 residents; The Free Camps behind it
+[18:43:20] [Render thread/INFO] (Minecraft) [System] [CHAT] "Who lit that one? I didn't light that one."
+[18:43:23] [Render thread/INFO] (Minecraft) [System] [CHAT] "You brought the dark in here with you!"
+[18:43:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12388ms or 247 ticks behind
+[18:43:31] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: for a while they only stand in the square
+[18:43:32] [Render thread/INFO] (Minecraft) [System] [CHAT] "I hope it finds you with your eyes open!"
+[18:43:39] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody has got hold of the bell.
+[18:43:40] [Render thread/INFO] (Minecraft) [System] [CHAT] "He kept that flame for thirty years! Thirty years!"
+[18:43:49] [Render thread/INFO] (Minecraft) [System] [CHAT] "You ate at our table! You ate at our table!"
+[18:43:49] [Render thread/INFO] (Minecraft) [System] [CHAT] "Get out! Get out of here before I kill you!"
+[18:43:49] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps have been handing out guns. 4 of the guards have changed sides.
+[18:43:55] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] it breaks out: 13 rebels and 21 more to come, against 10 and 11
+[18:43:55] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: some of them have guns
+[18:43:58] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15443ms or 308 ticks behind
+[18:44:03] [Render thread/INFO] (Minecraft) [System] [CHAT] "Somebody has to tell her. I can't tell her."
+[18:44:23] [Render thread/INFO] (Minecraft) [System] [CHAT] "No. No, no, no. Get up. Come on, get up."
+[18:44:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15312ms or 306 ticks behind
+[18:44:33] [Doctor Nowhere: a chart of the sea/INFO] (doctor_nowhere) 55 harbors on 164 seas, found in 163121 ms, 72683 of them for the water
+[18:44:35] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] 20 s: 10 (and 11) against 10 (and 7), 3.2 ms a tick
+[18:44:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13013ms or 260 ticks behind
+[18:45:13] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] 40 s: 15 (and 1) against 8 (and 3), 3.8 ms a tick
+[18:45:16] [Render thread/INFO] (Minecraft) [System] [CHAT] "One fewer. It'll know we're one fewer."
+[18:45:20] [Render thread/INFO] (Minecraft) [System] [CHAT] "He was going to teach me to fish."
+[18:45:22] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11073ms or 221 ticks behind
+[18:45:44] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7508ms or 150 ticks behind
+[18:45:45] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] 60 s: 7 (and 0) against 7 (and 0), 2.7 ms a tick
+[18:45:51] [Render thread/INFO] (Minecraft) [System] [CHAT] "Take my lamp. Take it, just leave me one candle!"
+[18:46:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8481ms or 169 ticks behind
+[18:46:09] [Render thread/INFO] (Minecraft) [System] [CHAT] "Not in the dark! Please, not in the dark!"
+[18:46:18] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] 80 s: 3 (and 0) against 7 (and 0), 2.8 ms a tick
+[18:46:27] [Render thread/INFO] (Minecraft) [System] [CHAT] "Did you check the cellar light?"
+[18:46:33] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10562ms or 211 ticks behind
+[18:46:54] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] 100 s: 2 (and 0) against 7 (and 0), 4.4 ms a tick
+[18:46:59] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10510ms or 210 ticks behind
+[18:47:02] [Render thread/INFO] (Minecraft) [System] [CHAT] The rebellion in High Wick is over. The Lantern Guard still have the town.
+[18:47:03] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: they shoot at each other
+[18:47:03] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: the garrison gets nobody beyond the ones in the barracks
+[18:47:03] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: it comes to an end by itself, after 105 s
+[18:47:03] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: and The Lantern Guard have the town
+[18:47:08] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: the dawn news will say so
+[18:47:09] [Server thread/INFO] (Minecraft) [Player0: Long Beacon, The Lantern Guard, at 869 -632.]
+[18:47:09] [Render thread/INFO] (Minecraft) [System] [CHAT] Long Beacon, The Lantern Guard, at 869 -632.
+[18:47:11] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: a village: Long Beacon
+[18:47:15] [Render thread/INFO] (Minecraft) [System] [CHAT] "Who lit that one? I didn't light that one."
+[18:47:26] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12327ms or 246 ticks behind
+[18:47:48] [Render thread/INFO] (Minecraft) [System] [CHAT] "You left a trail, and it leads right to our gate."
+[18:47:50] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8231ms or 164 ticks behind
+[18:47:51] [Server thread/INFO] (Minecraft) Named entity SurvivorEntity['Survivor'/4504, l='ServerLevel[New World]', x=971.57, y=68.00, z=-698.51] died: Survivor was slain by Collector
+[18:47:53] [Server thread/INFO] (Minecraft) [Player0: A rebellion is starting in Long Beacon, against The Lantern Guard. The Salt Republic are behind it.]
+[18:47:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Something is wrong in Long Beacon. People are coming out into the square, and they are not talking to the guards.
+[18:47:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Which side are you on? [The rebels] [The town] [Neither] 
+[18:47:53] [Render thread/INFO] (Minecraft) [System] [CHAT] A rebellion is starting in Long Beacon, against The Lantern Guard. The Salt Republic are behind it.
+[18:47:53] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: a town by name, with a faction of one's own choice
+[18:47:56] [Render thread/INFO] (Minecraft) [System] [CHAT] "I hope it finds you with your eyes open!"
+[18:47:59] [Render thread/INFO] (Minecraft) [System] [CHAT] "I sleep with my eyes open now. It isn't hard."
+[18:48:03] [Render thread/INFO] (Minecraft) [System] [CHAT] "You brought the dark in here with you!"
+[18:48:10] [Render thread/INFO] (Minecraft) [System] [CHAT] "He kept that flame for thirty years! Thirty years!"
+[18:48:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8093ms or 161 ticks behind
+[18:48:16] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody has got hold of the bell.
+[18:48:17] [Render thread/INFO] (Minecraft) [System] [CHAT] "I hope it finds you with your eyes open!"
+[18:48:24] [Render thread/INFO] (Minecraft) [System] [CHAT] "Thief! Murderer! I gave you a fair price!"
+[18:48:24] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic have been handing out guns.
+[18:48:26] [Server thread/INFO] (Minecraft) [Player0: The rebels have Long Beacon.]
+[18:48:26] [Render thread/INFO] (Minecraft) [System] [CHAT] The Lantern Guard will shoot you on sight.
+[18:48:26] [Render thread/INFO] (Minecraft) [System] [CHAT] Long Beacon has thrown out The Lantern Guard. It belongs to The Salt Republic now.
+[18:48:26] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic will remember that you were there.
+[18:48:26] [Render thread/INFO] (Minecraft) [System] [CHAT] The rebels have Long Beacon.
+[18:48:27] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: /rebellion win: the town changes hands
+[18:48:27] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: and they remember who helped
+[18:48:28] [Render thread/INFO] (Minecraft) [System] [CHAT] The Lantern Guard -6: you killed one of theirs.
+[18:48:28] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic +15: you stood with them in the rebellion.
+[18:48:29] [Render thread/INFO] (Minecraft) [System] [CHAT] "Reopen in ten minutes."
+[18:48:34] [Render thread/INFO] (Minecraft) [System] [CHAT] "Collect the brass. All of it."
+[18:48:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7543ms or 150 ticks behind
+[18:48:40] [Render thread/INFO] (Minecraft) [System] [CHAT] "Reopen in ten minutes."
+[18:48:42] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: their own people move in
+[18:48:42] [Render thread/INFO] (Minecraft) [System] [CHAT] The Salt Republic already have Long Beacon. They cannot rebel against themselves.
+[18:48:42] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: nobody rebels against themselves
+[18:48:42] [Server thread/INFO] (Minecraft) [Player0: A rebellion is starting in Long Beacon, against The Salt Republic. The Lantern Guard are behind it.]
+[18:48:42] [Render thread/INFO] (Minecraft) [System] [CHAT] Something is wrong in Long Beacon. People are coming out into the square, and they are not talking to the guards.
+[18:48:42] [Render thread/INFO] (Minecraft) [System] [CHAT] Which side are you on? [The rebels] [The town] [Neither] 
+[18:48:42] [Render thread/INFO] (Minecraft) [System] [CHAT] A rebellion is starting in Long Beacon, against The Salt Republic. The Lantern Guard are behind it.
+[18:48:45] [Render thread/INFO] (Minecraft) [System] [CHAT] "Collect the brass. All of it."
+[18:48:46] [Render thread/INFO] (Minecraft) [System] [CHAT] "No one in this desert will ever sell you water again!"
+[18:48:53] [Render thread/INFO] (Minecraft) [System] [CHAT] "You'll pay for that! You'll pay for that in blood!"
+[18:48:57] [Render thread/INFO] (Minecraft) [System] [CHAT] "Never buy a boat from a wet man."
+[18:48:58] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8388ms or 167 ticks behind
+[18:49:00] [Render thread/INFO] (Minecraft) [System] [CHAT] "You'll pay for that! You'll pay for that in blood!"
+[18:49:05] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody has got hold of the bell.
+[18:49:06] [Render thread/INFO] (Minecraft) [System] [CHAT] "Thief! Murderer! I gave you a fair price!"
+[18:49:09] [Render thread/INFO] (Minecraft) [System] [CHAT] "She paid me in advance. For what, I wonder."
+[18:49:13] [Render thread/INFO] (Minecraft) [System] [CHAT] "You brought the dark in here with you!"
+[18:49:13] [Render thread/INFO] (Minecraft) [System] [CHAT] The Lantern Guard have been handing out guns.
+[18:49:15] [Server thread/INFO] (Minecraft) [Player0: The rebellion in Long Beacon is called off. Nothing has changed.]
+[18:49:16] [Render thread/INFO] (Minecraft) [System] [CHAT] The people of Long Beacon are going home.
+[18:49:16] [Render thread/INFO] (Minecraft) [System] [CHAT] The rebellion in Long Beacon is called off. Nothing has changed.
+[18:49:16] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: /rebellion stop: nothing has changed
+[18:49:16] [Server thread/INFO] (Minecraft) [Player0: A rebellion is starting in Long Beacon, against The Salt Republic. The Lantern Guard are behind it.]
+[18:49:16] [Render thread/INFO] (Minecraft) [System] [CHAT] Something is wrong in Long Beacon. People are coming out into the square, and they are not talking to the guards.
+[18:49:16] [Render thread/INFO] (Minecraft) [System] [CHAT] Which side are you on? [The rebels] [The town] [Neither] 
+[18:49:16] [Render thread/INFO] (Minecraft) [System] [CHAT] A rebellion is starting in Long Beacon, against The Salt Republic. The Lantern Guard are behind it.
+[18:49:20] [Render thread/INFO] (Minecraft) [System] [CHAT] "No one in this desert will ever sell you water again!"
+[18:49:21] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7828ms or 156 ticks behind
+[18:49:27] [Render thread/INFO] (Minecraft) [System] [CHAT] "No one in this desert will ever sell you water again!"
+[18:49:34] [Render thread/INFO] (Minecraft) [System] [CHAT] "You'll pay for that! You'll pay for that in blood!"
+[18:49:38] [Render thread/INFO] (Minecraft) [System] [CHAT] "He owed me eleven coins. I don't want them."
+[18:49:39] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody has got hold of the bell.
+[18:49:40] [Render thread/INFO] (Minecraft) [System] [CHAT] "Thief! Murderer! I gave you a fair price!"
+[18:49:44] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8266ms or 165 ticks behind
+[18:49:47] [Render thread/INFO] (Minecraft) [System] [CHAT] "He kept that flame for thirty years! Thirty years!"
+[18:49:47] [Render thread/INFO] (Minecraft) [System] [CHAT] The Lantern Guard have been handing out guns.
+[18:49:50] [Server thread/INFO] (Minecraft) [Player0: The rebellion in Long Beacon has been put down.]
+[18:49:50] [Render thread/INFO] (Minecraft) [System] [CHAT] The rebellion in Long Beacon is over. The Salt Republic still have the town.
+[18:49:50] [Render thread/INFO] (Minecraft) [System] [CHAT] The rebellion in Long Beacon has been put down.
+[18:49:50] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: /rebellion lose: put down
+[18:49:51] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody is rebelling anywhere just now.
+[18:49:51] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The Ninth Division put it down and still have Post Foxglove.]
+[18:49:51] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The Ninth Division put it down and still have Post Foxglove.
+[18:49:51] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:51] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Post Foxglove: The Ninth Division
+[18:49:51] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The Collectors put it down and still have Intake Nineteen.]
+[18:49:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The Collectors put it down and still have Intake Nineteen.
+[18:49:52] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:52] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Intake Nineteen: The Collectors
+[18:49:52] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The Drowned Fleet put it down and still have Anchor Constance.]
+[18:49:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The Drowned Fleet put it down and still have Anchor Constance.
+[18:49:52] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:52] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Anchor Constance: The Drowned Fleet
+[18:49:52] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The Ninth Division put it down and still have Far Garrison Easy.]
+[18:49:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The Ninth Division put it down and still have Far Garrison Easy.
+[18:49:53] [Render thread/INFO] (Minecraft) [System] [CHAT] "One fewer. It'll know we're one fewer."
+[18:49:53] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:53] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Far Garrison Easy: The Ninth Division
+[18:49:53] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The Collectors put it down and still have Intake Nine.]
+[18:49:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The Collectors put it down and still have Intake Nine.
+[18:49:53] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:53] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Intake Nine: The Collectors
+[18:49:53] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The rebels won: Berth Undertow belongs to The Free Camps now.]
+[18:49:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The rebels won: Berth Undertow belongs to The Free Camps now.
+[18:49:54] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:54] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Berth Undertow: The Free Camps
+[18:49:54] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The Drowned Fleet put it down and still have East Wreck of the Meridian.]
+[18:49:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The Drowned Fleet put it down and still have East Wreck of the Meridian.
+[18:49:54] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:54] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: East Wreck of the Meridian: The Drowned Fleet
+[18:49:54] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The Ninth Division put it down and still have Far Post Foxglove.]
+[18:49:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The Ninth Division put it down and still have Far Post Foxglove.
+[18:49:55] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:55] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Far Post Foxglove: The Ninth Division
+[18:49:55] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The rebels won: Holding Seven belongs to The Free Camps now.]
+[18:49:55] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The rebels won: Holding Seven belongs to The Free Camps now.
+[18:49:55] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:55] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Holding Seven: The Free Camps
+[18:49:55] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The rebels won: West Anchor Salvage belongs to The Free Camps now.]
+[18:49:55] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The rebels won: West Anchor Salvage belongs to The Free Camps now.
+[18:49:56] [Render thread/INFO] (Minecraft) [System] [CHAT] "Tell my partner he can have the stall!"
+[18:49:56] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:56] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: West Anchor Salvage: The Free Camps
+[18:49:56] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The Drowned Fleet put it down and still have Anchor Undertow.]
+[18:49:56] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The Drowned Fleet put it down and still have Anchor Undertow.
+[18:49:56] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:56] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Anchor Undertow: The Drowned Fleet
+[18:49:56] [Server thread/INFO] (Minecraft) [Player0: Nobody was close enough to see it. The Ninth Division put it down and still have Firebase Bravo.]
+[18:49:56] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody was close enough to see it. The Ninth Division put it down and still have Firebase Bravo.
+[18:49:57] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: far away it is settled at once
+[18:49:57] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: Firebase Bravo: The Ninth Division
+[18:49:57] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] 3 of 12 far away were won
+[18:49:57] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] ok: some work and some do not
+[18:49:57] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[18:49:57] [Server thread/INFO] (Minecraft) Player0 left the game
+[18:49:57] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[18:49:57] [Server thread/INFO] (Minecraft) Stopping server
+[18:49:57] [Server thread/INFO] (Minecraft) Saving players
+[18:49:57] [Server thread/INFO] (Minecraft) Saving worlds
+[18:49:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[18:49:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:cult
+[18:49:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:elsewhere
+[18:49:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[18:49:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[18:49:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:dream
+[18:49:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:intake
+[18:49:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World (2)): All chunks are saved
+[18:49:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (cult): All chunks are saved
+[18:49:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (elsewhere): All chunks are saved
+[18:49:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[18:49:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[18:49:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (dream): All chunks are saved
+[18:49:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (intake): All chunks are saved
+[18:49:58] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[18:49:58] [Test thread/INFO] (Minecraft) [STDOUT]: [rebellion-test] everything passed
+[18:49:58] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[18:49:58] [Render thread/ERROR] (Minecraft) @ Render
+[18:49:58] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[18:49:58] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798223200860.json
+
+BUILD SUCCESSFUL in 23m 18s
+11 actionable tasks: 8 executed, 3 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.1.0/userguide/configuration_cache_enabling.html
