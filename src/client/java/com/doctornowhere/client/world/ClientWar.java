@@ -73,6 +73,9 @@ public final class ClientWar {
 	public static void reset() {
 		ClientLand.clear();
 		Marks.clear();
+		Holes.clear();
+		Smokes.clear();
+		com.doctornowhere.client.render.Pace.reset();
 		Echo.clear();
 		lobby = null;
 		for (Faction f : Faction.EVERY) COLORS[f.ordinal()] = f.color;
@@ -122,6 +125,7 @@ public final class ClientWar {
 				if (kind.equals("map") || mc.currentScreen == null) mc.setScreen(new WarMapScreen(o, kind.equals("dawn")));
 			}
 			case "tracks" -> Marks.add(o.getAsJsonArray("m"));
+			case "blast" -> Holes.blast(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("p").getAsFloat());
 			case "land" -> ClientLand.tile(o);
 			case "check" -> {
 				if (mc.currentScreen instanceof com.doctornowhere.client.screen.InjuryScreen s) s.update(o);
@@ -172,6 +176,7 @@ public final class ClientWar {
 			case "squad" -> squad = o.getAsJsonArray("m");
 			case "mark" -> MARKED.put(o.get("id").getAsInt(), new double[]{o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), mc.player == null ? 0 : mc.player.age + 260});
 			case "horizon" -> {
+				if (mc.player != null) Smokes.over(mc.player.getX() + o.get("x").getAsDouble() * o.get("d").getAsDouble(), mc.player.getZ() + o.get("z").getAsDouble() * o.get("d").getAsDouble());
 				for (int i = 0, n = o.get("n").getAsInt(), at = 0; i < n; i++) FLASHES.add(new double[]{at += 2 + RANDOM.nextInt(16), o.get("x").getAsDouble(), o.get("z").getAsDouble(), o.get("d").getAsDouble()});
 			}
 			case "body" -> {
@@ -200,7 +205,7 @@ public final class ClientWar {
 	private static void speed(MinecraftClient mc) {
 		if (slow < 0 || mc.isPaused() || !mc.isWindowFocused() || mc.player.age % 20 != 0 || mc.player.age < 600 || mc.currentScreen != null) return;
 		looked++;
-		if (mc.getCurrentFps() < 26) slow++;
+		if (mc.getCurrentFps() < 26 && (com.doctornowhere.client.render.Pace.step() == com.doctornowhere.client.render.Pace.MOST || DnConfig.get().graphics.keepAbove.equals("off"))) slow++;
 		if (looked < 50) return;
 		boolean pack = com.doctornowhere.client.render.Lens.otherShaders();
 		if (slow > 38 && (pack || !DnConfig.get().graphics.preset.equals("low"))) {
@@ -234,7 +239,7 @@ public final class ClientWar {
 			raining = false;
 			mc.world.setRainGradient(mc.world.getLevelProperties().isRaining() ? 1 : 0);
 		}
-		double amount = DnConfig.get().graphics.particles * (DnConfig.get().accessibility.reduceParticles ? 0.3 : 1);
+		double amount = com.doctornowhere.client.render.Pace.bits();
 		if (shown && above && ash + black + snow + smoke > 0.05F) fall(mc, amount);
 		for (int i = FLASHES.size() - 1; i >= 0; i--) if (--FLASHES.get(i)[0] <= 0) flash(mc, FLASHES.remove(i));
 		SceneScreen.advance();
@@ -256,6 +261,7 @@ public final class ClientWar {
 	/** Somewhere past the horizon, somebody else is having a battle. */
 	private static void flash(MinecraftClient mc, double[] f) {
 		if (DnConfig.get().accessibility.disableFlashing) return;
+		Smokes.flash(f[1], f[2]);
 		Vec3d c = mc.gameRenderer.getCamera().getCameraPos();
 		double far = Math.min(f[3], mc.options.getClampedViewDistance() * 16 * 0.8), l = Math.max(1, Math.hypot(f[1], f[2]));
 		double x = c.x + f[1] / l * far + (RANDOM.nextDouble() - 0.5) * far * 0.5, z = c.z + f[2] / l * far + (RANDOM.nextDouble() - 0.5) * far * 0.5;
