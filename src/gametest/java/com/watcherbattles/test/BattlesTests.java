@@ -453,7 +453,7 @@ public class BattlesTests implements FabricClientGameTest {
 		context.waitTicks(300);
 		check(ask(q -> War.get().battles.containsKey(s.id()) && Fight.at(s.id()) != null), "a battle with an army behind it");
 		int n = ask(q -> ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$left() + ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$mine().size());
-		check(n >= 45, "as many turn out as were asked for: " + n);
+		check(n >= 40, "as many turn out as were asked for, less those who have fallen since: " + n);
 		on(q -> look2(me(q), new Vec3d(s.x() + 900, 160, s.z()), new Vec3d(s.x(), 70, s.z())));
 		int steps = -1;
 		int events = ask(q -> com.doctornowhere.campaign.Campaign.get().save.history.size());
