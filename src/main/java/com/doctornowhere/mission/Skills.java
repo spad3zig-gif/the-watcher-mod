@@ -67,7 +67,7 @@ public final class Skills {
 	/** Whoever a scout has in his glass is marked for the others. */
 	private static void spot(ServerPlayerEntity p) {
 		ItemStack s = p.getMainHandStack();
-		boolean glass = s.isOf(Items.SPYGLASS) && p.isUsingItem() || p.isSneaking() && s.getItem() instanceof GunItem g && (g.kind.scoped() || Attach.has(s, "scope"));
+		boolean glass = s.isOf(Items.SPYGLASS) && p.isUsingItem() || GunItem.aiming(p) && s.getItem() instanceof GunItem g && (g.kind.scoped() || Attach.has(s, "scope"));
 		if (!glass) return;
 		Vec3d eye = p.getEyePos(), look = p.getRotationVec(1F), end = eye.add(look.multiply(120));
 		var wall = p.getEntityWorld().raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, p));

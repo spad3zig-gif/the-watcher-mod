@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"equipment","key":{"I":"minecraft:iron_ingot","N":"minecraft:iron_nugget","C":"minecraft:leather"},"pattern":["III","ICI","INI"],"result":{"id":"doctor_nowhere:belt_box","count":1,"components":{"minecraft:custom_data":{"r":0}}}}

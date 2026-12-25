@@ -171,9 +171,26 @@ public final class Campaign {
 		if (a != b && current != null && peace(a, b)) current.talks.end(a, b, false);
 	}
 
+	/** One side has given up before another, and that is for good. */
+	public static void surrender(Faction f, Faction to) {
+		if (current == null) return;
+		current.realm(f.ordinal()).truce[to.ordinal()] = current.realm(to.ordinal()).truce[f.ordinal()] = Long.MAX_VALUE / 4;
+		current.realm(f.ordinal()).feeling[to.ordinal()] = current.realm(to.ordinal()).feeling[f.ordinal()] = 10;
+		for (Army a : current.save.armies) if (!a.garrison && a.engagement < 0 && a.order == Army.Order.MARCH && (a.faction == f.ordinal() || a.faction == to.ordinal())) {
+			WarMap.Site s = current.war.map.byId(a.target);
+			if (s != null && current.war.owner(s).ordinal() == (a.faction == f.ordinal() ? to : f).ordinal()) current.release(a);
+		}
+	}
+
+	/** Everybody who is on his way to fight somebody turns round. */
+	public static void home() {
+		if (current != null) for (Army a : List.copyOf(current.save.armies)) if (!a.garrison && a.fights() && a.engagement < 0 && a.order == Army.Order.MARCH) current.release(a);
+	}
+
 	public static boolean peace(Faction a, Faction b) {
 		if (a == b) return true;
 		Campaign c = current;
+		if (com.doctornowhere.story.Ending.quiet(a, b)) return true;
 		if (c == null || !DnConfig.get().campaign.enabled) return false;
 		Realm r = c.save.realms[a.ordinal()];
 		int i = b.ordinal();

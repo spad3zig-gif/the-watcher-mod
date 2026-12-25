@@ -1,6 +1,24 @@
-# Guide to The Watcher (0.24.0)
+# Guide to The Watcher (0.26.0)
 
 The monsters first, then work for a squad, then the war. This page is for players and for whoever runs the server.
+
+# The first hour
+
+One line in the corner says what to do next: stop the bleeding, follow the road to the lights, take work from a notice board, look into the chests, get a real gun, stay in a town for a night, find two more towns, do a mission, choose a side (or not), see a battle through. Do them in any order. `/goals` shows the next few, and has a line that turns this off.
+
+# How it ends
+
+`/goals` shows three ways out. You need one of them.
+
+**Win it.** You need a side. It wins when the capitals of its four old enemies have fallen. They are on your map with a crown. For each: do three missions against that side, for your own. Then choose the city on the `/goals` page, and they march. Go there: the battle begins when you are close, and one battle decides it. If it is lost, two more missions are enough to try again. A side whose capital has fallen gives up for good.
+
+**Stop it.** Seven sides have to come to one table. A side listens when it trusts you (40; missions give 14 each), or half of that when a friend of theirs has already agreed. Stand in one of its towns, open `/goals` and ask. Two of the fifteen talk to nobody. When there are enough, the page names a city. Go there.
+
+**Understand it.** Forty papers and tapes lie where people have died. Every one of them brings the mark on your map closer. After the last one, wait for a night on which nothing else is going on.
+
+Afterwards it is quiet for ten days, except for those who never signed anything. Then it begins again, and so do the three ways.
+
+To try things: `/dn war end ready` makes all four capitals ripe, `trust` makes every side trust you, `question` asks you, `won`, `peace`, `quiet` and `rise` show the ends, and `again` starts the war again.
 
 # The monsters
 
@@ -221,6 +239,41 @@ For a weak PC: `maxActiveSoldiers 40`, `liveDistance 88`, `aiInterval 16`. For a
 
 ## Saved worlds
 Old worlds work: towns, owners and people you know stay as they were, and cities and armies start from there. The campaign has a file of its own in the world folder, `doctor_nowhere_campaign.json`, written every minute and when the server stops. Going back to 0.15.1 only loses the campaign. If the file cannot be read it is kept as `.broken` and the campaign starts over.
+
+## Guns
+
+**The buttons.** Left shoots, right aims, R loads (you can change it in the controls, it is under Miscellaneous). With a gun in your hand the left button never hits or digs. Doors, chests and people still work with the right button.
+
+**Aiming.** From the hip a shot can go a few steps wide at a distance. Along the sights it goes where they point. Crouching makes it steadier, running makes it worse, and so do an injured arm and fear.
+
+**Loading.**
+
+| Gun | How | Holds | Seconds |
+|---|---|---|---|
+| Pistol, Whisper | pistol magazine | 12 | 1.7, 2.1 |
+| Submachine gun | its magazine | 32 | 2.1 |
+| Rifle, Marksman's rifle | rifle magazine | 20 | 2.4 |
+| Sniper rifle | sniper magazine | 5 | 2.8 |
+| Machine gun | belt box | 100 | 4.8 |
+| Shotgun, sawn-off, Road repeater, Orchard launcher, stunner | one after the other | 6, 2, 8, 6, 4 | 0.6 to 0.8 each |
+| Everything else | one, and the next goes in by itself | 1 | 1.2 to 3.3 |
+
+- With a round in the barrel a fresh magazine gives you one more: 21 in a rifle.
+- A magazine you take out keeps what was in it. The fullest one you carry goes in next.
+- Hold the right button with a magazine in your hand to fill it from loose rounds. Crouch and use it to empty it.
+- Without a magazine loose rounds go straight in, and every one takes time.
+- Changing to another item stops it. So does a shot, while you put shells into a tube.
+- An extended magazine (the part you fit) makes loading about a quarter faster.
+
+**Making a magazine**, empty, from iron ingots (I), iron nuggets (N) and leather (C):
+
+| Magazine | Rows |
+|---|---|
+| Pistol | I / I / N, one above the other |
+| Submachine gun | I / I N / I |
+| Rifle | I I / I I / N |
+| Sniper | I I / I N |
+| Belt box | I I I / I C I / I N I |
 
 ## Known limits
 - New buildings stand outside the old town. The old streets inside the walls stay as they are.

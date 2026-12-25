@@ -162,6 +162,16 @@ public class DnConfigScreen extends Screen {
 				number("Speed", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.sea.speed, v -> c.sea.speed = v),
 				toggle("Boats close harbors", () -> c.sea.blockades, v -> c.sea.blockades = v),
 				toggle("Armies land on beaches", () -> c.sea.landings, v -> c.sea.landings = v))));
+		pages.add(new Page("Guns", List.of(
+				toggle("Show how much is in it", () -> c.guns.count, v -> c.guns.count = v),
+				toggle("A small dot while you do not aim", () -> c.guns.dot, v -> c.guns.dot = v))));
+		pages.add(new Page("How it ends", List.of(
+				toggle("The war can end", () -> c.ending.enabled, v -> c.ending.enabled = v),
+				toggle("What to do next, for new players", () -> c.ending.firstHour, v -> c.ending.firstHour = v),
+				number("Missions before a capital is ripe", new double[]{1, 2, 3, 4, 6}, "", () -> c.ending.jobs, v -> c.ending.jobs = (int) v),
+				number("Capitals to win", new double[]{1, 2, 3, 4}, "", () -> c.ending.capitals, v -> c.ending.capitals = (int) v),
+				number("Sides at the table", new double[]{3, 5, 7, 9}, "", () -> c.ending.table, v -> c.ending.table = (int) v),
+				number("Days of quiet after it", new double[]{0, 5, 10, 20, 50, 1000}, "", () -> c.ending.peaceDays, v -> c.ending.peaceDays = (int) v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),
@@ -214,6 +224,7 @@ public class DnConfigScreen extends Screen {
 				toggle("Music", () -> c.survival.music, v -> c.survival.music = v))));
 		pages.add(new Page("Graphics", List.of(
 				choice("Preset", new String[]{"low", "medium", "high", "ultra"}, () -> c.graphics.preset, v -> c.graphics.apply(v)),
+				choice("Turn effects down below (FPS)", new String[]{"off", "30", "45", "60", "90"}, () -> c.graphics.keepAbove, v -> c.graphics.keepAbove = v),
 				number("Full detail up to", new double[]{16, 32, 64, 160}, " blocks", () -> c.graphics.detailDistance, v -> c.graphics.detailDistance = (int) v),
 				toggle("Horror shader", () -> c.graphics.shader, v -> c.graphics.shader = v),
 				toggle("Shadows in corners", () -> c.graphics.corners, v -> c.graphics.corners = v),
@@ -221,6 +232,10 @@ public class DnConfigScreen extends Screen {
 				toggle("Mist on the ground", () -> c.graphics.mist, v -> c.graphics.mist = v),
 				toggle("Light shafts", () -> c.graphics.shafts, v -> c.graphics.shafts = v),
 				toggle("Film grain", () -> c.graphics.grain, v -> c.graphics.grain = v),
+				toggle("Eyes that adjust to the dark", () -> c.graphics.eyes, v -> c.graphics.eyes = v))));
+		pages.add(new Page("Graphics, the small things", List.of(
+				toggle("Bullet holes and dust", () -> c.graphics.holes, v -> c.graphics.holes = v),
+				toggle("Smoke over far battles", () -> c.graphics.columns, v -> c.graphics.columns = v),
 				toggle("Backrooms look like found footage", () -> c.graphics.foundFootage, v -> c.graphics.foundFootage = v),
 				toggle("Found footage: old square picture", () -> c.graphics.tapeSquare, v -> c.graphics.tapeSquare = v),
 				toggle("Echo and muffled walls", () -> c.graphics.echo, v -> c.graphics.echo = v),

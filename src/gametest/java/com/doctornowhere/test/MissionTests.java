@@ -291,7 +291,8 @@ public class MissionTests implements FabricClientGameTest {
 		double shows = ask(p -> com.doctornowhere.mission.Skills.shows(p));
 		var w = send(Creature.THE_MAW, 3, 40, WatcherEntity.Mode.WATCH);
 		run("item replace entity @s weapon.mainhand with doctor_nowhere:sniper");
-		crouch(true);
+		context.waitTicks(4);
+		context.getInput().holdKey(o -> o.useKey);
 		for (int i = 0; i < 30; i++) {
 			server(p -> {
 				Vec3d d = w.getEyePos().subtract(p.getEyePos());
@@ -301,7 +302,7 @@ public class MissionTests implements FabricClientGameTest {
 		}
 		boolean marked = context.computeOnClient(c -> !com.doctornowhere.client.world.ClientWar.MARKED.isEmpty());
 		shot("marked");
-		crouch(false);
+		context.getInput().releaseKey(o -> o.useKey);
 		say("a medic needs " + fast + " ticks, a scout shows " + shows + ", marked " + marked);
 		run("squad role");
 		context.waitTicks(40);

@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:red_bed"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.night.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.night.text"
+		},
+		"frame": "task",
+		"announce_to_chat": false,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/lights"
+}

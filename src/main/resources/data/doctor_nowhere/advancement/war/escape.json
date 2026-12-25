@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:wooden_shovel"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.escape.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.escape.text"
+		},
+		"frame": "challenge",
+		"announce_to_chat": true,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/jail"
+}
