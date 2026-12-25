@@ -113,7 +113,7 @@ public final class Nests {
 			WarSave.Nest n = near(war, p.getX(), p.getZ(), 90);
 			if (n != null && n.drawn < n.stage && w.isChunkLoaded(n.x >> 4, n.z >> 4)) draw(war, n);
 			if (n != null && n.stage == 4 && Math.hypot(n.x - p.getX(), n.z - p.getZ()) < 16 && Math.abs(p.getY() - n.y) < 14 && war.person(p).scenes.add("heart" + n.id)) Scenes.heart(p, n.x + 0.5, n.y + 1.5, n.z + 0.5);
-			if (!DnConfig.get().war.monstersOutsideTowns) continue;
+			if (!DnConfig.get().war.monstersOutsideTowns || com.doctornowhere.story.Ending.asleep()) continue;
 			pressure(p, war, n);
 			learn(p, war);
 			if (war.truce()) walkers(p, war);
@@ -216,6 +216,7 @@ public final class Nests {
 		n.alive = false;
 		n.quietUntil = war.day() + 5;
 		n.drawn = 0;
+		if (p != null) com.doctornowhere.story.Story.did(p, "nest");
 		war.news("Something died in the ground near " + war.map.nearest(n.x, n.z).name() + ". The road is quieter.");
 		for (ServerPlayerEntity o : war.world.getPlayers()) if (Math.hypot(o.getX() - n.x, o.getZ() - n.z) < 90) {
 			Net.sound(o, "choir", Vec3d.ofCenter(at), 4F, 0.5F);
@@ -234,6 +235,7 @@ public final class Nests {
 		double k = 0.05;
 		if (war.world.isNight()) k += 0.14;
 		if (n != null) k += 0.05 * n.stage;
+		if (com.doctornowhere.story.Ending.risen()) k += 0.08;
 		if (w.bleeding) k += 0.08;
 		if (w.sanity < 40) k += 0.04;
 		if (war.world.getLightLevel(p.getBlockPos()) < 4) k += 0.04;

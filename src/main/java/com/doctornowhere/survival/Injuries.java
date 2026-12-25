@@ -185,6 +185,7 @@ public final class Injuries {
 		switch (kind) {
 			case "bandage" -> {
 				w.bleeding = false;
+				com.doctornowhere.story.Story.did(p, "bandaged");
 				p.heal(3F * (1 + 0.06F * com.doctornowhere.mission.Skill.MEDICINE.of(p)));
 				if (w.bullets > 0) tell(p, "It has stopped, but there is still a bullet in there.");
 				else p.sendMessage(Text.literal(w.deepWound ? "It will hold if you do not run on it." : "The bleeding has stopped."), true);

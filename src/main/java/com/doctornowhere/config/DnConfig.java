@@ -26,6 +26,7 @@ public final class DnConfig {
 	public Missions missions = new Missions();
 	public Rail rail = new Rail();
 	public Sea sea = new Sea();
+	public Ending ending = new Ending();
 	public Prison prison = new Prison();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
@@ -80,6 +81,19 @@ public final class DnConfig {
 		/** Times how long the tunnel takes, and for how many seconds a night there is air in it. */
 		public double tunnel = 1.0;
 		public int nightDig = 110;
+	}
+
+	/** How the war can end, and the first hours of it. */
+	public static final class Ending {
+		public boolean enabled = true;
+		/** One line in the corner that says what to do next, until somebody knows his way about. */
+		public boolean firstHour = true;
+		/** Missions against a side before its capital can be attacked, and how many capitals it takes. */
+		public int jobs = 3, capitals = 4;
+		/** How many sides have to come to the table. */
+		public int table = 7;
+		/** How long it stays quiet afterwards. A thousand is for good. */
+		public int peaceDays = 10;
 	}
 
 	/** Harbors, ships and boats. */

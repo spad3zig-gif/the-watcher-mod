@@ -137,6 +137,12 @@ public final class Sea {
 	}
 
 	public static void second(War war) {
+		if (!war.save.sea.open.isEmpty()) Guard.run("a bridge", () -> {
+			List<Vec3d> all = new ArrayList<>();
+			for (Ship x : war.save.sea.ships) if (x.seen != null && x.state == Ship.State.SAILING) all.add(Mc.pos(x.seen));
+			for (ServerPlayerEntity p : war.world.getPlayers()) if (p.getVehicle() instanceof VehicleEntity v && v.kind() == Kind.PATROL) all.add(Mc.pos(v));
+			Bridges.close(war, all);
+		});
 		if (!on()) return;
 		Waters chart = Waters.get(war);
 		if (chart == null) return;
@@ -327,6 +333,10 @@ public final class Sea {
 		if (x.seen != null) {
 			place(chart, x, x.v);
 			if (clock % 4 == 0) smoke(war, x);
+			if (clock % 5 == 0 && x.v > 0.02 && gone > c.out && left > c.in + 20) {
+				double[] h = c.at(x.s + (x.back ? -14 : 14)), t = c.at(x.s);
+				Bridges.open(war, Mc.pos(x.seen), (float) Math.toDegrees(Math.atan2(-(h[0] - t[0]), h[1] - t[1])), -8, 26, 4);
+			}
 			if (!x.horn && left < 190) {
 				x.horn = true;
 				horn(war, x, 1);
@@ -396,6 +406,7 @@ public final class Sea {
 			}
 			for (int id : List.copyOf(x.armies)) if (c.army(id) != null) ashore(c, c.army(id), s.x(), s.z());
 		}
+		if (x.seen != null) for (Entity o : x.seen.getPassengerList()) if (o instanceof ServerPlayerEntity p) com.doctornowhere.story.Story.did(p, "sailed");
 		x.armies.clear();
 		x.cargo = 0;
 		x.from = x.to;
@@ -441,6 +452,11 @@ public final class Sea {
 
 	// ---------------------------------------------------------------- going down
 
+	/** The boat of a player comes to a bridge. */
+	public static void bridge(War war, VehicleEntity v) {
+		if (on()) Bridges.open(war, Mc.pos(v), v.getYaw(), -3, 12, 2);
+	}
+
 	/** Somebody shoots at one. */
 	public static void hit(VehicleEntity v, float amount, Entity by, boolean blast) {
 		War war = War.get();
@@ -458,6 +474,7 @@ public final class Sea {
 		x.wait = 0;
 		com.doctornowhere.war.Blast.at(war.world, null, Mc.pos(v).add(0, 1.5, 0), 3.5F, false, true);
 		horn(war, x, 1);
+		if (x.seen != null) com.doctornowhere.story.Story.saw(war, Mc.pos(x.seen), 130, "sunk");
 		tell(war, x, "She is going down. Get off, and away from her.");
 		Campaign c = Campaign.get();
 		for (int id : x.armies) if (c != null && c.army(id) != null) { // some of them can swim
@@ -607,6 +624,7 @@ public final class Sea {
 			Life.reward(p, pay);
 			war.standing(p, f, 20);
 			war.standing(p, Faction.at(b.by), -20);
+			com.doctornowhere.story.Story.did(p, "blockade");
 			p.sendMessage(Text.literal(s.name() + " eats again. " + pay + " emeralds.").formatted(Formatting.GOLD), false);
 		}
 	}
@@ -768,6 +786,10 @@ public final class Sea {
 			p.sendMessage(Text.literal("\"Not to you.\""), true);
 			return;
 		}
+		if (!war.world.shouldTickEntityAt(net.minecraft.util.math.BlockPos.ofFloored(berth(h)))) { // too far out for this machine just now, and nobody pays for nothing
+			p.sendMessage(Text.literal("\"She is still being brought round. Go out on the pier and ask again.\""), true);
+			return;
+		}
 		if (!Life.pay(p, Items.EMERALD, 70)) {
 			p.sendMessage(Text.literal("\"Seventy emeralds. She is worth every one.\""), true);
 			return;
@@ -776,8 +798,13 @@ public final class Sea {
 		p.sendMessage(Text.literal("She lies at the pier. Fuel goes in with a can, holes are closed with scrap metal."), false);
 	}
 
+	/** Where a boat that has been bought lies. */
+	private static Vec3d berth(Waters.Harbor h) {
+		return new Vec3d(h.px(h.length() - 6, -4.4), DRAFT, h.pz(h.length() - 6, -4.4));
+	}
+
 	static VehicleEntity launch(War war, Waters.Harbor h, ServerPlayerEntity p) {
-		VehicleEntity v = VehicleEntity.spawn(war.world, new Vec3d(h.px(h.length() - 6, -4.4), DRAFT, h.pz(h.length() - 6, -4.4)), Kind.PATROL, war.owner(site(war, h.site())), (float) Math.toDegrees(Math.atan2(-h.dx(), h.dz())));
+		VehicleEntity v = VehicleEntity.spawn(war.world, berth(h), Kind.PATROL, war.owner(site(war, h.site())), (float) Math.toDegrees(Math.atan2(-h.dx(), h.dz())));
 		if (v != null) {
 			v.ours = true;
 			v.fuel(2400);

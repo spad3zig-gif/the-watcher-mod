@@ -590,6 +590,7 @@ public final class Deep {
 			}
 			if (room < 0 || !d.seen.add(room)) continue;
 			Room k = plan(d, war.map.seed)[room];
+			if (k == Room.VAULT) com.doctornowhere.story.Story.did(p, "vault");
 			String[] story = STORIES[Math.floorMod(d.cx * 31 + d.cz * 17, STORIES.length)];
 			int n = switch (k) {
 				case GUARD -> 0;

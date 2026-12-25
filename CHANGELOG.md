@@ -1,11 +1,25 @@
 # Changes
 
+## 0.26.0 - how it ends, and how it begins
+- **The war can end now**, in three ways, and there is nobody to kill at the end of any of them. `/goals`, or the notice board in any town, shows how far you are.
+  - **Win it.** Your side wins when the capitals of its four old enemies have fallen. Do three missions against one of them for your own side, give the word, and the army marches. It does not begin without you.
+  - **Stop it.** Get seven sides to one table. A side listens to somebody it trusts, so work for it, then ask in one of its towns. Then go to where they meet.
+  - **Understand it.** Find all forty papers and tapes. After that it asks you something, at night, and the answer decides how it goes on.
+- **What is left.** At the end you read what became of you, of the towns and of the sides, and it depends on what you did. You keep it as a book.
+- **Afterwards it is quiet** for ten days, and you go on living there. Then somebody fires a shot. How long, and whether for good, is a setting.
+- **When your side loses its last town**, that is an end for you as well, and you hear about it.
+- **The first hour.** One line in the corner says what to do next, ten steps from the bandage to your first battle, with an arrow to where it is. It goes away when you know your way about, or with one click on the `/goals` page.
+- **42 advancements**, from "Still here" to "It stood up".
+- The war map shows a crown over the capitals your side is after.
+- New page under J: "How it ends".
+
 ## 0.25.0 - what comes over the water
 - **Harbors.** Cities that lie on a coast get one: a pier, a shed, a crane, crates and an office with a board that says which ship leaves when. In old worlds too, and never through anything somebody has built.
 - **Steamers** go from harbor to harbor with goods, people or soldiers. A passage costs 3 emeralds and nothing for the people of the side that owns the ship. They blow their horn, leave slowly, and take a while to turn into anything fast.
 - **Blockades.** Sides that are at war lay two or three patrol boats off each other's harbors. No food comes in, prices go up, people go hungry. Merchant ships turn round, and some are sunk. Break the blockade and the city pays you.
 - **Armies land on beaches.** One that wants a city by the sea may go around the front instead of through it, and its men come out of the water where nobody has looked.
 - **Ships can be sunk.** A steamer takes a lot, then she lists and goes down over half a minute, with creaking and fire, and some of what she carried floats about in boats.
+- **Wooden bridges open** when a ship comes, and close again behind her.
 - **A boat of your own**: 70 emeralds at the harbor office. It is quick, takes four, needs fuel, and has a gun in front.
 - **The war map** shows the harbors, the ships and the blockades.
 - New page under J: "Ships".

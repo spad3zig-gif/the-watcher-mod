@@ -134,6 +134,11 @@ public final class Captivity {
 		return DnConfig.get().prison.enabled;
 	}
 
+	/** Whether men with dogs are after him. */
+	public static boolean hunted(ServerPlayerEntity p) {
+		return HUNTS.containsKey(p.getUuid());
+	}
+
 	public static boolean held(ServerPlayerEntity p) {
 		War war = War.get();
 		return war != null && war.person(p).jail >= 0;
@@ -163,6 +168,8 @@ public final class Captivity {
 		}
 		if (!(source.getAttacker() instanceof SoldierEntity s) || !s.role().fights || s.faction() == Faction.FORSAKEN || s.faction().players()) return false;
 		if (R.nextDouble() > DnConfig.get().prison.chance) return false;
+		// in the middle of a battle his own side is there to pick him up, and nobody drags him away from under their guns
+		if (war.inBattle(p.getX(), p.getZ()) && !war.world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(45), o -> o.isAlive() && o.role().fights && !War.angry(o, p) && War.enemies(o, s)).isEmpty()) return false;
 		boolean friend = Mc.world(p).getPlayers().stream().anyMatch(o -> o != p && o.isAlive() && !o.isSpectator() && !Survival.isDown(o) && o.squaredDistanceTo(p) < 50 * 50);
 		return !friend && take(p, s.faction());
 	}
@@ -201,6 +208,7 @@ public final class Captivity {
 		HorrorDirector.get().stop(p);
 		keep(p, me);
 		me.jail = d.site;
+		com.doctornowhere.story.Story.did(p, "jailed");
 		me.jailSide = f.ordinal();
 		me.jailDay = war.day();
 		me.jailTries = 0;
@@ -563,7 +571,8 @@ public final class Captivity {
 			return;
 		}
 		double out = far(p, k);
-		boolean under = p.getY() < k.d.y - 1.5;
+		// in the tunnel, and not just in a valley beside the camp
+		boolean under = p.getY() < k.d.y - 1.5 && Math.abs(p.getX() - k.d.x - 0.5 - Compound.DIG_U) < 3 && p.getZ() - k.d.z > Compound.END_V - 3 && p.getZ() - k.d.z < Compound.DIG_V + 4;
 		if (me.solitary > 0) {
 			if (Math.abs(p.getX() - k.d.x + 16) > 5 || Math.abs(p.getZ() - k.d.z - 5) > 4) back(p, null, false);
 			if (p.age % 400 < 20) quote(p, TALK[R.nextInt(TALK.length)]);
@@ -980,6 +989,7 @@ public final class Captivity {
 		WARNED.remove(p.getUuid());
 		SEEN.remove(p.getUuid());
 		Hunt h = HUNTS.remove(p.getUuid());
+		if (h != null || how.equals("You are out.")) com.doctornowhere.story.Story.did(p, "escaped");
 		if (h != null) callOff(h);
 		Net.data(p, "mission", "{}");
 		say(p, how, Formatting.GREEN);
