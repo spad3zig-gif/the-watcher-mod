@@ -227,6 +227,7 @@ public class GunTests implements FabricClientGameTest {
 		click();
 		context.waitTicks(10);
 		check(in() == down, "somebody who is down can shoot");
+		server(com.doctornowhere.survival.Survival::up);
 		run("dn war do heal");
 	}
 
