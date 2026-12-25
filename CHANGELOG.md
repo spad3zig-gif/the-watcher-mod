@@ -1,5 +1,125 @@
 # Changes
 
+## 0.29.0 - bodies have weight
+**Whoever dies falls the way a body falls**
+- **Soldiers, townspeople, survivors, guards, Collectors, the Forsaken and players** go limp in the pose they were in. Knees give way, arms trail behind, and they stay the way they land: over a fence, down a flight of stairs, slumped against a wall, half off a roof.
+- **What killed them shows.** A bullet pushes the part that it hits, a sniper rifle more than a pistol. An explosion throws people away from it.
+- **Monsters fall on their own bones**: long arms fold up, the ones with many legs go down leg by leg, the tall ones come down from high up. Only the Widow Machine and the giants still die the way they did.
+- Bodies feel later shots and explosions, move when somebody walks through them, float in water, and fall when the ground under them is dug away.
+
+**Dragging a body**
+- Crouch and use a body to take hold of the nearest hand or foot. It hangs from your hand, trails after you around corners and up steps, scrapes over the ground and leaves its trail. You are slow while you do it.
+- You can walk backwards and keep an eye on it. Do the same again, or hit something, to let go; it keeps its momentum and slumps.
+- Others see your arm reach for it.
+- Wounded friends are still picked up and carried, as before.
+
+**What it costs**
+- Every computer works it out for itself, so nothing goes over the network. A body that has come to rest costs nothing. At most 6, 14, 26 or 44 fall at the same time on Low, Medium, High and Ultra, and half of that when the game is slow; whoever is over that lies down the old way.
+- "Bodies fall with weight (ragdolls)" on the second graphics page under J turns it off.
+- Two people can see the same body lie a little differently. Where you can search it is where you see it.
+
+## 0.28.0 - looks more real, and costs less
+**It runs faster**
+- Bodies, monsters, guns and vehicles go to the graphics card with half the corners and look exactly the same. What is smaller than a pixel from where you stand is not drawn, and monsters far away get a simpler shape.
+- Mist and light shafts are worked out for a quarter of the pixels and laid over the full picture. High and Ultra cost about half of what they did.
+- **Automatic quality.** Fewer pictures a second than you want? The costly parts of the look go one by one, and come back when there is room for them again. Only on your own screen. J, "Graphics", "Turn effects down below (FPS)"; 60 to begin with, or off.
+
+**It looks more real**
+- **People have weight.** They lean into a run and into a turn, swing their shoulders against their hips, shift from leg to leg and look about when nothing is happening, breathe hard after running, limp when they are badly hurt, jerk when something hits them, and take the kick of their gun. Nobody flashes red any more.
+- **Bullets leave holes**: chips out of stone, splinters in wood, dents in iron, little craters in earth, and dust that comes off the wall. Shells burn the ground around the crater. All of it fades after a few minutes.
+- **War on the horizon.** Smoke stands over towns where there is fighting, in the true direction, and the sky lights up when something goes off there.
+- **The hour and the weather have colors**: cold blue mornings, dusty afternoons, grey rain, dark storms.
+- **Your eyes need a moment.** Out of a cellar into the sun it is too bright for a second; into the dark you see almost nothing for two or three. "No extra darkness" and "Disable flashing" keep it small.
+- Smoke from a gun is pale now, and comes out of the barrel.
+- Four new settings, on the two graphics pages under J.
+
+## 0.27.0 - a gun in your hands
+- **Guns are held, not floated.** All 21 have new shapes, and two gloved hands on them, with sleeves in the colour of what you wear. They lag a little when you turn, move when you walk and breathe, go across your chest when you run and come up when you stand against a wall.
+- **The buttons are new.** The left button shoots, the right button aims, R loads. You are told once.
+- **You aim with the sights** on the gun. From the hip a shot goes roughly where you want it. Long rifles have glass, and you look through it while you aim, without crouching.
+- **They kick.** The gun jumps in your hands, the slide and the bolt move, brass flies out, and there is fire at the muzzle. Pump guns are pumped and bolt rifles are worked by hand.
+- **Magazines.** Pistols, submachine guns, rifles, sniper rifles and machine guns take one: five kinds, from 5 rounds to 100. What was still in the old one comes back with it, and the round in the barrel stays there.
+  - *Fill one* by holding the right button with it in your hand, as long as you have loose rounds. Crouch and use it to empty it.
+  - *No magazine?* Loose rounds still go in, one by one, and that takes far longer.
+  - They are in soldiers' pouches, in chests, at gun traders and in the prizes of missions. Empty ones can be made from iron.
+- **Everything else is loaded one by one**: shotguns shell by shell, and you can stop in the middle to shoot. Launchers, flares, harpoons and the bow take one at a time and load themselves again.
+- **Loading makes noise.** Whoever stands near hears it.
+- **Others see it as well**: at the shoulder when you aim, low when you do not, and a hand that goes down to the pouch while you load. The other hand is always on the gun.
+- What you fit to a gun is on it now: red dot, scope, suppressor, grip and light.
+- The cross in the middle is gone while you hold a gun. A small dot is there until you aim, and what is left in the gun shows for a moment after each shot. Both can be turned off under J, "Guns".
+
+## 0.26.0 - how it ends, and how it begins
+- **The war can end now**, in three ways, and there is nobody to kill at the end of any of them. `/goals`, or the notice board in any town, shows how far you are.
+  - **Win it.** Your side wins when the capitals of its four old enemies have fallen. Do three missions against one of them for your own side, give the word, and the army marches. It does not begin without you.
+  - **Stop it.** Get seven sides to one table. A side listens to somebody it trusts, so work for it, then ask in one of its towns. Then go to where they meet.
+  - **Understand it.** Find all forty papers and tapes. After that it asks you something, at night, and the answer decides how it goes on.
+- **What is left.** At the end you read what became of you, of the towns and of the sides, and it depends on what you did. You keep it as a book.
+- **Afterwards it is quiet** for ten days, and you go on living there. Then somebody fires a shot. How long, and whether for good, is a setting.
+- **When your side loses its last town**, that is an end for you as well, and you hear about it.
+- **The first hour.** One line in the corner says what to do next, ten steps from the bandage to your first battle, with an arrow to where it is. It goes away when you know your way about, or with one click on the `/goals` page.
+- **42 advancements**, from "Still here" to "It stood up".
+- The war map shows a crown over the capitals your side is after.
+- In the middle of a battle your own side picks you up again. Since 0.24 you could be dragged off to a prison camp from between your own soldiers.
+- New page under J: "How it ends".
+
+## 0.25.0 - what comes over the water
+- **Harbors.** Cities that lie on a coast get one: a pier, a shed, a crane, crates and an office with a board that says which ship leaves when. In old worlds too, and never through anything somebody has built.
+- **Steamers** go from harbor to harbor with goods, people or soldiers. A passage costs 3 emeralds and nothing for the people of the side that owns the ship. They blow their horn, leave slowly, and take a while to turn into anything fast.
+- **Blockades.** Sides that are at war lay two or three patrol boats off each other's harbors. No food comes in, prices go up, people go hungry. Merchant ships turn round, and some are sunk. Break the blockade and the city pays you.
+- **Armies land on beaches.** One that wants a city by the sea may go around the front instead of through it, and its men come out of the water where nobody has looked.
+- **Ships can be sunk.** A steamer takes a lot, then she lists and goes down over half a minute, with creaking and fire, and some of what she carried floats about in boats.
+- **Wooden bridges open** when a ship comes, and close again behind her.
+- **A boat of your own**: 70 emeralds at the harbor office. It is quick, takes four, needs fuel, and has a gun in front.
+- **The war map** shows the harbors, the ships and the blockades.
+- New page under J: "Ships".
+
+## 0.24.0 - behind the wire, and under the hill
+- **Prison camps.** When soldiers bring you down they often take you along instead of leaving you to die. A camp has huts, two fences with wire between them, four towers with searchlights, dogs, and a day with a timetable: roll call, work, soup, lights out. Your things wait in a box in the office with your name on it.
+- **Getting out is hard**, the way it was. The fence is nearly hopeless. What works: a tunnel under the stove in the first hut, dug at night with boards from the beds while the earth has to go somewhere; walking away from a work party; waiting for your name on the exchange list after three days; friends who pay (`/ransom <name>`); or friends who come and clear the camp.
+- **After you are out they come looking**, with dogs that lose a trail in water. Twice they bring you back to a cell of your own.
+- **Deep bunkers.** Two floors and twenty rooms behind a steel door on a hillside, rarely more than one in 1,900 blocks. It is dark until you get the generator running, the vault opens from the command room, and somebody or something has been living there. People in towns know rumors.
+- **A helicopter you can fly.** Super rare: about one bunker in nine has a hangar beside it, with one under a net. It needs scrap and fuel first, carries four, and the second seat has the gun. It falls out of the sky when it is shot to pieces.
+- New under J: the prison camps, and on "The war" big old bunkers and how often a helicopter stands beside one.
+
+## 0.23.0 - trains, and wars that have been fought before
+- **Somebody you know in the backrooms.** When you are alone in there and others are on the server, one of them can turn up: his skin, his name over his head, and a sign, "my vc broke, just follow". He knows a room. What happens in that room is a film made of shadows. Hit him and he stops pretending; ignore him and he gives up. It is only a figure in the game: it never writes in the chat or talks as your friend, and the end says that it was not him. Off under J, page "Dream". Try it with `/dn dream` and `/dn friend`.
+- **Railways** between the cities, in old worlds too. They climb gently, go through hills and over water on timber bridges, and stop where you have built something.
+- **Trains** with a steam engine, coal, cars, coaches and people in them. They leave stations with a board that says when, whistle, slow down uphill and need a long way to stop. Get in anywhere, or drive one yourself.
+- **Armies take the train.** One that rides is at the front in minutes. One whose train goes off the rails loses people.
+- **The war about the lines.** Loosen a rail, blow up a bridge, or bury a charge and wait with the exploder. By day the driver can see a gap in time, at night he usually cannot. Some trains push an empty car in front of them because of people like you. Repair crews come out, and so do armored trains with guns.
+- **Raid a goods train** and take what is in it. It is not free: you can hear where they are.
+- **Armies think in campaigns.** Nine plans that real generals have used: closing in from two sides, cutting off food, a false camp, digging under the wall, attacking at dawn, taking a piece and holding it, fighting on two sides with short roads, burning what they leave behind, and three lines of defense. The war room (K) shows what your side has in mind, and rumors tell you about the others.
+- **Officers know old battles.** Eight of them, from Cannae in 216 BC to Kursk in 1943. Clever officers use them when the ground is right, and each can go wrong the way it could go wrong then.
+- **The war map** shows the lines, the gaps and the trains.
+- New pages and switches under J: "Trains", and "War plans" and "Old tricks" for the armies.
+
+## 0.22.0 - work for a squad
+- **24 missions.** Ask an official or the board in any town. Blow up a dump, bring prisoners home, take an officer alive, count a camp without being seen, steal a truck, stop mortars, kill a sniper, hold a post for six minutes, clear mines, carry a letter through the lines, spend a night in a trench with three frightened men, and more. They pay 80 to 130 emeralds to each of you, more when nobody noticed or nobody went down.
+- **Squads.** `/squad invite` and a name. You see each other in the corner of the screen and share missions. When there are only one or two of you, soldiers of that town come along.
+- **Roles.** Medic, engineer, scout, gunner, breacher, leader. Each is good at one thing. Pick one on the squad page.
+- **Skills that grow.** Shooting, medicine, stealth, mechanics, endurance and bargaining get better by doing them, ten levels each. `/skills` shows them.
+- **Land.** Buy a square inside or outside the walls and build on it whatever you like. Nobody else can touch it, and the war leaves it alone. `/land`.
+- **Supply drops**, not often: a plane, a crate on a parachute, and somebody else who has seen it too.
+- **Locked armories** in the big cities. Find a key, be somebody they trust, pick the lock and hope nobody hears it, or blow the door.
+- **Wrecks can be repaired.** Burnt out trucks and tanks run again with scrap, parts, plates and fuel. The tank is yours to drive, gun included.
+- **The backrooms are found footage now.** The places you wake up in look like a tape from an old camcorder: REC, a clock, grain, tearing, a hand that shakes and a focus that hunts. The closer something is, the worse it plays. Switches under J, page "Graphics": off, or with black bars like an old television.
+- **The monsters have new skins.** Twice as sharp, with wrinkles, pores, veins, woven cloth, cracked bone and bark, and light that was baked in Blender. The shapes are the same, so they run as fast as before.
+- **Tanks, trucks, helicopters, planes and ships look used**: dents, scratches, chipped paint, rust running down the sides and mud at the bottom.
+- **Real recordings** for tearing, bones, footsteps, crawling, breathing, scratching, knocking, a heartbeat, crying, creaking, dogs, the Maw, the swarm and the Mourner's scream. Where they come from is in `SOUND-CREDITS.md`.
+- People you lead out of a mission catch up when they get stuck behind something.
+- **Lists you can click** for missions, roles, skills and land.
+- Wounded soldiers beside a road no longer die the moment you see them.
+- New page under J: "Missions and squads".
+
+## 0.21.0 - they come for the towns
+- **Sieges.** Some nights they come for a whole town. First there are signs: birds, dogs, tracks, lamps, a bell that is not from here. Then the gates shut and they are at the wall.
+- **Every kind has a job.** Some scream until the soldiers hold their ears, some break stone, some climb over, some dig under the wall and come up inside, some hunt through the streets, some take people.
+- **Giants.** The Steeple, 15 blocks tall, carries a church on its back. The Ditcher pulls itself through walls. They break the wall, step through houses, throw people around and pick them up. Each has one place where bullets count, goes down on its knees when its legs have had enough, and falls for real.
+- **Fighting in the streets.** People hide behind doors all over town. Doors hold while somebody stands by them. Lead them to the hall in the middle: every one that lives is money, and a town that falls is gone.
+- **Short films** when they arrive, when the wall comes down, when a giant falls and when the town has held. They never start when something is close to you, Space skips them, and there is a switch.
+- **Flares work.** They went out the moment they lit up. Now they hang over the battlefield for a quarter of a minute and light the ground under them, everywhere in the mod.
+- New under J, page "Monsters": sieges, how often, how many, giants, films.
+
 ## 0.20.0 - the monsters
 - **Monsters behave like animals that hunt.** They know only what they have seen, heard or smelled. Sneaking, darkness and standing still make you hard to see; running, shooting and bleeding give you away. They turn their heads at a noise and come to look, stalk you from behind cover, lose you, search, sniff at your tracks and look into windows, and give up in the end.
 - **They come from somewhere and go somewhere.** No more appearing and dissolving in front of you: they walk in from out of sight or dig themselves out of the ground, and leave on their own feet.

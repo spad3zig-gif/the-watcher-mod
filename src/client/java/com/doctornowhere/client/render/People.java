@@ -57,6 +57,18 @@ public final class People {
 
 	private People() {}
 
+	static CreatureMesh meshOf(String name) {
+		return part(name, false).mesh;
+	}
+
+	public static CreatureMesh bodyOf(SoldierRenderState s) {
+		return meshOf(body(s.faction, s.role, s.look));
+	}
+
+	public static CreatureMesh headOf(SoldierRenderState s) {
+		return meshOf(head(s.faction, s.role, s.look));
+	}
+
 	public static Part part(String name, boolean far) {
 		return PARTS.computeIfAbsent(name, Part::new); // made of blocks: the same body does for near and far
 	}
@@ -101,22 +113,26 @@ public final class People {
 	}
 
 	/** Something over what they have on, bent the way they are. */
-	static void wear(Part what, Part body, int limbs, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay) {
+	static void wear(Part what, Part body, int limbs, float small, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int color) {
 		what.mesh.copy(body.mesh);
-		float[] b = what.mesh.bend();
+		CreatureMesh.Shape s = what.mesh.shape(small);
+		if (s.count(0, small) == 0) return;
+		float[] b = what.mesh.bend(s);
 		long hidden = hidden(what.mesh, limbs);
-		queue.submitCustom(matrices, layer(what.texture, 0xFFFFFFFF), (entry, to) -> what.mesh.draw(b, 0, hidden, entry, to, 0xFFFFFFFF, light, overlay));
+		queue.submitCustom(matrices, layer(what.texture, color), (entry, to) -> what.mesh.draw(s, b, 0, hidden, small, entry, to, color, light, overlay));
 	}
 
 	/** Both halves of somebody, already posed (the pose is on the body). Returns where the right hand ended up. */
-	static Matrix4f draw(Part body, Part head, String face, int limbs, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int color) {
+	static Matrix4f draw(Part body, Part head, String face, int limbs, float small, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int color) {
 		head.mesh.copy(body.mesh);
-		float[] b = body.mesh.bend();
+		CreatureMesh.Shape s = body.mesh.shape(small);
+		float[] b = body.mesh.bend(s);
 		long hidden = hidden(body.mesh, limbs);
-		queue.submitCustom(matrices, layer(body.texture, color), (entry, to) -> body.mesh.draw(b, 0, hidden, entry, to, color, light, overlay));
+		queue.submitCustom(matrices, layer(body.texture, color), (entry, to) -> body.mesh.draw(s, b, 0, hidden, small, entry, to, color, light, overlay));
 		if ((limbs & SoldierEntity.HEAD) == 0) {
-			float[] h = head.mesh.bend();
-			queue.submitCustom(matrices, layer(head.face(face), color), (entry, to) -> head.mesh.draw(h, 0, 0, entry, to, color, light, overlay));
+			CreatureMesh.Shape o = head.mesh.shape(small);
+			float[] h = head.mesh.bend(o);
+			queue.submitCustom(matrices, layer(head.face(small > 0.06F ? "" : face), color), (entry, to) -> head.mesh.draw(o, h, 0, 0, small, entry, to, color, light, overlay));
 		}
 		if (limbs != 0) {
 			Matrix4f chest = body.mesh.at("chest"), hip = body.mesh.at("body"), neck = body.mesh.at("neck");

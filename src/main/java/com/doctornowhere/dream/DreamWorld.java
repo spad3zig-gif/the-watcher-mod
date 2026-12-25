@@ -237,7 +237,7 @@ public final class DreamWorld {
 	}
 
 	/** Dying in the dream only moves you. */
-	private static void startOver(ServerPlayerEntity p) {
+	static void startOver(ServerPlayerEntity p) {
 		heal(p);
 		HorrorDirector director = HorrorDirector.get();
 		HorrorSave.PlayerData d = director.data(p);
@@ -269,6 +269,7 @@ public final class DreamWorld {
 
 	public static void wake(ServerPlayerEntity p, String line) {
 		if (p.isRemoved() || !isIn(p)) return;
+		com.doctornowhere.story.Story.did(p, "halls");
 		HorrorDirector director = HorrorDirector.get();
 		director.stop(p);
 		heal(p);
@@ -318,7 +319,8 @@ public final class DreamWorld {
 		if (t % 47 == 30) c.recite(c.behind(12), 1, List.of((isIntake(p) ? "intake.idle" : "dream.idle") + (1 + p.getRandom().nextInt(3))));
 		if (t % 38 == 20) lampsDie(c);
 		int every = Math.max(28, 62 - d.dreamLoops * 6);
-		if (cfg.dream.creatures && t > 25 && t % every == 0) visit(c);
+		if (cfg.dream.creatures && t > 25 && t % every == 0 && !Friend.with(p)) visit(c);
+		Friend.second(p, director, t);
 	}
 
 	private static void lampsDie(HorrorContext c) {

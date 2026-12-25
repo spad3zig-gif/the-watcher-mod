@@ -36,8 +36,12 @@ public final class DoctorNowhereMod implements ModInitializer {
 		com.doctornowhere.world.Factions.register();
 		com.doctornowhere.survival.Survival.register(); // before the dream: whoever is carried off has not died
 		com.doctornowhere.dream.DreamWorld.register();
+		com.doctornowhere.dream.Friend.register();
 		net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.CHUNK_GENERATOR, id("cult"), com.doctornowhere.dream.CultChunkGenerator.CODEC);
 		com.doctornowhere.campaign.Growth.register();
+		com.doctornowhere.prison.Captivity.register();
+		com.doctornowhere.mission.Estates.register();
+		com.doctornowhere.mission.Armories.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> {
 			DnCommand.register(dispatcher);
 			com.doctornowhere.campaign.CampaignCommand.register(dispatcher);
@@ -54,6 +58,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.war.Convoys.clear();
 			com.doctornowhere.war.Legends.clear();
 			com.doctornowhere.war.NestRaid.clear();
+			com.doctornowhere.war.Horde.clear();
 			com.doctornowhere.war.Tracks.clear();
 			com.doctornowhere.war.Ruins.clear();
 			com.doctornowhere.war.Nests.clear();
@@ -61,12 +66,15 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.survival.Survival.clear();
 			com.doctornowhere.survival.Life.clear();
 			com.doctornowhere.survival.Deeds.clear();
+			com.doctornowhere.story.Story.clear();
+			com.doctornowhere.item.Loading.clear();
 			com.doctornowhere.war.Fires.clear();
 			com.doctornowhere.survival.Cult.clear();
 			com.doctornowhere.survival.Opening.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			com.doctornowhere.util.Guard.run("the war", () -> com.doctornowhere.war.War.tick(server));
+			com.doctornowhere.util.Guard.run("loading", () -> com.doctornowhere.item.Loading.tick(server));
 			com.doctornowhere.util.Guard.run("the roads", () -> com.doctornowhere.war.Roads.tick(server));
 			com.doctornowhere.util.Guard.run("survival", () -> com.doctornowhere.survival.Survival.tick(server));
 		});

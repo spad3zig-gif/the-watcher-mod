@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:lantern"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.lights.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.lights.text"
+		},
+		"frame": "task",
+		"announce_to_chat": false,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/bandage"
+}
