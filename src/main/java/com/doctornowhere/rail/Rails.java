@@ -459,7 +459,8 @@ public final class Rails {
 				t.whistled = true;
 				whistle(war, r, t, 1);
 			}
-			if (left <= 0.15 || left < 1.2 && t.v < 0.01 && by == null) {
+			double rest = (goal - lead) * t.way; // not "left": stopping short of a gap is not arriving
+			if (rest <= 0.15 || rest < 1.2 && t.v < 0.01 && by == null) {
 				arrived(war, r, t, t.way > 0);
 				return;
 			}
