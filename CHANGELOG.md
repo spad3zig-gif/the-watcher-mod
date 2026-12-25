@@ -11,6 +11,7 @@
 - **The first hour.** One line in the corner says what to do next, ten steps from the bandage to your first battle, with an arrow to where it is. It goes away when you know your way about, or with one click on the `/goals` page.
 - **42 advancements**, from "Still here" to "It stood up".
 - The war map shows a crown over the capitals your side is after.
+- In the middle of a battle your own side picks you up again. Since 0.24 you could be dragged off to a prison camp from between your own soldiers.
 - New page under J: "How it ends".
 
 ## 0.25.0 - what comes over the water

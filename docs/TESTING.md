@@ -4,7 +4,17 @@ All of it in a real copy of Minecraft 1.21.11, played by a test.
 
 | What | How | Result |
 |---|---|---|
-STORYROWS
+| The first ten steps | Bandage used, walked into a town, chest, gun and a night there; work, mission, battle and a trusted side set by the test | Each one counts, the line in the corner goes on to the next, and at the end it says how the war can end |
+| Advancements | All 42 | They load, and are given when they should be |
+| Winning | Four capitals, each with its jobs done and a battle in front of the player; the first attack lost on purpose | They do not march without a reason, not before he is there, and try again after two more jobs. The film, the book and the list are right, and nobody shoots afterwards |
+| Eleven days later | Time moved on | Somebody fires a shot, and it all begins again |
+| The table | Seven sides asked, each in its own town | The cult does not talk. The others come when trusted, and it is over when the player gets to the place |
+| The question | Both answers, and an answer nobody had asked for | It asks at night, takes only an answer to its own question, and lies down or gets up |
+| Losing | The last town of the player's side taken | He hears about it and belongs to nobody. For the others the war goes on |
+| Saved and loaded | Written and read again | Nothing is forgotten |
+| The two add-ons | Big Battles 1.2 and Relations 1.1, alone and together | ADDONS |
+| Everything from before | The horror, the towns, the whole war, 33 parts in a row | STORYOLD |
+| With 152 mods | All of the above, in the full pack | STORYPACK |
 
 **Not tested:** how long it takes real people to get to one of the ends, and several people reaching one together on different computers.
 
