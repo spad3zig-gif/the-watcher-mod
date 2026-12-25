@@ -225,6 +225,7 @@ public final class Estates {
 		if (!f.inside && Campaign.get() != null) Campaign.get().growth.theirs(s, f.i, f.j);
 		stake(war.world, e);
 		war.standing(p, war.owner(s), 6);
+		com.doctornowhere.story.Story.did(p, "land");
 		Net.sound(p, "minecraft:item.book.page_turn", p.getEyePos(), 1F, 0.8F);
 		Net.data(p, "point", "{\"x\":" + f.x + ",\"z\":" + f.z + ",\"name\":\"Your land\"}");
 		say(p, "\"Sign here.\" It is yours: " + f.x + ", " + f.z + ". The corners are marked. /land trust and a name lets somebody else build there, /land sell gives half of the money back.");

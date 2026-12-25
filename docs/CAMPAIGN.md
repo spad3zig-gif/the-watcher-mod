@@ -1,4 +1,4 @@
-# Guide to The Watcher (0.24.0)
+# Guide to The Watcher (0.26.0)
 
 The monsters first, then work for a squad, then the war. This page is for players and for whoever runs the server.
 

@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:stone_bricks"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.held.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.held.text"
+		},
+		"frame": "task",
+		"announce_to_chat": false,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/battle"
+}

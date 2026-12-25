@@ -94,7 +94,7 @@ public class PrisonTests implements FabricClientGameTest {
 
 	public void runTest(ClientGameTestContext c0) {
 		String only = String.valueOf(System.getenv("WATCHER_ONLY"));
-		if (!only.equals("null") && !only.isEmpty() && !only.startsWith("prison")) return;
+		if (!only.equals("null") && !only.isEmpty() && !only.startsWith("prison") && !only.contains("+prison")) return;
 		if (only.contains(":")) some = only.substring(only.indexOf(':') + 1).split(",");
 		context = c0;
 		long started = System.currentTimeMillis();
