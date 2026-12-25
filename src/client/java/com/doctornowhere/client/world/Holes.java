@@ -96,6 +96,7 @@ public final class Holes {
 				by = e;
 			}
 		}
+		for (int i = 0, n = count(2.4 * Pace.bits()); i < n; i++) w.addParticleClient(new DustParticleEffect(i % 2 == 0 ? 0xB9B4AB : 0x8F8A82, 1.3F), x + RANDOM.nextGaussian() * 0.05, y + RANDOM.nextGaussian() * 0.05, z + RANDOM.nextGaussian() * 0.05, 0, 0.25, 0);
 		if (by == null) return 1;
 		if (by instanceof SoldierEntity s && s.motion instanceof Gait g) g.fired();
 		return ((GunItem) by.getMainHandStack().getItem()).kind.pellets;
@@ -107,29 +108,31 @@ public final class Holes {
 		if (!DnConfig.get().graphics.holes || mc.player == null) return;
 		double d = mc.gameRenderer.getCamera().getCameraPos().squaredDistanceTo(end);
 		if (d > 72 * 72) return;
-		one(w, mc, end.subtract(dir.multiply(0.7)), end.add(dir.multiply(0.35)), dir, d);
-		if (pellets < 5) return;
 		Vec3d from = end.subtract(dir.multiply(length));
+		Vec3d first = one(w, mc, from, end.add(dir.multiply(0.35)), d); // where it went in
+		if (first != null && first.distanceTo(end) > 0.8) one(w, mc, end.subtract(dir.multiply(0.7)), end.add(dir.multiply(0.35)), d); // it went through, and on
+		if (pellets < 5) return;
 		for (int i = 0; i < 6; i++) {
 			Vec3d o = dir.add(RANDOM.nextGaussian() * 0.045, RANDOM.nextGaussian() * 0.045, RANDOM.nextGaussian() * 0.045).normalize();
-			one(w, mc, from, from.add(o.multiply(length + 3)), o, d);
+			one(w, mc, from, from.add(o.multiply(length + 3)), d);
 		}
 	}
 
-	private static void one(ClientWorld w, MinecraftClient mc, Vec3d from, Vec3d to, Vec3d dir, double far) {
-		if (budget-- <= 0) return;
+	private static Vec3d one(ClientWorld w, MinecraftClient mc, Vec3d from, Vec3d to, double far) {
+		if (budget-- <= 0) return null;
 		BlockHitResult r = w.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, mc.player));
-		if (r.getType() != HitResult.Type.BLOCK || r.isInsideBlock()) return;
+		if (r.getType() != HitResult.Type.BLOCK || r.isInsideBlock()) return null;
 		BlockPos b = r.getBlockPos();
 		BlockState s = w.getBlockState(b);
 		BlockSoundGroup g = s.getSoundGroup();
-		if (g == BlockSoundGroup.GLASS || s.isIn(BlockTags.LEAVES)) return;
+		if (g == BlockSoundGroup.GLASS || s.isIn(BlockTags.LEAVES)) return r.getPos();
 		int kind = kind(s, g), tint = s.getMapColor(w, b).color;
 		dust(w, r.getPos(), r.getSide(), s, kind, tint, far);
-		if (far > reach() * reach() * 1.3) return;
+		if (far > reach() * reach() * 1.3) return r.getPos();
 		float size = kind == EARTH ? 0.11F + RANDOM.nextFloat() * 0.05F : kind == WOOD ? 0.075F + RANDOM.nextFloat() * 0.03F : kind == STONE ? 0.10F + RANDOM.nextFloat() * 0.05F : 0.065F;
 		int cell = kind + RANDOM.nextInt(kind >= METAL ? 2 : 4);
 		add(w, b, s, r.getSide(), r.getPos(), size, RANDOM.nextFloat() * MathHelper.TAU, 0.5F + cell % 4 / 8F, cell / 4 / 4F, 0.125F, 0.25F, light(tint, kind == EARTH ? 0.30F : 0.55F), 0.95F, LIFE);
+		return r.getPos();
 	}
 
 	private static int kind(BlockState s, BlockSoundGroup g) {

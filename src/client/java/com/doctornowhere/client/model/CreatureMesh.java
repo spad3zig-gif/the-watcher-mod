@@ -80,7 +80,7 @@ public final class CreatureMesh {
 			System.arraycopy(all, i * 3, triangles, k * 3, 3);
 			glow[k++] = glows[i];
 		}
-		whole = new Shape(triangles, glow, null);
+		whole = new Shape(triangles, glow, null, null);
 		if (kept > 3000) net.minecraft.util.Util.getMainWorkerExecutor().execute(() -> {
 			Shape[] made = new Shape[ROUGH.length];
 			for (int i = 0; i < made.length; i++) made[i] = simpler(triangles, glow, ROUGH[i]);
@@ -98,8 +98,10 @@ public final class CreatureMesh {
 		private final int[] use;
 		private final int[][] quads = new int[3][];
 		private final float[][] big = new float[3][];
+		/** From far away every square has one color, taken from the middle of what used to be there. */
+		private final float[][] tone = new float[3][];
 
-		private Shape(int[] tri, byte[] glow, int[] use) {
+		private Shape(int[] tri, byte[] glow, int[] use, float[] uv) {
 			this.use = use;
 			int n = tri.length / 3;
 			float[] size = pieces(tri);
@@ -113,9 +115,11 @@ public final class CreatureMesh {
 				java.util.List<int[]> some = made.stream().filter(q -> want == 0 || (glow[q[0]] != 0) == (want == 2)).toList();
 				quads[part] = new int[some.size() * 4];
 				big[part] = new float[some.size()];
+				if (uv != null) tone[part] = new float[some.size() * 2];
 				for (int i = 0; i < some.size(); i++) {
 					System.arraycopy(some.get(i), 1, quads[part], i * 4, 4);
 					big[part][i] = size[some.get(i)[0]];
+					if (uv != null) System.arraycopy(uv, some.get(i)[0] * 2, tone[part], i * 2, 2);
 				}
 			}
 		}
@@ -221,24 +225,17 @@ public final class CreatureMesh {
 		throw new IllegalStateException("these two do not touch");
 	}
 
-	private record Corner(int x, int y, int z, int chart, int bone) {}
+	private record Corner(int x, int y, int z, int bone) {}
 
-	/** Everything within one little box becomes one corner, as long as it is the same bit of skin on the same bone. */
+	/** Everything within one little box becomes one corner, as long as it hangs on the same bone. */
 	private Shape simpler(int[] tri, byte[] glow, float cell) {
 		int n = vertices.length / 8;
-		int[] up = new int[n];
-		for (int i = 0; i < n; i++) up[i] = i;
-		for (int i = 0; i < tri.length; i += 3) {
-			int a = root(up, tri[i]);
-			up[root(up, tri[i + 1])] = a;
-			up[root(up, tri[i + 2])] = a;
-		}
 		Map<Corner, Integer> best = new HashMap<>();
 		Map<Corner, Float> near = new HashMap<>();
 		Corner[] of = new Corner[n];
 		for (int v = 0; v < n; v++) {
 			float x = vertices[v * 8] / cell, y = vertices[v * 8 + 1] / cell, z = vertices[v * 8 + 2] / cell;
-			Corner c = of[v] = new Corner((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z), root(up, v), boneOf[v * 4]);
+			Corner c = of[v] = new Corner((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z), boneOf[v * 4]);
 			float dx = x - c.x - 0.5F, dy = y - c.y - 0.5F, dz = z - c.z - 0.5F, d = dx * dx + dy * dy + dz * dz;
 			if (d < near.getOrDefault(c, 9F)) {
 				near.put(c, d);
@@ -248,6 +245,7 @@ public final class CreatureMesh {
 		java.util.Set<Spot> seen = new java.util.HashSet<>();
 		int[] left = new int[tri.length];
 		byte[] lit = new byte[glow.length];
+		float[] uv = new float[glow.length * 2];
 		int k = 0;
 		for (int i = 0; i < tri.length; i += 3) {
 			int a = best.get(of[tri[i]]), b = best.get(of[tri[i + 1]]), c = best.get(of[tri[i + 2]]);
@@ -257,16 +255,17 @@ public final class CreatureMesh {
 			left[k * 3] = a;
 			left[k * 3 + 1] = b;
 			left[k * 3 + 2] = c;
+			for (int j = 0; j < 2; j++) uv[k * 2 + j] = (vertices[tri[i] * 8 + 6 + j] + vertices[tri[i + 1] * 8 + 6 + j] + vertices[tri[i + 2] * 8 + 6 + j]) / 3;
 			lit[k++] = glow[i / 3];
 		}
 		left = java.util.Arrays.copyOf(left, k * 3);
-		return new Shape(left, java.util.Arrays.copyOf(lit, k), java.util.Arrays.stream(left).distinct().sorted().toArray());
+		return new Shape(left, java.util.Arrays.copyOf(lit, k), java.util.Arrays.stream(left).distinct().sorted().toArray(), uv);
 	}
 
 	/** The shape to draw when anything under this size, in blocks, cannot be seen. */
 	public Shape shape(float small) {
 		Shape[] r = rough;
-		for (int i = r.length - 1; i >= 0; i--) if (small * 1.3F >= ROUGH[i]) return r[i];
+		for (int i = r.length - 1; i >= 0; i--) if (small >= ROUGH[i]) return r[i];
 		return whole;
 	}
 
@@ -521,6 +520,7 @@ public final class CreatureMesh {
 	/** @param small how big something has to be, in blocks, to be seen at all from here */
 	public void draw(Shape s, float[] b, int part, long hidden, float small, MatrixStack.Entry entry, VertexConsumer to, int color, int light, int overlay) {
 		int[] q = s.quads[part];
+		float[] tone = s.tone[part];
 		int n = s.count(part, small) * 4;
 		Matrix4f p = entry.getPositionMatrix();
 		org.joml.Matrix3f t = entry.getNormalMatrix();
@@ -534,7 +534,7 @@ public final class CreatureMesh {
 			}
 			int d = v * 6;
 			float x = b[d], y = b[d + 1], z = b[d + 2], e = b[d + 3], f = b[d + 4], g = b[d + 5];
-			to.vertex(a00 * x + a10 * y + a20 * z + a30, a01 * x + a11 * y + a21 * z + a31, a02 * x + a12 * y + a22 * z + a32, color, vertices[v * 8 + 6], vertices[v * 8 + 7], overlay, light,
+			to.vertex(a00 * x + a10 * y + a20 * z + a30, a01 * x + a11 * y + a21 * z + a31, a02 * x + a12 * y + a22 * z + a32, color, tone == null ? vertices[v * 8 + 6] : tone[i >> 2 << 1], tone == null ? vertices[v * 8 + 7] : tone[(i >> 2 << 1) + 1], overlay, light,
 					n00 * e + n10 * f + n20 * g, n01 * e + n11 * f + n21 * g, n02 * e + n12 * f + n22 * g);
 		}
 	}
@@ -542,7 +542,9 @@ public final class CreatureMesh {
 	/** What the weather and the ground have left on it, and what people have. @param land see WatcherEntity.land; @param scars 0 to 9 */
 	public void drawCoat(Shape shape, float[] b, int land, int scars, float pitch, MatrixStack.Entry entry, VertexConsumer to, int alpha, int light) {
 		float cp = (float) Math.cos(pitch), sp = (float) Math.sin(pitch);
-		for (int v : shape.quads[0]) {
+		float[] tone = shape.tone[0];
+		for (int i = 0; i < shape.quads[0].length; i++) {
+			int v = shape.quads[0][i];
 			int d = v * 6, s = v * 8;
 			float x = vertices[s], y = vertices[s + 1], z = vertices[s + 2], up = b[d + 4] * cp - b[d + 5] * sp, high = b[d + 1];
 			float n = 0.5F + 0.25F * (float) (Math.sin(x * 9.1 + y * 5.3) + Math.sin(z * 7.7 - y * 8.9 + 1.7)), fine = 0.5F + 0.5F * (float) Math.sin(x * 31 + z * 37 + y * 29);
@@ -584,7 +586,7 @@ public final class CreatureMesh {
 				blue *= 0.86F;
 			}
 			int color = alpha << 24 | (int) (255 * red) << 16 | (int) (255 * green) << 8 | (int) (255 * blue);
-			to.vertex(entry, b[d], b[d + 1], b[d + 2]).color(color).texture(vertices[s + 6], vertices[s + 7]).overlay(OverlayTexture.packUv(OverlayTexture.getU(Math.max(0, Math.min(1, white))), 10)).light(light).normal(entry, b[d + 3], b[d + 4], b[d + 5]);
+			to.vertex(entry, b[d], b[d + 1], b[d + 2]).color(color).texture(tone == null ? vertices[s + 6] : tone[i >> 2 << 1], tone == null ? vertices[s + 7] : tone[(i >> 2 << 1) + 1]).overlay(OverlayTexture.packUv(OverlayTexture.getU(Math.max(0, Math.min(1, white))), 10)).light(light).normal(entry, b[d + 3], b[d + 4], b[d + 5]);
 		}
 	}
 }

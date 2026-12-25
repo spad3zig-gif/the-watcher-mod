@@ -218,7 +218,7 @@ public final class Ballistics {
 				if (len > 2.5 && !quiet) world.spawnParticles(TRACER, true, false, muzzle.x, muzzle.y, muzzle.z, 0, at.x - muzzle.x, at.y - muzzle.y, at.z - muzzle.z, 1);
 			}
 		}
-		if (kind != GunItem.Kind.FLAMETHROWER) world.spawnParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, low ? 1 : 3, 0.03, 0.03, 0.03, 0.01);
+		if (kind != GunItem.Kind.FLAMETHROWER && quiet) world.spawnParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, low ? 1 : 3, 0.03, 0.03, 0.03, 0.01);
 		for (Map.Entry<Entity, float[]> e : dealt.entrySet()) land(world, shooter, e.getKey(), kind, e.getValue(), dirs.get(e.getKey()));
 		return dealt.size();
 	}
