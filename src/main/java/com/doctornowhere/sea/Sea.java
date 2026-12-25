@@ -846,12 +846,13 @@ public final class Sea {
 				return chart.harbors.size() + " harbors, " + war.save.sea.ships.size() + " ships, " + war.save.sea.blockades.size() + " blockades. The nearest harbor is " + site(war, h.site()).name() + " at " + h.x() + ", " + h.z() + ".";
 			}
 			case "goto" -> {
+				Waters.Harbor to = h;
 				for (Waters.Harbor q : chart.harbors.values().stream().sorted(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x() - p.getX(), q.z() - p.getZ()))).limit(12).toList()) if (next(war, chart, war.owner(site(war, q.site())), q.site(), -1) >= 0) {
-					h = q;
+					to = q;
 					break;
 				}
-				p.networkHandler.requestTeleport(h.x() + 0.5, Waters.LEVEL + 2.2, h.z() + 0.5, Mc.yawTo(new Vec3d(0, 0, 0), new Vec3d(h.dx(), 0, h.dz())), 4);
-				return "The harbor of " + site(war, h.site()).name() + ". It is being built around you.";
+				p.networkHandler.requestTeleport(to.x() + 0.5, Waters.LEVEL + 2.2, to.z() + 0.5, Mc.yawTo(new Vec3d(0, 0, 0), new Vec3d(to.dx(), 0, to.dz())), 4);
+				return "The harbor of " + site(war, to.site()).name() + ". It is being built around you.";
 			}
 			case "build" -> {
 				Quay q = quay(war, h);
