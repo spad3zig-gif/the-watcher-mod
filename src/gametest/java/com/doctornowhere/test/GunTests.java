@@ -212,6 +212,13 @@ public class GunTests implements FabricClientGameTest {
 		check(in() == 17, "no shot while aiming: " + in());
 		context.waitTicks(10);
 		check(!ask(GunItem::aiming), "he goes on aiming");
+		hold(GunItem.Kind.SNIPER); // between two shots it can still be raised
+		click();
+		context.waitTicks(3);
+		context.getInput().holdKey(o -> o.useKey);
+		context.waitTicks(12);
+		check(ask(GunItem::scoped) && in() == 4, "a gun that has just been fired cannot be raised");
+		context.getInput().releaseKey(o -> o.useKey);
 		hold(GunItem.Kind.SMG);
 		context.getInput().holdKeyFor(o -> o.attackKey, 36);
 		context.waitTicks(4);

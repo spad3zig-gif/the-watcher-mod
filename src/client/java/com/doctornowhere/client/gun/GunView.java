@@ -121,7 +121,7 @@ public final class GunView {
 		if (pressed && !down) click = 5;
 		down = pressed;
 		if (click > 0) click--;
-		if ((click > 0 || pressed && g.kind.automatic()) && mc.currentScreen == null && !p.isSpectator() && !com.doctornowhere.client.ScreenEffects.held() && !p.getItemCooldownManager().isCoolingDown(s)) {
+		if ((click > 0 || pressed && g.kind.automatic()) && mc.currentScreen == null && !p.isSpectator() && !com.doctornowhere.client.ScreenEffects.held() && !GunItem.resting(p, g.kind) && !p.getItemCooldownManager().isCoolingDown(s)) {
 			p.networkHandler.sendPacket(new HandSwingC2SPacket(Hand.MAIN_HAND));
 			click = 0;
 		}
