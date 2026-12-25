@@ -7,7 +7,9 @@ try:
         t0=time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; P=bpy.context.preferences.addons['cycles'].preferences; P.compute_device_type='OPTIX'; P.refresh_devices()
         for d in P.devices: d.use=d.type=='OPTIX'
         S.render.engine='CYCLES'; S.cycles.device='GPU'; S.cycles.samples=192; S.cycles.max_bounces=4; S.cycles.diffuse_bounces=3; S.cycles.sample_clamp_indirect=3
-        m=np.load(os.path.join(D,name+'.npz')); V,F,UV=m['V'],m['F'],m['UV']; me=bpy.data.meshes.new(name); me.from_pydata(V.tolist(),[],F.tolist()); L=me.uv_layers.new(name='u'); L.data.foreach_set('uv',UV[F.ravel()].ravel().astype(np.float32)); me.normals_split_custom_set_from_vertices(m['N'].tolist()); me.update(); o=bpy.data.objects.new(name,me); S.collection.objects.link(o); bpy.context.view_layer.objects.active=o; o.select_set(True)
+        m=np.load(os.path.join(D,name+'.npz')); V,F,UV=m['V'],m['F'],m['UV']; me=bpy.data.meshes.new(name); me.from_pydata(V.tolist(),[],F.tolist()); L=me.uv_layers.new(name='u'); L.data.foreach_set('uv',UV[F.ravel()].ravel().astype(np.float32)); me.validate(); me.shade_smooth()
+        if not os.environ.get('PLAIN'): me.normals_split_custom_set_from_vertices(m['N'].tolist())
+        me.update(); o=bpy.data.objects.new(name,me); S.collection.objects.link(o); bpy.context.view_layer.objects.active=o; o.select_set(True)
         def img(n,rgb): i=bpy.data.images.new(n,T,T,alpha=False,float_buffer=True,is_data=True); b=np.ones((T,T,4),np.float32); b[...,:3]=rgb; i.pixels.foreach_set(b.ravel()); i.update(); return i
         ni=img('nor',m['nor'].astype(np.float32)/65534+.5); si=img('soft',(m['soft'].astype(np.float32)/255)[...,None]); out=img('light',0)
         mt=bpy.data.materials.new('m'); mt.use_nodes=True; me.materials.append(mt); n,l=mt.node_tree.nodes,mt.node_tree.links; b=n['Principled BSDF']; b.inputs['Base Color'].default_value=(.62,.62,.62,1); b.inputs['Roughness'].default_value=.7; b.inputs['Specular IOR Level'].default_value=0
