@@ -5,7 +5,7 @@ All of it in a real copy of Minecraft 1.21.11, played by a test that walks, clic
 | What | How | Result |
 |---|---|---|
 | Harbors | A new world with 361 towns | 55 have a harbor, 31 of them somebody to trade with. Pier, sheds, crane and lighthouse stand, and building them never held the game up for more than 9 ms. No ship's way leads over land |
-| The chart of the sea | Worked out once for each world, in the background | 170 seconds on the slow test machine, with one hand. Until then no ship sails. It is kept with the world, and faster on a machine with more processors (that part has not been measured) |
+| The chart of the sea | Worked out once for each world, in the background | Between 38 and 170 seconds on the test machines. Until then no ship sails. It is kept with the world |
 | A passage | Paid, got on, sat on deck from one city to the next, 1,648 blocks | Five minutes, never thrown off, arrives at the pier |
 | A bridge on the way | The same ship | It opens, she goes through, and not one piece is missing afterwards |
 | Sinking | Shot at outside the harbor | She lists, burns and goes down, and boats with cargo float about |
@@ -14,7 +14,7 @@ All of it in a real copy of Minecraft 1.21.11, played by a test that walks, clic
 | Your own boat | Driven, turned, gun fired | It floats, steers, shoots and uses fuel |
 | The map | With ships and a blockade | They are drawn |
 | Everything from before | The horror, the towns, the whole war, 33 parts in a row | Passed, nothing skipped |
-| With 152 mods | SEAPACK |
+| With 152 mods | The harbors, a whole passage with its bridge, the prison camp and the helicopter, in the full pack | SEAPACK |
 
 **Not tested:** frames a second on a real gaming PC, and several people on one ship on different computers.
 
@@ -77,7 +77,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | A wreck | Scrap, parts, plates, fuel | It became a tank, drove and fired |
 | Found footage | Pictures in every kind of room, with and without something near, with and without the shader | It looks like a tape, tears more the closer something is, and is gone again at home |
 | New skins and sounds | All 17 monsters and the vehicles compared with the old ones; every new recording checked by a program that recognizes sounds | Finer everywhere, same shapes. Nobody has listened to the sounds yet, and helicopters and planes still have the old ones |
-| With 152 mods | Missions, roles, skills, land, a drop, an armory, a wreck | No crash. The rescue mission could not end there because the wounded got stuck. That is fixed, and it passes without the pack; the run with the pack had not finished when this was sent |
+| With 152 mods | Missions, roles, skills, land, a drop, an armory, a wreck | No crash. The rescue mission could not end there because the wounded got stuck. That is fixed, and it passes, without the pack and with it |
 | Afterwards | 1,352 blocks that missions had put down | All of them gone again, and what was there before was back |
 
 **Not tested:** two real friends in one squad on two computers, and frames a second on a real gaming PC.
