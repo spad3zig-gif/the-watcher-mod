@@ -37,7 +37,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | Films | Pictures of each | The giant against the evening sky, the wall coming down, the town that held |
 | Houses with people in them | The same siege again after a change | While the wall stands their doors last much longer: 9 of 12 people lived |
 | Everything from before | All older tests again: the war (42 minutes), the horror and the dream, armies and battles (45 minutes) | All passed, except that a player's flag did not go up right beside a tree. Now it goes a step to the side |
-| With 152 mods | The whole siege, in the full pack | No crash and nothing left out. Giants, signs, the village, holding and losing ran. The wall was still standing after three and a half minutes, so the street part was not seen there |
+| With 152 mods | The whole siege, in the full pack | No crash and nothing switched itself off. Giants, signs, the wall, a village, holding and losing all ran. The wall was still up when the test stopped waiting, so the fight in the streets was not seen there. People in houses died too early in that run; that is the fix in the row about houses, which has not been run again with the pack |
 
 **Not tested:** frames a second on a real gaming PC, and real friends on a server.
 
