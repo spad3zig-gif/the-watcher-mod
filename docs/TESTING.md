@@ -1,3 +1,13 @@
+# What was tested in 0.26.0
+
+All of it in a real copy of Minecraft 1.21.11, played by a test.
+
+| What | How | Result |
+|---|---|---|
+STORYROWS
+
+**Not tested:** how long it takes real people to get to one of the ends, and several people reaching one together on different computers.
+
 # What was tested in 0.25.0
 
 All of it in a real copy of Minecraft 1.21.11, played by a test that walks, clicks and shoots like a player.

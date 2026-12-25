@@ -359,7 +359,7 @@ public class WarMapScreen extends Look {
 	/** Dots over the water, and a small boat somewhere on them. */
 	/** A crown over a capital that has to fall, crossed out when it has, or a table. */
 	private void aim(DrawContext g, JsonArray r) {
-		int x = sx(r.get(0).getAsDouble()), y = sz(r.get(1).getAsDouble()) - 15, how = r.get(2).getAsInt(), c = how == 1 ? 0xFFFFD860 : how == 2 ? 0xFF8A7A60 : 0xFFD8A030;
+		int x = sx(r.get(0).getAsDouble()), y = sz(r.get(1).getAsDouble()) - 24, how = r.get(2).getAsInt(), c = how == 1 ? 0xFFFFD860 : how == 2 ? 0xFF8A7A60 : 0xFFD8A030;
 		g.fill(x - 6, y - 5, x + 7, y + 5, 0xB0181210);
 		if (how == 3) {
 			g.fill(x - 5, y - 1, x + 6, y + 1, 0xFFE8DCC0);

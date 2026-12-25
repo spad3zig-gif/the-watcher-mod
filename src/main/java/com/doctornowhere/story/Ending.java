@@ -358,7 +358,7 @@ public final class Ending {
 				n.stage = Math.min(4, n.stage + 1);
 				n.quietUntil = -1;
 			}
-			war.save.moonDay = war.day() + (war.world.isNight() ? 0 : 1);
+			war.save.moonDay = war.day() + 1; // and tomorrow night it looks
 		} else if (kind.equals("quiet")) {
 			e.risen = false;
 			for (WarSave.Nest n : war.save.nests) if (n.alive) n.stage = 1;
@@ -482,7 +482,7 @@ public final class Ending {
 			case "won" -> new String[]{"The war is over", War.title(Faction.at(by)) + " have won it"};
 			case "peace" -> new String[]{"The war is over", "They have signed"};
 			case "quiet" -> new String[]{"The war is over", "It lay down"};
-			default -> new String[]{"The war is over", "It stood up"};
+			default -> new String[]{"It stood up", "The war goes on"};
 		};
 		send(p, head[0], head[1], all);
 		book(war, p, head, all);

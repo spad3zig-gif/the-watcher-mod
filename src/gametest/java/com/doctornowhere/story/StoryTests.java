@@ -227,7 +227,7 @@ public class StoryTests implements FabricClientGameTest {
 		server(p -> War.get().theft(p, chest));
 		run("give @s doctor_nowhere:rifle", "time set 13500");
 		context.waitTicks(80);
-		run("time set 23900");
+		run("time set 24100");
 		context.waitTicks(160);
 		check(has(Feat.CHEST) && has(Feat.ARMED) && has(Feat.NIGHT), "chest " + has(Feat.CHEST) + " gun " + has(Feat.ARMED) + " night " + has(Feat.NIGHT) + "; " + now());
 		server(p -> {
