@@ -1,5 +1,16 @@
 # Changes
 
+## 0.25.0 - what comes over the water
+- **Harbors.** Cities that lie on a coast get one: a pier, a shed, a crane, crates and an office with a board that says which ship leaves when. In old worlds too, and never through anything somebody has built.
+- **Steamers** go from harbor to harbor with goods, people or soldiers. A passage costs 3 emeralds and nothing for the people of the side that owns the ship. They blow their horn, leave slowly, and take a while to turn into anything fast.
+- **Blockades.** Sides that are at war lay two or three patrol boats off each other's harbors. No food comes in, prices go up, people go hungry. Merchant ships turn round, and some are sunk. Break the blockade and the city pays you.
+- **Armies land on beaches.** One that wants a city by the sea may go around the front instead of through it, and its men come out of the water where nobody has looked.
+- **Ships can be sunk.** A steamer takes a lot, then she lists and goes down over half a minute, with creaking and fire, and some of what she carried floats about in boats.
+- **Wooden bridges open** when a ship comes, and close again behind her.
+- **A boat of your own**: 70 emeralds at the harbor office. It is quick, takes four, needs fuel, and has a gun in front.
+- **The war map** shows the harbors, the ships and the blockades.
+- New page under J: "Ships".
+
 ## 0.24.0 - behind the wire, and under the hill
 - **Prison camps.** When soldiers bring you down they often take you along instead of leaving you to die. A camp has huts, two fences with wire between them, four towers with searchlights, dogs, and a day with a timetable: roll call, work, soup, lights out. Your things wait in a box in the office with your name on it.
 - **Getting out is hard**, the way it was. The fence is nearly hopeless. What works: a tunnel under the stove in the first hut, dug at night with boards from the beds while the earth has to go somewhere; walking away from a work party; waiting for your name on the exchange list after three days; friends who pay (`/ransom <name>`); or friends who come and clear the camp.
