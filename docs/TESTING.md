@@ -1,3 +1,13 @@
+# What was tested in 0.25.0
+
+All of it in a real copy of Minecraft 1.21.11, played by a test that walks, clicks and shoots like a player.
+
+| What | How | Result |
+|---|---|---|
+SEAROWS
+
+**Not tested:** frames a second on a real gaming PC, and several people on one ship on different computers.
+
 # What was tested in 0.24.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `PrisonTests`.

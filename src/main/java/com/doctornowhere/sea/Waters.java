@@ -82,6 +82,7 @@ public final class Waters {
 		}
 	}
 
+	private static final Course NONE = new Course(List.of(new double[]{0, 0}, new double[]{0, 0}), 0, 0);
 	private final boolean[] deep = new boolean[N * N];
 	private final int[] body = new int[N * N];
 	private final List<Integer> sizes = new ArrayList<>(List.of(0));
@@ -94,20 +95,32 @@ public final class Waters {
 
 	private static CompletableFuture<Waters> now;
 	private static WarMap of;
+	private static Waters last;
+	/** The world has been left, so nobody needs to know any more. */
+	private volatile boolean left;
 
 	/** What is known about the sea, or null while somebody is still finding out. */
 	public static Waters get(War war) {
 		if (now == null || of != war.map) {
 			of = war.map;
+			if (last != null) last.left = true;
+			Waters s = last = new Waters(war.world, war.map);
+			var file = war.server.getSavePath(net.minecraft.util.WorldSavePath.ROOT).resolve("doctor_nowhere_sea.txt");
 			now = CompletableFuture.supplyAsync(() -> {
-				Waters s = new Waters(war.world, war.map);
 				try {
+					if (s.read(file)) return s;
 					s.survey();
+					if (!s.left) s.write(file);
 				} catch (RuntimeException e) {
 					DoctorNowhereMod.LOGGER.error("Nobody could make a chart of the sea", e);
 					s.harbors.clear();
 				}
 				return s;
+			}, r -> {
+				Thread t = new Thread(r, "Doctor Nowhere: a chart of the sea");
+				t.setDaemon(true);
+				t.setPriority(Thread.MIN_PRIORITY);
+				t.start();
 			});
 		}
 		return now.getNow(null);
@@ -119,6 +132,8 @@ public final class Waters {
 	}
 
 	static void clear() {
+		if (last != null) last.left = true;
+		last = null;
 		now = null;
 		of = null;
 	}
@@ -128,7 +143,7 @@ public final class Waters {
 		this.map = map;
 	}
 
-	private int floor(int x, int z) {
+	int floor(int x, int z) {
 		var cm = w.getChunkManager();
 		return cm.getChunkGenerator().getHeight(x, z, Heightmap.Type.OCEAN_FLOOR_WG, w, cm.getNoiseConfig());
 	}
@@ -161,8 +176,24 @@ public final class Waters {
 		var sampler = cm.getNoiseConfig().getMultiNoiseSampler();
 		for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) {
 			int x = (int) mid(i), z = (int) mid(j);
-			if (from.getBiome(x >> 2, LEVEL >> 2, z >> 2, sampler).isIn(BiomeTags.IS_OCEAN)) deep[i * N + j] = floor(x, z) <= 55;
+			var b = from.getBiome(x >> 2, LEVEL >> 2, z >> 2, sampler);
+			if (left) return;
+			if (b.isIn(BiomeTags.IS_DEEP_OCEAN)) deep[i * N + j] = true; // no need to measure
+			else if (b.isIn(BiomeTags.IS_OCEAN)) deep[i * N + j] = floor(x, z) <= 55;
 		}
+		seas();
+		long sea = (System.nanoTime() - t) / 1000000;
+		for (WarMap.Site s : map.sites) if (s.size() != WarMap.Size.VILLAGE) {
+			if (left) return;
+			Harbor h = harbor(s);
+			if (h != null) harbors.put(s.id(), h);
+		}
+		took = (System.nanoTime() - t) / 1000000;
+		DoctorNowhereMod.LOGGER.info("{} harbors on {} seas, found in {} ms, {} of them for the water", harbors.size(), sizes.size() - 1, took, sea);
+	}
+
+	/** Which water hangs together. */
+	private void seas() {
 		int n = 0;
 		for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) {
 			if (body[i * N + j] > 0 || !open(i, j)) continue;
@@ -182,12 +213,47 @@ public final class Waters {
 			}
 			sizes.add(size);
 		}
-		for (WarMap.Site s : map.sites) if (s.size() != WarMap.Size.VILLAGE) {
-			Harbor h = harbor(s);
-			if (h != null) harbors.put(s.id(), h);
+	}
+
+	/** A chart is for one world and one list of towns. */
+	private String mark() {
+		long h = w.getSeed() * 31 + map.sites.size();
+		for (WarMap.Site s : map.sites) h = h * 31 + s.x() * 7919L + s.z();
+		return "1 " + N + " " + Long.toHexString(h);
+	}
+
+	private void write(java.nio.file.Path file) {
+		StringBuilder b = new StringBuilder(mark()).append('\n');
+		for (int i = 0; i < N * N; i += 4) b.append(Character.forDigit((deep[i] ? 1 : 0) | (deep[i + 1] ? 2 : 0) | (deep[i + 2] ? 4 : 0) | (deep[i + 3] ? 8 : 0), 16));
+		b.append('\n');
+		for (Harbor h : harbors.values()) b.append(h.site).append(' ').append(h.x).append(' ').append(h.z).append(' ').append(h.dx).append(' ').append(h.dz).append(' ').append(h.side).append(' ').append(h.length).append(' ').append(h.beachX).append(' ').append(h.beachZ).append(' ').append(h.body).append('\n');
+		try {
+			java.nio.file.Files.writeString(file, b);
+		} catch (java.io.IOException e) {
+			DoctorNowhereMod.LOGGER.warn("The chart of the sea could not be kept: {}", e.toString());
 		}
-		took = (System.nanoTime() - t) / 1000000;
-		DoctorNowhereMod.LOGGER.info("{} harbors on {} seas, found in {} ms", harbors.size(), sizes.size() - 1, took);
+	}
+
+	private boolean read(java.nio.file.Path file) {
+		try {
+			if (!java.nio.file.Files.exists(file)) return false;
+			List<String> all = java.nio.file.Files.readAllLines(file);
+			if (all.size() < 2 || !all.get(0).equals(mark()) || all.get(1).length() * 4 != N * N) return false;
+			for (int i = 0; i < N * N; i++) deep[i] = (Character.digit(all.get(1).charAt(i / 4), 16) >> i % 4 & 1) != 0;
+			seas();
+			for (String l : all.subList(2, all.size())) {
+				int[] v = Arrays.stream(l.split(" ")).mapToInt(Integer::parseInt).toArray();
+				harbors.put(v[0], new Harbor(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[9], v[7], v[8]));
+			}
+			return true;
+		} catch (java.io.IOException | RuntimeException e) {
+			harbors.clear();
+			Arrays.fill(deep, false);
+			Arrays.fill(body, 0);
+			sizes.clear();
+			sizes.add(0);
+			return false;
+		}
 	}
 
 	private Harbor harbor(WarMap.Site s) {
@@ -269,10 +335,11 @@ public final class Waters {
 	public Course course(int a, int b, boolean beach) {
 		Harbor from = harbors.get(a), to = harbors.get(b);
 		if (from == null || to == null || from.body != to.body || beach && !to.beach()) return null;
-		return courses.computeIfAbsent((long) a << 24 | (long) b << 1 | (beach ? 1 : 0), k -> {
+		Course way = courses.computeIfAbsent((long) a << 24 | (long) b << 1 | (beach ? 1 : 0), k -> {
 			Course c = find(from, to, beach);
-			return c == null ? new Course(List.of(new double[]{0, 0}, new double[]{0, 0}), 0, 0) : c;
+			return c == null ? NONE : c;
 		});
+		return way == NONE ? null : way;
 	}
 
 	private Course find(Harbor from, Harbor to, boolean beach) {
@@ -321,9 +388,10 @@ public final class Waters {
 			List<double[]> n = new ArrayList<>(List.of(clean.get(0)));
 			for (int i = 0; i + 1 < clean.size(); i++) {
 				double[] u = clean.get(i), v = clean.get(i + 1);
-				double f = round == 0 ? Math.min(0.25, 110 / Math.max(1, Math.hypot(v[0] - u[0], v[1] - u[1]))) : 0.25;
+				double len = Math.max(1, Math.hypot(v[0] - u[0], v[1] - u[1]));
+				double f = round == 0 ? i > 0 ? round(clean.get(i - 1), u, v) / len : 0 : 0.25, g2 = round == 0 ? i + 2 < clean.size() ? round(u, v, clean.get(i + 2)) / len : 0 : 0.25;
 				if (i > 0) n.add(new double[]{u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f});
-				if (i + 2 < clean.size()) n.add(new double[]{v[0] - (v[0] - u[0]) * f, v[1] - (v[1] - u[1]) * f});
+				if (i + 2 < clean.size()) n.add(new double[]{v[0] - (v[0] - u[0]) * g2, v[1] - (v[1] - u[1]) * g2});
 			}
 			n.add(clean.get(clean.size() - 1));
 			clean = n;
@@ -331,6 +399,21 @@ public final class Waters {
 		clean.add(0, a);
 		clean.add(b);
 		return new Course(clean, Math.hypot(am[0] - a[0], am[1] - a[1]), Math.hypot(bm[0] - b[0], bm[1] - b[1]));
+	}
+
+	/** How far from a corner a ship may begin to turn without cutting across land. */
+	private double round(double[] a, double[] b, double[] c) {
+		double p = Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), q = Math.max(1, Math.hypot(c[0] - b[0], c[1] - b[1]));
+		double r = Math.min(110, Math.min(p, q) * 0.45);
+		for (; r > 12; r *= 0.7) {
+			boolean good = true;
+			for (int k = 0; k <= 8 && good; k++) {
+				double t = k / 8.0;
+				good = wet(b[0] + (a[0] - b[0]) * r / p * (1 - t) + (c[0] - b[0]) * r / q * t, b[1] + (a[1] - b[1]) * r / p * (1 - t) + (c[1] - b[1]) * r / q * t);
+			}
+			if (good) break;
+		}
+		return r;
 	}
 
 	private boolean free(double[] a, double[] b) {
