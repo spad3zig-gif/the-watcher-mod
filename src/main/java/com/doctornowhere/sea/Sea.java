@@ -840,7 +840,7 @@ public final class Sea {
 		Waters.Harbor h = chart.harbors.values().stream().min(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x() - p.getX(), q.z() - p.getZ()))).orElse(null);
 		if (h == null) return "There is no city on a coast in this world.";
 		Faction f = war.owner(site(war, h.site()));
-		Ship mine = war.save.sea.ships.stream().filter(x -> x.from == h.site() || x.to == h.site()).findFirst().orElse(null);
+		Ship mine = war.save.sea.ships.stream().filter(x -> x.from == h.site() || x.to == h.site()).min(java.util.Comparator.comparingInt(x -> x.seen != null ? 0 : x.from == h.site() ? 1 : 2)).orElse(null);
 		switch (what) {
 			case "where" -> {
 				return chart.harbors.size() + " harbors, " + war.save.sea.ships.size() + " ships, " + war.save.sea.blockades.size() + " blockades. The nearest harbor is " + site(war, h.site()).name() + " at " + h.x() + ", " + h.z() + ".";
@@ -862,7 +862,7 @@ public final class Sea {
 				return "Built.";
 			}
 			case "ship" -> {
-				if (mine != null) remove(war, mine);
+				for (Ship x : List.copyOf(war.save.sea.ships)) if (x.from == h.site() || x.to == h.site()) remove(war, x);
 				Ship x = commission(war, h.site(), f);
 				x.wait = 9999;
 				show(war, chart, x);

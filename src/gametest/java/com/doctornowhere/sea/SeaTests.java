@@ -157,7 +157,7 @@ public class SeaTests implements FabricClientGameTest {
 	}
 
 	private Ship ship() {
-		return ask(p -> War.get().save.sea.ships.stream().filter(x -> x.from == h.site() || x.to == h.site()).findFirst().orElse(null));
+		return ask(p -> War.get().save.sea.ships.stream().filter(x -> x.from == h.site() || x.to == h.site()).min(java.util.Comparator.comparingInt(x -> x.seen != null ? 0 : x.from == h.site() ? 1 : 2)).orElse(null));
 	}
 
 	private String now(Ship x) {

@@ -143,13 +143,19 @@ public final class Waters {
 		this.map = map;
 	}
 
+	/** What has been measured, while the search for harbors goes on: they look at the same places again and again. */
+	private final Map<Long, Integer> floors = new ConcurrentHashMap<>();
+
 	int floor(int x, int z) {
-		var cm = w.getChunkManager();
-		return cm.getChunkGenerator().getHeight(x, z, Heightmap.Type.OCEAN_FLOOR_WG, w, cm.getNoiseConfig());
+		return floors.computeIfAbsent((long) x << 32 | z & 0xFFFFFFFFL, k -> {
+			var cm = w.getChunkManager();
+			return cm.getChunkGenerator().getHeight(x, z, Heightmap.Type.OCEAN_FLOOR_WG, w, cm.getNoiseConfig());
+		});
 	}
 
+	/** The land, or the water over it. */
 	private int top(int x, int z) {
-		return map.surface(w, x, z);
+		return Math.max(LEVEL, floor(x, z));
 	}
 
 	private static int cell(double x) {
@@ -188,6 +194,7 @@ public final class Waters {
 			Harbor h = harbor(s);
 			if (h != null) harbors.put(s.id(), h);
 		}
+		floors.clear();
 		took = (System.nanoTime() - t) / 1000000;
 		DoctorNowhereMod.LOGGER.info("{} harbors on {} seas, found in {} ms, {} of them for the water", harbors.size(), sizes.size() - 1, took, sea);
 	}
