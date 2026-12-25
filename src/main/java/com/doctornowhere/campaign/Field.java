@@ -202,22 +202,8 @@ public final class Field {
 		return new double[]{e.x + fx * forward - fz * right, e.z + fz * forward + fx * right};
 	}
 
-	/** Shells that come down in a row in front of the ones who walk behind them. */
-	private void barrage() {
-		for (boolean first : new boolean[]{true, false}) {
-			Engagement.Side s = e.side(first);
-			if (s.tactic != Tactic.BARRAGE || age % 16 != (first ? 3 : 11)) continue;
-			double line = first ? e.lineA : e.lineB, ahead = first ? 1 : -1;
-			java.util.Random r = new java.util.Random(age * 31L + e.id);
-			double[] p = at(line + ahead * (22 + r.nextInt(9)), r.nextInt(61) - 30);
-			int y = c.ground(p[0], p[1]);
-			if (y != Integer.MIN_VALUE) com.doctornowhere.war.Blast.at(c.world, null, new Vec3d(p[0], y + 0.2, p[1]), 2.1F, true, false);
-		}
-	}
-
 	public void tick() {
 		age++;
-		barrage();
 		if (age % 20 == 0) {
 			a.count();
 			b.count();

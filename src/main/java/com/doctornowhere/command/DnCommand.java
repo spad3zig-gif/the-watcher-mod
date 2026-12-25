@@ -41,11 +41,6 @@ public final class DnCommand {
 				}))));
 		dispatcher.register(literal("land").executes(c -> land(c.getSource(), "")).then(literal("sell").executes(c -> land(c.getSource(), "sell")))
 				.then(literal("trust").then(argument("player", StringArgumentType.word()).suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(c.getSource().getPlayerNames(), b)).executes(c -> land(c.getSource(), "trust " + StringArgumentType.getString(c, "player"))))));
-		dispatcher.register(literal("ransom").then(argument("player", StringArgumentType.word()).suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(c.getSource().getPlayerNames(), b)).executes(c -> {
-			ServerPlayerEntity who = c.getSource().getServer().getPlayerManager().getPlayer(StringArgumentType.getString(c, "player"));
-			if (who != null) com.doctornowhere.prison.Captivity.ransom(c.getSource().getPlayerOrThrow(), who);
-			return 1;
-		})));
 		dispatcher.register(literal("skills").executes(c -> {
 			com.doctornowhere.mission.Skills.page(c.getSource().getPlayerOrThrow());
 			return 1;

@@ -388,7 +388,7 @@ public final class ScreenEffects {
 		}
 	}
 
-	static void edges(DrawContext g, int w, int h, int rgb, int alpha) {
+	public static void edges(DrawContext g, int w, int h, int rgb, int alpha) {
 		int solid = alpha << 24 | rgb;
 		g.fillGradient(0, 0, w, h / 3, solid, rgb);
 		g.fillGradient(0, h - h / 3, w, h, rgb, solid);

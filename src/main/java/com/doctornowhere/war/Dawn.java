@@ -96,7 +96,6 @@ public final class Dawn {
 			roads.add(line);
 		}
 		o.add("roads", roads);
-		o.add("rails", com.doctornowhere.rail.Rails.map(war, x -> w.seen.contains(x.id()) || w.heard.contains(x.id())));
 		JsonArray nests = new JsonArray();
 		for (WarSave.Nest n : war.save.nests) if (n.alive && n.stage > 1 && near(war, w, n.x, n.z)) {
 			JsonArray a = new JsonArray();

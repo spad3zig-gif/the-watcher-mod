@@ -72,7 +72,6 @@ public final class Survival {
 			if (!(e instanceof ServerPlayerEntity p) || ending || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
 			if (War.get() == null || DreamWorld.isIn(p)) return true;
 			if (Cult.captures(p, source)) return false;
-			if (com.doctornowhere.prison.Captivity.takes(p, source)) return false;
 			return !goDown(p, source);
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((old, p, alive) -> {
@@ -203,11 +202,6 @@ public final class Survival {
 		if (d.left > 0) return;
 		DOWN.remove(p.getUuid());
 		p.stopRiding();
-		if (d.by != null && com.doctornowhere.prison.Captivity.takes(p, d.by)) {
-			Net.effect(p, "down", 0);
-			p.setPose(net.minecraft.entity.EntityPose.STANDING);
-			return;
-		}
 		ending = true;
 		try {
 			p.damage(Mc.world(p), d.by == null ? p.getDamageSources().genericKill() : d.by, 10000F);
