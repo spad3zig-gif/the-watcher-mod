@@ -1,3 +1,24 @@
+# What was tested in 0.24.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `PrisonTests`.
+
+| What | How | Result |
+|---|---|---|
+| Taken alive | Shot down by soldiers beside a town | You wake up in the camp, your things are in the box in the office |
+| A day in there | Roll call, work, soup, lights out | Whoever stands in the row is counted, whoever does not is looked for |
+| The low wire | Walked over it by day | They shout, then they shoot |
+| At night | Out on the square after lights out | Caught in the light, and into a cell |
+| The tunnel | Dug from the hut to outside the fence, then followed through | Every yard of it is open; nobody misses you before the morning roll call, then men and dogs come, water costs them the trail, and beyond 900 blocks you are free |
+| A work party | Slipped away from the quarry | They notice, and come after you |
+| The list | Waited three days | Exchanged, and the things come back |
+| Friends | Every guard dead | Free, and the box in the office opens |
+| A deep bunker | Built, lit, walked through | Generator, lights, vault and whoever lives there are where they should be |
+| The helicopter | Repaired, fueled and flown | It climbs, turns, hovers, lands, and falls when it is shot to pieces |
+| Everything from before | The horror, the towns, the whole war, 33 parts in a row | Passed, nothing skipped |
+| With 152 mods | Not run for this version | The last run with all of them was 0.23.0 |
+
+**Not tested:** frames a second on a real gaming PC, and a rescue by real friends.
+
 # What was tested in 0.23.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `RailTests` and in `CampaignTests` ("old tricks" and "plans").
