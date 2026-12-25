@@ -67,6 +67,17 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		state.motion = b;
 		boolean flat = entity.low() && !entity.over() && !entity.clinging();
 		int act = entity.isDead() ? BeastMotion.DEAD : entity.busyWith();
+		if (!entity.isDead()) {
+			b.fell = false;
+			b.doll = null;
+		} else if (!b.fell) { // the last pose it had while it was alive
+			b.fell = true;
+			if (b.time > 0 && b.act != BeastMotion.DEAD && state.fade > 0.9F) {
+				float[] root = BeastPoser.pose(mesh, creature, b);
+				b.doll = com.doctornowhere.client.world.Dolls.monster(entity, mesh, creature, b, stand(state, b, root), state.x, state.y, state.z);
+			}
+		}
+		if (b.doll instanceof com.doctornowhere.client.world.Dolls.Doll d) d.body.pose(tickProgress, d.pose);
 		b.update(entity.age + tickProgress, state.x, state.y, state.z, state.bodyYaw, state.relativeHeadYaw, state.pitch, entity.crouching() || entity.isSneaking() ? 1 : 0, flat ? 1 : 0, entity.clinging() ? 1 : 0, entity.over() ? 1 : 0, act, entity.beat(), BeastPoser.stride(creature), BeastPoser.run(creature), feet,
 				entity.isPeering() || entity.over() || entity.clinging() || state.squaredDistanceToCamera > 48 * 48 ? null : (x, z, y) -> ground(entity, x, z, y));
 	}
@@ -84,10 +95,40 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		return y;
 	}
 
+	/** How all of it stands, hangs or clings, the same steps as below. */
+	private org.joml.Matrix4f stand(CreatureRenderState state, BeastMotion motion, float[] root) {
+		float r = net.minecraft.util.math.MathHelper.RADIANS_PER_DEGREE;
+		org.joml.Matrix4f m = new org.joml.Matrix4f().rotateY((180 - state.bodyYaw) * r).scale(state.baseScale);
+		if (motion.over > 0.01F) m.translate(0, 0.95F * motion.over, 0).rotateZ(180 * motion.over * r);
+		if (motion.cling > 0.01F) m.translate(0, 0.35F * motion.cling, -creature.width * 0.42F * motion.cling).rotateX(90 * motion.cling * r);
+		return m.translate(root[0], root[1], root[2]).rotateZ(root[4]).rotateX(root[3]);
+	}
+
+	@Override
+	protected net.minecraft.util.math.Box getBoundingBox(WatcherEntity e) {
+		return e.isDead() ? super.getBoundingBox(e).expand(3, 2, 3) : super.getBoundingBox(e);
+	}
+
 	@Override
 	public void render(CreatureRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
 		if (state.fade < 0.02F) return;
 		BeastMotion motion = state.motion;
+		if (motion.doll instanceof com.doctornowhere.client.world.Dolls.Doll d) {
+			CreatureMesh.Shape shape = mesh.shape(Pace.small(state.squaredDistanceToCamera) / Math.max(0.1F, state.baseScale));
+			mesh.rest();
+			mesh.force(d.pose);
+			float[] bent = mesh.bend(shape);
+			mesh.rest();
+			int color = (int) (255 * state.fade) << 24 | 0xFFFFFF, light = state.light;
+			matrices.push();
+			matrices.translate(d.body.ox - state.x, d.body.oy - state.y, d.body.oz - state.z);
+			queue.submitCustom(matrices, state.fade > 0.99F ? RenderLayers.entityCutoutNoCull(getTexture(state)) : RenderLayers.entityTranslucent(getTexture(state)), (entry, to) -> {
+				if (state.land == 0 && state.scars == 0) mesh.draw(shape, bent, 0, 0, 0, entry, to, color, light, net.minecraft.client.render.OverlayTexture.DEFAULT_UV);
+				else mesh.drawCoat(shape, bent, state.land, state.scars, 0, entry, to, color >>> 24, light);
+			});
+			matrices.pop();
+			return;
+		}
 		float[] root = BeastPoser.pose(mesh, creature, motion);
 		float small = Pace.small(state.squaredDistanceToCamera) / Math.max(0.1F, state.baseScale);
 		CreatureMesh.Shape shape = mesh.shape(small);

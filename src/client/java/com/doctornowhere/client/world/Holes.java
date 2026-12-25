@@ -84,8 +84,8 @@ public final class Holes {
 
 	// ---------------------------------------------------------------- bullets
 
-	/** Somebody has fired: whoever stands behind the gun feels it. @return how many bullets come out of it at once */
-	public static int fired(ClientWorld w, double x, double y, double z) {
+	/** Somebody has fired: whoever stands behind the gun feels it. @return what it was fired from, if anybody can tell */
+	public static GunItem.Kind fired(ClientWorld w, double x, double y, double z) {
 		LivingEntity by = null;
 		double best = 3.2;
 		for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(x - 2.4, y - 2.6, z - 2.4, x + 2.4, y + 1, z + 2.4), e -> e.getMainHandStack().getItem() instanceof GunItem)) {
@@ -97,9 +97,9 @@ public final class Holes {
 			}
 		}
 		for (int i = 0, n = count(2.4 * Pace.bits()); i < n; i++) w.addParticleClient(new DustParticleEffect(i % 2 == 0 ? 0xB9B4AB : 0x8F8A82, 1.3F), x + RANDOM.nextGaussian() * 0.05, y + RANDOM.nextGaussian() * 0.05, z + RANDOM.nextGaussian() * 0.05, 0, 0.25, 0);
-		if (by == null) return 1;
+		if (by == null) return null;
 		if (by instanceof SoldierEntity s && s.motion instanceof Gait g) g.fired();
-		return ((GunItem) by.getMainHandStack().getItem()).kind.pellets;
+		return ((GunItem) by.getMainHandStack().getItem()).kind;
 	}
 
 	/** A bullet has arrived. @param dir the way it was going */

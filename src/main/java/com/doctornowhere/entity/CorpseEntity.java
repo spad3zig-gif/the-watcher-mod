@@ -34,6 +34,13 @@ public class CorpseEntity extends Entity {
 	private static final TrackedData<Integer> LIMBS = DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> LOOK = DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
+	/** Which soldier this was, what he wore over his uniform, and who has hold of him. */
+	private static final TrackedData<Integer> FROM = DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Integer> KIT = DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Integer> DRAGGER = DataTracker.registerData(CorpseEntity.class, TrackedDataHandlerRegistry.INTEGER);
+
+	/** Only for showing: how it lies on whoever's screen this is. */
+	public Object motion;
 	private final List<ItemStack> pockets = new ArrayList<>();
 	private UUID dragger;
 	private boolean searched, found;
@@ -50,6 +57,9 @@ public class CorpseEntity extends Entity {
 		b.add(ROLE, 0);
 		b.add(LIMBS, 0);
 		b.add(LOOK, 0);
+		b.add(FROM, 0);
+		b.add(KIT, 0);
+		b.add(DRAGGER, 0);
 	}
 
 	public Faction faction() {
@@ -68,6 +78,20 @@ public class CorpseEntity extends Entity {
 		return dataTracker.get(LOOK);
 	}
 
+	public int from() {
+		return dataTracker.get(FROM);
+	}
+
+	/** The lowest four bits are the kit, the fifth is for veterans. */
+	public int kit() {
+		return dataTracker.get(KIT);
+	}
+
+	/** The number of whoever drags it, or 0. */
+	public int dragger() {
+		return dataTracker.get(DRAGGER);
+	}
+
 	public static CorpseEntity leave(ServerWorld w, SoldierEntity s, List<ItemStack> pockets) {
 		if (!DnConfig.get().environment.bloodLikeEffects && pockets.isEmpty()) return null;
 		List<CorpseEntity> near = w.getEntitiesByClass(CorpseEntity.class, s.getBoundingBox().expand(64, 32, 64), e -> true);
@@ -79,6 +103,8 @@ public class CorpseEntity extends Entity {
 		c.dataTracker.set(ROLE, s.role().ordinal());
 		c.dataTracker.set(LIMBS, s.limbs());
 		c.dataTracker.set(LOOK, s.look());
+		c.dataTracker.set(FROM, s.getId());
+		c.dataTracker.set(KIT, (s.role().fights ? s.kit() & 15 : 0) | (s.veteran() ? 16 : 0));
 		c.pockets.addAll(pockets);
 		c.quiet = s.getCommandTags().contains("quiet");
 		c.refreshPositionAndAngles(s.getX(), s.getY() + 0.1, s.getZ(), s.getYaw(), 0);
@@ -93,13 +119,22 @@ public class CorpseEntity extends Entity {
 		if (getEntityWorld().isClient()) return;
 		ServerWorld w = (ServerWorld) getEntityWorld();
 		PlayerEntity p = dragger == null ? null : w.getPlayerByUuid(dragger);
-		if (p != null && p.isAlive() && p.isSneaking() && squaredDistanceTo(p) < 16) {
-			net.minecraft.util.math.Vec3d back = p.getRotationVec(1F).multiply(-1, 0, -1).normalize().multiply(1.1);
-			net.minecraft.util.math.Vec3d to = new net.minecraft.util.math.Vec3d(p.getX() + back.x, p.getY(), p.getZ() + back.z);
-			setVelocity(to.subtract(getX(), getY(), getZ()).multiply(0.4));
-			setYaw(p.getYaw());
-		} else dragger = null;
-		if (!hasNoGravity()) setVelocity(getVelocity().add(0, -0.05, 0));
+		if (p != null && p.isAlive() && !p.hasVehicle() && !p.handSwinging && squaredDistanceTo(p) < 16) { // on a rope as long as an arm
+			net.minecraft.util.math.Vec3d to = new net.minecraft.util.math.Vec3d(p.getX() - getX(), 0, p.getZ() - getZ());
+			double far = to.length();
+			if (far > 1.15) setVelocity(to.multiply((far - 1.15) / far * 0.55).add(0, p.getY() > getY() + 0.4 && horizontalCollision ? 0.42 : getVelocity().y, 0));
+			else setVelocity(getVelocity().multiply(0.4, 1, 0.4));
+			if (far > 0.3) setYaw((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+			p.setSprinting(false);
+			if (age % 5 == 0) p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS, 12, 1, true, false, false));
+		} else if (dragger != null) {
+			if (p != null) p.sendMessage(Text.literal("You let go."), true);
+			dragger = null;
+		}
+		int by = dragger == null ? 0 : p.getId();
+		if (by != dragger()) dataTracker.set(DRAGGER, by);
+		if (isTouchingWater()) setVelocity(getVelocity().multiply(0.9).add(0, getFluidHeight(net.minecraft.registry.tag.FluidTags.WATER) > 0.25 ? 0.03 : -0.02, 0)); // it floats
+		else if (!hasNoGravity()) setVelocity(getVelocity().add(0, -0.05, 0));
 		move(MovementType.SELF, getVelocity());
 		setVelocity(getVelocity().multiply(isOnGround() ? 0.5 : 0.96, 0.96, isOnGround() ? 0.5 : 0.96));
 		int seconds = DnConfig.get().performance.lowEnd ? 60 : 20 * 50;
@@ -121,7 +156,7 @@ public class CorpseEntity extends Entity {
 		if (!(player instanceof ServerPlayerEntity p)) return ActionResult.SUCCESS;
 		if (p.isSneaking()) {
 			dragger = dragger == null ? p.getUuid() : null;
-			p.sendMessage(Text.literal(dragger == null ? "You let go." : "You drag the body. Keep crouching."), true);
+			p.sendMessage(Text.literal(dragger == null ? "You let go." : "You have hold of the body. Crouch and click it again, or hit something, to let go."), true);
 			return ActionResult.SUCCESS;
 		}
 		if (searched) {

@@ -214,6 +214,21 @@ Everything below is from 0.18.0 and was not run again for this.
 
 Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, 4 GB for the game, **no graphics card**: the picture is drawn by the processor). Tests: `src/gametest`, results on the `ci-results` branch. The numbers are from those runs and not from a gaming PC.
 
+
+## 0.28.0, the look
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `RealTests` and `BenchTests`.
+
+| What | How | Result |
+|---|---|---|
+| Time for one picture | 40 pictures of the same scene at each preset, 0.27 and 0.28, two runs each | An empty field on High 90 ms before, 43 ms now; Medium 72 and 49; Low 46 and 45. 150 people cost 19 to 60 percent less, 8 monsters 50 to 90 percent less. The machines differ from run to run |
+| Same bodies, fewer corners | Counted for people, kit and monsters | Half the squares for all of them |
+| Automatic quality | Told that it is slow, then fast, then 20 minutes in between | Goes down step by step, comes back, changes 14 times in 20 minutes, and "off" is off |
+| Holes, dust, burnt ground | 60 shots at five kinds of wall, then one shell | 49 marks, gone with the block they are in |
+| Eyes | Out of a dark room and back in | 1.6 times too bright, normal again, then half as bright |
+| Smoke and flashes far away, hours, rain, storm, walking, hits | Pictures | They look the way they should |
+
+- **Not tested:** frames a second on a real graphics card.
+
 ## New in 0.18.0, implemented and tested
 | What | How | Result |
 |---|---|---|
