@@ -248,8 +248,8 @@ public final class GunView {
 		if (hand(g.kind)) pumpIn = 0;
 		else if (brass(g.kind)) eject(g.kind);
 		if (!quiet && g.kind != GunItem.Kind.FLAMETHROWER && mc.world != null) {
-			Vec3d look = p.getRotationVec(1F), right = look.crossProduct(new Vec3d(0, 1, 0)).normalize(), at = p.getEyePos().add(look.multiply(1.0)).add(right.multiply(0.12 * (1 - aim.now))).add(0, -0.10, 0);
-			for (int i = 0; i < (k > 1.2F ? 3 : 1); i++) mc.particleManager.addParticle(ParticleTypes.SMOKE, at.x, at.y, at.z, look.x * 0.06 + (R.nextDouble() - 0.5) * 0.02, look.y * 0.06 + 0.012, look.z * 0.06 + (R.nextDouble() - 0.5) * 0.02);
+			Vec3d look = p.getRotationVec(1F), right = look.crossProduct(new Vec3d(0, 1, 0)).normalize(), at = p.getEyePos().add(look.multiply(1.5)).add(right.multiply(0.12 * (1 - aim.now))).add(0, -0.10, 0);
+			for (int i = 0; i < (k > 1.2F ? 2 : 1); i++) mc.particleManager.addParticle(ParticleTypes.WHITE_SMOKE, at.x, at.y, at.z, look.x * 0.06 + (R.nextDouble() - 0.5) * 0.02, look.y * 0.06 + 0.012, look.z * 0.06 + (R.nextDouble() - 0.5) * 0.02);
 		}
 	}
 
@@ -392,7 +392,7 @@ public final class GunView {
 		if (g.kind == GunItem.Kind.SHOTGUN) pose.left.z += 0.085F * hand;
 		slideBy = magForward = 0;
 		fittings(s, m, matrices, queue, light);
-		if (pose.round) shell(matrices, queue, light, pose.left.x + 0.012F, pose.left.y + 0.025F, pose.left.z - 0.03F, g.kind);
+		if (pose.round) shell(matrices, queue, light, pose.left.x + 0.006F, pose.left.y - 0.022F, pose.left.z - 0.026F, g.kind);
 		// ---- the hands
 		if (!p.isInvisible()) {
 			GunModel right = GunModel.of("hand_r"), left = GunModel.of(pose.fist ? "hand_f" : "hand_l");
