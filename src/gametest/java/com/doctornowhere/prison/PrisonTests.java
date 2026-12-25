@@ -418,12 +418,7 @@ public class PrisonTests implements FabricClientGameTest {
 		// behind the stones, and further
 		boolean away = false;
 		for (int i = 0; i < 12 && !away; i++) {
-			int d = 100 + i * 4;
-			server(p -> {
-				double x = k.d.x - 40.5, z = k.d.z + d;
-				War.get().world.getChunk((int) x >> 4, (int) z >> 4);
-				p.networkHandler.requestTeleport(x, War.get().world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z, 0, 0);
-			});
+			away(k, 100 + i * 4); // not to the south, where something else lives in this world
 			context.waitTicks(20);
 			away = !now().contains("cell 1");
 		}
