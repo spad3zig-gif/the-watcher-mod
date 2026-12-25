@@ -262,7 +262,8 @@ public class RelationsTests implements FabricClientGameTest {
 		try (TestSingleplayerContext g = save.open()) {
 			game = g;
 			context.waitTicks(40);
-			check(shot(Faction.GLASS_EYE, false) && !shot(Faction.HEARTHLESS, false), "a file from an older version is read");
+			check(ask(s -> Relations.now(me(s), Faction.GLASS_EYE)).equals("Enemy, always") && !ask(s -> Relations.now(me(s), Faction.HEARTHLESS)).startsWith("Ally"), "a file from an older version is read");
+			check(shot(Faction.GLASS_EYE, false), "and it counts");
 		}
 		System.out.println("[relations-test] relations passed");
 	}
