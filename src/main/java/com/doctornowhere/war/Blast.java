@@ -80,6 +80,7 @@ public final class Blast {
 		w.spawnParticles(ParticleTypes.LAVA, at.x, at.y + 0.5, at.z, low ? 4 : 16, 0.5, 0.3, 0.5, 0);
 		for (ServerPlayerEntity p : w.getPlayers()) {
 			double d = Math.sqrt(p.squaredDistanceTo(at));
+			if (d < 90) Net.data(p, "blast", "{\"x\":" + at.x + ",\"y\":" + at.y + ",\"z\":" + at.z + ",\"p\":" + power + "}");
 			if (d < 220) Net.sound(p, d > 45 ? "blast_far" : "blast", at, d > 45 ? 14F : 6F, 0.9F + p.getRandom().nextFloat() * 0.2F);
 			if (d < 14 && !Survival.untouchable(p)) {
 				Net.effect(p, "shellshock", (int) (200 * (1 - d / 14)) + 40);
