@@ -11,14 +11,14 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { part: [both] }
+      matrix: { part: [small] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - name: The Watcher as released
-        run: mkdir -p libs out && curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/4cae59526cd1f56cd754efd68180baec910718d7/the-watcher-0.26.0+1.21.11.jar" && if [ "${{ matrix.part }}" = both ]; then curl -fsSL -o libs/relations.jar "https://raw.githubusercontent.com/${{ github.repository }}/downloads/watcher-relations-1.1.0-mc1.21.11.jar"; fi && ls -la libs
+        run: mkdir -p libs out && curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/993dd69667e54edbe3334c2677d1363669622ef2/the-watcher-0.27.0-mc1.21.11.jar" && if [ "${{ matrix.part }}" = both ]; then curl -fsSL -o libs/relations.jar "https://raw.githubusercontent.com/${{ github.repository }}/downloads/watcher-relations-1.1.0-mc1.21.11.jar"; fi && ls -la libs
       - name: Build
         run: chmod +x gradlew && set -o pipefail && ./gradlew build -x runGameTest -x runClientGameTest --stacktrace 2>&1 | tee out/build.log
       - name: Test

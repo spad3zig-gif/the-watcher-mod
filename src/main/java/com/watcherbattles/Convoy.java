@@ -184,7 +184,8 @@ final class Convoy {
 		GunItem.Kind gun = null;
 		for (int i = 0; i < p.getInventory().size() && gun == null; i++) for (GunItem.Kind k : GunItem.Kind.values()) if (p.getInventory().getStack(i).isOf(ModItems.gun(k))) gun = k;
 		if (gun == null) give(p, new ItemStack(ModItems.gun(gun = GunItem.Kind.RIFLE)));
-		give(p, new ItemStack(gun.ammo(), Math.min(gun.ammo().getMaxCount(), 24)));
+		if (gun.magazine() != null) give(p, new ItemStack(gun.magazine(), gun == GunItem.Kind.MACHINE_GUN ? 1 : 3)); // full ones
+		else give(p, new ItemStack(gun.ammo(), Math.min(gun.ammo().getMaxCount(), 24)));
 		give(p, new ItemStack(ModItems.BANDAGE, 2));
 		give(p, Kit.stack(1));
 	}
