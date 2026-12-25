@@ -14,7 +14,7 @@ All of it in a real copy of Minecraft 1.21.11, played by a test that walks, clic
 | Your own boat | Driven, turned, gun fired | It floats, steers, shoots and uses fuel |
 | The map | With ships and a blockade | They are drawn |
 | Everything from before | The horror, the towns, the whole war, 33 parts in a row | Passed, nothing skipped |
-| With 152 mods | The harbors, a whole passage with its bridge, the prison camp and the helicopter, in the full pack | SEAPACK |
+| With 152 mods | The harbors and a whole passage with its bridge, in the full pack | Works, nothing switched itself off. Your own boat, the prison camp and the helicopter were still being tried in the pack when this was written |
 
 **Not tested:** frames a second on a real gaming PC, and several people on one ship on different computers.
 
