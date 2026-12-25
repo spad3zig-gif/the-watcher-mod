@@ -1,4 +1,4 @@
-# Guide to The Watcher (0.22.0)
+# Guide to The Watcher (0.24.0)
 
 The monsters first, then work for a squad, then the war. This page is for players and for whoever runs the server.
 
@@ -47,6 +47,10 @@ A village has no wall and no giants, but fewer of them come. The bigger the town
 
 To try things: `/dn war do old`, `/dn war do pack`, `/dn war do nest` and then `/dn war do raidnest`, `/dn war do siege` (in a town; quicker than the real thing), `/dn war do siegewon`, `/dn war do siegelost`, `/dn war do steeple`, `/dn war do ditcher`. Everything can be switched off under J, page "Monsters".
 
+# The backrooms on tape
+
+Everything you see after you have died there is on a tape. It is only how it looks; nothing else is different. The picture gets worse when something is within about 28 blocks of you, so watch it. "Disable flashing" and "Disable visual distortion" (J, page "Accessibility") take the tearing and the shaking out, "Screen shake" the shaking alone, and "Backrooms look like found footage" (page "Graphics") all of it.
+
 # Work for a squad
 
 **Where it comes from.** Talk to an official or use the notice board in a town, and pick "Missions". Every town has a few, and other ones the next day. A needle at the top of the screen and a panel on the left tell you where to go and what to do.
@@ -79,6 +83,44 @@ To try things: `/dn war do old`, `/dn war do pack`, `/dn war do nest` and then `
 **Wrecks.** Use scrap metal, gun parts, ceramic plates and fuel on a burnt out truck or tank; it says what is missing. A repaired tank is driven with the movement keys, jump fires the gun (rockets), sprint the machine gun, and scrap repairs it.
 
 To try things: `/dn war mission <name>` starts any of them near you, `/dn war do drop`, `/dn war do wreck`, `/dn war do wrecktank`.
+
+# Trains
+
+**Where.** Most cities and bigger towns have a station outside the gate, with a path to it. The war map shows every line. A line is laid when somebody comes near it for the first time; what you have built is left alone, and the line ends there instead.
+
+**Riding.** The board on the platform says which train comes next. Use a coach, a boxcar or a flatcar to get in, crouch to get out. A ticket costs 2 emeralds, and nothing for the people of the side that runs the line. A town that would shoot you anyway sells none. A line of a thousand blocks takes about two minutes.
+
+**Driving.** Use the engine. Forward gives steam, back brakes, jump whistles. It needs thirty to fifty blocks to stop. Taking a train that is not yours makes its owners very angry.
+
+**Stopping one that is not yours**
+- *By hand*: break the rails like any other block. Three are enough. By day the driver sees it from about 60 blocks away, in rain from 38, at night from 15, and then it is too late for him.
+- *A charge under the rails*: use a charge on them. It goes off when the engine is over it. Some trains push an empty car in front, and then the charge only takes that one.
+- *With a wire*: crouch while you set the charge and you get the exploder. Go away from it, up to 110 blocks, and use the exploder when the engine is over it.
+- *A bridge*: seven rails at once, and the repair takes far longer.
+
+Afterwards it lies there with what it was carrying. A repair crew comes with a handcar, and soldiers with it if this happens often. You can lay rails yourself (item "Rails"), your own side pays for that.
+
+**Armored trains** have two turrets and thick sides. They come to lines that are being attacked. Bullets do not matter to them; rockets and rails that are not there do.
+
+To try things: `/dn war rail goto` brings you to the nearest line, `/dn war rail train`, `goods`, `troops` or `armored` has one leave right away, `cut`, `bridge` and `raid` do what they say, `kit` gives you rails and charges.
+
+# How they plan
+
+**The big plan.** Before an army of a side goes anywhere, its general picks something that has worked before. You notice it by what happens:
+
+| What they do | Where it comes from | What you can do about it |
+|---|---|---|
+| Nobody attacks the city, but the places left and right of it fall | Stalingrad, 1942 | Hold one of the two |
+| An army sits in front of the gates and nothing goes in | Vicksburg, 1863 | Bring a convoy through |
+| Fires and tents in front of one town, the real army goes to another | Calais, 1944 | Walk into the camp and look: it is tents, painted logs and eight people |
+| People hear something under the floor at night, and then a piece of the wall is gone | Messines, 1917 | Defend the town hard enough that they find the tunnel |
+| They wait for the dark | Trenton, 1776 | Be awake |
+| One small place, no further than their bread can follow, then the next | Flanders, 1917 | Attack before they have dug in, or cut the road behind them |
+| Two enemies, and all of it goes against the first one | Champagne, 1814 | Attack from the other side at once |
+| They leave a town and burn what could feed anybody | Russia, 1812 | Bring your own food |
+| They dig, line behind line, and hit back when you are tired | Kursk, 1943 | Do not spend everybody on the first line |
+
+**In a battle** a clever officer may remember a trick: a middle that gives way, everything on one wing, lying behind the crest, running away and turning round, three lines, small groups that go past what shoots, walking behind their own shells, or holding a narrow place against many. You hear the order when it is given. The better he is, the more often it works.
 
 # The war
 
@@ -195,3 +237,26 @@ Old worlds work: towns, owners and people you know stay as they were, and cities
 1. Nights when they come for a whole city: warnings, a job for every kind, giants, and fighting from street to street.
 2. Strategies out of real wars, prison camps, trains, ships and harbors.
 3. Missions for a squad, squad roles, skills that grow, locked armories, old bunkers, wrecks to repair, land to buy.
+
+# Prison camps
+
+Who goes down near enemy soldiers is often taken prisoner (settings under J set how often, how many guards, how long the tunnel takes, and whether there are dogs). You wake up in a hut without your things. They lie in a box in the office.
+
+**The day.** Roll call in the morning and before dark: stand on the square. Work party: stay with the others at the stones. Lights out: be in a hut. Keep away from the low wire inside the fence, because they shoot at whoever crosses it, first over your head. If you are missing at a count, or they have to bring you back, you get a cell of your own for a while.
+
+**Ways out.**
+- *The tunnel.* The boards under the stove in the first hut are loose. Crouch there at night to dig. It takes several nights: there is air for about two minutes each night, the earth has to be walked out onto the square, and boards from the beds hold up the roof. They search the hut sometimes. When you can smell grass, go through it at night.
+- *The work party.* One guard likes to talk. While nobody looks, walk. They notice at the next count.
+- *The list.* After three days your name can be on it, and you walk out through the gate with your things.
+- *Friends.* `/ransom <name>` pays for you. Or they come and fight: when no guard is left, you are free, and the boxes are open.
+
+**Outside** they come after you with dogs. Water takes your trail away. Get far enough, or into a town that likes you.
+
+# Deep bunkers
+
+Ask around in towns; now and then somebody knows of a steel door on a hill. Bring a light, food and something to fight with. Down there: the generator needs fuel, the lights and doors need the generator, and the vault is opened with the switch in the command room. The rooms tell what happened. Not every bunker is empty, and what lives there does not like the light.
+
+# The helicopter
+
+If a bunker has a hangar, there is a helicopter under a net. Repair it with scrap, give it fuel, and get in. Wait ten seconds for the blades, then: jump goes up, sprint goes down, the movement keys do the rest, crouch gets out, so land first. One can of fuel lasts about four minutes. The second seat holds jump to fire the gun with machine gun rounds. Soldiers of a side that hates you will shoot at it.
+

@@ -1,5 +1,25 @@
 # Changes
 
+## 0.24.0 - behind the wire, and under the hill
+- **Prison camps.** When soldiers bring you down they often take you along instead of leaving you to die. A camp has huts, two fences with wire between them, four towers with searchlights, dogs, and a day with a timetable: roll call, work, soup, lights out. Your things wait in a box in the office with your name on it.
+- **Getting out is hard**, the way it was. The fence is nearly hopeless. What works: a tunnel under the stove in the first hut, dug at night with boards from the beds while the earth has to go somewhere; walking away from a work party; waiting for your name on the exchange list after three days; friends who pay (`/ransom <name>`); or friends who come and clear the camp.
+- **After you are out they come looking**, with dogs that lose a trail in water. Twice they bring you back to a cell of your own.
+- **Deep bunkers.** Two floors and twenty rooms behind a steel door on a hillside, rarely more than one in 1,900 blocks. It is dark until you get the generator running, the vault opens from the command room, and somebody or something has been living there. People in towns know rumors.
+- **A helicopter you can fly.** Super rare: about one bunker in nine has a hangar beside it, with one under a net. It needs scrap and fuel first, carries four, and the second seat has the gun. It falls out of the sky when it is shot to pieces.
+- New under J: the prison camps, and on "The war" big old bunkers and how often a helicopter stands beside one.
+
+## 0.23.0 - trains, and wars that have been fought before
+- **Somebody you know in the backrooms.** When you are alone in there and others are on the server, one of them can turn up: his skin, his name over his head, and a sign, "my vc broke, just follow". He knows a room. What happens in that room is a film made of shadows. Hit him and he stops pretending; ignore him and he gives up. It is only a figure in the game: it never writes in the chat or talks as your friend, and the end says that it was not him. Off under J, page "Dream". Try it with `/dn dream` and `/dn friend`.
+- **Railways** between the cities, in old worlds too. They climb gently, go through hills and over water on timber bridges, and stop where you have built something.
+- **Trains** with a steam engine, coal, cars, coaches and people in them. They leave stations with a board that says when, whistle, slow down uphill and need a long way to stop. Get in anywhere, or drive one yourself.
+- **Armies take the train.** One that rides is at the front in minutes. One whose train goes off the rails loses people.
+- **The war about the lines.** Loosen a rail, blow up a bridge, or bury a charge and wait with the exploder. By day the driver can see a gap in time, at night he usually cannot. Some trains push an empty car in front of them because of people like you. Repair crews come out, and so do armored trains with guns.
+- **Raid a goods train** and take what is in it. It is not free: you can hear where they are.
+- **Armies think in campaigns.** Nine plans that real generals have used: closing in from two sides, cutting off food, a false camp, digging under the wall, attacking at dawn, taking a piece and holding it, fighting on two sides with short roads, burning what they leave behind, and three lines of defense. The war room (K) shows what your side has in mind, and rumors tell you about the others.
+- **Officers know old battles.** Eight of them, from Cannae in 216 BC to Kursk in 1943. Clever officers use them when the ground is right, and each can go wrong the way it could go wrong then.
+- **The war map** shows the lines, the gaps and the trains.
+- New pages and switches under J: "Trains", and "War plans" and "Old tricks" for the armies.
+
 ## 0.22.0 - work for a squad
 - **24 missions.** Ask an official or the board in any town. Blow up a dump, bring prisoners home, take an officer alive, count a camp without being seen, steal a truck, stop mortars, kill a sniper, hold a post for six minutes, clear mines, carry a letter through the lines, spend a night in a trench with three frightened men, and more. They pay 80 to 130 emeralds to each of you, more when nobody noticed or nobody went down.
 - **Squads.** `/squad invite` and a name. You see each other in the corner of the screen and share missions. When there are only one or two of you, soldiers of that town come along.
@@ -9,6 +29,11 @@
 - **Supply drops**, not often: a plane, a crate on a parachute, and somebody else who has seen it too.
 - **Locked armories** in the big cities. Find a key, be somebody they trust, pick the lock and hope nobody hears it, or blow the door.
 - **Wrecks can be repaired.** Burnt out trucks and tanks run again with scrap, parts, plates and fuel. The tank is yours to drive, gun included.
+- **The backrooms are found footage now.** The places you wake up in look like a tape from an old camcorder: REC, a clock, grain, tearing, a hand that shakes and a focus that hunts. The closer something is, the worse it plays. Switches under J, page "Graphics": off, or with black bars like an old television.
+- **The monsters have new skins.** Twice as sharp, with wrinkles, pores, veins, woven cloth, cracked bone and bark, and light that was baked in Blender. The shapes are the same, so they run as fast as before.
+- **Tanks, trucks, helicopters, planes and ships look used**: dents, scratches, chipped paint, rust running down the sides and mud at the bottom.
+- **Real recordings** for tearing, bones, footsteps, crawling, breathing, scratching, knocking, a heartbeat, crying, creaking, dogs, the Maw, the swarm and the Mourner's scream. Where they come from is in `SOUND-CREDITS.md`.
+- People you lead out of a mission catch up when they get stuck behind something.
 - **Lists you can click** for missions, roles, skills and land.
 - Wounded soldiers beside a road no longer die the moment you see them.
 - New page under J: "Missions and squads".

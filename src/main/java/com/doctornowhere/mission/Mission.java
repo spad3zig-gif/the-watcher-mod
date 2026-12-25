@@ -291,8 +291,18 @@ public abstract class Mission {
 
 	// ---------------------------------------------------------------- people and things
 
-	protected SoldierEntity foe(Role role, Vec3d want) {
+	/** Somewhere near there where somebody can stand: a tree or a boulder is no reason to stay at home. */
+	private java.util.Optional<Vec3d> room(Vec3d want) {
 		var at = Mc.standNear(w, want, 2F);
+		for (int i = 0; i < 24 && at.isEmpty(); i++) {
+			double a = i * 2.4, d = 1.5 + i * 0.35;
+			at = Mc.standNear(w, ground(want.x + Math.cos(a) * d, want.z + Math.sin(a) * d), 2F);
+		}
+		return at;
+	}
+
+	protected SoldierEntity foe(Role role, Vec3d want) {
+		var at = room(want);
 		SoldierEntity s = at.isEmpty() ? null : SoldierEntity.spawn(w, at.get(), foe, role, -3);
 		if (s == null) return null;
 		s.foe = p -> crew.contains(p.getUuid()) && (alarm || !quiet());
@@ -302,7 +312,7 @@ public abstract class Mission {
 	}
 
 	protected SoldierEntity friend(Role role, Vec3d want) {
-		var at = Mc.standNear(w, want, 2F);
+		var at = room(want);
 		SoldierEntity s = at.isEmpty() ? null : SoldierEntity.spawn(w, at.get(), side, role, -3);
 		if (s == null) return null;
 		s.foe = p -> false;
@@ -313,7 +323,7 @@ public abstract class Mission {
 
 	/** Somebody of that side who has nothing to do with the fighting. */
 	protected SoldierEntity person(Faction f, Role role, Vec3d want) {
-		var at = Mc.standNear(w, want, 2F);
+		var at = room(want);
 		SoldierEntity s = at.isEmpty() ? null : SoldierEntity.spawn(w, at.get(), f, role, -3);
 		if (s == null) return null;
 		s.foe = p -> false;
@@ -408,11 +418,25 @@ public abstract class Mission {
 		}
 	}
 
+	/** How close a follower has come so far, and when that was: one who is stuck behind a wall or water must not hold everybody up. */
+	private final java.util.Map<java.util.UUID, double[]> behind = new java.util.HashMap<>();
+
 	/** A few steps behind somebody, or in front with a negative distance. */
 	protected void follow(SoldierEntity s, ServerPlayerEntity p, int i, double back) {
 		double a = Math.toRadians(p.getYaw()), side = (i % 2 == 0 ? 1 : -1) * (1.5 + i * 0.7);
 		Vec3d at = new Vec3d(p.getX() + Math.sin(a) * back - Math.cos(a) * side, p.getY(), p.getZ() - Math.cos(a) * back - Math.sin(a) * side);
 		if (s.squaredDistanceTo(p) > 40 * 40 && !Mc.watched(w, Mc.pos(s))) Mc.standNear(w, Mc.around(p, 180, 12), 2F).ifPresent(q -> s.refreshPositionAndAngles(q.x, q.y, q.z, 0, 0));
+		double d = Math.sqrt(s.squaredDistanceTo(p));
+		double[] m = behind.computeIfAbsent(s.getUuid(), u -> new double[]{d, t});
+		if (d < 9 || d < m[0] - 1.5) {
+			m[0] = Math.max(d, 9);
+			m[1] = t;
+		} else if (d > m[0] + 6) m[0] = d;
+		if (t - m[1] > (Mc.watched(w, Mc.pos(s)) ? 20 : 8)) {
+			m[0] = 9;
+			m[1] = t;
+			Mc.standNear(w, Mc.around(p, 180, 9), 2F).ifPresent(q -> s.refreshPositionAndAngles(q.x, q.y, q.z, s.getYaw(), 0));
+		}
 		s.station(at, s.squaredDistanceTo(p) > 14 * 14 ? 1.5 : 1.15);
 	}
 

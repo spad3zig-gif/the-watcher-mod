@@ -116,6 +116,10 @@ public final class War {
 		com.doctornowhere.campaign.Campaign.stop();
 		for (Garrison g : current.garrisons.values()) current.dismiss(g);
 		com.doctornowhere.mission.Missions.clear();
+		com.doctornowhere.rail.Rails.clear();
+		com.doctornowhere.sea.Sea.clear();
+		com.doctornowhere.prison.Captivity.clear();
+		Deep.clear();
 		Blast.allDark();
 		current.write();
 		current.land.close();
@@ -357,6 +361,11 @@ public final class War {
 		com.doctornowhere.util.Guard.run("tracks", () -> Tracks.tick(w));
 		Convoys.tick(w);
 		com.doctornowhere.util.Guard.run("a siege of monsters", () -> Horde.tick(w));
+		if (!w.save.waiting) com.doctornowhere.util.Guard.run("camps", () -> com.doctornowhere.prison.Captivity.tick(w));
+		if (!w.save.waiting) {
+			com.doctornowhere.util.Guard.run("railways", () -> com.doctornowhere.rail.Rails.tick(w));
+			com.doctornowhere.util.Guard.run("the sea", () -> com.doctornowhere.sea.Sea.tick(w));
+		}
 		if (t % 20 == 9) com.doctornowhere.util.Guard.run("ruins", () -> Ruins.second(w));
 		if (!w.save.waiting) {
 			for (Battle b : List.copyOf(w.battles.values())) b.tick();
@@ -404,6 +413,10 @@ public final class War {
 		Legends.second(this);
 		NestRaid.second(this);
 		com.doctornowhere.mission.Missions.second(this);
+		com.doctornowhere.rail.Rails.second(this);
+		com.doctornowhere.sea.Sea.second(this);
+		com.doctornowhere.prison.Captivity.second(this);
+		com.doctornowhere.util.Guard.run("deep", () -> Deep.second(this));
 		Wilds.second(this);
 		Fires.second(this);
 		com.doctornowhere.survival.Deeds.second(this);
