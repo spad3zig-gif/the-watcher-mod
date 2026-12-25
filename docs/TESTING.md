@@ -15,10 +15,11 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | Old tricks | 24 battles, with and without them | The side that has one wins 15 to 20 of them. Each trick can also fail |
 | War plans | All nine, one after the other | Each is started by a general, does what it should and ends |
 | The map | Opened with a gap and a train on it | Lines, gaps and trains are drawn |
+| The false friend | Followed him, hit him, ignored him | He comes, writes his sign, leads the way to his room, the film plays, and afterwards not one block of the halls is different. Hit, he turns into what he is; ignored, he comes back a few times and gives up |
 | Everything from before | RAILOLD |
 | With 152 mods | RAILPACK |
 
-**Not tested:** frames a second on a real gaming PC, and two people in one train on two computers.
+**Not tested:** frames a second on a real gaming PC, two people in one train on two computers, and the false friend with a second real player (in the test he wore the player's own skin).
 
 # What was tested in 0.22.0
 
