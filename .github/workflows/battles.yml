@@ -18,7 +18,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - name: The Watcher as released
-        run: mkdir -p libs out && curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/eb8030826ee08479f735366b320fba28a42dd513/the-watcher-try.jar" && if [ "${{ matrix.part }}" = both ]; then curl -fsSL -o libs/relations.jar "https://raw.githubusercontent.com/${{ github.repository }}/downloads/watcher-relations-1.1.0-mc1.21.11.jar"; fi && ls -la libs
+        run: mkdir -p libs out && curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/downloads/the-watcher-0.25.0-mc1.21.11.jar" && if [ "${{ matrix.part }}" = both ]; then curl -fsSL -o libs/relations.jar "https://raw.githubusercontent.com/${{ github.repository }}/downloads/watcher-relations-1.1.0-mc1.21.11.jar"; fi && ls -la libs
       - name: Build
         run: chmod +x gradlew && set -o pipefail && ./gradlew build -x runGameTest -x runClientGameTest --stacktrace 2>&1 | tee out/build.log
       - name: Test
