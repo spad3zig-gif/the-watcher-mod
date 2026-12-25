@@ -418,11 +418,25 @@ public abstract class Mission {
 		}
 	}
 
+	/** How close a follower has come so far, and when that was: one who is stuck behind a wall or water must not hold everybody up. */
+	private final java.util.Map<java.util.UUID, double[]> behind = new java.util.HashMap<>();
+
 	/** A few steps behind somebody, or in front with a negative distance. */
 	protected void follow(SoldierEntity s, ServerPlayerEntity p, int i, double back) {
 		double a = Math.toRadians(p.getYaw()), side = (i % 2 == 0 ? 1 : -1) * (1.5 + i * 0.7);
 		Vec3d at = new Vec3d(p.getX() + Math.sin(a) * back - Math.cos(a) * side, p.getY(), p.getZ() - Math.cos(a) * back - Math.sin(a) * side);
 		if (s.squaredDistanceTo(p) > 40 * 40 && !Mc.watched(w, Mc.pos(s))) Mc.standNear(w, Mc.around(p, 180, 12), 2F).ifPresent(q -> s.refreshPositionAndAngles(q.x, q.y, q.z, 0, 0));
+		double d = Math.sqrt(s.squaredDistanceTo(p));
+		double[] m = behind.computeIfAbsent(s.getUuid(), u -> new double[]{d, t});
+		if (d < 9 || d < m[0] - 1.5) {
+			m[0] = Math.max(d, 9);
+			m[1] = t;
+		} else if (d > m[0] + 6) m[0] = d;
+		if (t - m[1] > (Mc.watched(w, Mc.pos(s)) ? 20 : 8)) {
+			m[0] = 9;
+			m[1] = t;
+			Mc.standNear(w, Mc.around(p, 180, 9), 2F).ifPresent(q -> s.refreshPositionAndAngles(q.x, q.y, q.z, s.getYaw(), 0));
+		}
 		s.station(at, s.squaredDistanceTo(p) > 14 * 14 ? 1.5 : 1.15);
 	}
 
