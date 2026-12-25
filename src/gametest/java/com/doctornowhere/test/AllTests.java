@@ -16,6 +16,7 @@ public class AllTests implements FabricClientGameTest {
 		new MissionTests().runTest(c);
 		new com.doctornowhere.rail.RailTests().runTest(c);
 		new com.doctornowhere.sea.SeaTests().runTest(c);
+		new com.doctornowhere.story.StoryTests().runTest(c);
 		new com.doctornowhere.prison.PrisonTests().runTest(c);
 		new CampaignTests().runTest(c);
 		new WarTests().runTest(c);
