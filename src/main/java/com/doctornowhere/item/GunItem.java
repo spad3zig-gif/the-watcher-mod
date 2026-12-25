@@ -187,6 +187,26 @@ public class GunItem extends Item {
 		this.kind = kind;
 	}
 
+	private static net.minecraft.util.Identifier group(Kind k) {
+		return com.doctornowhere.DoctorNowhereMod.id("fired_" + k.id);
+	}
+
+	private static final java.util.Map<Kind, ItemStack> ASK = new java.util.EnumMap<>(Kind.class);
+
+	/** The time between two shots. It has a name of its own, because the game does not let anybody raise an item that has to rest. */
+	public static void rest(PlayerEntity p, Kind k, int ticks) {
+		p.getItemCooldownManager().set(group(k), ticks);
+	}
+
+	public static synchronized boolean resting(PlayerEntity p, Kind k) {
+		ItemStack s = ASK.computeIfAbsent(k, x -> {
+			ItemStack n = new ItemStack(net.minecraft.item.Items.STICK);
+			n.set(net.minecraft.component.DataComponentTypes.USE_COOLDOWN, new net.minecraft.component.type.UseCooldownComponent(1F, java.util.Optional.of(group(x))));
+			return n;
+		});
+		return p.getItemCooldownManager().isCoolingDown(s);
+	}
+
 	/** Somebody who looks along the barrel: the right button is down. */
 	public static boolean aiming(PlayerEntity p) {
 		return p.isUsingItem() && p.getActiveHand() == Hand.MAIN_HAND && p.getMainHandStack().getItem() instanceof GunItem;
@@ -252,7 +272,7 @@ public class GunItem extends Item {
 	/** The left button. It arrives as the swing of a hand, and with a gun in it that means a finger on a trigger. */
 	public static void trigger(ServerPlayerEntity p) {
 		ItemStack stack = p.getMainHandStack();
-		if (!(stack.getItem() instanceof GunItem g) || p.isSpectator() || !p.isAlive() || !(p.getEntityWorld() instanceof ServerWorld sw) || com.doctornowhere.survival.Survival.handsBusy(p) || p.getItemCooldownManager().isCoolingDown(stack)) return;
+		if (!(stack.getItem() instanceof GunItem g) || p.isSpectator() || !p.isAlive() || !(p.getEntityWorld() instanceof ServerWorld sw) || com.doctornowhere.survival.Survival.handsBusy(p) || resting(p, g.kind) || p.getItemCooldownManager().isCoolingDown(stack)) return;
 		Kind kind = g.kind;
 		if (Loading.busy(p) && !Loading.interrupt(p, kind, stack)) return;
 		int in = Loading.in(stack), wear = Attach.wear(stack);
@@ -260,7 +280,7 @@ public class GunItem extends Item {
 		if (jam || in <= 0 && !p.isCreative()) {
 			Net.sound(p, "gun_empty", p.getEyePos(), 0.7F, jam ? 0.7F : 1F);
 			if (jam) p.sendMessage(Text.literal("Jammed").formatted(Formatting.GOLD), true);
-			p.getItemCooldownManager().set(stack, jam ? 30 : 10);
+			rest(p, kind, jam ? 30 : 10);
 			if (!jam) Loading.begin(p, false);
 			return;
 		}
@@ -273,7 +293,7 @@ public class GunItem extends Item {
 		if (by != null) com.doctornowhere.war.Roads.later(kind == Kind.SNIPER ? 9 : 4, () -> {
 			if (!p.isRemoved() && p.isAlive()) Loading.click(p, by, 0.6F);
 		});
-		p.getItemCooldownManager().set(stack, (int) Math.ceil(kind.pause() * (Attach.has(stack, "ext_mag") ? 0.75 : 1) * Skill.SHOOTING.less(p, 0.02) * (heavy(kind) && Squads.is(p, Job.GUNNER) ? 0.85 : 1)));
+		rest(p, kind, (int) Math.ceil(kind.pause() * (Attach.has(stack, "ext_mag") ? 0.75 : 1) * Skill.SHOOTING.less(p, 0.02) * (heavy(kind) && Squads.is(p, Job.GUNNER) ? 0.85 : 1)));
 		if (kind.way() == Loading.Way.SINGLE && kind != Kind.FLAMETHROWER) com.doctornowhere.war.Roads.later(9, () -> { // it only holds one: the next goes in at once
 			if (!p.isRemoved() && !p.isCreative() && p.getMainHandStack().getItem() == g && Loading.in(p.getMainHandStack()) == 0) Loading.begin(p, false);
 		});
