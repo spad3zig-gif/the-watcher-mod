@@ -9,6 +9,10 @@
 - **Supply drops**, not often: a plane, a crate on a parachute, and somebody else who has seen it too.
 - **Locked armories** in the big cities. Find a key, be somebody they trust, pick the lock and hope nobody hears it, or blow the door.
 - **Wrecks can be repaired.** Burnt out trucks and tanks run again with scrap, parts, plates and fuel. The tank is yours to drive, gun included.
+- **The backrooms are found footage now.** The places you wake up in look like a tape from an old camcorder: REC, a clock, grain, tearing, a hand that shakes and a focus that hunts. The closer something is, the worse it plays. Switches under J, page "Graphics": off, or with black bars like an old television.
+- **The monsters have new skins.** Twice as sharp, with wrinkles, pores, veins, woven cloth, cracked bone and bark, and light that was baked in Blender. Their shapes and what they cost your PC stay the same.
+- **Real recordings** for tearing, bones, footsteps, crawling, breathing, scratching, knocking, a heartbeat, crying, creaking, dogs, the Maw, the swarm and the Mourner's scream. Where they come from is in `SOUND-CREDITS.md`.
+- People you lead out of a mission catch up when they get stuck behind something.
 - **Lists you can click** for missions, roles, skills and land.
 - Wounded soldiers beside a road no longer die the moment you see them.
 - New page under J: "Missions and squads".
