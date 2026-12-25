@@ -1,5 +1,17 @@
 # Changes
 
+## 0.23.0 - trains, and wars that have been fought before
+- **Somebody you know in the backrooms.** When you are alone in there and others are on the server, one of them can turn up: his skin, his name over his head, and a sign, "my vc broke, just follow". He knows a room. What happens in that room is a film made of shadows. Hit him and he stops pretending; ignore him and he gives up. It is only a figure in the game: it never writes in the chat or talks as your friend, and the end says that it was not him. Off under J, page "Dream". Try it with `/dn dream` and `/dn friend`.
+- **Railways** between the cities, in old worlds too. They climb gently, go through hills and over water on timber bridges, and stop where you have built something.
+- **Trains** with a steam engine, coal, cars, coaches and people in them. They leave stations with a board that says when, whistle, slow down uphill and need a long way to stop. Get in anywhere, or drive one yourself.
+- **Armies take the train.** One that rides is at the front in minutes. One whose train goes off the rails loses people.
+- **The war about the lines.** Loosen a rail, blow up a bridge, or bury a charge and wait with the exploder. By day the driver can see a gap in time, at night he usually cannot. Some trains push an empty car in front of them because of people like you. Repair crews come out, and so do armored trains with guns.
+- **Raid a goods train** and take what is in it. It is not free: you can hear where they are.
+- **Armies think in campaigns.** Nine plans that real generals have used: closing in from two sides, cutting off food, a false camp, digging under the wall, attacking at dawn, taking a piece and holding it, fighting on two sides with short roads, burning what they leave behind, and three lines of defense. The war room (K) shows what your side has in mind, and rumors tell you about the others.
+- **Officers know old battles.** Eight of them, from Cannae in 216 BC to Kursk in 1943. Clever officers use them when the ground is right, and each can go wrong the way it could go wrong then.
+- **The war map** shows the lines, the gaps and the trains.
+- New pages and switches under J: "Trains", and "War plans" and "Old tricks" for the armies.
+
 ## 0.22.0 - work for a squad
 - **24 missions.** Ask an official or the board in any town. Blow up a dump, bring prisoners home, take an officer alive, count a camp without being seen, steal a truck, stop mortars, kill a sniper, hold a post for six minutes, clear mines, carry a letter through the lines, spend a night in a trench with three frightened men, and more. They pay 80 to 130 emeralds to each of you, more when nobody noticed or nobody went down.
 - **Squads.** `/squad invite` and a name. You see each other in the corner of the screen and share missions. When there are only one or two of you, soldiers of that town come along.

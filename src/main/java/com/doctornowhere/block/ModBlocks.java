@@ -57,6 +57,9 @@ public final class ModBlocks {
 	public static final Block NEST_FLESH = register("nest_flesh", WarBlocks.NestFlesh::new, hard(1.2F, BlockSoundGroup.SLIME));
 	public static final Block NEST_HEART = register("nest_heart", WarBlocks.NestHeart::new, hard(18F, BlockSoundGroup.SLIME).luminance(s -> 6));
 
+	/** Railway track. */
+	public static final Block TRACK = register("track", TrackBlock::new, hard(2.5F, BlockSoundGroup.METAL).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
+
 	private static AbstractBlock.Settings hard(float hardness, BlockSoundGroup sound) {
 		return AbstractBlock.Settings.create().strength(hardness, hardness < 0 ? 3600000F : hardness * 2).sounds(sound);
 	}
