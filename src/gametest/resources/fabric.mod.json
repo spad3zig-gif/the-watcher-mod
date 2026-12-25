@@ -4,6 +4,6 @@
   "version": "1.0.0",
   "name": "Relations tests",
   "environment": "*",
-  "entrypoints": { "fabric-client-gametest": ["com.watcherrelations.test.RebellionTests", "com.watcherrelations.test.RelationsTests"] },
+  "entrypoints": { "fabric-client-gametest": ["com.watcherrelations.test.RebellionTests", "com.watcherrelations.test.NewTests", "com.watcherrelations.test.RelationsTests"] },
   "depends": { "watcher_relations": "*" }
 }

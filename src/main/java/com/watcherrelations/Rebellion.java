@@ -41,11 +41,45 @@ public final class Rebellion {
 
 	public enum End { WON, LOST, OFF }
 
+	/** How many of them there are, and how well it goes when nobody is watching. */
+	public enum Strength {
+		SMALL("Small", 0.55, -0.2), NORMAL("Normal", 1, 0), STRONG("Strong", 1.6, 0.18), HUGE("Huge", 2.5, 0.35);
+
+		public final String title;
+		final double people, luck;
+
+		Strength(String title, double people, double luck) {
+			this.title = title;
+			this.people = people;
+			this.luck = luck;
+		}
+
+		Strength less() {
+			return values()[Math.max(0, ordinal() - 1)];
+		}
+	}
+
+	/** @param spreads whether the neighbours hear of it @param round how many towns away from the first one */
+	public record Plan(Strength strength, boolean spreads, int round) {
+		public static final Plan USUAL = new Plan(Strength.NORMAL, false, 0);
+	}
+
+	/** Word on its way to the next town. */
+	private record Next(int town, Faction rebels, Plan plan, long at) {}
+
+	private static final List<Next> NEXT = new ArrayList<>();
+	private static final int FARTHEST = 3, MOST = 6;
+	private static int spread;
+
 	private final War war;
 	private final ServerWorld w;
 	public final WarMap.Site site;
 	public final Faction owner, rebels;
 	private final Vec3d square;
+	public final Plan plan;
+	/** Who has said which side they are on: true for the rebels. */
+	private final Map<UUID, Boolean> chosen = new HashMap<>();
+	private final Set<UUID> asked = new HashSet<>();
 	private final List<SoldierEntity> people = new ArrayList<>();
 	private final Set<UUID> forRebels = new HashSet<>(), forTown = new HashSet<>();
 	/** Rebels and guards who have not been seen yet: still in the houses, and still in the barracks. */
@@ -53,7 +87,8 @@ public final class Rebellion {
 	private int age, started, loyalAtFirst, winning, alone;
 	private boolean over;
 
-	private Rebellion(War war, WarMap.Site site, Faction rebels) {
+	private Rebellion(War war, WarMap.Site site, Faction rebels, Plan plan) {
+		this.plan = plan;
 		this.war = war;
 		this.site = site;
 		this.rebels = rebels;
@@ -67,8 +102,14 @@ public final class Rebellion {
 	static void register() {
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, amount) -> {
 			if (e instanceof SoldierEntity s && source.getAttacker() instanceof ServerPlayerEntity p) for (Rebellion r : ALL.values()) {
-				if (r.people.contains(s)) r.forTown.add(p.getUuid());
-				else if (r.loyal(s)) r.forRebels.add(p.getUuid());
+				boolean rebel = r.people.contains(s);
+				if (!rebel && !r.loyal(s)) continue;
+				(rebel ? r.forTown : r.forRebels).add(p.getUuid());
+				Boolean with = r.chosen.get(p.getUuid());
+				if (with != null && with == rebel) { // one of their own
+					r.chosen.put(p.getUuid(), !rebel);
+					p.sendMessage(Text.literal(rebel ? "The rebels saw that. You are not one of them any more." : "The guards saw that. You are not one of them any more.").formatted(Formatting.DARK_RED), false);
+				}
 			}
 			return true;
 		});
@@ -84,7 +125,94 @@ public final class Rebellion {
 		return r != null && r.age >= GATHER;
 	}
 
+	/** The one somebody is standing in, or beside. */
+	static Rebellion around(ServerPlayerEntity p) {
+		for (Rebellion r : ALL.values()) if (r.near(100).contains(p)) return r;
+		return null;
+	}
+
+	/** @return whether this soldier shoots at somebody who has taken a side here, or null when it has nothing to do with that */
+	public static Boolean shoots(SoldierEntity s, ServerPlayerEntity p) {
+		if (ALL.isEmpty() || !s.role().fights) return null;
+		for (Rebellion r : ALL.values()) {
+			Boolean with = r.age < GATHER ? null : r.chosen.get(p.getUuid());
+			if (with == null) continue;
+			if (r.people.contains(s)) return !with;
+			if (r.loyal(s)) return with;
+		}
+		return null;
+	}
+
+	/** @param rebels null for neither @return what to tell them */
+	String choose(ServerPlayerEntity p, Boolean rebels) {
+		if (rebels == null) {
+			chosen.remove(p.getUuid());
+			return "This is not your fight. Stay out of the street.";
+		}
+		if (chosen.containsKey(p.getUuid()) && age >= GATHER && chosen.get(p.getUuid()) != rebels) return "It is too late to change sides. They have all seen you.";
+		chosen.put(p.getUuid(), rebels);
+		return rebels ? "You are with the rebels in " + site.name() + ". The guards will shoot at you." : "You are with " + War.title(owner) + " in " + site.name() + ". The rebels will shoot at you.";
+	}
+
+	public Boolean side(UUID p) {
+		return chosen.get(p);
+	}
+
+	/** Everybody near is asked once. */
+	private void ask() {
+		for (ServerPlayerEntity p : near(100)) if (!p.isSpectator() && asked.add(p.getUuid())) p.sendMessage(Text.literal("Which side are you on? ").formatted(Formatting.GOLD)
+				.append(RebellionCommand.button("The rebels", 0xFF5555, "/uprising rebels", "Fight for " + War.title(rebels) + ". The guards will shoot at you."))
+				.append(RebellionCommand.button("The town", 0x55AAFF, "/uprising town", "Fight for " + War.title(owner) + ". The rebels will shoot at you."))
+				.append(RebellionCommand.button("Neither", 0xAAAAAA, "/uprising out", "Stay out of it")), false);
+	}
+
+	/** @return how many towns are still going to hear of one */
+	public static int waiting() {
+		return NEXT.size();
+	}
+
+	static List<Rebellion> all() {
+		return List.copyOf(ALL.values());
+	}
+
+	/** @return how many towns were still going to hear of it */
+	static int calm() {
+		int n = NEXT.size();
+		NEXT.clear();
+		return n;
+	}
+
+	/** The neighbours under the same flag, once these have won. */
+	private void spread() {
+		if (!plan.spreads || plan.round >= FARTHEST) return;
+		if (plan.round == 0) spread = 0;
+		List<WarMap.Site> l = new ArrayList<>(war.map.neighbors(site));
+		java.util.Collections.shuffle(l, new java.util.Random(w.getRandom().nextLong()));
+		int n = 0;
+		for (WarMap.Site t : l) {
+			if (n >= 2 || spread >= MOST) break;
+			if (war.owner(t) != owner || war.town(t).overrun || ALL.containsKey(t.id()) || NEXT.stream().anyMatch(x -> x.town == t.id()) || n > 0 && w.getRandom().nextInt(10) < 4) continue;
+			NEXT.add(new Next(t.id(), rebels, new Plan(plan.strength.less(), true, plan.round + 1), w.getTime() + 20L * (45 + w.getRandom().nextInt(75))));
+			n++;
+			spread++;
+		}
+		if (n > 0) war.news("People in " + (n == 1 ? "a town" : n + " towns") + " near " + site.name() + " have heard what happened there.");
+	}
+
+	private static void travel() {
+		War war = War.get();
+		for (Next n : List.copyOf(NEXT)) {
+			if (war.world.getTime() < n.at) continue;
+			NEXT.remove(n);
+			WarMap.Site s = war.map.byId(n.town);
+			if (s == null || obstacle(war, s, n.rebels) != null) continue;
+			for (ServerPlayerEntity p : war.world.getPlayers()) p.sendMessage(Text.literal("It has reached " + s.name() + ". They are rising there, too.").formatted(Formatting.GOLD), false);
+			start(war, s, n.rebels, n.plan);
+		}
+	}
+
 	static void clear() {
+		NEXT.clear();
 		ALL.clear();
 	}
 
@@ -109,8 +237,8 @@ public final class Rebellion {
 	}
 
 	/** @return whether it can be watched; if not, it is already over */
-	static boolean start(War war, WarMap.Site s, Faction by) {
-		Rebellion r = new Rebellion(war, s, by);
+	static boolean start(War war, WarMap.Site s, Faction by, Plan plan) {
+		Rebellion r = new Rebellion(war, s, by, plan);
 		if (r.near(80).isEmpty()) {
 			r.unseen();
 			return false;
@@ -123,11 +251,15 @@ public final class Rebellion {
 	/** Nobody there to see it: a well supplied garrison in a big town is hard to throw out. */
 	private void unseen() {
 		double chance = Math.max(0.2, Math.min(0.85, 0.85 - war.town(site).strength / 250 - site.size().ordinal() * 0.08));
-		settle(w.getRandom().nextDouble() < chance ? End.WON : End.LOST);
+		boolean won = w.getRandom().nextDouble() < Math.max(0.05, Math.min(0.97, chance + plan.strength.luck));
+		settle(won ? End.WON : End.LOST);
+		if (won) spread();
 	}
 
 	static void tick() {
-		if (ALL.isEmpty() || War.get() == null) return;
+		if (War.get() == null) return;
+		if (!NEXT.isEmpty()) Guard.run("the next rebellion", Rebellion::travel);
+		if (ALL.isEmpty()) return;
 		for (Rebellion r : List.copyOf(ALL.values())) if (!Guard.run("a rebellion", r::step)) r.finish(End.OFF);
 	}
 
@@ -167,12 +299,14 @@ public final class Rebellion {
 			s.stance(SoldierEntity.NORMAL);
 			s.orders = square.add(w.getRandom().nextInt(11) - 5, 0, w.getRandom().nextInt(9) - 4);
 		}
+		ask();
 	}
 
 	private void step() {
 		if (over) return;
 		age++;
 		if (age % 20 == 0) {
+			ask(); // and whoever has only just come
 			((Quiet) (Object) war).watcherRelations$noBattle(site.id()); // nobody else picks tonight to attack
 			if (war.battles.containsKey(site.id()) || war.town(site).overrun || war.owner(site) != owner) { // something else has happened to it
 				finish(End.OFF);
@@ -212,7 +346,7 @@ public final class Rebellion {
 	/** The first ones already have the guns under their coats. */
 	private void outbreak() {
 		List<SoldierEntity> guards = townspeople(this::loyal), folk = townspeople(x -> x.role() == Role.CIVILIAN);
-		int pool = Math.max(6, (int) Math.round(guards.size() * 2.4)), first = Math.max(4, (int) Math.round(guards.size() * 0.9));
+		int pool = Math.max(6, (int) Math.round(guards.size() * 2.4 * plan.strength.people)), first = Math.max(4, (int) Math.round(guards.size() * 0.9 * Math.sqrt(plan.strength.people)));
 		java.util.Collections.shuffle(folk, new java.util.Random(w.getRandom().nextLong()));
 		for (SoldierEntity s : folk) {
 			if (started >= first || w.getRandom().nextInt(10) < 3) continue; // some of them only want to go home
@@ -240,11 +374,11 @@ public final class Rebellion {
 		List<SoldierEntity> loyal = townspeople(s -> loyal(s) && fit(s)), up = new ArrayList<>(people);
 		up.removeIf(s -> !fit(s));
 		// more of them out of the houses
-		if (toCome > 0 && age % 160 == 0 && up.size() < Math.max(6, loyal.size() * 1.25)) {
+		if (toCome > 0 && age % 160 == 0 && up.size() < Math.min(60, Math.max(6, loyal.size() * 1.25) * Math.sqrt(plan.strength.people))) {
 			List<TownPlan.Lot> homes = TownPlan.of(site).all(TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.INN, TownPlan.Kind.WORKSHOP);
 			TownPlan.Lot l = homes.isEmpty() ? null : homes.get(w.getRandom().nextInt(homes.size()));
 			Vec3d at = l == null ? square : new Vec3d(l.cx() + 0.5, square.y, l.cz() + 0.5);
-			for (int i = Math.min(toCome, 5); i > 0; i--) {
+			for (int i = Math.min(toCome, 3 + 2 * plan.strength.ordinal()); i > 0; i--) {
 				toCome--;
 				Mc.standNear(w, at.add(w.getRandom().nextInt(5) - 2, 0, w.getRandom().nextInt(5) - 2), 2F).ifPresent(v -> arm(v, role(), 0));
 			}
@@ -304,6 +438,7 @@ public final class Rebellion {
 		over = true;
 		ALL.remove(site.id());
 		settle(how);
+		if (how == End.WON) spread();
 		List<ServerPlayerEntity> seen = near(100);
 		if (how == End.WON) {
 			for (ServerPlayerEntity p : seen) {
@@ -315,9 +450,22 @@ public final class Rebellion {
 			for (ServerPlayerEntity p : seen) Net.sound(p, "battle_lost", p.getEyePos(), 1F, 1F);
 			tell("The rebellion in " + site.name() + " is over. " + War.title(owner) + " still have the town.", Formatting.RED);
 		} else tell("The people of " + site.name() + " are going home.", Formatting.GRAY);
-		if (how != End.OFF) for (ServerPlayerEntity p : seen) if ((how == End.WON ? forRebels : forTown).contains(p.getUuid())) {
-			Faction f = how == End.WON ? rebels : owner;
-			war.standing(p, f, 15);
+		if (how != End.OFF) for (ServerPlayerEntity p : seen) {
+			Boolean with = chosen.get(p.getUuid());
+			boolean won = how == End.WON, helped = (won ? forRebels : forTown).contains(p.getUuid());
+			Faction f = won ? rebels : owner, g = won ? owner : rebels;
+			if (with != null && with != won) { // on the wrong side of it
+				war.standing(p, f, -20);
+				war.outrage(p, f, 180);
+				p.sendMessage(Text.literal("You were on the wrong side. " + War.title(f) + " know your face.").formatted(Formatting.RED), false);
+				continue;
+			}
+			if (!helped && with == null) continue;
+			war.standing(p, f, with == null ? 15 : helped ? 25 : 8);
+			if (with != null && helped) {
+				com.doctornowhere.survival.Life.reward(p, 10 + 8 * plan.strength.ordinal());
+				war.standing(p, g, -10);
+			}
 			p.sendMessage(Text.literal(War.title(f) + " will remember that you were there.").formatted(Formatting.GRAY), false);
 		}
 		int cheers = 0;
@@ -346,6 +494,6 @@ public final class Rebellion {
 
 	public String describe() {
 		int[] n = count();
-		return site.name() + ": " + (age < GATHER ? "they are gathering in the square" : n[0] + n[1] + " rebels against " + (n[2] + n[3]) + " of " + War.title(owner)) + ", backed by " + War.title(rebels) + ".";
+		return site.name() + ": " + (age < GATHER ? "they are gathering in the square" : n[0] + n[1] + " rebels against " + (n[2] + n[3]) + " of " + War.title(owner)) + ", backed by " + War.title(rebels) + (plan.strength == Strength.NORMAL ? "" : ", " + plan.strength.title.toLowerCase(java.util.Locale.ROOT)) + (plan.spreads ? ", and it can spread" : "") + ".";
 	}
 }

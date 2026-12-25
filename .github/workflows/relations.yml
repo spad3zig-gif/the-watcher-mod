@@ -15,7 +15,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - name: The Watcher as released
-        run: mkdir -p libs out && curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/4cae59526cd1f56cd754efd68180baec910718d7/the-watcher-0.26.0+1.21.11.jar" && ls -la libs
+        run: mkdir -p libs out && curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/fd9e4d6fdd4afbbe91bbbf175cf9cf3742c4f690/the-watcher-0.27.0-mc1.21.11.jar" && ls -la libs
       - name: Build
         id: build
         run: chmod +x gradlew && set -o pipefail && ./gradlew build -x runGameTest -x runClientGameTest --stacktrace 2>&1 | tee out/build.log
@@ -24,10 +24,6 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
           set -o pipefail; xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest 2>&1 | tee out/test.log
-      - name: It still builds against 0.15.0
-        run: |
-          curl -fsSL -o libs/the-watcher.jar "https://raw.githubusercontent.com/${{ github.repository }}/downloads/the-watcher-0.15.0-mc1.21.11.jar"
-          mkdir -p old && cp build/libs/*.jar old/ && set -o pipefail && ./gradlew compileJava 2>&1 | tee out/build0150.log
       - name: Publish
         if: always()
         run: |

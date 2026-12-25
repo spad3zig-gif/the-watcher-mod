@@ -85,6 +85,7 @@ public class RelationsTests implements FabricClientGameTest {
 			c.options.getViewDistance().setValue(5);
 		});
 		TestWorldSave save;
+		String id;
 		try (TestSingleplayerContext g = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> {
 			w.setSeed("4242");
 			w.setCheatsEnabled(true);
@@ -233,12 +234,14 @@ public class RelationsTests implements FabricClientGameTest {
 			context.takeScreenshot("rel_players_again");
 			context.runOnClient(c -> c.player.closeHandledScreen());
 			context.waitTicks(5);
-			server(s -> RelationsMenu.open(me(s), friend(s)));
+			server(s -> RelationsMenu.open(me(s), com.watcherrelations.Who.of(friend(s))));
 			context.waitTicks(10);
 			server(s -> s.getPlayerManager().remove(friend(s)));
 			click(11, SlotActionType.PICKUP, 0);
 			context.takeScreenshot("rel_friend_left");
+			click(24, SlotActionType.PICKUP, 0);
 			check(ask(s -> me(s).currentScreenHandler instanceof RelationsMenu), "somebody leaving does not break it");
+			check(ask(s -> Relations.now(com.watcherrelations.Who.byName("Friend"), Faction.COLLECTORS)).equals("Enemy, always"), "and they can still be changed");
 			context.runOnClient(c -> c.player.closeHandledScreen());
 
 			run("relations set " + me + " hearthless ally");
@@ -249,6 +252,17 @@ public class RelationsTests implements FabricClientGameTest {
 			game = g;
 			context.waitTicks(40);
 			check(!shot(Faction.HEARTHLESS, false) && ask(s -> Relations.standing(me(s), Faction.ALDER_RANGERS)) == 77, "it is all still there after leaving and coming back");
+			id = ask(s -> me(s).getUuidAsString());
+		}
+		try { // a file from before 1.2
+			java.nio.file.Files.writeString(save.getSaveDirectory().resolve("watcher_relations.json"), "{\"" + id + "\":{\"glass_eye\":\"ENEMY\"}}");
+		} catch (java.io.IOException e) {
+			throw new AssertionError(e);
+		}
+		try (TestSingleplayerContext g = save.open()) {
+			game = g;
+			context.waitTicks(40);
+			check(shot(Faction.GLASS_EYE, false) && !shot(Faction.HEARTHLESS, false), "a file from an older version is read");
 		}
 		System.out.println("[relations-test] relations passed");
 	}

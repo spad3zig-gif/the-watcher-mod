@@ -3,7 +3,7 @@
   "id": "watcher_relations",
   "version": "${version}",
   "name": "The Watcher: Relations",
-  "description": "Lets admins decide how each faction of The Watcher treats each player, and start a rebellion in any town. Only the host or the server needs it.",
+  "description": "Lets admins decide how each faction of The Watcher treats each player and each other, and make things happen in the war. Only the host or the server needs it.",
   "authors": ["Andres"],
   "license": "All-Rights-Reserved",
   "icon": "assets/watcher_relations/icon.png",
@@ -15,6 +15,6 @@
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*",
-    "doctor_nowhere": ">=0.15.0"
+    "doctor_nowhere": ">=0.27.0"
   }
 }
