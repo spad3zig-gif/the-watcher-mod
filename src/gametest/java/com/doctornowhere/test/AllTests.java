@@ -12,6 +12,7 @@ public class AllTests implements FabricClientGameTest {
 		new SoakTest().runTest(c);
 		new LookTest().runTest(c);
 		new GunTests().runTest(c);
+		new BenchTests().runTest(c);
 		new BeastTests().runTest(c);
 		new SiegeTests().runTest(c);
 		new MissionTests().runTest(c);
