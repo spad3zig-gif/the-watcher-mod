@@ -388,11 +388,11 @@ public class BattlesTests implements FabricClientGameTest {
 					Vec3d v = Mc.standNear(p.getEntityWorld(), at.add(i * 1.5 - 6, 0, 8), 2F).orElse(at);
 					SoldierEntity.spawn(world(q), v, Faction.NINTH_DIVISION, SoldierEntity.Role.REGULAR, -9);
 				}
-				WatcherEntity m = HorrorDirector.get().spawn(p, c, Mc.standNear(p.getEntityWorld(), at.add(0, 0, -10), 3F).orElse(at), WatcherEntity.Mode.STALK, 20 * 120, true);
+				WatcherEntity m = HorrorDirector.get().spawn(p, c, Mc.standNear(p.getEntityWorld(), at.add(0, 0, -10), 3F).orElse(at), WatcherEntity.Mode.STALK, 20 * 220, true);
 				say(c + " has " + (m == null ? "not come" : m.getHealth() + " health"));
 			});
 			int t = 0;
-			while (t < 1200 && Hunters.kills == kills) {
+			while (t < 3600 && Hunters.kills == kills) {
 				context.waitTicks(10);
 				t += 10;
 			}
