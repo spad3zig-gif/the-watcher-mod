@@ -25,6 +25,7 @@ public final class DnConfig {
 	public Monsters monsters = new Monsters();
 	public Missions missions = new Missions();
 	public Rail rail = new Rail();
+	public Prison prison = new Prison();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
 	public Dream dream = new Dream();
@@ -62,6 +63,22 @@ public final class DnConfig {
 		public boolean chatCommunication = true;
 		public boolean environmentalEvents = true;
 		public boolean majorEvents = true;
+	}
+
+	/** Camps for prisoners of war. */
+	public static final class Prison {
+		/** Soldiers take you along instead of leaving you to die. */
+		public boolean enabled = true;
+		/** How often they do. */
+		public double chance = 0.65;
+		/** Days until your name is on a list. */
+		public int exchangeDays = 3;
+		/** How many of them there are, and how close they are behind you. */
+		public double guards = 1.0;
+		public boolean dogs = true;
+		/** Times how long the tunnel takes, and for how many seconds a night there is air in it. */
+		public double tunnel = 1.0;
+		public int nightDig = 110;
 	}
 
 	/** Trains between the cities, and the war about them. */
@@ -187,6 +204,10 @@ public final class DnConfig {
 		/** Towns mind when somebody opens their chests. */
 		public boolean lootingAngers = false;
 		public boolean monstersOutsideTowns = true;
+		/** Two floors and twenty rooms, a long way from everything. */
+		public boolean deepBunkers = true;
+		/** How many of them have a hangar beside them. At 1 it is one in nine, and there are not many bunkers. */
+		public double hangars = 1.0;
 		public boolean nests = true;
 		/** Footprints, tire marks and trails, which people and monsters can follow. */
 		public boolean tracks = true;
