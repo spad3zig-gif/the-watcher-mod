@@ -19,6 +19,9 @@ public final class BeastMotion {
 	public float headYaw, headPitch, hurt, time, scale = 1;
 	public final float[] foot = new float[8];
 	public int act, seed;
+	/** Once it is dead: the body that falls, or nothing if that did not work out. */
+	public Object doll;
+	public boolean fell;
 	/** Ticks since it began. */
 	public float actAge;
 	public boolean speaking, hunts;
