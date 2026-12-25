@@ -141,7 +141,10 @@ public final class ClientWar {
 				if (mc.currentScreen instanceof LobbyScreen l) l.update(o);
 				else if (mc.currentScreen == null || mc.currentScreen.getClass().getName().contains("LevelLoading")) mc.setScreen(DnConfig.get().graphics.chosen ? new LobbyScreen(o) : new com.doctornowhere.client.screen.PresetScreen());
 			}
-			case "scene" -> SceneScreen.play(o);
+			case "scene" -> {
+				if (o.has("reel")) com.doctornowhere.client.screen.ReelScreen.play(o.get("reel").getAsString());
+				else SceneScreen.play(o);
+			}
 			case "close" -> {
 				lobby = null;
 				if (mc.currentScreen instanceof LobbyScreen || mc.currentScreen instanceof ChoiceScreen || mc.currentScreen instanceof TalkScreen) mc.setScreen(null);

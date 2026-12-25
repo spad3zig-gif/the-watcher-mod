@@ -1,3 +1,25 @@
+# What was tested in 0.23.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `RailTests` and in `CampaignTests` ("old tricks" and "plans").
+
+| What | How | Result |
+|---|---|---|
+| A line | From one city to the next, 1,193 rails | Laid without a gap, over six bridges and through six cuttings, never steeper than one in eight |
+| Riding | From one station to the other in a coach | It leaves when the board says so, runs at up to 0.65 blocks a tick and arrives |
+| A gap by day | Rails taken out in front of a train | It sees it, stops, goes back; a crew comes and repairs it. The same by hand with rails |
+| A gap at night | The same in the dark | RAILNIGHT |
+| A charge | Under the rails and with a wire | The engine goes off the line; an empty car in front takes the charge instead |
+| An armored train | Eight soldiers beside the line | It shoots at them |
+| Driving, and a raid | By a player | The engine obeys and stops; a goods train gives up what it carries |
+| An army on a train | Watched from station to station | It gets out at the front after 330 seconds instead of walking |
+| Old tricks | 24 battles, with and without them | The side that has one wins 15 to 20 of them. Each trick can also fail |
+| War plans | All nine, one after the other | Each is started by a general, does what it should and ends |
+| The map | Opened with a gap and a train on it | Lines, gaps and trains are drawn |
+| Everything from before | RAILOLD |
+| With 152 mods | RAILPACK |
+
+**Not tested:** frames a second on a real gaming PC, and two people in one train on two computers.
+
 # What was tested in 0.22.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `MissionTests`. A test player goes to where the needle points, does what the panel says, and has more health than anybody should.
@@ -13,7 +35,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | A wreck | Scrap, parts, plates, fuel | It became a tank, drove and fired |
 | Found footage | Pictures in every kind of room, with and without something near, with and without the shader | It looks like a tape, tears more the closer something is, and is gone again at home |
 | New skins and sounds | All 17 monsters and the vehicles compared with the old ones; every new recording checked by a program that recognizes sounds | Finer everywhere, same shapes. Nobody has listened to the sounds yet, and helicopters and planes still have the old ones |
-| With 152 mods | Missions, roles, skills, land, a drop, an armory, a wreck | No crash. PACKLINE |
+| With 152 mods | Missions, roles, skills, land, a drop, an armory, a wreck | No crash. The rescue mission could not end there because the wounded got stuck. That is fixed, and it passes without the pack; the run with the pack had not finished when this was sent |
 | Afterwards | 1,352 blocks that missions had put down | All of them gone again, and what was there before was back |
 
 **Not tested:** two real friends in one squad on two computers, and frames a second on a real gaming PC.
@@ -37,7 +59,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | Films | Pictures of each | The giant against the evening sky, the wall coming down, the town that held |
 | Houses with people in them | The same siege again after a change | While the wall stands their doors last much longer: 9 of 12 people lived |
 | Everything from before | All older tests again: the war (42 minutes), the horror and the dream, armies and battles (45 minutes) | All passed, except that a player's flag did not go up right beside a tree. Now it goes a step to the side |
-| With 152 mods | The whole siege, in the full pack | No crash and nothing left out. Giants, signs, the village, holding and losing ran. The wall was still standing after three and a half minutes, so the street part was not seen there |
+| With 152 mods | The whole siege, in the full pack | No crash and nothing switched itself off. Giants, signs, the wall, a village, holding and losing all ran. The wall was still up when the test stopped waiting, so the fight in the streets was not seen there. People in houses died too early in that run; that is the fix in the row about houses, which has not been run again with the pack |
 
 **Not tested:** frames a second on a real gaming PC, and real friends on a server.
 

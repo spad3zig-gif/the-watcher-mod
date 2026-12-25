@@ -94,6 +94,16 @@ public final class DnCommand {
 				.then(literal("skirmish").requires(op).executes(c -> com.doctornowhere.world.Factions.skirmish(c.getSource().getPlayerOrThrow()) ? ok(c.getSource(), "A fight has started somewhere nearby.") : 0))
 				.then(literal("build").requires(op).then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(java.util.List.of("camp", "village", "city", "outpost"), b))
 						.executes(c -> build(c.getSource(), StringArgumentType.getString(c, "what")))))
+				.then(literal("seen").executes(c -> { // the film is over: only means something while one is running
+					com.doctornowhere.dream.Friend.seen(c.getSource().getPlayerOrThrow());
+					return 1;
+				}))
+				.then(literal("friend").requires(op).executes(c -> {
+					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+					ServerPlayerEntity like = c.getSource().getServer().getPlayerManager().getPlayerList().stream().filter(o -> o != p).findAny().orElse(p);
+					if (com.doctornowhere.util.Mc.world(p).getRegistryKey() != com.doctornowhere.dream.DreamWorld.KEY) return ok(c.getSource(), "Only in the halls: /dn dream first.");
+					return ok(c.getSource(), com.doctornowhere.dream.Friend.start(p, like, true) ? "Somebody is coming." : "No room for him here. Walk a little.");
+				}))
 				.then(literal("dream").requires(op).executes(c -> {
 					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
 					if (com.doctornowhere.dream.DreamWorld.isIn(p)) {

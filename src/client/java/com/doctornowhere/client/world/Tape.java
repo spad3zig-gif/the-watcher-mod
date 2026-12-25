@@ -104,6 +104,7 @@ public final class Tape {
 				after = w.isHunting();
 			}
 		}
+		for (var m : mc.world.getEntitiesByClass(net.minecraft.entity.decoration.MannequinEntity.class, mc.player.getBoundingBox().expand(16), e -> e.isCustomNameVisible())) near = Math.min(near, 12 + m.distanceTo(mc.player)); // a face it knows, and still
 		float want = near > 28 ? 0 : (float) (1 - near / 28) * (after ? 0.78F : 0.5F);
 		if (--wait <= 0) { // and sometimes it is only old
 			spike = 4 + R.nextInt(near < 28 ? 16 : 9);

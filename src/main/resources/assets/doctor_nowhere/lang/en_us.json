@@ -1,7 +1,7 @@
 {
  "key.doctor_nowhere.config": "Open The Watcher settings",
  "key.doctor_nowhere.injuries": "Check your injuries",
-"key.doctor_nowhere.war_room": "The war: armies, battles, treaties",
+ "key.doctor_nowhere.war_room": "The war: armies, battles, treaties",
  "screen.doctor_nowhere.config": "The Watcher",
  "entity.doctor_nowhere.pale_witness": "Pale Witness",
  "item.doctor_nowhere.pale_witness_spawn_egg": "Pale Witness Spawn Egg",
@@ -240,5 +240,12 @@
  "subtitles.doctor_nowhere.usher": "A door that is not there",
  "subtitles.doctor_nowhere.kennel": "Dogs, all at once",
  "subtitles.doctor_nowhere.widow": "Metal and weeping",
- "block.doctor_nowhere.old_radio": "Old radio"
+ "block.doctor_nowhere.old_radio": "Old radio",
+ "item.doctor_nowhere.track": "Rails and sleepers",
+ "item.doctor_nowhere.exploder": "Exploder",
+ "block.doctor_nowhere.track": "Railway track",
+ "subtitles.doctor_nowhere.train_whistle": "A train whistles",
+ "subtitles.doctor_nowhere.train_crash": "A train comes off the rails",
+ "subtitles.doctor_nowhere.train_chuff": "A steam engine works",
+ "subtitles.doctor_nowhere.train_rattle": "Wheels on rails"
 }
