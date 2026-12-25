@@ -1,5 +1,23 @@
 # Changes
 
+## 0.29.0 - bodies have weight
+**Whoever dies falls the way a body falls**
+- **Soldiers, townspeople, survivors, guards, Collectors, the Forsaken and players** go limp in the pose they were in. Knees give way, arms trail behind, and they stay the way they land: over a fence, down a flight of stairs, slumped against a wall, half off a roof.
+- **What killed them shows.** A bullet pushes the part that it hits, a sniper rifle more than a pistol. An explosion throws people away from it.
+- **Monsters fall on their own bones**: long arms fold up, the ones with many legs go down leg by leg, the tall ones come down from high up. Only the Widow Machine and the giants still die the way they did.
+- Bodies feel later shots and explosions, move when somebody walks through them, float in water, and fall when the ground under them is dug away.
+
+**Dragging a body**
+- Crouch and use a body to take hold of the nearest hand or foot. It hangs from your hand, trails after you around corners and up steps, scrapes over the ground and leaves its trail. You are slow while you do it.
+- You can walk backwards and keep an eye on it. Do the same again, or hit something, to let go; it keeps its momentum and slumps.
+- Others see your arm reach for it.
+- Wounded friends are still picked up and carried, as before.
+
+**What it costs**
+- Every computer works it out for itself, so nothing goes over the network. A body that has come to rest costs nothing. At most 6, 14, 26 or 44 fall at the same time on Low, Medium, High and Ultra, and half of that when the game is slow; whoever is over that lies down the old way.
+- "Bodies fall with weight (ragdolls)" on the second graphics page under J turns it off.
+- Two people can see the same body lie a little differently. Where you can search it is where you see it.
+
 ## 0.28.0 - looks more real, and costs less
 **It runs faster**
 - Bodies, monsters, guns and vehicles go to the graphics card with half the corners and look exactly the same. What is smaller than a pixel from where you stand is not drawn, and monsters far away get a simpler shape.

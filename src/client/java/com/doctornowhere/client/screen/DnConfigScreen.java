@@ -235,6 +235,7 @@ public class DnConfigScreen extends Screen {
 				toggle("Eyes that adjust to the dark", () -> c.graphics.eyes, v -> c.graphics.eyes = v))));
 		pages.add(new Page("Graphics, the small things", List.of(
 				toggle("Bullet holes and dust", () -> c.graphics.holes, v -> c.graphics.holes = v),
+				toggle("Bodies fall with weight (ragdolls)", () -> c.graphics.ragdolls, v -> c.graphics.ragdolls = v),
 				toggle("Smoke over far battles", () -> c.graphics.columns, v -> c.graphics.columns = v),
 				toggle("Backrooms look like found footage", () -> c.graphics.foundFootage, v -> c.graphics.foundFootage = v),
 				toggle("Found footage: old square picture", () -> c.graphics.tapeSquare, v -> c.graphics.tapeSquare = v),
