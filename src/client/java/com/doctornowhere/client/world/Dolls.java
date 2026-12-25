@@ -300,6 +300,7 @@ public final class Dolls {
 	private static void one(Doll d, MinecraftClient mc, ClientWorld w, Ragdoll.Ground ground, long now) {
 		Ragdoll r = d.body;
 		double x = r.middleX(), y = r.middleY(), z = r.middleZ();
+		if (!w.getChunkManager().isChunkLoaded(MathHelper.floor(x) >> 4, MathHelper.floor(z) >> 4)) return; // too far away: there is no ground to lie on just now
 		Entity by = d.of instanceof CorpseEntity c && c.dragger() != 0 ? w.getEntityById(c.dragger()) : null;
 		if (by != null) {
 			double dx = x - by.getX(), dz = z - by.getZ(), l = Math.max(0.05, Math.hypot(dx, dz));
