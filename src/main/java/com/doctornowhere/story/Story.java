@@ -102,10 +102,10 @@ public final class Story {
 		if (inside) at(p, w, "town", 1);
 		at(p, w, "names", w.seen.size());
 		at(p, w, "notes", w.notes.size());
-		if (time > 13000 && time < 14000) {
-			if (inside) DUSK.put(p.getUuid(), s.id());
-			else DUSK.remove(p.getUuid());
-		} else if (time < 1000 && DUSK.remove(p.getUuid()) instanceof Integer id && inside && id == s.id()) at(p, w, "night", 1);
+		if (time > 12500 && time < 23500) { // from dusk, or from when he went to bed
+			if (!inside) DUSK.remove(p.getUuid());
+			else if (time < 14000) DUSK.put(p.getUuid(), s.id());
+		} else if (inside && DUSK.remove(p.getUuid()) instanceof Integer id && id == s.id()) at(p, w, "night", 1);
 		if (p.getVehicle() instanceof VehicleEntity v) {
 			if (v.kind() == VehicleEntity.Kind.TRAIN && v.getVelocity().horizontalLength() + Math.hypot(v.getX() - v.lastX, v.getZ() - v.lastZ) > 0.1) at(p, w, "train", 1);
 			if (v.kind() == VehicleEntity.Kind.HELICOPTER && v.getFirstPassenger() == p && v.getY() > war.world.getTopY(Heightmap.Type.MOTION_BLOCKING, v.getBlockX(), v.getBlockZ()) + 5) at(p, w, "flew", 1);
