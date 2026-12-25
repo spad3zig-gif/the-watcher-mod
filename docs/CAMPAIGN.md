@@ -88,7 +88,7 @@ To try things: `/dn war mission <name>` starts any of them near you, `/dn war do
 
 **Where.** Most cities and bigger towns have a station outside the gate, with a path to it. The war map shows every line. A line is laid when somebody comes near it for the first time; what you have built is left alone, and the line ends there instead.
 
-**Riding.** The board on the platform says which train comes next. Use a coach, a boxcar or a flatcar to get in, crouch to get out. It is free, unless the town would shoot you anyway. A line of a thousand blocks takes about two minutes.
+**Riding.** The board on the platform says which train comes next. Use a coach, a boxcar or a flatcar to get in, crouch to get out. A ticket costs 2 emeralds, and nothing for the people of the side that runs the line. A town that would shoot you anyway sells none. A line of a thousand blocks takes about two minutes.
 
 **Driving.** Use the engine. Forward gives steam, back brakes, jump whistles. It needs thirty to fifty blocks to stop. Taking a train that is not yours makes its owners very angry.
 
