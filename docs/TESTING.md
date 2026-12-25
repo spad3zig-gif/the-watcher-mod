@@ -13,7 +13,7 @@ All of it in a real copy of Minecraft 1.21.11, played by a test.
 | Losing | The last town of the player's side taken | He hears about it and belongs to nobody. For the others the war goes on |
 | Saved and loaded | Written and read again | Nothing is forgotten |
 | The two add-ons | Big Battles 1.2 and Relations 1.1, alone and together | ADDONS |
-| Everything from before | The horror, the towns, the whole war, 33 parts in a row | STORYOLD |
+| Everything from before | The horror, the towns, the whole war, 33 parts in a row | Passed, nothing skipped |
 | With 152 mods | All of the above, in the full pack | STORYPACK |
 
 **Not tested:** how long it takes real people to get to one of the ends, and several people reaching one together on different computers.
