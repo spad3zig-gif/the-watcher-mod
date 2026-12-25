@@ -162,6 +162,9 @@ public class DnConfigScreen extends Screen {
 				number("Speed", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.sea.speed, v -> c.sea.speed = v),
 				toggle("Boats close harbors", () -> c.sea.blockades, v -> c.sea.blockades = v),
 				toggle("Armies land on beaches", () -> c.sea.landings, v -> c.sea.landings = v))));
+		pages.add(new Page("Guns", List.of(
+				toggle("Show how much is in it", () -> c.guns.count, v -> c.guns.count = v),
+				toggle("A small dot while you do not aim", () -> c.guns.dot, v -> c.guns.dot = v))));
 		pages.add(new Page("How it ends", List.of(
 				toggle("The war can end", () -> c.ending.enabled, v -> c.ending.enabled = v),
 				toggle("What to do next, for new players", () -> c.ending.firstHour, v -> c.ending.firstHour = v),

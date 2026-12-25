@@ -168,6 +168,8 @@ public final class Captivity {
 		}
 		if (!(source.getAttacker() instanceof SoldierEntity s) || !s.role().fights || s.faction() == Faction.FORSAKEN || s.faction().players()) return false;
 		if (R.nextDouble() > DnConfig.get().prison.chance) return false;
+		// in the middle of a battle his own side is there to pick him up, and nobody drags him away from under their guns
+		if (war.inBattle(p.getX(), p.getZ()) && !war.world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(45), o -> o.isAlive() && o.role().fights && !War.angry(o, p) && War.enemies(o, s)).isEmpty()) return false;
 		boolean friend = Mc.world(p).getPlayers().stream().anyMatch(o -> o != p && o.isAlive() && !o.isSpectator() && !Survival.isDown(o) && o.squaredDistanceTo(p) < 50 * 50);
 		return !friend && take(p, s.faction());
 	}

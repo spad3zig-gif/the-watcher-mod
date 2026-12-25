@@ -27,6 +27,7 @@ public final class DnConfig {
 	public Rail rail = new Rail();
 	public Sea sea = new Sea();
 	public Ending ending = new Ending();
+	public Guns guns = new Guns();
 	public Prison prison = new Prison();
 	public Chat chat = new Chat();
 	public Voice voice = new Voice();
@@ -81,6 +82,14 @@ public final class DnConfig {
 		/** Times how long the tunnel takes, and for how many seconds a night there is air in it. */
 		public double tunnel = 1.0;
 		public int nightDig = 110;
+	}
+
+	/** What you see of a gun in your own hands. */
+	public static final class Guns {
+		/** How much is in it, for a moment after a shot. */
+		public boolean count = true;
+		/** A small dot in the middle while you do not aim. */
+		public boolean dot = true;
 	}
 
 	/** How the war can end, and the first hours of it. */

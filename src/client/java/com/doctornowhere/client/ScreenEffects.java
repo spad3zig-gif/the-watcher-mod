@@ -42,6 +42,7 @@ public final class ScreenEffects {
 		if (id.startsWith("recoil_")) {
 			var pl = MinecraftClient.getInstance().player;
 			if (pl != null) {
+				com.doctornowhere.client.gun.GunView.shot(id.substring(7), length <= 1);
 				float kick = switch (id.substring(7)) {
 					case "sniper", "long_glass" -> 9F;
 					case "shotgun", "sawn_off", "lance_gun", "rocket_launcher", "gas_launcher" -> 7F;
@@ -50,10 +51,14 @@ public final class ScreenEffects {
 					case "smg", "whisper" -> 1.1F;
 					case "flamethrower" -> 0.2F;
 					default -> 3F;
-				} * (length <= 1 ? 0.6F : 1F); // a grip takes some of it
+				} * (length <= 1 ? 0.6F : 1F) * 0.7F; // the gun jumps as well now; a grip takes some of it
 				pl.setPitch(Math.max(-90F, pl.getPitch() - kick));
 				pl.setYaw(pl.getYaw() + (NOISE.nextFloat() - 0.5F) * kick * 0.4F);
 			}
+			return;
+		}
+		if (id.startsWith("reload_")) {
+			com.doctornowhere.client.gun.GunView.load(id.substring(7), length);
 			return;
 		}
 		if (id.startsWith("kill_")) {
@@ -156,7 +161,8 @@ public final class ScreenEffects {
 
 	public static void render(DrawContext g) {
 		MinecraftClient mc = MinecraftClient.getInstance();
-		if (mc.player != null && mc.currentScreen == null && mc.options.getPerspective().isFirstPerson() && com.doctornowhere.item.GunItem.scoped(mc.player)) scope(g);
+		if (mc.player != null && mc.currentScreen == null && mc.options.getPerspective().isFirstPerson() && com.doctornowhere.item.GunItem.scoped(mc.player) && com.doctornowhere.client.gun.GunView.aim(1) > 0.93F) scope(g);
+		com.doctornowhere.client.gun.GunView.hud(g);
 		if (gloom > 0.01F && mc.world != null && mc.player != null) {
 			// darker the less light there is where you stand, but never quite clear
 			float lit = mc.world.getLightLevel(net.minecraft.util.math.BlockPos.ofFloored(mc.player.getEyePos())) / 15F;
