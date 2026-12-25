@@ -345,6 +345,10 @@ public final class DnConfig {
 		public boolean mist = true;
 		public boolean shafts = false;
 		public boolean grain = true;
+		/** The places people wake up in look like a tape that somebody has found. */
+		public boolean foundFootage = true;
+		/** With black bars left and right, the way televisions used to be. */
+		public boolean tapeSquare = false;
 		/** Gunshots roll over the hills, caves and halls echo, walls muffle. */
 		public boolean echo = true;
 		/** Which version of these settings this file knows about. */
@@ -388,6 +392,8 @@ public final class DnConfig {
 		/** Tears that open in the world and take whoever walks in. */
 		public boolean rifts = true;
 		public double riftFrequency = 1.0;
+		/** Alone in the halls while others are on the server: somebody comes who looks like one of them. */
+		public boolean falseFriend = true;
 	}
 
 	/** With friends. */

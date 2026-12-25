@@ -291,7 +291,7 @@ public class VehicleEntity extends Entity {
 				p.sendMessage(Text.literal("Fuel: " + fuel / 24 + "%"), true);
 			} else if (s.isOf(ModItems.SCRAP_METAL) && health() < kind().health) {
 				s.decrement(1);
-				dataTracker.set(HEALTH, Math.min(kind().health, health() + (float) (20 / com.doctornowhere.mission.Skill.MECHANICS.less(p, 0.05))));
+				dataTracker.set(HEALTH, Math.min(kind().health, health() + (float) ((heli ? 9 : 20) / com.doctornowhere.mission.Skill.MECHANICS.less(p, 0.05))));
 				p.sendMessage(Text.literal((heli ? "Hull: " : "Armor: ") + (int) (health() / kind().health * 100) + "%"), true);
 			} else if (heli && health() < kind().health * 0.5F) {
 				p.sendMessage(Text.literal("Hull: " + (int) (health() / kind().health * 100) + "%. It will not fly like this. Scrap metal, a lot of it, until half of it holds."), true);
@@ -510,9 +510,10 @@ public class VehicleEntity extends Entity {
 				else ground(w);
 			}
 			case CRATE -> { // swinging a little on its lines
-				setVelocity(Math.sin(age * 0.05) * 0.03, isOnGround() ? 0 : -0.16, Math.cos(age * 0.04) * 0.03);
+				boolean down = isOnGround(); // and it keeps pushing, or it would only be on the ground every other time somebody looks
+				setVelocity(down ? 0 : Math.sin(age * 0.05) * 0.03, -0.16, down ? 0 : Math.cos(age * 0.04) * 0.03);
 				move(MovementType.SELF, getVelocity());
-				setYaw(getYaw() + 0.6F);
+				if (!down) setYaw(getYaw() + 0.6F);
 			}
 			case HELICOPTER -> {
 				if (ours) fly(w);
@@ -765,6 +766,10 @@ public class VehicleEntity extends Entity {
 		double a = Math.toRadians(getYaw());
 		Vec3d v = new Vec3d(-Math.sin(a) * steer, ground && climb < 0.02 ? -0.08 : climb, Math.cos(a) * steer);
 		setVelocity(v);
+		if (rotor > 0.4F && !ground) for (BlockPos b : BlockPos.iterate(BlockPos.ofFloored(getBoundingBox().getMinPos().add(v.x * 2 - 0.4, v.y, v.z * 2 - 0.4)), BlockPos.ofFloored(getBoundingBox().getMaxPos().add(v.x * 2 + 0.4, 0.6, v.z * 2 + 0.4)))) if (w.getBlockState(b).isIn(net.minecraft.registry.tag.BlockTags.LEAVES)) {
+			w.breakBlock(b, false); // twigs do not stop it, trunks do
+			steer *= 0.985;
+		}
 		move(MovementType.SELF, v);
 		onLanding(); // nobody falls who sits in it
 		if (horizontalCollision && Math.abs(steer) > 0.2) {
