@@ -384,7 +384,7 @@ public class PrisonTests implements FabricClientGameTest {
 		// a stream
 		server(p -> {
 			BlockPos b = p.getBlockPos();
-			for (BlockPos q : BlockPos.iterate(b.add(-1, 0, -1), b.add(1, 0, 1))) War.get().world.setBlockState(q, net.minecraft.block.Blocks.WATER.getDefaultState());
+			for (BlockPos q : BlockPos.iterate(b.add(-5, -1, -5), b.add(5, 0, 5))) War.get().world.setBlockState(q, net.minecraft.block.Blocks.WATER.getDefaultState());
 		});
 		boolean lost = false;
 		for (int i = 0; i < 14 && !lost; i++) {

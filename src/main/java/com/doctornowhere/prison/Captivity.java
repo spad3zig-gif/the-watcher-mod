@@ -563,7 +563,8 @@ public final class Captivity {
 			return;
 		}
 		double out = far(p, k);
-		boolean under = p.getY() < k.d.y - 1.5;
+		// in the tunnel, and not just in a valley beside the camp
+		boolean under = p.getY() < k.d.y - 1.5 && Math.abs(p.getX() - k.d.x - 0.5 - Compound.DIG_U) < 3 && p.getZ() - k.d.z > Compound.END_V - 3 && p.getZ() - k.d.z < Compound.DIG_V + 4;
 		if (me.solitary > 0) {
 			if (Math.abs(p.getX() - k.d.x + 16) > 5 || Math.abs(p.getZ() - k.d.z - 5) > 4) back(p, null, false);
 			if (p.age % 400 < 20) quote(p, TALK[R.nextInt(TALK.length)]);

@@ -237,17 +237,17 @@ public class SeaTests implements FabricClientGameTest {
 		}
 		check(ask(p -> x.state == Ship.State.SAILING && x.s > 90), "it does not move: " + now(x));
 		check(ask(p -> p.getVehicle() == x.seen && x.seen != null), "the player has fallen off");
-		run("dn war sea arrive");
 		boolean there = false;
-		for (int i = 0; i < 70 && !there; i++) {
+		for (int i = 0; i < 420 && !there; i++) { // the whole way, like a passenger
 			context.waitTicks(20);
 			there = ask(p -> x.state == Ship.State.LYING && x.from != home);
-			if (i % 15 == 14) say("  " + now(x) + ", rides " + ask(p -> p.hasVehicle()));
+			if (i % 40 == 39) say("  " + now(x) + ", rides " + ask(p -> p.hasVehicle()));
 		}
 		settle(30);
 		shot("ship_arrives");
 		say("fastest " + String.format("%.2f", most) + "; " + now(x) + "; the player is on it: " + ask(p -> p.hasVehicle()));
 		check(there, "it never arrives");
+		check(ask(p -> p.hasVehicle()), "it arrives without its passenger");
 		run("ride @s dismount");
 		run("gamemode creative");
 	}
