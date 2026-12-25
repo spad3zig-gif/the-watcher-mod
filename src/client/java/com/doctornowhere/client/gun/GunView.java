@@ -47,7 +47,7 @@ public final class GunView {
 	private static String loading = "";
 	private static int loadAt, loadLong;
 	private static boolean down, wasGround = true;
-	private static int click;
+	private static int click, told;
 	private static int sleeve = 0xFF4A4638, sleeveAge;
 	private static final List<float[]> cases = new ArrayList<>(); // x y z, vx vy vz, spin, age
 
@@ -121,11 +121,15 @@ public final class GunView {
 		if (pressed && !down) click = 5;
 		down = pressed;
 		if (click > 0) click--;
-		if ((click > 0 || pressed && g.kind.automatic()) && mc.currentScreen == null && !p.isSpectator() && !com.doctornowhere.client.ScreenEffects.held() && !p.getItemCooldownManager().isCoolingDown(s)) {
+		if ((click > 0 || pressed && g.kind.automatic()) && mc.currentScreen == null && !p.isSpectator() && !com.doctornowhere.client.ScreenEffects.held() && !GunItem.resting(p, g.kind) && !p.getItemCooldownManager().isCoolingDown(s)) {
 			p.networkHandler.sendPacket(new HandSwingC2SPacket(Hand.MAIN_HAND));
 			click = 0;
 		}
 		if (loadAt < loadLong) loadAt++;
+		if (!DnConfig.get().guns.told && mc.currentScreen == null && ++told > 260) {
+			DnConfig.get().guns.told = true;
+			DnConfig.save();
+		}
 		boolean aims = GunItem.aiming(p) && !loading();
 		aim.to(aims ? 1 : 0, aims ? 0.34F : 0.42F);
 		if (aims && aim.now > 0.985F) aim.now = 1;
@@ -244,8 +248,8 @@ public final class GunView {
 		if (hand(g.kind)) pumpIn = 0;
 		else if (brass(g.kind)) eject(g.kind);
 		if (!quiet && g.kind != GunItem.Kind.FLAMETHROWER && mc.world != null) {
-			Vec3d look = p.getRotationVec(1F), right = look.crossProduct(new Vec3d(0, 1, 0)).normalize(), at = p.getEyePos().add(look.multiply(1.0)).add(right.multiply(0.12 * (1 - aim.now))).add(0, -0.10, 0);
-			for (int i = 0; i < (k > 1.2F ? 3 : 1); i++) mc.particleManager.addParticle(ParticleTypes.SMOKE, at.x, at.y, at.z, look.x * 0.06 + (R.nextDouble() - 0.5) * 0.02, look.y * 0.06 + 0.012, look.z * 0.06 + (R.nextDouble() - 0.5) * 0.02);
+			Vec3d look = p.getRotationVec(1F), right = look.crossProduct(new Vec3d(0, 1, 0)).normalize(), at = p.getEyePos().add(look.multiply(1.5)).add(right.multiply(0.12 * (1 - aim.now))).add(0, -0.10, 0);
+			for (int i = 0; i < (k > 1.2F ? 2 : 1); i++) mc.particleManager.addParticle(ParticleTypes.WHITE_SMOKE, at.x, at.y, at.z, look.x * 0.06 + (R.nextDouble() - 0.5) * 0.02, look.y * 0.06 + 0.012, look.z * 0.06 + (R.nextDouble() - 0.5) * 0.02);
 		}
 	}
 
@@ -388,7 +392,7 @@ public final class GunView {
 		if (g.kind == GunItem.Kind.SHOTGUN) pose.left.z += 0.085F * hand;
 		slideBy = magForward = 0;
 		fittings(s, m, matrices, queue, light);
-		if (pose.round) shell(matrices, queue, light, pose.left.x + 0.012F, pose.left.y + 0.025F, pose.left.z - 0.03F, g.kind);
+		if (pose.round) shell(matrices, queue, light, pose.left.x + 0.006F, pose.left.y - 0.022F, pose.left.z - 0.026F, g.kind);
 		// ---- the hands
 		if (!p.isInvisible()) {
 			GunModel right = GunModel.of("hand_r"), left = GunModel.of(pose.fist ? "hand_f" : "hand_l");
@@ -442,7 +446,7 @@ public final class GunView {
 		return m.sight - (m.hold.equals("pistol") ? 0.008F : 0.028F);
 	}
 
-	private static void fittings(ItemStack s, GunModel m, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
+	static void fittings(ItemStack s, GunModel m, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
 		if (s.get(net.minecraft.component.DataComponentTypes.CUSTOM_DATA) == null) return;
 		if (!m.scope && Attach.has(s, "red_dot")) fit("att_red_dot", m.sightX, rail(m), m.rear - 0.05F, matrices, queue, light);
 		if (!m.scope && Attach.has(s, "scope")) fit("att_scope", m.sightX, rail(m), m.rear - 0.05F, matrices, queue, light);
@@ -458,8 +462,7 @@ public final class GunView {
 		if (a == null) return;
 		matrices.push();
 		matrices.translate(x, y, z);
-		a.mesh.rest();
-		a.draw(matrices, queue, light, 0, 0xFFFFFFFF);
+		a.drawStill(matrices, queue, light);
 		if (what.equals("att_red_dot")) { // the dot is light, not paint
 			float k = 0.0013F;
 			queue.submitCustom(matrices, RenderLayers.entityTranslucentEmissive(FLASH), (e, to) -> quad(e, to, 0, a.sight, 0.0F, k, 0, 0.75F, 0.75F, 0.99F, 0.99F, 0xFFFF2010));
@@ -575,6 +578,11 @@ public final class GunView {
 		int w = g.getScaledWindowWidth(), h = g.getScaledWindowHeight();
 		boolean first = mc.options.getPerspective().isFirstPerson();
 		if (first && DnConfig.get().guns.dot && aim.now < 0.25F && !loading() && run.now < 0.4F) g.fill(w / 2, h / 2, w / 2 + 1, h / 2 + 1, 0x90FFFFFF);
+		if (!DnConfig.get().guns.told && first) {
+			String say = "Left button shoots, right button aims, " + com.doctornowhere.client.DoctorNowhereClient.loadKey.getBoundKeyLocalizedText().getString() + " loads";
+			int a = (int) (255 * MathHelper.clamp(Math.min(told / 10F, (260 - told) / 20F), 0, 1));
+			if (a > 8) g.drawCenteredTextWithShadow(mc.textRenderer, say, w / 2, h - 74, a << 24 | 0xE8E0D0);
+		}
 		ItemStack s = p.getMainHandStack();
 		if (!DnConfig.get().guns.count || p.isCreative()) return;
 		float a = MathHelper.clamp((90 - shown) / 25F, 0, 1);

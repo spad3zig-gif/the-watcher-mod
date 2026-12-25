@@ -212,6 +212,13 @@ public class GunTests implements FabricClientGameTest {
 		check(in() == 17, "no shot while aiming: " + in());
 		context.waitTicks(10);
 		check(!ask(GunItem::aiming), "he goes on aiming");
+		hold(GunItem.Kind.SNIPER); // between two shots it can still be raised
+		click();
+		context.waitTicks(3);
+		context.getInput().holdKey(o -> o.useKey);
+		context.waitTicks(12);
+		check(ask(GunItem::scoped) && in() == 4, "a gun that has just been fired cannot be raised");
+		context.getInput().releaseKey(o -> o.useKey);
 		hold(GunItem.Kind.SMG);
 		context.getInput().holdKeyFor(o -> o.attackKey, 36);
 		context.waitTicks(4);
@@ -227,6 +234,7 @@ public class GunTests implements FabricClientGameTest {
 		click();
 		context.waitTicks(10);
 		check(in() == down, "somebody who is down can shoot");
+		server(com.doctornowhere.survival.Survival::up);
 		run("dn war do heal");
 	}
 
@@ -373,7 +381,7 @@ public class GunTests implements FabricClientGameTest {
 	/** A door swings a hand, and with a gun in it that would be the trigger. */
 	private void doors() {
 		hold(GunItem.Kind.RIFLE);
-		run("execute rotated as @s run setblock ^ ^1 ^2 minecraft:lever[face=wall,facing=north]", "setblock ~ ~1 ~3 minecraft:stone", "setblock ~ ~1 ~2 minecraft:lever[face=wall,facing=north]", "tp @s ~ ~ ~ 0 2");
+		run("execute align xz run tp @s ~0.5 ~ ~0.5 0 2", "setblock ~ ~1 ~3 minecraft:stone", "setblock ~ ~1 ~2 minecraft:lever[face=wall,facing=north]", "tp @s ~ ~ ~ 0 2");
 		context.waitTicks(12);
 		int before = in();
 		context.getInput().holdKeyFor(o -> o.useKey, 1);

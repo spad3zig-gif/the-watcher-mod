@@ -85,7 +85,7 @@ public final class GunHold {
 		float time = w.getTime() + MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false);
 		h.load = l == null || time > l[1] ? -1 : (time - l[0]) / Math.max(1, l[1] - l[0]);
 		// half a second after a shot it is still up
-		boolean up = GunItem.aiming(p) || p.getItemCooldownManager().isCoolingDown(h.stack);
+		boolean up = GunItem.aiming(p) || GunItem.resting(p, g.kind);
 		float[] e = EASE.computeIfAbsent(s.id, k -> new float[]{0, 0, time});
 		float dt = MathHelper.clamp(time - e[2], 0, 4);
 		e[2] = time;
@@ -129,10 +129,9 @@ public final class GunHold {
 		matrices.multiply(new Quaternionf().rotationZ(MathHelper.PI)); // bodies are drawn upside down
 		matrices.scale(1.12F, 1.12F, 1.12F);
 		matrices.translate(-h.model.right.x, 0.045F - h.model.right.y, -h.model.right.z);
-		var mesh = h.model.mesh;
-		mesh.rest();
 		boolean out = h.load > 0.22F && h.load < 0.5F && h.kind.way() == Loading.Way.MAGAZINE;
-		h.model.draw(matrices, queue, light, out ? mesh.mask("mag") : 0, 0xFFFFFFFF);
+		h.model.drawFar(matrices, queue, light, !out);
+		GunView.fittings(h.stack, h.model, matrices, queue, light);
 		matrices.pop();
 		return true;
 	}
