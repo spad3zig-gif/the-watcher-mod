@@ -75,6 +75,7 @@ public final class Acts {
 			case "armory" -> com.doctornowhere.mission.Armories.act(p, rest);
 			case "skills" -> com.doctornowhere.mission.Skills.page(p);
 			case "done" -> Life.done(p);
+			case "goals" -> com.doctornowhere.story.Story.act(p, rest);
 			case "live" -> Life.live(p, true);
 			case "moveout" -> Life.live(p, false);
 			case "point" -> {

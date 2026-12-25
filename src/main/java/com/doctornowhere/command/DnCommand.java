@@ -46,6 +46,10 @@ public final class DnCommand {
 			if (who != null) com.doctornowhere.prison.Captivity.ransom(c.getSource().getPlayerOrThrow(), who);
 			return 1;
 		})));
+		dispatcher.register(literal("goals").executes(c -> {
+			com.doctornowhere.story.Story.page(c.getSource().getPlayerOrThrow());
+			return 1;
+		}));
 		dispatcher.register(literal("skills").executes(c -> {
 			com.doctornowhere.mission.Skills.page(c.getSource().getPlayerOrThrow());
 			return 1;

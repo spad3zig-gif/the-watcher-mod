@@ -129,6 +129,7 @@ public final class Horde {
 
 	/** @param hurry 1 for the real thing @return whether they are coming */
 	public static boolean start(War war, Site s, int hurry) {
+		if (com.doctornowhere.story.Ending.asleep()) return false;
 		if (current != null || s == null || war.town(s).overrun || war.battles.containsKey(s.id()) || war.truce() || !DnConfig.get().monsters.sieges || !DnConfig.get().monsters.realistic) return false;
 		// from the side a nest is on, if there is ground there
 		WarSave.Nest n = Nests.near(war, s.x(), s.z(), 1200);
@@ -737,6 +738,7 @@ public final class Horde {
 		war.news(site.name() + " held. " + alive + " of " + people + " people lived" + (fallen > 0 ? ", and " + (fallen == 1 ? "a giant lies" : fallen + " giants lie") + " in front of the wall" : "") + ".");
 		for (ServerPlayerEntity p : audience()) {
 			int own = saved.getOrDefault(p.getUuid(), 0), pay = 12 + own * 5 + alive * 2;
+			com.doctornowhere.story.Story.did(p, "siege");
 			Life.reward(p, pay);
 			war.standing(p, war.owner(site), 15);
 			Net.sound(p, "battle_won", p.getEyePos(), 1F, 1F);

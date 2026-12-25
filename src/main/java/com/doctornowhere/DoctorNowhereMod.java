@@ -66,6 +66,7 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.survival.Survival.clear();
 			com.doctornowhere.survival.Life.clear();
 			com.doctornowhere.survival.Deeds.clear();
+			com.doctornowhere.story.Story.clear();
 			com.doctornowhere.war.Fires.clear();
 			com.doctornowhere.survival.Cult.clear();
 			com.doctornowhere.survival.Opening.clear();

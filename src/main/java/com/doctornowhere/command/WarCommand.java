@@ -50,6 +50,14 @@ final class WarCommand {
 	static LiteralArgumentBuilder<ServerCommandSource> tree(Predicate<ServerCommandSource> op) {
 		return literal("war").requires(op)
 				.then(literal("do").then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(DO, b)).executes(c -> run(c.getSource(), StringArgumentType.getString(c, "what")))))
+				.then(literal("end").then(argument("what", StringArgumentType.word()).suggests((c, b) -> {
+					for (String k : List.of("ready", "trust", "won", "peace", "quiet", "rise", "question", "again")) if (k.startsWith(b.getRemaining())) b.suggest(k);
+					return b.buildFuture();
+				}).executes(c -> {
+					String t = com.doctornowhere.story.Ending.test(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "what"));
+					c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(t), false);
+					return 1;
+				})))
 				.then(literal("mission").then(argument("kind", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(Arrays.stream(com.doctornowhere.mission.Missions.Kind.values()).map(k -> k.name().toLowerCase(java.util.Locale.ROOT)), b)).executes(c -> {
 					String wrong = War.get() == null ? "There is no war here." : com.doctornowhere.mission.Missions.test(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "kind"));
 					if (wrong != null) c.getSource().sendError(net.minecraft.text.Text.literal(wrong));

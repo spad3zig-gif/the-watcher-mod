@@ -406,6 +406,7 @@ public final class Sea {
 			}
 			for (int id : List.copyOf(x.armies)) if (c.army(id) != null) ashore(c, c.army(id), s.x(), s.z());
 		}
+		if (x.seen != null) for (Entity o : x.seen.getPassengerList()) if (o instanceof ServerPlayerEntity p) com.doctornowhere.story.Story.did(p, "sailed");
 		x.armies.clear();
 		x.cargo = 0;
 		x.from = x.to;
@@ -473,6 +474,7 @@ public final class Sea {
 		x.wait = 0;
 		com.doctornowhere.war.Blast.at(war.world, null, Mc.pos(v).add(0, 1.5, 0), 3.5F, false, true);
 		horn(war, x, 1);
+		if (x.seen != null) com.doctornowhere.story.Story.saw(war, Mc.pos(x.seen), 130, "sunk");
 		tell(war, x, "She is going down. Get off, and away from her.");
 		Campaign c = Campaign.get();
 		for (int id : x.armies) if (c != null && c.army(id) != null) { // some of them can swim
@@ -622,6 +624,7 @@ public final class Sea {
 			Life.reward(p, pay);
 			war.standing(p, f, 20);
 			war.standing(p, Faction.at(b.by), -20);
+			com.doctornowhere.story.Story.did(p, "blockade");
 			p.sendMessage(Text.literal(s.name() + " eats again. " + pay + " emeralds.").formatted(Formatting.GOLD), false);
 		}
 	}

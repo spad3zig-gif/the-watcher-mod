@@ -170,7 +170,7 @@ public final class HorrorDirector {
 			if (cfg.progression.enableStoryEvents) advanceChain(p, d, speed);
 			return; // a story in progress keeps the stage to itself
 		}
-		if (!cfg.progression.enableRandomEvents) return;
+		if (!cfg.progression.enableRandomEvents || com.doctornowhere.story.Ending.asleep()) return;
 		// Things outside the game window run on a clock of their own: every few minutes, on top of everything else.
 		if (cfg.outsideGame.enabled && cfg.outsideGame.frequency > 0) {
 			if (d.nextOutsideSeconds < 0) d.nextOutsideSeconds = (80 + p.getRandom().nextInt(160)) * STAGE_PACING[d.stage()];

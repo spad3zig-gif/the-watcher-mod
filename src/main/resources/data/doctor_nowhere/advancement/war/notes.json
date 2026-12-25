@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "doctor_nowhere:note"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.notes.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.notes.text"
+		},
+		"frame": "goal",
+		"announce_to_chat": true,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/root"
+}
