@@ -392,9 +392,15 @@ public class BattlesTests implements FabricClientGameTest {
 				say(c + " has " + (m == null ? "not come" : m.getHealth() + " health"));
 			});
 			int t = 0;
-			while (t < 3600 && Hunters.kills == kills) {
+			while (t < 1600 && Hunters.kills == kills) {
 				context.waitTicks(10);
 				t += 10;
+				if (t % 200 == 0) say("  " + t / 20 + " s: " + ask(q -> {
+					ServerPlayerEntity p = me(q);
+					StringBuilder b = new StringBuilder();
+					for (WatcherEntity m : HorrorDirector.get().watchers()) b.append(m.mode()).append(" ").append((int) m.getHealth()).append(" health, ").append((int) m.distanceTo(p)).append(" from the player, ").append(m.isVanishing() ? "going, " : "").append("nearest rifle ").append(p.getEntityWorld().getEntitiesByClass(SoldierEntity.class, m.getBoundingBox().expand(90), e -> e.site == -9 && e.isAlive()).stream().mapToInt(e -> (int) e.distanceTo(m)).min().orElse(-1)).append(", they aim at it: ").append(p.getEntityWorld().getEntitiesByClass(SoldierEntity.class, m.getBoundingBox().expand(90), e -> e.site == -9 && e.isAlive() && e.getTarget() == m).size()).append(" of ").append(p.getEntityWorld().getEntitiesByClass(SoldierEntity.class, m.getBoundingBox().expand(90), e -> e.site == -9 && e.isAlive()).size()).append(", see it: ").append(p.getEntityWorld().getEntitiesByClass(SoldierEntity.class, m.getBoundingBox().expand(90), e -> e.site == -9 && e.isAlive() && e.canSee(m)).size()).append("; ");
+					return b.toString();
+				}));
 			}
 			say(c + " lasted " + t / 20.0 + " s against eight riflemen");
 			check(Hunters.kills > kills, "soldiers kill " + c.id);
