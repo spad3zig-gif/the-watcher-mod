@@ -858,6 +858,17 @@ public final class Captivity {
 	}
 
 	/** @return whether it is over */
+	/** Somewhere to stand around there, however steep the country is. */
+	private static java.util.Optional<Vec3d> footing(War war, Vec3d at, float height) {
+		for (int i = 0; i < 24; i++) {
+			int x = net.minecraft.util.math.MathHelper.floor(at.x + (i == 0 ? 0 : R.nextGaussian() * (2 + i * 0.6))), z = net.minecraft.util.math.MathHelper.floor(at.z + (i == 0 ? 0 : R.nextGaussian() * (2 + i * 0.6)));
+			if (!war.world.isChunkLoaded(x >> 4, z >> 4)) continue;
+			var v = Mc.standNear(war.world, new Vec3d(x + 0.5, war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5), height);
+			if (v.isPresent()) return v;
+		}
+		return Mc.standNear(war.world, at, height);
+	}
+
 	private static boolean hunt(War war, ServerPlayerEntity p, Hunt h) {
 		WarSave.Person me = war.person(p);
 		if (me.jail < 0 || !p.isAlive()) {
@@ -890,14 +901,14 @@ public final class Captivity {
 				Faction f = Faction.at(me.jailSide);
 				int n = (int) Math.max(2, Math.round(3 * DnConfig.get().prison.guards));
 				for (int i = 0; i < n; i++) {
-					var v = Mc.standNear(war.world, back.add(i * 1.6 - 2, 0, i % 2 * 2), 2F);
+					var v = footing(war, back.add(i * 1.6 - 2, 0, i % 2 * 2), 2F);
 					SoldierEntity s = v.isEmpty() ? null : SoldierEntity.spawn(war.world, v.get(), f, i == 0 ? Role.OFFICER : Role.REGULAR, -3);
 					if (s == null) continue;
 					s.foe = q -> q == p;
 					h.men.add(s);
 				}
 				if (DnConfig.get().prison.dogs) for (int i = 0; i < 2; i++) {
-					var v = Mc.standNear(war.world, back.add(i * 2 - 1, 0, -2), 1.2F);
+					var v = footing(war, back.add(i * 2 - 1, 0, -2), 1.2F);
 					WolfEntity d = v.isEmpty() ? null : net.minecraft.entity.EntityType.WOLF.create(war.world, net.minecraft.entity.SpawnReason.EVENT);
 					if (d == null) continue;
 					d.refreshPositionAndAngles(v.get().x, v.get().y, v.get().z, 0, 0);
