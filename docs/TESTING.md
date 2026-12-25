@@ -12,7 +12,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | A locked armory | As a stranger, with a key, with a lock pick | Turned away, let in, let in after half a minute |
 | A wreck | Scrap, parts, plates, fuel | It became a tank, drove and fired |
 | Found footage | Pictures in every kind of room, with and without something near, with and without the shader | It looks like a tape, tears more the closer something is, and is gone again at home |
-| New skins and sounds | All 17 monsters compared with the old ones; every new recording checked by a program that recognizes sounds | Finer everywhere, same shapes. Nobody has listened to the sounds yet, and helicopters and planes still have the old ones |
+| New skins and sounds | All 17 monsters and the vehicles compared with the old ones; every new recording checked by a program that recognizes sounds | Finer everywhere, same shapes. Nobody has listened to the sounds yet, and helicopters and planes still have the old ones |
 | With 152 mods | Missions, roles, skills, land, a drop, an armory, a wreck | No crash. PACKLINE |
 | Afterwards | 1,352 blocks that missions had put down | All of them gone again, and what was there before was back |
 
