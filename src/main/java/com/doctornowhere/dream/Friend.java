@@ -360,6 +360,7 @@ public final class Friend {
 				if (t == 62) {
 					body.discard();
 					Survival.safeFor(p, REEL + 60);
+					com.doctornowhere.story.Story.did(p, "friend");
 					if (DnConfig.get().survival.cutscenes) Net.data(p, "scene", "{\"reel\":\"shadow\"}");
 					go(Step.REEL);
 					if (!DnConfig.get().survival.cutscenes) t = REEL - 1;

@@ -156,6 +156,22 @@ public class DnConfigScreen extends Screen {
 				toggle("Armies take the train", () -> c.rail.armies, v -> c.rail.armies = v),
 				toggle("Lines are cut by the other side", () -> c.rail.sabotage, v -> c.rail.sabotage = v),
 				number("Time for repairs", new double[]{0.25, 0.5, 1, 2, 4}, "x", () -> c.rail.repairs, v -> c.rail.repairs = v))));
+		pages.add(new Page("Ships", List.of(
+				toggle("Harbors and ships", () -> c.sea.enabled, v -> c.sea.enabled = v),
+				number("Steamers for each harbor", new double[]{0.2, 0.4, 0.6, 1}, "x", () -> c.sea.ships, v -> c.sea.ships = v),
+				number("Speed", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.sea.speed, v -> c.sea.speed = v),
+				toggle("Boats close harbors", () -> c.sea.blockades, v -> c.sea.blockades = v),
+				toggle("Armies land on beaches", () -> c.sea.landings, v -> c.sea.landings = v))));
+		pages.add(new Page("Guns", List.of(
+				toggle("Show how much is in it", () -> c.guns.count, v -> c.guns.count = v),
+				toggle("A small dot while you do not aim", () -> c.guns.dot, v -> c.guns.dot = v))));
+		pages.add(new Page("How it ends", List.of(
+				toggle("The war can end", () -> c.ending.enabled, v -> c.ending.enabled = v),
+				toggle("What to do next, for new players", () -> c.ending.firstHour, v -> c.ending.firstHour = v),
+				number("Missions before a capital is ripe", new double[]{1, 2, 3, 4, 6}, "", () -> c.ending.jobs, v -> c.ending.jobs = (int) v),
+				number("Capitals to win", new double[]{1, 2, 3, 4}, "", () -> c.ending.capitals, v -> c.ending.capitals = (int) v),
+				number("Sides at the table", new double[]{3, 5, 7, 9}, "", () -> c.ending.table, v -> c.ending.table = (int) v),
+				number("Days of quiet after it", new double[]{0, 5, 10, 20, 50, 1000}, "", () -> c.ending.peaceDays, v -> c.ending.peaceDays = (int) v))));
 		pages.add(new Page("Armies and battles", List.of(
 				toggle("The campaign", () -> c.campaign.enabled, v -> c.campaign.enabled = v),
 				number("Largest army", new double[]{50, 100, 200, 300, 500, 750, 1000}, "", () -> c.campaign.maxArmySize, v -> c.campaign.maxArmySize = (int) v),

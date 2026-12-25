@@ -66,12 +66,15 @@ public final class DoctorNowhereMod implements ModInitializer {
 			com.doctornowhere.survival.Survival.clear();
 			com.doctornowhere.survival.Life.clear();
 			com.doctornowhere.survival.Deeds.clear();
+			com.doctornowhere.story.Story.clear();
+			com.doctornowhere.item.Loading.clear();
 			com.doctornowhere.war.Fires.clear();
 			com.doctornowhere.survival.Cult.clear();
 			com.doctornowhere.survival.Opening.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			com.doctornowhere.util.Guard.run("the war", () -> com.doctornowhere.war.War.tick(server));
+			com.doctornowhere.util.Guard.run("loading", () -> com.doctornowhere.item.Loading.tick(server));
 			com.doctornowhere.util.Guard.run("the roads", () -> com.doctornowhere.war.Roads.tick(server));
 			com.doctornowhere.util.Guard.run("survival", () -> com.doctornowhere.survival.Survival.tick(server));
 		});

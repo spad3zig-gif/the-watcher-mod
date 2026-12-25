@@ -30,6 +30,7 @@ public final class ModItems {
 	private static final Map<GunItem.Kind, Item> GUNS = new EnumMap<>(GunItem.Kind.class);
 
 	public static Item PISTOL, SHOTGUN, RIFLE, SNIPER, ROUNDS, SHELLS, SNIPER_ROUNDS, ROCKETS, FLARES, FUEL;
+	public static Item PISTOL_MAGAZINE, SMG_MAGAZINE, RIFLE_MAGAZINE, SNIPER_MAGAZINE, BELT_BOX;
 	public static Item SCRAP_METAL, KEVLAR_FIBER, CERAMIC_PLATE, COMPOSITE_CORE, GUN_PARTS;
 	public static Item BANDAGE, SPLINT, PAINKILLERS, PLIERS;
 	public static Item WAR_MAP, RADIO, CAMCORDER, WALKIE_TALKIE, NOTE, TAPE, BONE_PICK, NEST_PIECE, UNIFORM, CHARGE, MOLOTOV, COMBAT_KNIFE, CLEAVER, HOOK_AXE, TRUCK_KEY, DOG_WHISTLE, RAILS, EXPLODER;
@@ -45,12 +46,17 @@ public final class ModItems {
 	}
 
 	public static void register() {
-		for (GunItem.Kind k : GunItem.Kind.values()) GUNS.put(k, item(k.id, s -> new GunItem(s, k), new Item.Settings().maxCount(1)));
+		for (GunItem.Kind k : GunItem.Kind.values()) GUNS.put(k, item(k.id, s -> new GunItem(s, k), new Item.Settings().maxCount(1).component(net.minecraft.component.DataComponentTypes.USE_EFFECTS, new net.minecraft.component.type.UseEffectsComponent(false, false, 0.62F))));
 		PISTOL = gun(GunItem.Kind.PISTOL);
 		SHOTGUN = gun(GunItem.Kind.SHOTGUN);
 		RIFLE = gun(GunItem.Kind.RIFLE);
 		SNIPER = gun(GunItem.Kind.SNIPER);
 		ROUNDS = item("rounds", Item::new, new Item.Settings().maxCount(64));
+		PISTOL_MAGAZINE = item("pistol_magazine", x -> new MagazineItem(x, 12, () -> ROUNDS), new Item.Settings().maxCount(4));
+		SMG_MAGAZINE = item("smg_magazine", x -> new MagazineItem(x, 32, () -> ROUNDS), new Item.Settings().maxCount(4));
+		RIFLE_MAGAZINE = item("rifle_magazine", x -> new MagazineItem(x, 20, () -> ROUNDS), new Item.Settings().maxCount(4));
+		SNIPER_MAGAZINE = item("sniper_magazine", x -> new MagazineItem(x, 5, () -> SNIPER_ROUNDS), new Item.Settings().maxCount(4));
+		BELT_BOX = item("belt_box", x -> new MagazineItem(x, 100, () -> ROUNDS), new Item.Settings().maxCount(2));
 		SHELLS = item("shells", Item::new, new Item.Settings().maxCount(64));
 		SNIPER_ROUNDS = item("sniper_rounds", Item::new, new Item.Settings().maxCount(32));
 		ROCKETS = item("rockets", Item::new, new Item.Settings().maxCount(8));

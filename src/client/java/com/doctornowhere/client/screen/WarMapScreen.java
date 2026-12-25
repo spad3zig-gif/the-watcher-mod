@@ -99,6 +99,8 @@ public class WarMapScreen extends Look {
 			JsonArray p = r.getAsJsonArray();
 			for (int i = 0; i + 3 < p.size(); i += 2) stroke(g, sx(p.get(i).getAsDouble()), sz(p.get(i + 1).getAsDouble()), sx(p.get(i + 2).getAsDouble()), sz(p.get(i + 3).getAsDouble()), 0x90503C28);
 		}
+		if (o.has("aims")) for (var r : o.getAsJsonArray("aims")) aim(g, r.getAsJsonArray());
+		if (o.has("sea") && zoom > 0.03) for (var r : o.getAsJsonArray("sea")) ship(g, r.getAsJsonObject());
 		if (o.has("rails") && zoom > 0.03) for (var r : o.getAsJsonArray("rails")) rail(g, r.getAsJsonObject());
 		for (var n : nests) {
 			JsonArray a = n.getAsJsonArray();
@@ -354,6 +356,48 @@ public class WarMapScreen extends Look {
 	}
 
 	/** A line with sleepers across it; a red cross where it is cut; the train, if there is one. */
+	/** Dots over the water, and a small boat somewhere on them. */
+	/** A crown over a capital that has to fall, crossed out when it has, or a table. */
+	private void aim(DrawContext g, JsonArray r) {
+		int x = sx(r.get(0).getAsDouble()), y = sz(r.get(1).getAsDouble()) - 24, how = r.get(2).getAsInt(), c = how == 1 ? 0xFFFFD860 : how == 2 ? 0xFF8A7A60 : 0xFFD8A030;
+		g.fill(x - 6, y - 5, x + 7, y + 5, 0xB0181210);
+		if (how == 3) {
+			g.fill(x - 5, y - 1, x + 6, y + 1, 0xFFE8DCC0);
+			g.fill(x - 4, y + 1, x - 3, y + 4, 0xFFE8DCC0);
+			g.fill(x + 4, y + 1, x + 5, y + 4, 0xFFE8DCC0);
+			return;
+		}
+		g.fill(x - 4, y + 1, x + 5, y + 3, c);
+		for (int k = -4; k <= 4; k += 4) g.fill(x + k, y - (k == 0 ? 4 : 2), x + k + 1, y + 1, c);
+		g.fill(x - 3, y, x - 1, y + 1, c);
+		g.fill(x + 2, y, x + 4, y + 1, c);
+		if (how == 2) for (int k = -5; k <= 5; k++) g.fill(x + k, y - k * 4 / 5, x + k + 1, y - k * 4 / 5 + 1, 0xFFB02418);
+	}
+
+	private void ship(DrawContext g, JsonObject r) {
+		if (r.has("p")) {
+			JsonArray p = r.getAsJsonArray("p");
+			double carry = 0;
+			for (int i = 0; i + 3 < p.size(); i += 2) {
+				double x1 = sx(p.get(i).getAsDouble()), y1 = sz(p.get(i + 1).getAsDouble()), x2 = sx(p.get(i + 2).getAsDouble()), y2 = sz(p.get(i + 3).getAsDouble()), d = Math.hypot(x2 - x1, y2 - y1);
+				for (; carry < d; carry += 5) g.fill((int) (x1 + (x2 - x1) * carry / d), (int) (y1 + (y2 - y1) * carry / d), (int) (x1 + (x2 - x1) * carry / d) + 1, (int) (y1 + (y2 - y1) * carry / d) + 1, 0xC02A4A5C);
+				carry -= d;
+			}
+		}
+		int x = sx(r.get("sx").getAsDouble()), y = sz(r.get("sz").getAsDouble());
+		String t = r.get("t").getAsString();
+		int c = t.equals("blockade") ? 0xFFB02418 : t.equals("troops") ? 0xFF6E7A3C : 0xFFE0D2B0;
+		g.fill(x - 5, y, x + 6, y + 1, 0xFF181210);
+		g.fill(x - 4, y + 1, x + 5, y + 3, 0xFF181210);
+		g.fill(x - 4, y, x + 5, y + 1, c);
+		g.fill(x - 1, y - 4, x + 1, y, 0xFF181210);
+		if (t.equals("blockade")) for (int k = -7; k <= 7; k++) if ((k & 1) == 0) {
+			int h = (int) Math.sqrt(49 - k * k);
+			g.fill(x + k, y - h, x + k + 1, y - h + 1, c);
+			g.fill(x + k, y + h, x + k + 1, y + h + 1, c);
+		}
+	}
+
 	private void rail(DrawContext g, JsonObject r) {
 		JsonArray p = r.getAsJsonArray("p");
 		boolean run = r.get("run").getAsBoolean();
