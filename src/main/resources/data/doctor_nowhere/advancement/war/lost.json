@@ -1,0 +1,23 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:black_banner"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.lost.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.lost.text"
+		},
+		"frame": "goal",
+		"announce_to_chat": true,
+		"show_toast": true,
+		"hidden": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/side"
+}

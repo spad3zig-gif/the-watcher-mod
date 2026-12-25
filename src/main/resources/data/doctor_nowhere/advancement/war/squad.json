@@ -1,0 +1,22 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:leather_boots"
+		},
+		"title": {
+			"translate": "advancements.doctor_nowhere.squad.title"
+		},
+		"description": {
+			"translate": "advancements.doctor_nowhere.squad.text"
+		},
+		"frame": "task",
+		"announce_to_chat": false,
+		"show_toast": true
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"parent": "doctor_nowhere:war/mission"
+}

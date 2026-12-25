@@ -96,6 +96,7 @@ public final class Dawn {
 			roads.add(line);
 		}
 		o.add("roads", roads);
+		com.doctornowhere.story.Ending.map(war, p, o);
 		o.add("sea", com.doctornowhere.sea.Sea.map(war, x -> w.seen.contains(x.id()) || w.heard.contains(x.id())));
 		o.add("rails", com.doctornowhere.rail.Rails.map(war, x -> w.seen.contains(x.id()) || w.heard.contains(x.id())));
 		JsonArray nests = new JsonArray();

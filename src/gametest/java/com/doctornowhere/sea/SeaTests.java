@@ -150,9 +150,15 @@ public class SeaTests implements FabricClientGameTest {
 			h = ask(p -> chart.harbors.values().stream().min(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x() - p.getX(), q.z() - p.getZ()))).orElse(null));
 		}
 		if (h == null) throw new AssertionError("there is no harbor in this world");
-		server(p -> p.getAbilities().allowFlying = true);
+		server(p -> {
+			p.getAbilities().allowFlying = true;
+			p.networkHandler.requestTeleport(h.x() + 0.5, Waters.LEVEL + 3, h.z() + 0.5, 0, 0);
+		});
+		context.waitTicks(20);
 		run("dn war sea goto");
 		for (int i = 0; i < 60 && ask(p -> War.get().save.sea.built.getOrDefault(h.site(), 0)) < Quay.PARTS; i++) context.waitTicks(20);
+		BlockPos end = BlockPos.ofFloored(h.px(h.length(), 0), Waters.LEVEL, h.pz(h.length(), 0));
+		for (int i = 0; i < 60 && !ask(p -> War.get().world.shouldTickEntityAt(end)); i++) context.waitTicks(20);
 		check(ask(p -> War.get().save.sea.built.getOrDefault(h.site(), 0)) >= Quay.PARTS, "the harbor is not built: " + ask(p -> War.get().save.sea.built + " shut " + War.get().save.sea.shut));
 	}
 
