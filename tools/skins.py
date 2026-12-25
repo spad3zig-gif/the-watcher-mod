@@ -1,5 +1,5 @@
 """Second coat for the monsters, on the shapes and the layout they already have: twice the resolution, relief of skin, cloth, bone and bark, and light
-baked by Blender. skins.py out <dir>  ->  tools/skins_blender.py  ->  skins.py in <dir>"""
+baked by Blender. skins.py out <dir>  ->  tools/skins_blender.py  ->  skins.py in <dir>. The same for vehicles with machines-out and machines-in."""
 import sys,os,struct,json,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import sculpt as S
 from PIL import Image
@@ -33,6 +33,20 @@ def height(X,M,name):
     return h
 def layout(name):
     fn,scale,pal=S.SPEC[name]; s=fn(); V,N,UV,F=mesh(A+f'meshes/{name}.bin'); V=V/scale; pos=np.zeros((TEX,TEX,3)); nor=np.zeros((TEX,TEX,3)); own=np.zeros((TEX,TEX),bool); S.raster_uv(UV*TEX,F,V,N,pos,nor,own); X=pos[own]; n=nor[own]; n/=np.linalg.norm(n,axis=1,keepdims=True).clip(1e-9); M,G,AO=S.probe(X,n,np.array(s.p,float),s.D,.0035,.035); return V,N,UV,F,own,X,n,M,G,AO,{**S.BASE,**pal}
+def machine(name):
+    V,N,UV,F=mesh(A+f'meshes/vehicles/{name}.bin'); pos=np.zeros((TEX,TEX,3)); nor=np.zeros((TEX,TEX,3)); own=np.zeros((TEX,TEX),bool); S.raster_uv(UV*TEX,F,V,N,pos,nor,own); n=nor[own]; return V,N,UV,F,own,pos[own],n/np.linalg.norm(n,axis=1,keepdims=True).clip(1e-9)
+def steel(X): return .007*S.fbm(X,2.6,3)-.0022*np.clip(ridge(X,9,2,(1,1,1),5),0,1)**24-.0016*np.clip(ridge(X*np.array([1,3,1]),21,2,(1,1,1),9),0,1)**18+.0009*S.fbm(X,70,2)-.004*np.clip(S.fbm(X+3,12,4)-.42,0,1)
+def relief(X,n,h,k,e=.0022): h0=h(X); g=np.stack([(h(X+e*np.eye(3)[i])-h0)/e for i in range(3)],1); g-=(g*n).sum(1,keepdims=True)*n; q=n-k*g; return q/np.linalg.norm(q,axis=1,keepdims=True),h0
+def machines(way,D,names):
+    P=A+'textures/entity/vehicles/'; os.makedirs(D,exist_ok=True)
+    for name in names or sorted(f[:-4] for f in os.listdir(A+'meshes/vehicles')):
+        V,N,UV,F,own,X,n=machine(name)
+        if way=='out': q,h0=relief(X,n,steel,1.3); im=np.zeros((TEX,TEX,3),np.float32); im[own]=q; np.savez_compressed(f'{D}/{name}.npz',V=V.astype(np.float32),N=N.astype(np.float32),UV=UV.astype(np.float32),F=F.astype(np.int32),nor=(S.bleed(im,own,None)*32767).astype(np.int16),soft=np.zeros((TEX,TEX),np.uint8)); continue
+        c=np.array(Image.open(P+name+'.png').convert('RGB').resize((TEX,TEX),Image.BICUBIC)).astype(float)[own]; L=np.load(f'{D}/{name}_light.npy').astype(float)[own].mean(1); L=(L/np.percentile(L,80)).clip(0,1.3)**.62; lum=c.mean(1,keepdims=True); lit=lum[:,0]>34
+        chip=np.clip((S.fbm(X+8,15,4)-.50)*9,0,1)[:,None]*lit[:,None]; run=np.clip(S.fbm(X*np.array([1,.07,1])+2,19,3)*2.2-.35,0,1)[:,None]*np.clip(1.15-np.abs(n[:,1:2]),0,1); low=np.clip(1-(X[:,1:2]-V[:,1].min())/(.32*np.ptp(V[:,1])+.15),0,1)*np.clip(S.fbm(X+6,5,4)*1.3+.55,0,1)[:,None]; scr=np.clip(ridge(X,9,2,(1,1,1),5),0,1)[:,None]**24
+        c=c*(1-.75*chip)+chip*.75*np.array((92,74,60)); c=c*(1-.42*run*np.array((.75,.95,1.1))); c=c*(1-.55*low)+.55*low*np.array((74,62,46)); c=c+scr*lit[:,None]*26; c=c*(1+.07*S.fbm(X,33,3))[:,None]*(.10+.90*L)[:,None]*1.06
+        t=np.zeros((TEX,TEX,3)); t[own]=c.clip(0,255); Image.fromarray(S.bleed(t,own,None).clip(0,255).astype(np.uint8)).save(P+name+'.png',optimize=True); print(name,flush=True)
+if sys.argv[1:2] and sys.argv[1].startswith('machines-'): machines(sys.argv[1][9:],sys.argv[2],sys.argv[3:]); sys.exit()
 if __name__=='__main__':
     D=sys.argv[2]; names=sys.argv[3:] or list(S.SPEC)
     for name in names:

@@ -65,6 +65,7 @@ public final class Acts {
 			}
 			case "walkie" -> Life.walkie(p, rest);
 			case "work" -> Life.work(p);
+			case "rail" -> com.doctornowhere.rail.Rails.act(p, rest);
 			case "mission" -> com.doctornowhere.mission.Missions.act(p, rest);
 			case "role" -> com.doctornowhere.mission.Squads.choose(p, rest);
 			case "squad" -> com.doctornowhere.mission.Squads.act(p, rest);
