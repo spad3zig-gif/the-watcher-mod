@@ -60,8 +60,10 @@ public final class Dolls {
 		/** What it hangs on, if anything: the body the server knows about, or a monster. */
 		private final Entity of;
 		private final long born;
-		private double slack = 0.9;
-		private boolean landed, dragged;
+		private double slack = 2.4;
+		private boolean landed;
+		/** It has got too far away from where it should be; the old way will do. */
+		public boolean over;
 		private int scrape;
 		// for those the server has nothing left of
 		private CreatureMesh mesh;
@@ -258,6 +260,12 @@ public final class Dolls {
 		return !HIDDEN.isEmpty() && e instanceof LivingEntity l && l.isDead() && HIDDEN.containsKey(e.getId());
 	}
 
+	/** Where somebody has his hand on a body, or null. */
+	public static Vec3d grip(int player) {
+		for (Doll d : ALL) if (d.of instanceof CorpseEntity c && c.dragger() == player && d.body.isHeld()) return new Vec3d(d.body.heldX(), d.body.heldY(), d.body.heldZ());
+		return null;
+	}
+
 	// ---------------------------------------------------------------- time
 
 	public static void tick(MinecraftClient mc) {
@@ -281,7 +289,7 @@ public final class Dolls {
 		Ragdoll.Ground ground = ground(w);
 		for (Iterator<Doll> it = ALL.iterator(); it.hasNext(); ) {
 			Doll d = it.next();
-			if (d.of != null ? d.of.isRemoved() || d.of.getEntityWorld() != w : now - d.born > d.life || now < d.born) {
+			if (d.over || d.of != null ? d.over || d.of.isRemoved() || d.of.getEntityWorld() != w : now - d.born > d.life || now < d.born) {
 				it.remove();
 				continue;
 			}
@@ -298,12 +306,10 @@ public final class Dolls {
 			if (!r.isHeld()) {
 				Vec3d eye = by.getEyePos(), at = eye.add(by.getRotationVec(1).multiply(Math.min(3, eye.distanceTo(new Vec3d(x, y, z)))));
 				r.grab(at.x, at.y, at.z);
-				d.dragged = true;
 			}
-			r.hand(by.getX() + dx / l * 0.34, by.getY() + (by.isSneaking() ? 0.55 : 0.74), by.getZ() + dz / l * 0.34);
+			r.hand(by.getX() + dx / l * 0.52, by.getY() + (by.isSneaking() ? 0.55 : 0.72), by.getZ() + dz / l * 0.52);
 		} else if (r.isHeld()) {
 			r.drop();
-			d.slack = Math.max(0.9, Math.hypot(x - d.of.getX(), z - d.of.getZ()) + 0.1);
 		}
 		// people walk through each other's bodies here, but not without moving them
 		for (PlayerEntity p : w.getPlayers()) {
@@ -315,8 +321,9 @@ public final class Dolls {
 		if (d.of != null) {
 			double dx = d.of.getX() - x, dy = d.of.getY() + 0.15 - y, dz = d.of.getZ() - z, l = Math.hypot(dx, dz), most = by != null ? 1.7 : d.slack;
 			if (l > 7 || Math.abs(dy) > 7) {
-				r.shift((float) dx, (float) dy, (float) dz);
-				r.wake();
+				d.over = true;
+				if (d.of instanceof CorpseEntity c) c.lies(null);
+				return;
 			} else if (l > most) {
 				double k = (l - most) / l * 0.12;
 				r.shift((float) (dx * k), 0, (float) (dz * k));
@@ -324,12 +331,13 @@ public final class Dolls {
 			}
 		}
 		r.tick(ground);
+		if (d.of instanceof CorpseEntity c && (!r.asleep || !c.lies())) c.lies(new Vec3d(r.middleX(), r.middleY() - 0.2, r.middleZ())); // so that one can point at it
 		if (r.thud > 0.22F && !d.landed) {
 			d.landed = true;
 			w.playSoundClient(x, y, z, r.thud > 0.55F ? SoundEvents.ENTITY_GENERIC_BIG_FALL : SoundEvents.ENTITY_GENERIC_SMALL_FALL, SoundCategory.NEUTRAL, 0.45F, 0.72F, false);
 		}
 		if (by != null && --d.scrape <= 0) {
-			double vx = x - r.ox - r.old[0], moved = Math.hypot(by.getX() - by.lastX, by.getZ() - by.lastZ);
+			double moved = Math.hypot(by.getX() - by.lastX, by.getZ() - by.lastZ);
 			if (moved > 0.03) {
 				BlockPos b = BlockPos.ofFloored(x, y - 0.35, z);
 				BlockState s = w.getBlockState(b);
