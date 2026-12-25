@@ -59,13 +59,9 @@ public final class DoctorNowhereClient implements ClientModInitializer {
 		HudElementRegistry.addLast(DoctorNowhereMod.id("overlay"), (context, counter) -> com.doctornowhere.util.Guard.run("the overlay", () -> ScreenEffects.render(context)));
 		ClientPlayNetworking.registerGlobalReceiver(Net.EffectPayload.ID, (payload, context) -> context.client().execute(() -> ScreenEffects.start(payload.effect(), payload.ticks())));
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_ENTITIES.register(com.doctornowhere.client.world.Marks::draw);
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_ENTITIES.register(com.doctornowhere.client.world.Holes::draw);
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_ENTITIES.register(com.doctornowhere.client.world.Smokes::draw);
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			com.doctornowhere.client.world.Echo.tick(mc);
 			com.doctornowhere.client.world.Marks.tick(mc);
-			com.doctornowhere.client.world.Holes.tick(mc);
-			com.doctornowhere.client.world.Smokes.tick(mc);
 			com.doctornowhere.client.world.Trains.tick(mc);
 			pilot(mc);
 			com.doctornowhere.client.world.Tape.tick(mc);

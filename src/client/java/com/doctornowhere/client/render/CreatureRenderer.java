@@ -89,10 +89,8 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		if (state.fade < 0.02F) return;
 		BeastMotion motion = state.motion;
 		float[] root = BeastPoser.pose(mesh, creature, motion);
-		float small = Pace.small(state.squaredDistanceToCamera) / Math.max(0.1F, state.baseScale);
-		CreatureMesh.Shape shape = mesh.shape(small);
-		float[] bent = mesh.bend(shape);
-		if (root[5] > 0) root[1] -= (mesh.lowest(shape, bent, root[3], root[4]) + root[1] + 0.04F) * root[5];
+		float[] bent = mesh.bend();
+		if (root[5] > 0) root[1] -= (mesh.lowest(bent, root[3], root[4]) + root[1] + 0.04F) * root[5];
 		int color = (int) (255 * state.fade) << 24 | 0xFFFFFF;
 		int light = state.light;
 		Identifier texture = getTexture(state);
@@ -113,10 +111,10 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 		if (root[4] != 0) matrices.multiply(RotationAxis.POSITIVE_Z.rotation(root[4]));
 		if (root[3] != 0) matrices.multiply(RotationAxis.POSITIVE_X.rotation(root[3]));
 		queue.submitCustom(matrices, state.fade > 0.99F ? RenderLayers.entityCutoutNoCull(texture) : RenderLayers.entityTranslucent(texture), (entry, to) -> {
-			if (state.land == 0 && state.scars == 0) mesh.draw(shape, bent, 0, 0, 0, entry, to, color, light, net.minecraft.client.render.OverlayTexture.DEFAULT_UV);
-			else mesh.drawCoat(shape, bent, state.land, state.scars, root[3], entry, to, color >>> 24, light);
+			if (state.land == 0 && state.scars == 0) mesh.draw(bent, false, entry, to, color, light);
+			else mesh.drawCoat(bent, state.land, state.scars, root[3], entry, to, color >>> 24, light);
 		});
-		if (mesh.glows()) queue.submitCustom(matrices, RenderLayers.eyes(glow), (entry, to) -> mesh.draw(shape, bent, 2, 0, 0, entry, to, color, FULL_BRIGHT, net.minecraft.client.render.OverlayTexture.DEFAULT_UV));
+		if (mesh.glows()) queue.submitCustom(matrices, RenderLayers.eyes(glow), (entry, to) -> mesh.draw(bent, true, entry, to, color, FULL_BRIGHT));
 		matrices.pop();
 	}
 

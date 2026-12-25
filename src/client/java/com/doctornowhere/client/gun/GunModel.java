@@ -101,7 +101,7 @@ public final class GunModel {
 	/** In somebody else's hands. */
 	public void drawFar(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, boolean magazine) {
 		far.rest();
-		float[] bent = far.bend(far.shape(0));
+		float[] bent = far.bend();
 		long hidden = magazine ? 0 : far.mask("mag");
 		queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(texture), (entry, to) -> far.draw(bent, 0, hidden, entry, to, 0xFFFFFFFF, light, OverlayTexture.DEFAULT_UV));
 	}

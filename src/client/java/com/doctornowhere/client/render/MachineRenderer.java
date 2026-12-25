@@ -82,9 +82,7 @@ public final class MachineRenderer {
 			else m.turn("rotor", 0, 0, turn);
 			m.turn("tail", turn * 1.6F, 0, 0);
 			if (s.kind == VehicleEntity.Kind.HANDCAR) m.turn("barrel", 0.32F * MathHelper.sin(s.spin * 0.021F), 0, 0);
-			float small = Pace.small(s.squaredDistanceToCamera);
-			CreatureMesh.Shape shape = m.shape(small);
-			float[] bent = m.bend(shape);
+			float[] bent = m.bend();
 			int light = s.light, scorched = dead ? 158 : (int) (255 * (1 - s.broken * 0.45F)), grey = 0xFF000000 | scorched << 16 | scorched << 8 | scorched;
 			// the side's color, faded by weather
 			int r = mix(s.color >> 16 & 255, scorched), g = mix(s.color >> 8 & 255, scorched), b = mix(s.color & 255, scorched);
@@ -112,8 +110,8 @@ public final class MachineRenderer {
 			} else if (s.pitch != 0) matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(s.pitch));
 			var layer = RenderLayers.entityCutoutNoCull(texture);
 			queue.submitCustom(matrices, layer, (entry, to) -> {
-				m.draw(shape, bent, 1, 0, small, entry, to, grey, light, OverlayTexture.DEFAULT_UV);
-				m.draw(shape, bent, 2, 0, small, entry, to, paint, light, OverlayTexture.DEFAULT_UV);
+				m.draw(bent, 1, 0, entry, to, grey, light, OverlayTexture.DEFAULT_UV);
+				m.draw(bent, 2, 0, entry, to, paint, light, OverlayTexture.DEFAULT_UV);
 			});
 			matrices.pop();
 			super.render(s, matrices, queue, camera);

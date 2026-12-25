@@ -78,8 +78,6 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 	/** Bits of {@link #LIMBS}. */
 	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 4, RIGHT_LEG = 8, LEFT_LEG = 16;
 
-	/** Only for showing: how whoever is looking at them has seen them move so far. */
-	public Object motion;
 	private static final TrackedData<Integer> FACTION = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> ROLE = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> LIMBS = DataTracker.registerData(SoldierEntity.class, TrackedDataHandlerRegistry.INTEGER);
