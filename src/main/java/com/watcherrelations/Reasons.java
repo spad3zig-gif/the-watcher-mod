@@ -118,7 +118,7 @@ public final class Reasons {
 			ServerPlayerEntity p = server.getPlayerManager().getPlayer(UUID.fromString(k[0]));
 			Faction f = Faction.byId(k[1]);
 			if (o.by == 0 || f == null || War.get() == null) continue;
-			String why = o.why.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("something you did");
+			String why = o.why.containsKey("you killed one of theirs") ? "you killed one of theirs" : o.why.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("something you did");
 			Data.Deed d = new Data.Deed();
 			d.at = System.currentTimeMillis();
 			d.faction = f.id;

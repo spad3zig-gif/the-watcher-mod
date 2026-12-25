@@ -362,11 +362,23 @@ public final class Rebellion {
 			turned++;
 		}
 		toCome = Math.max(0, pool - started);
+		for (int i = 0; i < 6 && started < first && toCome > 0; i++) houses(Math.min(toCome, Math.min(3, first - started))); // not enough of them were in the square
 		loyalAtFirst = Math.max(1, guards.size() - turned);
 		inBarracks = (int) Math.round(guards.size() * 0.8);
 		for (ServerPlayerEntity p : near(100)) Scenes.text(p, "Rebellion", site.name() + " has risen against " + War.title(owner), 130, 0xC0392B);
 		sound("bells", 6F, 0.9F);
 		tell(War.title(rebels) + " have been handing out guns." + (turned == 0 ? "" : turned == 1 ? " One of the guards has changed sides." : " " + turned + " of the guards have changed sides."), Formatting.RED);
+	}
+
+	/** Some of them come out of one of the houses. */
+	private void houses(int n) {
+		List<TownPlan.Lot> homes = TownPlan.of(site).all(TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.INN, TownPlan.Kind.WORKSHOP);
+		TownPlan.Lot l = homes.isEmpty() ? null : homes.get(w.getRandom().nextInt(homes.size()));
+		Vec3d at = l == null ? square : new Vec3d(l.cx() + 0.5, square.y, l.cz() + 0.5);
+		for (int i = n; i > 0; i--) {
+			toCome--;
+			Mc.standNear(w, at.add(w.getRandom().nextInt(5) - 2, 0, w.getRandom().nextInt(5) - 2), 2F).ifPresent(v -> arm(v, role(), 0));
+		}
 	}
 
 	private void second() {
@@ -375,13 +387,7 @@ public final class Rebellion {
 		up.removeIf(s -> !fit(s));
 		// more of them out of the houses
 		if (toCome > 0 && age % 160 == 0 && up.size() < Math.min(60, Math.max(6, loyal.size() * 1.25) * Math.sqrt(plan.strength.people))) {
-			List<TownPlan.Lot> homes = TownPlan.of(site).all(TownPlan.Kind.HOUSE, TownPlan.Kind.TALL, TownPlan.Kind.INN, TownPlan.Kind.WORKSHOP);
-			TownPlan.Lot l = homes.isEmpty() ? null : homes.get(w.getRandom().nextInt(homes.size()));
-			Vec3d at = l == null ? square : new Vec3d(l.cx() + 0.5, square.y, l.cz() + 0.5);
-			for (int i = Math.min(toCome, 3 + 2 * plan.strength.ordinal()); i > 0; i--) {
-				toCome--;
-				Mc.standNear(w, at.add(w.getRandom().nextInt(5) - 2, 0, w.getRandom().nextInt(5) - 2), 2F).ifPresent(v -> arm(v, role(), 0));
-			}
+			houses(Math.min(toCome, 3 + 2 * plan.strength.ordinal()));
 		}
 		// and the other half of the garrison out of bed
 		if (inBarracks > 0 && age % 160 == 80 && loyal.size() < loyalAtFirst) {

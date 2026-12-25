@@ -87,7 +87,7 @@ public final class Data {
 		public List<Pact> pacts = new ArrayList<>();
 		public List<Town> towns = new ArrayList<>();
 		public Map<String, String> leaders = new HashMap<>();
-		/** Has been taken back, or cannot be. */
-		public boolean undone, never;
+		/** Has been taken back, cannot be, or took back something itself. */
+		public boolean undone, never, back;
 	}
 }

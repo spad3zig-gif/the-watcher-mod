@@ -55,6 +55,7 @@ public class NewTests implements FabricClientGameTest {
 	}
 
 	private void part(String name, Runnable r) {
+		type("relations reset " + wear());
 		try {
 			r.run();
 			say(name + ": ok");
@@ -304,7 +305,9 @@ public class NewTests implements FabricClientGameTest {
 		type("relations undo");
 		check(!shot(CAMPS) && ask(s -> SALT.id.equals(War.get().person(me(s)).faction)) && standing(SALT) == 80, "taken back: a member again, 80 points");
 		type("relations undo");
-		check(standing(SALT) == 80, "undo again: the last thing was taking it back, so " + standing(SALT)); // taking it back is itself something that can be taken back
+		check(standing(SALT) == 25, "undo again goes one further back: " + standing(SALT));
+		type("relations undo");
+		check(ask(s -> War.get().person(me(s)).faction) == null, "and again");
 		type("relations history");
 		context.takeScreenshot("new_history");
 		int n = ask(s -> Relations.data().history.size());
@@ -446,6 +449,7 @@ public class NewTests implements FabricClientGameTest {
 		check(ask(q -> {
 			var guards = people(s, e -> e.site == s.id() && !e.attacker && e.faction() == was && e.role().fights);
 			var rebels = people(s, e -> e.site == -1 && e.faction() == by && e.role().fights);
+			say(guards.size() + " guards, " + rebels.size() + " rebels");
 			return !guards.isEmpty() && !rebels.isEmpty() && guards.stream().allMatch(e -> War.angry(e, me(q))) && rebels.stream().noneMatch(e -> War.angry(e, me(q)));
 		}), "the guards shoot at them, the rebels do not");
 		type("uprising town");

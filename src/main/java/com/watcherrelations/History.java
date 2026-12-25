@@ -66,10 +66,10 @@ public final class History {
 		return null;
 	}
 
-	/** The last thing that can still be taken back. */
+	/** The last thing that can still be taken back. One after the other, this goes further and further back. */
 	static Data.Entry last() {
 		List<Data.Entry> l = Relations.data().history;
-		for (int i = l.size() - 1; i >= 0; i--) if (!l.get(i).never && !l.get(i).undone) return l.get(i);
+		for (int i = l.size() - 1; i >= 0; i--) if (!l.get(i).never && !l.get(i).undone && !l.get(i).back) return l.get(i);
 		return null;
 	}
 
@@ -80,6 +80,7 @@ public final class History {
 		if (e.never) return "That cannot be taken back: " + e.text;
 		if (e.undone) return "That has already been taken back.";
 		Data.Entry back = begin(by); // so that taking it back can be taken back
+		back.back = true;
 		for (Data.Pair p : e.pairs) {
 			Who w = new Who(UUID.fromString(p.who), "");
 			Faction f = Faction.byId(p.faction);
