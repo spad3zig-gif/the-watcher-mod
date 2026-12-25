@@ -324,14 +324,17 @@ public class PrisonTests implements FabricClientGameTest {
 		check(done, "it is never finished");
 		// and through it, on foot as far as a test can
 		Compound k = camp();
-		boolean open = ask(p -> {
+		String shut = ask(p -> {
+			StringBuilder all = new StringBuilder();
 			for (int i = 1; i < Compound.LENGTH - 1; i++) { // the last spadeful is left until somebody goes through
 				BlockPos b = k.tunnel(i);
-				if (!War.get().world.getBlockState(b).getCollisionShape(War.get().world, b).isEmpty() && !War.get().world.getBlockState(b).isOf(net.minecraft.block.Blocks.LADDER)) return false;
+				var is = War.get().world.getBlockState(b);
+				if (!is.getCollisionShape(War.get().world, b).isEmpty() && !is.isOf(net.minecraft.block.Blocks.LADDER)) all.append(i).append(": ").append(is.getBlock().getName().getString()).append(" at ").append(b.toShortString()).append("; ");
 			}
-			return true;
+			return all.toString();
 		});
-		check(open, "there is something in the way down there");
+		if (!shut.isEmpty()) say("in the way: " + shut + " the hut stands at " + k.at(0, 0, 0).toShortString());
+		check(shut.isEmpty(), "there is something in the way down there: " + shut);
 		server(p -> {
 			BlockPos b = k.tunnel(Compound.DEEP + 8);
 			p.networkHandler.requestTeleport(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 180, 0);

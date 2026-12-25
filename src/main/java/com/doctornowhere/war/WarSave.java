@@ -126,18 +126,6 @@ public final class WarSave {
 	/** The big old bunkers, by the square of the map they are in. */
 	public Map<String, Deep.Data> deep = new java.util.HashMap<>();
 	public Map<Integer, com.doctornowhere.rail.Rail> rails = new java.util.TreeMap<>();
-	/** Ships, harbors that have been built, and boats that keep others out. */
-	public Sea sea = new Sea();
-
-	public static final class Sea {
-		public int last;
-		public java.util.List<com.doctornowhere.sea.Ship> ships = new java.util.ArrayList<>();
-		public java.util.List<com.doctornowhere.sea.Ship.Blockade> blockades = new java.util.ArrayList<>();
-		/** How many pieces of each harbor stand. */
-		public Map<Integer, Integer> built = new java.util.TreeMap<>();
-		/** Harbors that cannot be built, because somebody lives there. */
-		public java.util.Set<Integer> shut = new java.util.TreeSet<>();
-	}
 	public Side[] sides = new Side[0];
 	public List<Nest> nests = new ArrayList<>();
 	public List<Old> old = new ArrayList<>();

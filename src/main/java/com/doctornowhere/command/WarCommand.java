@@ -55,11 +55,6 @@ final class WarCommand {
 					if (wrong != null) c.getSource().sendError(net.minecraft.text.Text.literal(wrong));
 					return wrong == null ? 1 : 0;
 				})))
-				.then(literal("sea").then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(com.doctornowhere.sea.Sea.WHAT, b)).executes(c -> {
-					String said = War.get() == null ? "There is no war here." : com.doctornowhere.sea.Sea.run(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "what"));
-					c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(said), false);
-					return 1;
-				})))
 				.then(literal("rail").then(argument("what", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(com.doctornowhere.rail.RailCommand.ALL, b)).executes(c -> {
 					String said = War.get() == null ? "There is no war here." : com.doctornowhere.rail.RailCommand.run(War.get(), c.getSource().getPlayerOrThrow(), StringArgumentType.getString(c, "what"));
 					c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(said), false);

@@ -245,7 +245,7 @@ public final class Life {
 
 	public static void board(ServerPlayerEntity p) {
 		War war = War.get();
-		if (war == null || com.doctornowhere.rail.Rails.board(p) || com.doctornowhere.sea.Sea.board(p)) return;
+		if (war == null || com.doctornowhere.rail.Rails.board(p)) return;
 		Site s = war.siteAt(p);
 		if (s == null) return;
 		WarSave.Person w = war.person(p);

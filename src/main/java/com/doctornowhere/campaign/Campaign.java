@@ -667,7 +667,7 @@ public final class Campaign {
 			release(a);
 			return;
 		}
-		if (com.doctornowhere.rail.Rails.carries(this, a) || com.doctornowhere.sea.Sea.carries(this, a)) return;
+		if (com.doctornowhere.rail.Rails.carries(this, a)) return;
 		if (a.path == null) path(a);
 		a.travelled += pace(a);
 		double[] q = at(a, a.travelled);
@@ -1458,7 +1458,6 @@ public final class Campaign {
 			}
 			for (int k = 0; k < 5; k++) cities();
 			com.doctornowhere.rail.Rails.pass(war);
-			com.doctornowhere.sea.Sea.pass(war);
 			if (i % 10 == 0 && !war.truce()) strategy();
 			turns++;
 		}
