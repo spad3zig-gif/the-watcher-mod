@@ -374,7 +374,7 @@ public class GunTests implements FabricClientGameTest {
 	/** A door swings a hand, and with a gun in it that would be the trigger. */
 	private void doors() {
 		hold(GunItem.Kind.RIFLE);
-		run("execute rotated as @s run setblock ^ ^1 ^2 minecraft:lever[face=wall,facing=north]", "setblock ~ ~1 ~3 minecraft:stone", "setblock ~ ~1 ~2 minecraft:lever[face=wall,facing=north]", "tp @s ~ ~ ~ 0 2");
+		run("execute align xz run tp @s ~0.5 ~ ~0.5 0 2", "setblock ~ ~1 ~3 minecraft:stone", "setblock ~ ~1 ~2 minecraft:lever[face=wall,facing=north]", "tp @s ~ ~ ~ 0 2");
 		context.waitTicks(12);
 		int before = in();
 		context.getInput().holdKeyFor(o -> o.useKey, 1);
