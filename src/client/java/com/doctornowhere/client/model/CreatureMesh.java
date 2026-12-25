@@ -28,6 +28,8 @@ public final class CreatureMesh {
 	/** The same body with fewer and fewer corners, for when it is so far away that nobody could tell. Made in the background. */
 	private volatile Shape[] rough = {};
 	private static final float[] ROUGH = {0.045F, 0.10F};
+	/** Where every bone is, whatever the pose says: somebody else has worked it out. */
+	private float[][] forced;
 	private final float[] rotation;
 	private final float[] offset;
 	private final Matrix4f[] pose;
@@ -290,6 +292,41 @@ public final class CreatureMesh {
 		return b;
 	}
 
+	static CreatureMesh read(DataInputStream in) throws IOException {
+		return new CreatureMesh(in);
+	}
+
+	/** A body that falls, beginning as this one is posed now. @param stand the way it stands in the world; @param head what belongs to it and is a mesh of its own, or null */
+	public Ragdoll ragdoll(Matrix4f stand, boolean two, CreatureMesh head) {
+		int n = parent.length;
+		String[] called = new String[n];
+		names.forEach((k, v) -> called[v] = k);
+		if (hang == null) {
+			float[] v = vertices;
+			byte[] b = boneOf;
+			if (head != null) {
+				v = java.util.Arrays.copyOf(vertices, vertices.length + head.vertices.length);
+				System.arraycopy(head.vertices, 0, v, vertices.length, head.vertices.length);
+				b = java.util.Arrays.copyOf(boneOf, boneOf.length + head.boneOf.length);
+				System.arraycopy(head.boneOf, 0, b, boneOf.length, head.boneOf.length);
+			}
+			hang = Ragdoll.ends(parent, pivot, v, b);
+			thick = Ragdoll.thickness(parent, pivot, v, b, hang);
+		}
+		float[][] at = new float[n][];
+		for (int i = 0; i < n; i++) at[i] = new Matrix4f(stand).mul(chain(i)).get(new float[16]);
+		float whole = (float) Math.cbrt(Math.abs(stand.determinant3x3()));
+		return new Ragdoll(called, parent, pivot, size, hang, thick, whole, at, two);
+	}
+
+	private float[][] hang;
+	private float[] thick;
+
+	/** Until the next {@link #rest()}. Sixteen numbers for every bone. */
+	public void force(float[][] pose) {
+		forced = pose;
+	}
+
 	public static CreatureMesh load(Creature c) {
 		return load(c.id);
 	}
@@ -314,6 +351,7 @@ public final class CreatureMesh {
 		System.arraycopy(o.rotation, 0, rotation, 0, rotation.length);
 		System.arraycopy(o.offset, 0, offset, 0, offset.length);
 		System.arraycopy(o.size, 0, size, 0, size.length);
+		forced = o.forced;
 		for (int i = 0; i < extra.length; i++) extra[i].set(o.extra[i]);
 	}
 
@@ -336,6 +374,7 @@ public final class CreatureMesh {
 	}
 
 	public void rest() {
+		forced = null;
 		java.util.Arrays.fill(rotation, 0);
 		java.util.Arrays.fill(offset, 0);
 		java.util.Arrays.fill(size, 1);
@@ -467,9 +506,12 @@ public final class CreatureMesh {
 	private float[] bend(Shape shape, float[] out) {
 		float[] m = new float[pose.length * 12];
 		for (int i = 0; i < pose.length; i++) { // parents always come first in the file
-			if (parent[i] < 0) pose[i].identity();
-			else pose[i].set(pose[parent[i]]);
-			joint(pose[i], i);
+			if (forced != null) pose[i].set(forced[i]);
+			else {
+				if (parent[i] < 0) pose[i].identity();
+				else pose[i].set(pose[parent[i]]);
+				joint(pose[i], i);
+			}
 			Matrix4f p = pose[i];
 			int o = i * 12;
 			m[o] = p.m00(); m[o + 1] = p.m10(); m[o + 2] = p.m20(); m[o + 3] = p.m30();

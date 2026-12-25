@@ -393,6 +393,8 @@ public final class DnConfig {
 		public boolean holes = true;
 		/** Out of a cellar into the sun, and the other way round. */
 		public boolean eyes = true;
+		/** Bodies fall with weight, and hang from the arm somebody drags them by. */
+		public boolean ragdolls = true;
 		/** Smoke that stands over towns where there is fighting, far away. */
 		public boolean columns = true;
 		/** Gunshots roll over the hills, caves and halls echo, walls muffle. */
