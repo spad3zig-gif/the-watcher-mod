@@ -6,7 +6,7 @@ W,H,FPS,Q=672,378,15,int(os.environ.get('Q','62')); A=os.path.join(os.path.dirna
 vy,vx=np.mgrid[0:720,0:1280].astype(np.float32); VG=1-.55*np.clip((((vx-640)/640)**2+((vy-360)/360)**2-.35)/1.65,0,1)**1.2
 def look(im,t):
     I=(im.astype(np.float32)/255)**2.2*.95*VG[...,None]; I=1.05*I**1.22; I=I/(1+.3*I); I=np.clip(I*1.04-.006,0,1.3); I*=0. if t<1 else 1-F.ss(30.5,30.9,t); I=cv2.resize(I**(1/2.05),(W,H),interpolation=cv2.INTER_AREA)
-    y=I@np.array([.114,.587,.299],np.float32); c=I-y[...,None]; c=cv2.resize(cv2.resize(c,(W//10,H//2),interpolation=cv2.INTER_AREA),(W,H),interpolation=cv2.INTER_LINEAR); c=np.roll(c,3,1); y=cv2.GaussianBlur(y,(0,0),.7); y=np.maximum(y,0)**.86*1.04+.02; y=np.where(y>.72,.72+(y-.72)*.62,y); return (np.clip(y[...,None]+c*.95,0,1)*255).astype(np.uint8)
+    y=I@np.array([.114,.587,.299],np.float32); c=I-y[...,None]; c=cv2.resize(cv2.resize(c,(W//10,H//2),interpolation=cv2.INTER_AREA),(W,H),interpolation=cv2.INTER_LINEAR); c=np.roll(c,3,1); y=cv2.GaussianBlur(y,(0,0),.7); c*=np.clip(y/.26,0,1)[...,None]; y=np.maximum(y,0)**.86*1.04+.02; y=np.where(y>.72,.72+(y-.72)*.62,y); return (np.clip(y[...,None]+c*.95,0,1)*255).astype(np.uint8)
 out=[]; n=0
 for f in av[1:]:
     r=subprocess.Popen(['ffmpeg','-loglevel','error','-i',f,'-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE)
