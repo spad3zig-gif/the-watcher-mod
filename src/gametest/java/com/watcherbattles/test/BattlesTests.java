@@ -450,10 +450,13 @@ public class BattlesTests implements FabricClientGameTest {
 		BattlesMod.settings().introAndSides = false;
 		WarMap.Site s = go(WarMap.Size.CITY);
 		run("dn war do battle");
-		context.waitTicks(300);
+		context.waitTicks(20);
+		int asked = ask(q -> ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$left() + ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$mine().size());
+		context.waitTicks(280);
 		check(ask(q -> War.get().battles.containsKey(s.id()) && Fight.at(s.id()) != null), "a battle with an army behind it");
 		int n = ask(q -> ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$left() + ((com.watcherbattles.BattleView) (Object) War.get().battles.get(s.id())).battles$mine().size());
-		check(n >= 40, "as many turn out as were asked for, less those who have fallen since: " + n);
+		say("after 15 s: " + n + " of " + asked + " attackers are left; " + ask(q -> Fight.at(s.id()).toString()));
+		check(asked >= 45, "as many turn out as were asked for: " + asked);
 		on(q -> look2(me(q), new Vec3d(s.x() + 900, 160, s.z()), new Vec3d(s.x(), 70, s.z())));
 		int steps = -1;
 		int events = ask(q -> com.doctornowhere.campaign.Campaign.get().save.history.size());
