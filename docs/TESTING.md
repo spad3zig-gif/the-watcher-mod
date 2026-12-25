@@ -1,3 +1,149 @@
+# What was tested in 0.27.0
+
+All of it in a real copy of Minecraft 1.21.11, played by a test that presses the real keys.
+
+| What | How | Result |
+|---|---|---|
+| The trigger | One click, holding the button, holding it with a submachine gun, lying on the ground badly hurt | One round for a click. A rifle does not go on by itself, a submachine gun does. Nobody who is down can shoot |
+| Aiming | Right button with a rifle and with a sniper rifle right after a shot | It comes up, things come closer, the scope works, and it goes down again |
+| Magazines | Three shots and R, an empty rifle, a half-full pistol magazine, changing to another item in the middle | 21 with one in the barrel, 20 without. What was left comes back. Nothing is loaded in the pocket |
+| Loose rounds | A pistol and five of them, no magazine | They go in, one after the other |
+| Shells | Ten of them, a shot in the middle, and up to six again | It can be broken off, and it stops when it is full |
+| One at a time | Flare gun, rocket launcher, bow, cutting torch | The next one goes in by itself |
+| Filling a magazine | 30 rounds, right button held, then crouching | 20 in it and 10 left, and all 30 out again. All five recipes are there |
+| Doors and blocks | A lever with the right button, a block with the left | A lever is no trigger, and the left button does not dig |
+| How it looks | 21 guns from the hip and at the eye, a rifle with everything fitted, running, in front of a wall, every step of loading, and 15 other players from three sides | Looked at in pictures |
+| Everything from before | The horror, sieges, missions, and the whole war, 33 parts in a row | Passed, nothing skipped |
+
+Not tested: how fast it runs on your computer, how the new sounds sound to somebody who hears them, and two real people looking at each other over a network.
+
+# What was tested in 0.26.0
+
+All of it in a real copy of Minecraft 1.21.11, played by a test.
+
+| What | How | Result |
+|---|---|---|
+| The first ten steps | Bandage used, walked into a town, chest, gun and a night there; work, mission, battle and a trusted side set by the test | Each one counts, the line in the corner goes on to the next, and at the end it says how the war can end |
+| Advancements | All 42 | They load, and are given when they should be |
+| Winning | Four capitals, each with its jobs done and a battle in front of the player; the first attack lost on purpose | They do not march without a reason, not before he is there, and try again after two more jobs. The film, the book and the list are right, and nobody shoots afterwards |
+| Eleven days later | Time moved on | Somebody fires a shot, and it all begins again |
+| The table | Seven sides asked, each in its own town | The cult does not talk. The others come when trusted, and it is over when the player gets to the place |
+| The question | Both answers, and an answer nobody had asked for | It asks at night, takes only an answer to its own question, and lies down or gets up |
+| Losing | The last town of the player's side taken | He hears about it and belongs to nobody. For the others the war goes on |
+| Saved and loaded | Written and read again | Nothing is forgotten |
+| The two add-ons | Big Battles 1.2 and Relations 1.1, each with this version | Passed: battles up to 1,000 a side, a city, a village, waves; every faction in the menu. Both at once was still running when this was written |
+| Everything from before | The horror, the towns, the whole war, 33 parts in a row | Passed, nothing skipped |
+| With 152 mods | All of the above, in the full pack | Passed, nothing failed, nothing skipped |
+
+**Not tested:** how long it takes real people to get to one of the ends, and several people reaching one together on different computers.
+
+# What was tested in 0.25.0
+
+All of it in a real copy of Minecraft 1.21.11, played by a test that walks, clicks and shoots like a player.
+
+| What | How | Result |
+|---|---|---|
+| Harbors | A new world with 361 towns | 55 have a harbor, 31 of them somebody to trade with. Pier, sheds, crane and lighthouse stand, and building them never held the game up for more than 9 ms. No ship's way leads over land |
+| The chart of the sea | Worked out once for each world, in the background | Between 38 and 170 seconds on the test machines. Until then no ship sails. It is kept with the world |
+| A passage | Paid, got on, sat on deck from one city to the next, 1,648 blocks | Five minutes, never thrown off, arrives at the pier |
+| A bridge on the way | The same ship | It opens, she goes through, and not one piece is missing afterwards |
+| Sinking | Shot at outside the harbor | She lists, burns and goes down, and boats with cargo float about |
+| A blockade | Two patrol boats, then both blown up | They shoot at their enemy; when they are gone the city pays 90 emeralds |
+| A landing | An army of 60 against a city with a beach | It takes the ship and is ashore after six minutes, nine blocks from the beach |
+| Your own boat | Driven, turned, gun fired | It floats, steers, shoots and uses fuel |
+| The map | With ships and a blockade | They are drawn |
+| Everything from before | The horror, the towns, the whole war, 33 parts in a row | Passed, nothing skipped |
+| With 152 mods | The harbors and a whole passage with its bridge, in the full pack | Works, nothing switched itself off. Your own boat, the prison camp and the helicopter were still being tried in the pack when this was written |
+
+**Not tested:** frames a second on a real gaming PC, and several people on one ship on different computers.
+
+# What was tested in 0.24.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `PrisonTests`.
+
+| What | How | Result |
+|---|---|---|
+| Taken alive | Shot down by soldiers beside a town | You wake up in the camp, your things are in the box in the office |
+| A day in there | Roll call, work, soup, lights out | Whoever stands in the row is counted, whoever does not is looked for |
+| The low wire | Walked over it by day | They shout, then they shoot |
+| At night | Out on the square after lights out | Caught in the light, and into a cell |
+| The tunnel | Dug from the hut to outside the fence, then followed through | Every yard of it is open; nobody misses you before the morning roll call, then men and dogs come, water costs them the trail, and beyond 900 blocks you are free |
+| A work party | Slipped away from the quarry | They notice, and come after you |
+| The list | Waited three days | Exchanged, and the things come back |
+| Friends | Every guard dead | Free, and the box in the office opens |
+| A deep bunker | Built, lit, walked through | Generator, lights, vault and whoever lives there are where they should be |
+| The helicopter | Repaired, fueled and flown | It climbs, turns, hovers, lands, and falls when it is shot to pieces |
+| Everything from before | The horror, the towns, the whole war, 33 parts in a row | Passed, nothing skipped |
+| With 152 mods | Not run for this version | The last run with all of them was 0.23.0 |
+
+**Not tested:** frames a second on a real gaming PC, and a rescue by real friends.
+
+# What was tested in 0.23.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `RailTests` and in `CampaignTests` ("old tricks" and "plans").
+
+| What | How | Result |
+|---|---|---|
+| A line | From one city to the next, 1,193 rails | Laid without a gap, over six bridges and through six cuttings, never steeper than one in eight |
+| Riding | From one station to the other in a coach | It leaves when the board says so, runs at up to 0.65 blocks a tick and arrives |
+| A gap by day | Rails taken out in front of a train | It sees it, stops, goes back; a crew comes and repairs it. The same by hand with rails |
+| A gap at night | The same in the dark | It does not see the gap in time and goes off the rails |
+| A charge | Under the rails and with a wire | The engine goes off the line; an empty car in front takes the charge instead |
+| An armored train | Eight soldiers beside the line | It shoots at them |
+| Driving, and a raid | By a player | The engine obeys and stops; a goods train gives up what it carries |
+| An army on a train | Watched from station to station | It gets out at the front after 330 seconds instead of walking |
+| Old tricks | 24 battles, with and without them | The side that has one wins 15 to 20 of them. Each trick can also fail |
+| War plans | All nine, one after the other | Each is started by a general, does what it should and ends |
+| The map | Opened with a gap and a train on it | Lines, gaps and trains are drawn |
+| The false friend | Followed him, hit him, ignored him | He comes, writes his sign, leads the way to his room, the film plays, and afterwards not one block of the halls is different. Hit, he turns into what he is; ignored, he comes back a few times and gives up |
+| Everything from before | Monsters, towns, battles, sieges, the cult, the backrooms, all in a row | Passed, nothing skipped |
+| With 152 mods | The line and the false friend, in the whole pack | Both work, nothing failed, nothing skipped |
+
+**Not tested:** frames a second on a real gaming PC, two people in one train on two computers, and the false friend with a second real player (in the test he wore the player's own skin).
+
+# What was tested in 0.22.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `MissionTests`. A test player goes to where the needle points, does what the panel says, and has more health than anybody should.
+
+| What | How | Result |
+|---|---|---|
+| All 24 missions | Each from the first word to the money | Every one can be finished, in 13 seconds to 11 minutes, and paid 96 to 194 emeralds |
+| Skills | Hits on a target, bandages | Shooting and medicine went up, and wounds were treated faster |
+| Roles | Medic and scout | 25 ticks instead of 60 for a wound; noticed from two thirds of the distance; marking works |
+| Land | Bought, shelled, broken into, sold | Three planks out of three stood after a shell; the owner could build and others could not; the price and the refund were right |
+| A supply drop | Waited for it under the plane | It floats down, lands, and there was a fight over it |
+| A locked armory | As a stranger, with a key, with a lock pick | Turned away, let in, let in after half a minute |
+| A wreck | Scrap, parts, plates, fuel | It became a tank, drove and fired |
+| Found footage | Pictures in every kind of room, with and without something near, with and without the shader | It looks like a tape, tears more the closer something is, and is gone again at home |
+| New skins and sounds | All 17 monsters and the vehicles compared with the old ones; every new recording checked by a program that recognizes sounds | Finer everywhere, same shapes. Nobody has listened to the sounds yet, and helicopters and planes still have the old ones |
+| With 152 mods | Missions, roles, skills, land, a drop, an armory, a wreck | No crash. The rescue mission could not end there because the wounded got stuck. That is fixed, and it passes, without the pack and with it |
+| Afterwards | 1,352 blocks that missions had put down | All of them gone again, and what was there before was back |
+
+**Not tested:** two real friends in one squad on two computers, and frames a second on a real gaming PC.
+
+# What was tested in 0.21.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `SiegeTests`.
+
+| What | How | Result |
+|---|---|---|
+| The Steeple | Sent at six soldiers in a field | It walks, stamps, sweeps and picks people up, at most 0.3 blocks a tick. 3 to 5 of the six are left after half a minute |
+| Its weak place | A rifle at the leg and at the bell | The bell takes four times as much. It goes down on its knees when the legs have had enough, about 55 rifle bullets into the bell kill it, it falls and lies there |
+| In its hand | A player standing in front of it | Lifted 8 to 9 blocks up, held for three seconds, thrown, and hurt by it |
+| The Ditcher | A stone wall between it and six soldiers | It digs through: 48 to 60 of 156 stones are left |
+| The signs | A siege in a city, sped up six times | Birds, dogs, tracks, lamps, the bell, gates shut, 12 people hidden in 3 houses |
+| The wall | Watched without helping | It stands for about two minutes. At most 13 monsters at once, 4 to 6 ms a tick |
+| The people | Going into three houses and walking to the hall | Up to four follow from each house, 4 to 9 arrive |
+| It holds | Ended by hand | Paid 40 to 81 emeralds, the film, the news |
+| A village | The same without a wall or a giant | They come at once, and fewer of them |
+| It is lost | Ended by hand | The town is overrun |
+| Films | Pictures of each | The giant against the evening sky, the wall coming down, the town that held |
+| Houses with people in them | The same siege again after a change | While the wall stands their doors last much longer: 9 of 12 people lived |
+| Everything from before | All older tests again: the war (42 minutes), the horror and the dream, armies and battles (45 minutes) | All passed, except that a player's flag did not go up right beside a tree. Now it goes a step to the side |
+| With 152 mods | The whole siege, in the full pack | No crash and nothing switched itself off. Giants, signs, the wall, a village, holding and losing all ran. The wall was still up when the test stopped waiting, so the fight in the streets was not seen there. People in houses died too early in that run; that is the fix in the row about houses, which has not been run again with the pack |
+
+**Not tested:** frames a second on a real gaming PC, and real friends on a server.
+
 # What was tested in 0.20.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The tests are in `src/gametest`, those of the monsters in `BeastTests`.
@@ -67,6 +213,21 @@ Everything below is from 0.18.0 and was not run again for this.
 # What was tested in 0.18.0
 
 Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, 4 GB for the game, **no graphics card**: the picture is drawn by the processor). Tests: `src/gametest`, results on the `ci-results` branch. The numbers are from those runs and not from a gaming PC.
+
+
+## 0.28.0, the look
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `RealTests` and `BenchTests`.
+
+| What | How | Result |
+|---|---|---|
+| Time for one picture | 40 pictures of the same scene at each preset, 0.27 and 0.28, two runs each | An empty field on High 90 ms before, 43 ms now; Medium 72 and 49; Low 46 and 45. 150 people cost 19 to 60 percent less, 8 monsters 50 to 90 percent less. The machines differ from run to run |
+| Same bodies, fewer corners | Counted for people, kit and monsters | Half the squares for all of them |
+| Automatic quality | Told that it is slow, then fast, then 20 minutes in between | Goes down step by step, comes back, changes 14 times in 20 minutes, and "off" is off |
+| Holes, dust, burnt ground | 60 shots at five kinds of wall, then one shell | 49 marks, gone with the block they are in |
+| Eyes | Out of a dark room and back in | 1.6 times too bright, normal again, then half as bright |
+| Smoke and flashes far away, hours, rain, storm, walking, hits | Pictures | They look the way they should |
+
+- **Not tested:** frames a second on a real graphics card.
 
 ## New in 0.18.0, implemented and tested
 | What | How | Result |

@@ -72,6 +72,7 @@ public final class Survival {
 			if (!(e instanceof ServerPlayerEntity p) || ending || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
 			if (War.get() == null || DreamWorld.isIn(p)) return true;
 			if (Cult.captures(p, source)) return false;
+			if (com.doctornowhere.prison.Captivity.takes(p, source)) return false;
 			return !goDown(p, source);
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((old, p, alive) -> {
@@ -159,12 +160,13 @@ public final class Survival {
 			p.sendMessage(Text.literal("You have them. Crouch twice to put them down."), true);
 			return true;
 		}
-		reviving.merge(p.getUuid(), 1, Integer::sum);
+		reviving.merge(p.getUuid(), com.doctornowhere.mission.Squads.is(p, com.doctornowhere.mission.Job.MEDIC) ? 2 : 1, Integer::sum);
 		p.swingHand(Hand.MAIN_HAND, true);
 		int n = reviving.get(p.getUuid());
 		p.sendMessage(Text.literal("Getting them up: " + "|".repeat(Math.min(10, n)) + ".".repeat(Math.max(0, 10 - n))), true);
 		if (n >= 10) {
 			reviving.remove(p.getUuid());
+			com.doctornowhere.mission.Skill.MEDICINE.learn(p, 12);
 			up(o);
 		}
 		return true;
@@ -201,6 +203,11 @@ public final class Survival {
 		if (d.left > 0) return;
 		DOWN.remove(p.getUuid());
 		p.stopRiding();
+		if (d.by != null && com.doctornowhere.prison.Captivity.takes(p, d.by)) {
+			Net.effect(p, "down", 0);
+			p.setPose(net.minecraft.entity.EntityPose.STANDING);
+			return;
+		}
 		ending = true;
 		try {
 			p.damage(Mc.world(p), d.by == null ? p.getDamageSources().genericKill() : d.by, 10000F);
@@ -257,6 +264,7 @@ public final class Survival {
 		if (!sw.getEntitiesByClass(CorpseEntity.class, p.getBoundingBox().expand(8), e -> true).isEmpty()) w.sanity -= 0.03;
 		for (WatcherEntity m : HorrorDirector.get().watchers()) if (m.getEntityWorld() == sw && m.squaredDistanceTo(p) < 20 * 20) w.sanity -= 0.12;
 		if (com.doctornowhere.war.Sky.open(war) && Mc.isOutside(p) && p.getRotationVec(1F).y > 0.6) w.sanity -= 0.4;
+		if (w.sanity < was && com.doctornowhere.mission.Squads.with(p, com.doctornowhere.mission.Job.LEADER, 18)) w.sanity = was - (was - w.sanity) * 0.4; // somebody who sounds as if he knew
 		w.sanity = Math.max(0, Math.min(100, w.sanity));
 		if (was >= 50 && w.sanity < 50) p.sendMessage(Text.literal("You have been alone too long.").formatted(Formatting.GRAY, Formatting.ITALIC), true);
 		if (was >= 25 && w.sanity < 25) p.sendMessage(Text.literal("Some of what you are seeing is not there.").formatted(Formatting.GRAY, Formatting.ITALIC), true);
@@ -280,6 +288,7 @@ public final class Survival {
 						if (!DreamWorld.isIn(p)) mind(p, war);
 					}
 					Life.second(p, war);
+					com.doctornowhere.mission.Skills.second(p);
 					Checkup.second(p);
 					hud(p, war);
 				});

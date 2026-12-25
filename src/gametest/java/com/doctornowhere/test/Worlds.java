@@ -18,7 +18,7 @@ import net.minecraft.world.rule.GameRules;
 import java.nio.file.Path;
 
 /** Makes an ordinary test world the way the test API does, but allows for mods that delay or replace the screens on the way. */
-final class Worlds {
+public final class Worlds {
 	private Worlds() {
 	}
 
@@ -26,7 +26,7 @@ final class Worlds {
 		return context.computeOnClient(c -> c.currentScreen == null ? "none" : c.currentScreen.getClass().getName() + " \"" + c.currentScreen.getTitle().getString() + "\"");
 	}
 
-	static TestSingleplayerContext create(ClientGameTestContext context) {
+	public static TestSingleplayerContext create(ClientGameTestContext context) {
 		context.waitTicks(60);
 		System.out.println("[watcher-test] screen before world creation: " + screen(context));
 		context.takeScreenshot("before_world");

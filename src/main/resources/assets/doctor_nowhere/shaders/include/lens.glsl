@@ -14,6 +14,10 @@ layout(std140) uniform Lens {
     vec4 More;        // vignette, distortion, sharpening, battle smoke
     vec4 Place;       // dreamcore, cult, intake, under a roof
     vec4 Misc;        // samples, debug view, daylight, under water
+    vec4 Tape;        // how much of a tape this is, how badly it plays, square picture, out of focus
+    vec4 Hour;        // cold morning, dusty afternoon, rain, storm
+    vec4 Eyes;        // how much too bright or too dark it is until they are used to it
+    vec4 Far;         // which way (x and z) there is light on the horizon, a flash, a fire
 };
 
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
