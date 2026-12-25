@@ -1,7 +1,7 @@
 package com.doctornowhere.client.gun;
 
 import com.doctornowhere.DoctorNowhereMod;
-import com.doctornowhere.client.render.CreatureMesh;
+import com.doctornowhere.client.model.CreatureMesh;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
