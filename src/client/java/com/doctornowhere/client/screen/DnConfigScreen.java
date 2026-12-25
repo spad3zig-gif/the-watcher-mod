@@ -92,6 +92,7 @@ public class DnConfigScreen extends Screen {
 				number("Wake up after", new double[]{3, 5, 10, 20, 60}, " min", () -> c.dream.maximumMinutes, v -> c.dream.maximumMinutes = (int) v),
 				toggle("Creatures in the dream", () -> c.dream.creatures, v -> c.dream.creatures = v),
 				toggle("Second death world", () -> c.dream.elsewhere, v -> c.dream.elsewhere = v),
+				toggle("A friend who is not one", () -> c.dream.falseFriend, v -> c.dream.falseFriend = v),
 				toggle("Rifts in the world", () -> c.dream.rifts, v -> c.dream.rifts = v),
 				number("Rift frequency", RATES, "x", () -> c.dream.riftFrequency, v -> c.dream.riftFrequency = v),
 				number("Darkness", new double[]{0, 0.5, 1, 1.5, 2}, "x", () -> c.environment.darkness, v -> c.environment.darkness = v))));

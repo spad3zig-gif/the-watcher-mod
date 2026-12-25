@@ -1,3 +1,13 @@
+# What was tested in 0.24.0
+
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `PrisonTests`.
+
+| What | How | Result |
+|---|---|---|
+PRISONROWS
+
+**Not tested:** frames a second on a real gaming PC, and a rescue by real friends.
+
 # What was tested in 0.23.0
 
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `RailTests` and in `CampaignTests` ("old tricks" and "plans").
@@ -15,10 +25,11 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | Old tricks | 24 battles, with and without them | The side that has one wins 15 to 20 of them. Each trick can also fail |
 | War plans | All nine, one after the other | Each is started by a general, does what it should and ends |
 | The map | Opened with a gap and a train on it | Lines, gaps and trains are drawn |
+| The false friend | Followed him, hit him, ignored him | He comes, writes his sign, leads the way to his room, the film plays, and afterwards not one block of the halls is different. Hit, he turns into what he is; ignored, he comes back a few times and gives up |
 | Everything from before | RAILOLD |
 | With 152 mods | RAILPACK |
 
-**Not tested:** frames a second on a real gaming PC, and two people in one train on two computers.
+**Not tested:** frames a second on a real gaming PC, two people in one train on two computers, and the false friend with a second real player (in the test he wore the player's own skin).
 
 # What was tested in 0.22.0
 
@@ -34,6 +45,8 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | A locked armory | As a stranger, with a key, with a lock pick | Turned away, let in, let in after half a minute |
 | A wreck | Scrap, parts, plates, fuel | It became a tank, drove and fired |
 | Found footage | Pictures in every kind of room, with and without something near, with and without the shader | It looks like a tape, tears more the closer something is, and is gone again at home |
+| New skins and sounds | All 17 monsters and the vehicles compared with the old ones; every new recording checked by a program that recognizes sounds | Finer everywhere, same shapes. Nobody has listened to the sounds yet, and helicopters and planes still have the old ones |
+| With 152 mods | Missions, roles, skills, land, a drop, an armory, a wreck | No crash. The rescue mission could not end there because the wounded got stuck. That is fixed, and it passes without the pack; the run with the pack had not finished when this was sent |
 | Afterwards | 1,352 blocks that missions had put down | All of them gone again, and what was there before was back |
 
 **Not tested:** two real friends in one squad on two computers, and frames a second on a real gaming PC.
@@ -57,7 +70,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | Films | Pictures of each | The giant against the evening sky, the wall coming down, the town that held |
 | Houses with people in them | The same siege again after a change | While the wall stands their doors last much longer: 9 of 12 people lived |
 | Everything from before | All older tests again: the war (42 minutes), the horror and the dream, armies and battles (45 minutes) | All passed, except that a player's flag did not go up right beside a tree. Now it goes a step to the side |
-| With 152 mods | The whole siege, in the full pack | PACK |
+| With 152 mods | The whole siege, in the full pack | No crash and nothing switched itself off. Giants, signs, the wall, a village, holding and losing all ran. The wall was still up when the test stopped waiting, so the fight in the streets was not seen there. People in houses died too early in that run; that is the fix in the row about houses, which has not been run again with the pack |
 
 **Not tested:** frames a second on a real gaming PC, and real friends on a server.
 

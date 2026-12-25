@@ -1,4 +1,4 @@
-# Guide to The Watcher (0.23.0)
+# Guide to The Watcher (0.24.0)
 
 The monsters first, then work for a squad, then the war. This page is for players and for whoever runs the server.
 
@@ -88,7 +88,7 @@ To try things: `/dn war mission <name>` starts any of them near you, `/dn war do
 
 **Where.** Most cities and bigger towns have a station outside the gate, with a path to it. The war map shows every line. A line is laid when somebody comes near it for the first time; what you have built is left alone, and the line ends there instead.
 
-**Riding.** The board on the platform says which train comes next. Use a coach, a boxcar or a flatcar to get in, crouch to get out. It is free, unless the town would shoot you anyway. A line of a thousand blocks takes about two minutes.
+**Riding.** The board on the platform says which train comes next. Use a coach, a boxcar or a flatcar to get in, crouch to get out. A ticket costs 2 emeralds, and nothing for the people of the side that runs the line. A town that would shoot you anyway sells none. A line of a thousand blocks takes about two minutes.
 
 **Driving.** Use the engine. Forward gives steam, back brakes, jump whistles. It needs thirty to fifty blocks to stop. Taking a train that is not yours makes its owners very angry.
 
@@ -237,3 +237,26 @@ Old worlds work: towns, owners and people you know stay as they were, and cities
 1. Nights when they come for a whole city: warnings, a job for every kind, giants, and fighting from street to street.
 2. Strategies out of real wars, prison camps, trains, ships and harbors.
 3. Missions for a squad, squad roles, skills that grow, locked armories, old bunkers, wrecks to repair, land to buy.
+
+# Prison camps
+
+Who goes down near enemy soldiers is often taken prisoner (settings under J set how often, how many guards, how long the tunnel takes, and whether there are dogs). You wake up in a hut without your things. They lie in a box in the office.
+
+**The day.** Roll call in the morning and before dark: stand on the square. Work party: stay with the others at the stones. Lights out: be in a hut. Keep away from the low wire inside the fence, because they shoot at whoever crosses it, first over your head. If you are missing at a count, or they have to bring you back, you get a cell of your own for a while.
+
+**Ways out.**
+- *The tunnel.* The boards under the stove in the first hut are loose. Crouch there at night to dig. It takes several nights: there is air for about two minutes each night, the earth has to be walked out onto the square, and boards from the beds hold up the roof. They search the hut sometimes. When you can smell grass, go through it at night.
+- *The work party.* One guard likes to talk. While nobody looks, walk. They notice at the next count.
+- *The list.* After three days your name can be on it, and you walk out through the gate with your things.
+- *Friends.* `/ransom <name>` pays for you. Or they come and fight: when no guard is left, you are free, and the boxes are open.
+
+**Outside** they come after you with dogs. Water takes your trail away. Get far enough, or into a town that likes you.
+
+# Deep bunkers
+
+Ask around in towns; now and then somebody knows of a steel door on a hill. Bring a light, food and something to fight with. Down there: the generator needs fuel, the lights and doors need the generator, and the vault is opened with the switch in the command room. The rooms tell what happened. Not every bunker is empty, and what lives there does not like the light.
+
+# The helicopter
+
+If a bunker has a hangar, there is a helicopter under a net. Repair it with scrap, give it fuel, and get in. Wait ten seconds for the blades, then: jump goes up, sprint goes down, the movement keys do the rest, crouch gets out, so land first. One can of fuel lasts about four minutes. The second seat holds jump to fire the gun with machine gun rounds. Soldiers of a side that hates you will shoot at it.
+
