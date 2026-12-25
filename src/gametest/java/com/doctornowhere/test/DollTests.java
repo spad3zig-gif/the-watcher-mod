@@ -205,11 +205,11 @@ public class DollTests implements FabricClientGameTest {
 		SoldierEntity[] m = new SoldierEntity[6];
 		SoldierEntity.Role[] roles = SoldierEntity.Role.values();
 		for (int i = 0; i < m.length; i++) m[i] = man(x - 5 + i * 2, 160, z + 6, i % 2 == 0 ? 180 : 90 * i, i * 2, roles[i % 4]);
-		look(x, 160, z - 1.5, x, 160.8, z + 6);
+		look(x, 160.4, z + 0.5, x, 160.6, z + 6);
 		context.waitTicks(25);
 		shot("shots_0");
 		var kinds = com.doctornowhere.item.GunItem.Kind.values();
-		for (int i = 0; i < m.length; i++) kill(m[i], kinds[(i * 2 + 1) % kinds.length], i % 2 == 0 ? 1.3 : 0.9);
+		for (int i = 0; i < m.length; i++) kill(m[i], new com.doctornowhere.item.GunItem.Kind[]{kinds[2], kinds[1], kinds[3], kinds[0], kinds[2], kinds[1]}[i], i % 2 == 0 ? 1.3 : 0.9);
 		context.waitTicks(3);
 		shot("shots_1");
 		context.waitTicks(3);
@@ -240,7 +240,7 @@ public class DollTests implements FabricClientGameTest {
 		for (int i = 0; i < 4; i++) run(String.format(r, "fill %d %d %d %d %d %d minecraft:oak_stairs[facing=south]", x - 3, 160 + i, z + 5 + i, x - 1, 160 + i, z + 5 + i), String.format(r, "fill %d 160 %d %d %d %d minecraft:oak_planks", x - 3, z + 6 + i, x - 1, 160 + i, z + 9));
 		run(String.format(r, "fill %d 160 %d %d 160 %d minecraft:oak_fence", x + 1, z + 5, x + 3, z + 5), String.format(r, "fill %d 160 %d %d 163 %d minecraft:oak_planks", x + 5, z + 6, x + 8, z + 9));
 		SoldierEntity[] m = {man(x - 6.5, 160, z + 6.4, 180, 1, SoldierEntity.Role.values()[0]), man(x - 1.5, 164, z + 8.6, 180, 2, SoldierEntity.Role.values()[0]), man(x + 2.5, 160, z + 6.3, 180, 3, SoldierEntity.Role.values()[1]), man(x + 6.5, 164, z + 6.4, 180, 4, SoldierEntity.Role.values()[2])};
-		look(x + 0.5, 162, z - 4, x + 0.5, 161.6, z + 6);
+		look(x + 0.5, 162, z - 2, x + 0.5, 161.2, z + 6);
 		context.waitTicks(25);
 		server(p -> {
 			for (int i = 0; i < 4; i++) {
@@ -269,6 +269,7 @@ public class DollTests implements FabricClientGameTest {
 		context.waitTicks(25);
 		server(p -> {
 			for (SoldierEntity e : Mc.world(p).getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(20), e -> true)) e.setHealth(0.5F);
+			DnConfig.get().war.blockDamage = false;
 			com.doctornowhere.war.Blast.at(Mc.world(p), p, new Vec3d(x, 160.3, z + 8), 4, false, false);
 		});
 		double top = 0;
@@ -281,6 +282,8 @@ public class DollTests implements FabricClientGameTest {
 		say("blast: " + s + ", highest " + top);
 		check(s.count >= 6, "only " + s.count + " of 8 fell");
 		check(top > 161.3, "nobody flew, the highest was at " + top);
+		server(p -> DnConfig.get().war.blockDamage = true);
+		check(s.moving <= 1, s.moving + " still move");
 		check(s.far < 3, "one is " + s.far + " from where the server has it");
 	}
 
@@ -298,7 +301,7 @@ public class DollTests implements FabricClientGameTest {
 			p.getAbilities().flying = false;
 			p.sendAbilitiesUpdate();
 			CorpseEntity c = Mc.world(p).getEntitiesByClass(CorpseEntity.class, p.getBoundingBox().expand(9), e -> true).get(0);
-			p.networkHandler.requestTeleport(c.getX(), 160, c.getZ() - 1.4, 0, 48);
+			p.networkHandler.requestTeleport(c.getX(), 160, c.getZ() - 1.9, 0, 38);
 			p.setSneaking(true);
 			c.interact(p, net.minecraft.util.Hand.MAIN_HAND);
 			p.setSneaking(false);
@@ -320,6 +323,12 @@ public class DollTests implements FabricClientGameTest {
 		State s = state();
 		double moved = Math.hypot(is[0] - was[0], is[1] - was[1]), arm = context.computeOnClient(c -> Math.hypot(Dolls.all().get(0).body.middleX() - c.player.getX(), Dolls.all().get(0).body.middleZ() - c.player.getZ()));
 		say("drag: moved " + moved + ", " + arm + " from the player, " + s);
+		boolean aimed = context.computeOnClient(c -> {
+			var d = Dolls.all().get(0).body;
+			var b = c.world.getEntitiesByClass(CorpseEntity.class, c.player.getBoundingBox().expand(9), e -> true).get(0).getBoundingBox();
+			return b.expand(0.1).contains(d.middleX(), d.middleY(), d.middleZ());
+		});
+		check(aimed, "one cannot point at it where it lies");
 		check(moved > 3, "it moved " + moved);
 		check(arm < 2.4, "it is " + arm + " behind");
 		server(p -> {
@@ -352,7 +361,7 @@ public class DollTests implements FabricClientGameTest {
 			int k = i;
 			server(p -> m[k].setNoGravity(true));
 		}
-		look(x, 161, z - 1, x, 159.5, z + 6);
+		look(x, 162, z + 1.5, x, 159.8, z + 6);
 		context.waitTicks(20);
 		for (SoldierEntity s : m) kill(s, com.doctornowhere.item.GunItem.Kind.RIFLE, 1.2);
 		context.waitTicks(12);

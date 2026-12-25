@@ -67,7 +67,21 @@ public final class GunHold {
 
 	public static void pose(BipedEntityModel<?> m, PlayerEntityRenderState s) {
 		var w = MinecraftClient.getInstance().world;
-		if (w == null || !(w.getEntityById(s.id) instanceof PlayerEntity p) || !(p.getMainHandStack().getItem() instanceof GunItem g)) {
+		if (w == null) return;
+		var grip = com.doctornowhere.client.world.Dolls.grip(s.id);
+		if (grip != null && w.getEntityById(s.id) instanceof PlayerEntity p) { // one hand is for the body
+			float b = s.bodyYaw * net.minecraft.util.math.MathHelper.RADIANS_PER_DEGREE, sin = net.minecraft.util.math.MathHelper.sin(b), cos = net.minecraft.util.math.MathHelper.cos(b);
+			double dx = grip.x - p.getX(), dz = grip.z - p.getZ();
+			double front = -sin * dx + cos * dz, right = -cos * dx - sin * dz - 0.31, down = p.getY() + (p.isSneaking() ? 1.15 : 1.32) - grip.y;
+			double l = Math.max(0.05, Math.sqrt(front * front + right * right + down * down));
+			m.rightArm.pitch = (float) Math.acos(net.minecraft.util.math.MathHelper.clamp(down / l, -1, 1));
+			m.rightArm.yaw = (float) Math.atan2(-right, -front);
+			m.rightArm.roll = 0;
+			m.body.pitch += 0.12F;
+			NOW.remove(s.id);
+			return;
+		}
+		if (!(w.getEntityById(s.id) instanceof PlayerEntity p) || !(p.getMainHandStack().getItem() instanceof GunItem g)) {
 			NOW.remove(s.id);
 			return;
 		}
