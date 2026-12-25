@@ -50,7 +50,7 @@ public final class RemainsRenderer {
 			s.limbs = e.limbs();
 			s.kit = e.kit();
 			s.yaw = e.getYaw(tick);
-			s.doll = e.motion instanceof com.doctornowhere.client.world.Dolls.Doll d ? d : null;
+			s.doll = e.motion instanceof com.doctornowhere.client.world.Dolls.Doll d && !d.over ? d : null;
 			if (s.doll != null) s.doll.body.pose(tick, s.doll.pose);
 			s.skip = s.doll == null && e.age < 2 && DnConfig.get().graphics.ragdolls; // it is worked out in a moment
 		}

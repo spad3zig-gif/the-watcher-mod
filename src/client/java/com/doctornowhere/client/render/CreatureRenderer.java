@@ -77,7 +77,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 				b.doll = com.doctornowhere.client.world.Dolls.monster(entity, mesh, creature, b, stand(state, b, root), state.x, state.y, state.z);
 			}
 		}
-		if (b.doll instanceof com.doctornowhere.client.world.Dolls.Doll d) d.body.pose(tickProgress, d.pose);
+		if (b.doll instanceof com.doctornowhere.client.world.Dolls.Doll d && !d.over) d.body.pose(tickProgress, d.pose);
 		b.update(entity.age + tickProgress, state.x, state.y, state.z, state.bodyYaw, state.relativeHeadYaw, state.pitch, entity.crouching() || entity.isSneaking() ? 1 : 0, flat ? 1 : 0, entity.clinging() ? 1 : 0, entity.over() ? 1 : 0, act, entity.beat(), BeastPoser.stride(creature), BeastPoser.run(creature), feet,
 				entity.isPeering() || entity.over() || entity.clinging() || state.squaredDistanceToCamera > 48 * 48 ? null : (x, z, y) -> ground(entity, x, z, y));
 	}
@@ -113,7 +113,7 @@ public class CreatureRenderer extends LivingEntityRenderer<WatcherEntity, Creatu
 	public void render(CreatureRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
 		if (state.fade < 0.02F) return;
 		BeastMotion motion = state.motion;
-		if (motion.doll instanceof com.doctornowhere.client.world.Dolls.Doll d) {
+		if (motion.doll instanceof com.doctornowhere.client.world.Dolls.Doll d && !d.over) {
 			CreatureMesh.Shape shape = mesh.shape(Pace.small(state.squaredDistanceToCamera) / Math.max(0.1F, state.baseScale));
 			mesh.rest();
 			mesh.force(d.pose);
