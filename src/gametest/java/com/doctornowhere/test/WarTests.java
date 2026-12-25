@@ -140,7 +140,7 @@ public class WarTests implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext c0) {
-		if (String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("campaign") || "old".equals(System.getenv("WATCHER_ONLY")) || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("soak") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("beast") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("siege") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("mission") || String.valueOf(System.getenv("WATCHER_ONLY")).matches("(rail|prison|sea|story).*") || "look".equals(System.getenv("WATCHER_ONLY"))) return;
+		if (String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("campaign") || "old".equals(System.getenv("WATCHER_ONLY")) || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("guns") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("soak") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("beast") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("siege") || String.valueOf(System.getenv("WATCHER_ONLY")).startsWith("mission") || String.valueOf(System.getenv("WATCHER_ONLY")).matches("(rail|prison|sea|story).*") || "look".equals(System.getenv("WATCHER_ONLY"))) return;
 		context = c0;
 		started = System.currentTimeMillis();
 		context.runOnClient(c -> {
@@ -988,7 +988,7 @@ public class WarTests implements FabricClientGameTest {
 				p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(ModItems.gun(k)));
 				int before = com.doctornowhere.item.Loading.in(p.getMainHandStack());
 				GunItem.trigger(p);
-				if (com.doctornowhere.item.Loading.in(p.getMainHandStack()) != before || p.getItemCooldownManager().isCoolingDown(p.getMainHandStack())) out.append(k.id).append(" fired; ");
+				if (com.doctornowhere.item.Loading.in(p.getMainHandStack()) != before || GunItem.resting(p, k)) out.append(k.id).append(" fired; ");
 			}
 			return out.toString();
 		});

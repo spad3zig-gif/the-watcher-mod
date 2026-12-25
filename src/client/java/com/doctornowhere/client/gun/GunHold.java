@@ -85,7 +85,7 @@ public final class GunHold {
 		float time = w.getTime() + MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false);
 		h.load = l == null || time > l[1] ? -1 : (time - l[0]) / Math.max(1, l[1] - l[0]);
 		// half a second after a shot it is still up
-		boolean up = GunItem.aiming(p) || p.getItemCooldownManager().isCoolingDown(h.stack);
+		boolean up = GunItem.aiming(p) || GunItem.resting(p, g.kind);
 		float[] e = EASE.computeIfAbsent(s.id, k -> new float[]{0, 0, time});
 		float dt = MathHelper.clamp(time - e[2], 0, 4);
 		e[2] = time;
