@@ -284,9 +284,78 @@ public final class War {
 	}
 
 	public static void crimeVehicle(VehicleEntity v, ServerPlayerEntity p) {
-		if (current == null || v.kind() == VehicleEntity.Kind.TRUCK || angryVehicle(v, p)) return;
+		if (current == null || v.kind() == VehicleEntity.Kind.TRUCK) return;
+		if (angryVehicle(v, p)) {
+			current.shotAt(p, v.faction());
+			return;
+		}
+		if (current.forgiven(v.faction(), v.attacker, v.getX(), v.getZ(), p)) return;
 		current.outrage(p, v.faction(), 600);
 		current.standing(p, v.faction(), -20);
+	}
+
+	/** Where a battle has just ended. The last few shots are part of it. */
+	private record Ended(double x, double z, double wide, Faction attacker, long until) {}
+
+	/** Whom somebody has been shooting at lately, by side. */
+	private static final class Aim {
+		final Map<Faction, Integer> hits = new java.util.EnumMap<>(Faction.class);
+		long last, told;
+	}
+
+	private final List<Ended> ended = new ArrayList<>();
+	private final Map<UUID, Aim> aims = new HashMap<>();
+
+	void battleEnded(Site s, Faction attacker) {
+		ended.add(new Ended(s.x(), s.z(), s.size().radius + 110, attacker, world.getTime() + 300));
+	}
+
+	private Aim shotAt(ServerPlayerEntity p, Faction f) {
+		Aim a = aims.computeIfAbsent(p.getUuid(), k -> new Aim());
+		if (world.getTime() - a.last > 6000) a.hits.clear();
+		a.last = world.getTime();
+		a.hits.merge(f, 1, Integer::sum);
+		return a;
+	}
+
+	/** Somebody has been hit by a player who fights on the same side. In a battle nobody has the time to ask whose bullet it was. */
+	public static boolean stray(SoldierEntity s, ServerPlayerEntity p) {
+		if (current == null || s.site == -2 || s.role() == Role.FAKE || s.getEntityWorld() != current.world) return false;
+		if (s.hates(p)) {
+			current.shotAt(p, s.faction());
+			return false;
+		}
+		return current.forgiven(s.faction(), s.attacker, s.getX(), s.getZ(), p);
+	}
+
+	private boolean forgiven(Faction f, boolean attacking, double x, double z, ServerPlayerEntity p) {
+		if (!com.doctornowhere.config.DnConfig.get().war.forgiveInBattle || p.getEntityWorld() != world) return false;
+		if (person(p).wanted.getOrDefault(f.id, 0L) > world.getTime()) return false;
+		Aim aim = shotAt(p, f);
+		if (!sameSide(f, attacking, x, z, p, aim)) return false;
+		if (world.getTime() - aim.told > 60) {
+			aim.told = world.getTime();
+			p.sendMessage(Text.literal("That was one of yours.").formatted(Formatting.GRAY), true);
+		}
+		return true;
+	}
+
+	private boolean sameSide(Faction f, boolean attacking, double x, double z, ServerPlayerEntity p, Aim aim) {
+		Faction mine = person(p).faction == null ? null : Faction.byId(person(p).faction);
+		boolean kin = mine == f || mine != null && com.doctornowhere.campaign.Campaign.friends(mine, f);
+		// in a town everybody who has not said otherwise is with those who live there
+		for (Battle b : battles.values()) if (b.site.distance(x, z) < b.site.size().radius + 110) return kin || !attacking && f != b.attacker;
+		ended.removeIf(e -> world.getTime() > e.until);
+		for (Ended e : ended) if (Math.hypot(e.x - x, e.z - z) < e.wide) return kin || !attacking && f != e.attacker;
+		com.doctornowhere.campaign.Campaign c = com.doctornowhere.campaign.Campaign.get();
+		if (c != null) for (var e : c.save.fights) if (!e.over && Math.hypot(e.x - x, e.z - z) < 140) {
+			if (kin) return true;
+			Faction a = Faction.at(e.a.faction), b = Faction.at(e.b.faction);
+			if (f != a && f != b) continue;
+			// in the open a stranger is with whoever he shoots at less
+			return aim.hits.getOrDefault(f == a ? b : a, 0) >= aim.hits.getOrDefault(f, 0);
+		}
+		return false;
 	}
 
 	public void outrage(ServerPlayerEntity p, Faction f, int seconds) {

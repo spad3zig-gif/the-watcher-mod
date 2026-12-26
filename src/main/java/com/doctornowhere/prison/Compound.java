@@ -454,7 +454,7 @@ public final class Compound {
 		int u = n == 0 ? -18 : -14;
 		for (int h = 1; h < 3; h++) {
 			BlockState s = get(u, h, 3);
-			if (s.isOf(Blocks.IRON_DOOR)) set(u, h, 3, s.with(Properties.OPEN, open));
+			if (s.isOf(Blocks.IRON_DOOR) && s.get(Properties.OPEN) != open) set(u, h, 3, s.with(Properties.OPEN, open));
 		}
 	}
 

@@ -465,6 +465,7 @@ public final class Battle {
 			if (campaign != null) campaign.wall = works.stands();
 		}
 		war.battles.remove(site.id());
+		war.battleEnded(site, attacker);
 		boolean fell = war.resolve(site, attacker, won, true);
 		com.doctornowhere.campaign.Campaign camp = com.doctornowhere.campaign.Campaign.get();
 		if (campaign != null && camp != null) camp.finish(campaign, won);

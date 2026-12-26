@@ -1,5 +1,25 @@
 # Changes
 
+## 0.29.2 - prisons that let go of you
+**In a prison camp**
+- **The cell always ends.** After two and a half minutes at the most, or in the morning, they take you out themselves: onto the square by day, into the hut at night. Before, the door stood open for thirty seconds in the morning, and whoever missed it was locked in, counted as missing and locked up for that. A cell that nobody has to be in stays open now.
+- **If you are brought in at night you wake up in the hut**, not out in the light, and for the first 45 seconds nobody looks for you.
+- **Caught in the light once** means back into the hut and a warning. The second time in a night is the cell.
+- **Dying in there is not an offence.** They bandage you, bleeding stops, and your time in the cell goes on instead of starting again. Only being caught on the way out counts.
+- Missing a roll call once: they fetch you to the square. Your name moves down the exchange list only for trying to get away, and by three days at the most.
+- **The exchange puts you on firm ground.** In a town that nobody had been to yet it could drop you under the world, with everything you had.
+
+**Everywhere**
+- For one day after a camp or the cult has let go of you, neither takes you again.
+- `/dn free` and `/dn free <player>`: out of a camp or away from the cult at once, with everything you had. For whoever runs the server.
+- "Seconds in the cell, at most" under J.
+
+## 0.29.1 - friendly fire
+- **In a battle your own side no longer turns on you** when you hit or kill one of them, or one of their vehicles: no lost standing, nobody shoots you on sight for it, and no grudges. "That was one of yours." is all you hear.
+- In a town that is everybody who holds it, unless you have said that you are against them. If you belong to a side, it is that side and its friends, wherever they fight. In the open a stranger counts as being with whoever he shoots at less.
+- It holds for fifteen seconds after the battle is over. Outside of battles everything is as it was.
+- "Your side forgives you in a battle" under J turns it off.
+
 ## 0.29.0 - bodies have weight
 **Whoever dies falls the way a body falls**
 - **Soldiers, townspeople, survivors, guards, Collectors, the Forsaken and players** go limp in the pose they were in. Knees give way, arms trail behind, and they stay the way they land: over a fence, down a flight of stairs, slumped against a wall, half off a roof.

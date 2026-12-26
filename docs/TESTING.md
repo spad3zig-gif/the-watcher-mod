@@ -66,7 +66,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | Taken alive | Shot down by soldiers beside a town | You wake up in the camp, your things are in the box in the office |
 | A day in there | Roll call, work, soup, lights out | Whoever stands in the row is counted, whoever does not is looked for |
 | The low wire | Walked over it by day | They shout, then they shoot |
-| At night | Out on the square after lights out | Caught in the light, and into a cell |
+| At night | Out on the square after lights out, twice | Thrown back into the hut, then into a cell |
 | The tunnel | Dug from the hut to outside the fence, then followed through | Every yard of it is open; nobody misses you before the morning roll call, then men and dogs come, water costs them the trail, and beyond 900 blocks you are free |
 | A work party | Slipped away from the quarry | They notice, and come after you |
 | The list | Waited three days | Exchanged, and the things come back |
@@ -214,6 +214,12 @@ Everything below is from 0.18.0 and was not run again for this.
 
 Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, 4 GB for the game, **no graphics card**: the picture is drawn by the processor). Tests: `src/gametest`, results on the `ci-results` branch. The numbers are from those runs and not from a gaming PC.
 
+
+## 0.29.1, friendly fire
+- In a village before, during, just after and long after a battle: during it and just after it, hitting and killing a soldier of the town and hitting its tank costs nothing and makes nobody angry; before it, and with the setting off, it does. The attackers still mind.
+- The same in a city battle with Big Battles 1.2.1 and Relations 1.2.0 installed, and everything else those two are tested for.
+- The whole war suite again: everything else passed.
+- **Not tested:** the rule for strangers in battles in the open, a real game with two players.
 
 ## 0.29.0, bodies
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (no graphics card). The new tests are in `DollTests`.

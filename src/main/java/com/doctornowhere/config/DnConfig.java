@@ -76,6 +76,8 @@ public final class DnConfig {
 		public double chance = 0.65;
 		/** Days until your name is on a list. */
 		public int exchangeDays = 3;
+		/** The longest anybody sits in the cell, in seconds. The morning lets him out as well. */
+		public int cellSeconds = 150;
 		/** How many of them there are, and how close they are behind you. */
 		public double guards = 1.0;
 		public boolean dogs = true;
@@ -239,6 +241,8 @@ public final class DnConfig {
 		public double battleDamage = 0.06;
 		/** How many of the soldiers' bullets do more to a player than hurt: bleeding, bones, a bullet that stays in. Fewer in a battle, by as much as the damage. */
 		public double soldierInjuries = 0.08;
+		/** In a battle the side you fight on does not mind when you hit one of them, or one of their vehicles. */
+		public boolean forgiveInBattle = true;
 		/** Towns mind when somebody opens their chests. */
 		public boolean lootingAngers = false;
 		public boolean monstersOutsideTowns = true;

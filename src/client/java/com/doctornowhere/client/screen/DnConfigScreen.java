@@ -115,6 +115,7 @@ public class DnConfigScreen extends Screen {
 				number("Soldiers' bullets hurt you", new double[]{0.05, 0.15, 0.3, 0.5, 1}, "x", () -> c.war.soldierDamage, v -> c.war.soldierDamage = v),
 				number("And in a battle", new double[]{0.03, 0.06, 0.1, 0.15, 0.3, 1}, "x", () -> c.war.battleDamage, v -> c.war.battleDamage = v),
 				number("Their bullets injure you", new double[]{0, 0.03, 0.08, 0.15, 0.3, 1}, "x", () -> c.war.soldierInjuries, v -> c.war.soldierInjuries = v),
+				toggle("Your side forgives you in a battle", () -> c.war.forgiveInBattle, v -> c.war.forgiveInBattle = v),
 				toggle("Looting makes towns angry", () -> c.war.lootingAngers, v -> c.war.lootingAngers = v))));
 		pages.add(new Page("Monsters", List.of(
 				toggle("Monsters act like animals", () -> c.monsters.realistic, v -> c.monsters.realistic = v),
@@ -147,6 +148,7 @@ public class DnConfigScreen extends Screen {
 				toggle("Soldiers take prisoners", () -> c.prison.enabled, v -> c.prison.enabled = v),
 				number("How often", new double[]{0.25, 0.5, 0.65, 0.8, 1}, "", () -> c.prison.chance, v -> c.prison.chance = v),
 				number("Days until an exchange", new double[]{1, 2, 3, 5, 8}, "", () -> c.prison.exchangeDays, v -> c.prison.exchangeDays = (int) v),
+				number("Seconds in the cell, at most", new double[]{30, 60, 150, 300, 600}, "", () -> c.prison.cellSeconds, v -> c.prison.cellSeconds = (int) v),
 				number("Guards", new double[]{0.5, 1, 1.5, 2}, "x", () -> c.prison.guards, v -> c.prison.guards = v),
 				toggle("Dogs", () -> c.prison.dogs, v -> c.prison.dogs = v),
 				number("How long the tunnel takes", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.prison.tunnel, v -> c.prison.tunnel = v))));
