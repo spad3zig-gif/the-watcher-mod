@@ -1,0 +1,1277 @@
+
+> Configure project :
+Fabric Loom: 1.13.3
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources UP-TO-DATE
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :deleteGameTestRunDir
+> Task :acceptGameTestEula
+> Task :generateLog4jConfig UP-TO-DATE
+> Task :generateRemapClasspath UP-TO-DATE
+> Task :generateDLIConfig UP-TO-DATE
+> Task :configureLaunch
+> Task :downloadAssets
+> Task :configureClientLaunch
+> Task :processGametestResources UP-TO-DATE
+> Task :gametestClasses UP-TO-DATE
+
+> Task :runClientGameTest
+[23:18:05] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.18.4
+[23:18:05] [main/INFO] (FabricLoader) Loading 52 mods:
+	- doctor_nowhere 0.29.0+1.21.11
+	- doctor_nowhere_test 1.0.0
+	- fabric-api 0.141.7+1.21.11
+	- fabric-api-base 1.0.5+4ebb5c083e
+	- fabric-api-lookup-api-v1 1.6.114+20dc27073e
+	- fabric-biome-api-v1 17.1.1+4fc5413f3e
+	- fabric-block-api-v1 1.1.10+4ebb5c083e
+	- fabric-block-view-api-v2 1.0.39+4ebb5c083e
+	- fabric-client-gametest-api-v1 4.3.5+bfe9fcf43e
+	- fabric-command-api-v2 2.4.7+6b42a6003e
+	- fabric-content-registries-v0 10.2.15+4fc5413f3e
+	- fabric-convention-tags-v1 2.1.55+7f945d5b3e
+	- fabric-convention-tags-v2 2.17.3+8ef948ba3e
+	- fabric-crash-report-info-v1 0.3.23+4ebb5c083e
+	- fabric-data-attachment-api-v1 1.8.49+eed0806f3e
+	- fabric-data-generation-api-v1 23.5.1+88d7da613e
+	- fabric-dimensions-v1 4.0.28+4fc5413f3e
+	- fabric-entity-events-v1 3.1.1+1d0ab4303e
+	- fabric-events-interaction-v0 4.1.1+3b89ecf63e
+	- fabric-game-rule-api-v1 2.0.3+4fc5413f3e
+	- fabric-gametest-api-v1 3.1.28+4fc5413f3e
+	- fabric-item-api-v1 11.6.1+67f17bb43e
+	- fabric-item-group-api-v1 4.2.37+4fc5413f3e
+	- fabric-key-binding-api-v1 1.1.7+4fc5413f3e
+	- fabric-lifecycle-events-v1 2.6.15+4ebb5c083e
+	- fabric-loot-api-v2 3.0.74+3f89f5a53e
+	- fabric-loot-api-v3 2.0.21+78c8b4663e
+	- fabric-message-api-v1 6.1.12+4ebb5c083e
+	- fabric-model-loading-api-v1 6.0.15+4fc5413f3e
+	- fabric-networking-api-v1 5.1.6+6b6d71a53e
+	- fabric-object-builder-api-v1 21.1.41+4fc5413f3e
+	- fabric-particles-v1 4.2.12+4fc5413f3e
+	- fabric-recipe-api-v1 8.2.4+4ebb5c083e
+	- fabric-registry-sync-v0 6.2.6+1718722b3e
+	- fabric-renderer-api-v1 8.0.3+f4ffd2e53e
+	- fabric-renderer-indigo 5.0.3+f4ffd2e53e
+	- fabric-rendering-fluids-v1 3.1.43+4ebb5c083e
+	- fabric-rendering-v1 16.2.10+0290ad933e
+	- fabric-resource-conditions-api-v1 5.0.35+4fc5413f3e
+	- fabric-resource-loader-v0 3.3.5+4fc5413f3e
+	- fabric-resource-loader-v1 1.0.11+41ac47f03e
+	- fabric-screen-api-v1 3.1.7+4ebb5c083e
+	- fabric-screen-handler-api-v1 1.3.162+4fc5413f3e
+	- fabric-serialization-api-v1 1.0.5+4ebb5c083e
+	- fabric-sound-api-v1 1.0.51+4fc5413f3e
+	- fabric-tag-api-v1 1.3.1+88d7da613e
+	- fabric-transfer-api-v1 6.0.25+4fc5413f3e
+	- fabric-transitive-access-wideners-v1 7.1.0+014c8cec3e
+	- fabricloader 0.18.4
+	- java 21
+	- minecraft 1.21.11
+	- mixinextras 0.5.0
+[23:18:06] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.0+mixin.0.8.7/cf31463202f72d03b0ef1e1e38e8ee71b7faaab6/sponge-mixin-0.17.0+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[23:18:06] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[23:18:06] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
+[23:18:07] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.0).
+[23:18:09] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 768 milliseconds
+[23:18:14] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[23:18:14] [Render thread/INFO] (Minecraft) Setting user: Player0
+[23:18:15] [Render thread/INFO] (doctor_nowhere) The Watcher is awake. 138 events, 15 creatures.
+[23:18:15] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[23:18:15] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[23:18:15] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[23:18:19] [Render thread/INFO] (Minecraft) Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[23:18:20] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[23:18:20] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:81)
+	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18)
+	at knot//com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at knot//net.minecraft.client.util.NarratorManager.<init>(NarratorManager.java:20)
+	at knot//net.minecraft.client.MinecraftClient.<init>(MinecraftClient.java:702)
+	at knot//net.minecraft.client.main.Main.main(Main.java:234)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/gametest:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/gametest:/home/runner/.gradle/caches/fabric-loom/1.21.11/net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/mappings.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.9/c29635c8a7afa03d74b33c1884df8abb2b3f3dcc/asm-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.9/bf4fa6e66638851c1cd22c2caea0c3ee5d5f437/asm-analysis-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.9/db9165a3bf908ded6b08612d583a15d1d0c7bda0/asm-commons-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.9/f8de6eead6d24dd0f45bd065bbe112b2cda6ea21/asm-tree-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.9/42fdfc0508b43807c8078d6e82ecff2ce2112ae8/asm-util-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.0+mixin.0.8.7/cf31463202f72d03b0ef1e1e38e8ee71b7faaab6/sponge-mixin-0.17.0+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.0/91a83dfb7abd320f6236bd1fcf5c0ff143d59a13/mixinextras-fabric-0.5.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/dev-launch-injector/0.2.1+build.8/da8bef7e6e2f952da707f282bdb46882a0fce5e3/dev-launch-injector-0.2.1+build.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-log4j-util/1.0.2/ef0b3fb613356feb75a67d54f2fad6f03a006648/fabric-log4j-util-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.8.1/1f30a180ee04ccd53339a716aec13cae60a013b5/lz4-java-1.8.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.13.2/48b8230771e573b54ce6e867a9001e75977fe78e/gson-2.13.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.5.0-jre/8699de25f2f979108d6c1b804a7ba38cda1116bc/guava-33.5.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/77.1/38693cf0b1d7362a8b726af74dc06026a7c23809/icu4j-77.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.23.1/6c722b514873b24a4e1ce9c22dca36ea3c22bdbe/msal4j-1.23.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/7.0.61/efee1e6b54e863108576eb3b3ae71144626aaefc/authlib-7.0.61.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/9.0.19/4e91f9712fa1e83231d1501625381b0210a977da/datafixerupper-9.0.19.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/a3fb649b2e2b2288d2978f0b0bc3d83f62809d1e/jtracy-1.0.37.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/e1b4395227af41195da9e2ead13c48ee0b7d31cd/jtracy-1.0.37-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.6.11/fd147240733010c158249d986323f9ef98977fe/logging-1.6.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.18.11/e853a12cdd6ba4f4836e8f4bf3b37844a13482b6/text2speech-1.18.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.19.0/8c0dbe3ae883fceda9b50a6c76e745e548073388/commons-codec-1.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.7.Final/5555ff561643bf2f8430fb57c24403c0efe15994/netty-buffer-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.7.Final/915e381ebabcf115f1c7ff7032d55c48afb50210/netty-codec-base-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.7.Final/572341bc1ca90fd9d6e47f1d2694aab5258566e9/netty-codec-compression-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.7.Final/b734c108854099c421fd94d92d9f865e4d4da853/netty-codec-http-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.7.Final/11aa30df26af4fca3239ac1917f303a280f301e1/netty-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.7.Final/7ad8a1f851e2e6fe93cdd091871fda2b81c03b5b/netty-handler-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.7.Final/5f3e5ef8de03992cd4fb46960dc0085ec1a12a12/netty-resolver-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.7.Final/1075c09f48a78eef9d819fbfd9096b903fdd362a/netty-transport-classes-epoll-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.7.Final/bdec7c23c75caabd848426d073c09568e8d5f94e/netty-transport-classes-kqueue-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/98d02251c98c8f07a23ac5ea27657d9e0ef57614/netty-transport-native-epoll-4.2.7.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/e83998bfc10b5289d9bcbe807c4079ef0eed8e6f/netty-transport-native-epoll-4.2.7.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.7.Final/89953f04259ea7502cffb313630dd51e00e60669/netty-transport-native-unix-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.7.Final/83ea548981d0d8c4a98027cc1a6f9624f902e142/netty-transport-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.19.0/d6524b169a6574cd253760c472d419b47bfd37e6/commons-lang3-3.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.25.2/292c1a2b1702f1e1e3adb13e1c57e5bff60335ff/log4j-api-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.25.2/d4d0ad2e51e03e531f784891fbfff1bae1e13a12/log4j-core-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.25.2/5eec0c392661dee8a366baec17e8896900dd978f/log4j-slf4j2-impl-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-clientOnly-2ae02fda0f/1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/minecraft-clientOnly-2ae02fda0f-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-common-2ae02fda0f/1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/minecraft-common-2ae02fda0f-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.7.Final/40868fd4e43bce2798245f790624b58803dc26b6/netty-transport-native-kqueue-4.2.7.Final-osx-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.7.Final/e5a0feef41410c8a5ae00c6cb4e0c99bd0aded6a/netty-transport-native-kqueue-4.2.7.Final-osx-aarch_64.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transfer-api-v1-16c8840d-client/6.0.25+4fc5413f3e/fabric-transfer-api-v1-16c8840d-client-6.0.25+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-command-api-v2-16c8840d-client/2.4.7+6b42a6003e/fabric-command-api-v2-16c8840d-client-2.4.7+6b42a6003e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-generation-api-v1-16c8840d-client/23.5.1+88d7da613e/fabric-data-generation-api-v1-16c8840d-client-23.5.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-attachment-api-v1-16c8840d-client/1.8.49+eed0806f3e/fabric-data-attachment-api-v1-16c8840d-client-1.8.49+eed0806f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-events-interaction-v0-16c8840d-client/4.1.1+3b89ecf63e/fabric-events-interaction-v0-16c8840d-client-4.1.1+3b89ecf63e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-game-rule-api-v1-16c8840d-client/2.0.3+4fc5413f3e/fabric-game-rule-api-v1-16c8840d-client-2.0.3+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-api-v1-16c8840d-client/11.6.1+67f17bb43e/fabric-item-api-v1-16c8840d-client-11.6.1+67f17bb43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-group-api-v1-16c8840d-client/4.2.37+4fc5413f3e/fabric-item-group-api-v1-16c8840d-client-4.2.37+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-recipe-api-v1-16c8840d-client/8.2.4+4ebb5c083e/fabric-recipe-api-v1-16c8840d-client-8.2.4+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-model-loading-api-v1-16c8840d-client/6.0.15+4fc5413f3e/fabric-model-loading-api-v1-16c8840d-client-6.0.15+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-renderer-indigo-16c8840d-client/5.0.3+f4ffd2e53e/fabric-renderer-indigo-16c8840d-client-5.0.3+f4ffd2e53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-renderer-api-v1-16c8840d-client/8.0.3+f4ffd2e53e/fabric-renderer-api-v1-16c8840d-client-8.0.3+f4ffd2e53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-v1-16c8840d-client/16.2.10+0290ad933e/fabric-rendering-v1-16c8840d-client-16.2.10+0290ad933e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-lifecycle-events-v1-16c8840d-client/2.6.15+4ebb5c083e/fabric-lifecycle-events-v1-16c8840d-client-2.6.15+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-message-api-v1-16c8840d-client/6.1.12+4ebb5c083e/fabric-message-api-v1-16c8840d-client-6.1.12+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-particles-v1-16c8840d-client/4.2.12+4fc5413f3e/fabric-particles-v1-16c8840d-client-4.2.12+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-object-builder-api-v1-16c8840d-client/21.1.41+4fc5413f3e/fabric-object-builder-api-v1-16c8840d-client-21.1.41+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-handler-api-v1-16c8840d-client/1.3.162+4fc5413f3e/fabric-screen-handler-api-v1-16c8840d-client-1.3.162+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-registry-sync-v0-16c8840d-client/6.2.6+1718722b3e/fabric-registry-sync-v0-16c8840d-client-6.2.6+1718722b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-networking-api-v1-16c8840d-client/5.1.6+6b6d71a53e/fabric-networking-api-v1-16c8840d-client-5.1.6+6b6d71a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-fluids-v1-16c8840d-client/3.1.43+4ebb5c083e/fabric-rendering-fluids-v1-16c8840d-client-3.1.43+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-tag-api-v1-16c8840d-client/1.3.1+88d7da613e/fabric-tag-api-v1-16c8840d-client-1.3.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v1-16c8840d-client/1.0.11+41ac47f03e/fabric-resource-loader-v1-16c8840d-client-1.0.11+41ac47f03e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-api-v1-16c8840d-client/3.1.7+4ebb5c083e/fabric-screen-api-v1-16c8840d-client-3.1.7+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-view-api-v2-16c8840d-client/1.0.39+4ebb5c083e/fabric-block-view-api-v2-16c8840d-client-1.0.39+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-client-gametest-api-v1-16c8840d-client/4.3.5+bfe9fcf43e/fabric-client-gametest-api-v1-16c8840d-client-4.3.5+bfe9fcf43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-key-binding-api-v1-16c8840d-client/1.1.7+4fc5413f3e/fabric-key-binding-api-v1-16c8840d-client-1.1.7+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-sound-api-v1-16c8840d-client/1.0.51+4fc5413f3e/fabric-sound-api-v1-16c8840d-client-1.0.51+4fc5413f3e.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.18.4/dc4682125d5db647d6ce80a98b98945835adcd4b/fabric-loader-0.18.4.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-16c8840d-common/0.141.7+1.21.11/fabric-api-16c8840d-common-0.141.7+1.21.11.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transfer-api-v1-16c8840d-common/6.0.25+4fc5413f3e/fabric-transfer-api-v1-16c8840d-common-6.0.25+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-lookup-api-v1-16c8840d-common/1.6.114+20dc27073e/fabric-api-lookup-api-v1-16c8840d-common-1.6.114+20dc27073e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-command-api-v2-16c8840d-common/2.4.7+6b42a6003e/fabric-command-api-v2-16c8840d-common-2.4.7+6b42a6003e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-content-registries-v0-16c8840d-common/10.2.15+4fc5413f3e/fabric-content-registries-v0-16c8840d-common-10.2.15+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-generation-api-v1-16c8840d-common/23.5.1+88d7da613e/fabric-data-generation-api-v1-16c8840d-common-23.5.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-convention-tags-v1-16c8840d-common/2.1.55+7f945d5b3e/fabric-convention-tags-v1-16c8840d-common-2.1.55+7f945d5b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-convention-tags-v2-16c8840d-common/2.17.3+8ef948ba3e/fabric-convention-tags-v2-16c8840d-common-2.17.3+8ef948ba3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-attachment-api-v1-16c8840d-common/1.8.49+eed0806f3e/fabric-data-attachment-api-v1-16c8840d-common-1.8.49+eed0806f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-entity-events-v1-16c8840d-common/3.1.1+1d0ab4303e/fabric-entity-events-v1-16c8840d-common-3.1.1+1d0ab4303e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-events-interaction-v0-16c8840d-common/4.1.1+3b89ecf63e/fabric-events-interaction-v0-16c8840d-common-4.1.1+3b89ecf63e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-game-rule-api-v1-16c8840d-common/2.0.3+4fc5413f3e/fabric-game-rule-api-v1-16c8840d-common-2.0.3+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-gametest-api-v1-16c8840d-common/3.1.28+4fc5413f3e/fabric-gametest-api-v1-16c8840d-common-3.1.28+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-api-v1-16c8840d-common/11.6.1+67f17bb43e/fabric-item-api-v1-16c8840d-common-11.6.1+67f17bb43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-group-api-v1-16c8840d-common/4.2.37+4fc5413f3e/fabric-item-group-api-v1-16c8840d-common-4.2.37+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-recipe-api-v1-16c8840d-common/8.2.4+4ebb5c083e/fabric-recipe-api-v1-16c8840d-common-8.2.4+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-lifecycle-events-v1-16c8840d-common/2.6.15+4ebb5c083e/fabric-lifecycle-events-v1-16c8840d-common-2.6.15+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-loot-api-v2-16c8840d-common/3.0.74+3f89f5a53e/fabric-loot-api-v2-16c8840d-common-3.0.74+3f89f5a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-loot-api-v3-16c8840d-common/2.0.21+78c8b4663e/fabric-loot-api-v3-16c8840d-common-2.0.21+78c8b4663e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-message-api-v1-16c8840d-common/6.1.12+4ebb5c083e/fabric-message-api-v1-16c8840d-common-6.1.12+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-particles-v1-16c8840d-common/4.2.12+4fc5413f3e/fabric-particles-v1-16c8840d-common-4.2.12+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-object-builder-api-v1-16c8840d-common/21.1.41+4fc5413f3e/fabric-object-builder-api-v1-16c8840d-common-21.1.41+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-handler-api-v1-16c8840d-common/1.3.162+4fc5413f3e/fabric-screen-handler-api-v1-16c8840d-common-1.3.162+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-registry-sync-v0-16c8840d-common/6.2.6+1718722b3e/fabric-registry-sync-v0-16c8840d-common-6.2.6+1718722b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-networking-api-v1-16c8840d-common/5.1.6+6b6d71a53e/fabric-networking-api-v1-16c8840d-common-5.1.6+6b6d71a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-fluids-v1-16c8840d-common/3.1.43+4ebb5c083e/fabric-rendering-fluids-v1-16c8840d-common-3.1.43+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-tag-api-v1-16c8840d-common/1.3.1+88d7da613e/fabric-tag-api-v1-16c8840d-common-1.3.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v0-16c8840d-common/3.3.5+4fc5413f3e/fabric-resource-loader-v0-16c8840d-common-3.3.5+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v1-16c8840d-common/1.0.11+41ac47f03e/fabric-resource-loader-v1-16c8840d-common-1.0.11+41ac47f03e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-base-16c8840d-common/1.0.5+4ebb5c083e/fabric-api-base-16c8840d-common-1.0.5+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-biome-api-v1-16c8840d-common/17.1.1+4fc5413f3e/fabric-biome-api-v1-16c8840d-common-17.1.1+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-api-v1-16c8840d-common/1.1.10+4ebb5c083e/fabric-block-api-v1-16c8840d-common-1.1.10+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-view-api-v2-16c8840d-common/1.0.39+4ebb5c083e/fabric-block-view-api-v2-16c8840d-common-1.0.39+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-crash-report-info-v1-16c8840d-common/0.3.23+4ebb5c083e/fabric-crash-report-info-v1-16c8840d-common-0.3.23+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-dimensions-v1-16c8840d-common/4.0.28+4fc5413f3e/fabric-dimensions-v1-16c8840d-common-4.0.28+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-conditions-api-v1-16c8840d-common/5.0.35+4fc5413f3e/fabric-resource-conditions-api-v1-16c8840d-common-5.0.35+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-serialization-api-v1-16c8840d-common/1.0.5+4ebb5c083e/fabric-serialization-api-v1-16c8840d-common-1.0.5+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transitive-access-wideners-v1-16c8840d-common/7.1.0+014c8cec3e/fabric-transitive-access-wideners-v1-16c8840d-common-7.1.0+014c8cec3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/main:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/main:/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/client:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/client)
+	at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:79)
+	... 9 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 12 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 12 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/gametest:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/gametest:/home/runner/.gradle/caches/fabric-loom/1.21.11/net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/mappings.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.9/c29635c8a7afa03d74b33c1884df8abb2b3f3dcc/asm-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.9/bf4fa6e66638851c1cd22c2caea0c3ee5d5f437/asm-analysis-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.9/db9165a3bf908ded6b08612d583a15d1d0c7bda0/asm-commons-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.9/f8de6eead6d24dd0f45bd065bbe112b2cda6ea21/asm-tree-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.9/42fdfc0508b43807c8078d6e82ecff2ce2112ae8/asm-util-9.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.0+mixin.0.8.7/cf31463202f72d03b0ef1e1e38e8ee71b7faaab6/sponge-mixin-0.17.0+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.0/91a83dfb7abd320f6236bd1fcf5c0ff143d59a13/mixinextras-fabric-0.5.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/dev-launch-injector/0.2.1+build.8/da8bef7e6e2f952da707f282bdb46882a0fce5e3/dev-launch-injector-0.2.1+build.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-log4j-util/1.0.2/ef0b3fb613356feb75a67d54f2fad6f03a006648/fabric-log4j-util-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.8.1/1f30a180ee04ccd53339a716aec13cae60a013b5/lz4-java-1.8.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.13.2/48b8230771e573b54ce6e867a9001e75977fe78e/gson-2.13.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.5.0-jre/8699de25f2f979108d6c1b804a7ba38cda1116bc/guava-33.5.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/77.1/38693cf0b1d7362a8b726af74dc06026a7c23809/icu4j-77.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.23.1/6c722b514873b24a4e1ce9c22dca36ea3c22bdbe/msal4j-1.23.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/7.0.61/efee1e6b54e863108576eb3b3ae71144626aaefc/authlib-7.0.61.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/9.0.19/4e91f9712fa1e83231d1501625381b0210a977da/datafixerupper-9.0.19.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/a3fb649b2e2b2288d2978f0b0bc3d83f62809d1e/jtracy-1.0.37.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/e1b4395227af41195da9e2ead13c48ee0b7d31cd/jtracy-1.0.37-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.6.11/fd147240733010c158249d986323f9ef98977fe/logging-1.6.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.18.11/e853a12cdd6ba4f4836e8f4bf3b37844a13482b6/text2speech-1.18.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.19.0/8c0dbe3ae883fceda9b50a6c76e745e548073388/commons-codec-1.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.7.Final/5555ff561643bf2f8430fb57c24403c0efe15994/netty-buffer-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.7.Final/915e381ebabcf115f1c7ff7032d55c48afb50210/netty-codec-base-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.7.Final/572341bc1ca90fd9d6e47f1d2694aab5258566e9/netty-codec-compression-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.7.Final/b734c108854099c421fd94d92d9f865e4d4da853/netty-codec-http-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.7.Final/11aa30df26af4fca3239ac1917f303a280f301e1/netty-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.7.Final/7ad8a1f851e2e6fe93cdd091871fda2b81c03b5b/netty-handler-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.7.Final/5f3e5ef8de03992cd4fb46960dc0085ec1a12a12/netty-resolver-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.7.Final/1075c09f48a78eef9d819fbfd9096b903fdd362a/netty-transport-classes-epoll-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.7.Final/bdec7c23c75caabd848426d073c09568e8d5f94e/netty-transport-classes-kqueue-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/98d02251c98c8f07a23ac5ea27657d9e0ef57614/netty-transport-native-epoll-4.2.7.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/e83998bfc10b5289d9bcbe807c4079ef0eed8e6f/netty-transport-native-epoll-4.2.7.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.7.Final/89953f04259ea7502cffb313630dd51e00e60669/netty-transport-native-unix-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.7.Final/83ea548981d0d8c4a98027cc1a6f9624f902e142/netty-transport-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.19.0/d6524b169a6574cd253760c472d419b47bfd37e6/commons-lang3-3.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.25.2/292c1a2b1702f1e1e3adb13e1c57e5bff60335ff/log4j-api-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.25.2/d4d0ad2e51e03e531f784891fbfff1bae1e13a12/log4j-core-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.25.2/5eec0c392661dee8a366baec17e8896900dd978f/log4j-slf4j2-impl-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-clientOnly-2ae02fda0f/1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/minecraft-clientOnly-2ae02fda0f-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-common-2ae02fda0f/1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2/minecraft-common-2ae02fda0f-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.7.Final/40868fd4e43bce2798245f790624b58803dc26b6/netty-transport-native-kqueue-4.2.7.Final-osx-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.7.Final/e5a0feef41410c8a5ae00c6cb4e0c99bd0aded6a/netty-transport-native-kqueue-4.2.7.Final-osx-aarch_64.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transfer-api-v1-16c8840d-client/6.0.25+4fc5413f3e/fabric-transfer-api-v1-16c8840d-client-6.0.25+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-command-api-v2-16c8840d-client/2.4.7+6b42a6003e/fabric-command-api-v2-16c8840d-client-2.4.7+6b42a6003e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-generation-api-v1-16c8840d-client/23.5.1+88d7da613e/fabric-data-generation-api-v1-16c8840d-client-23.5.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-attachment-api-v1-16c8840d-client/1.8.49+eed0806f3e/fabric-data-attachment-api-v1-16c8840d-client-1.8.49+eed0806f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-events-interaction-v0-16c8840d-client/4.1.1+3b89ecf63e/fabric-events-interaction-v0-16c8840d-client-4.1.1+3b89ecf63e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-game-rule-api-v1-16c8840d-client/2.0.3+4fc5413f3e/fabric-game-rule-api-v1-16c8840d-client-2.0.3+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-api-v1-16c8840d-client/11.6.1+67f17bb43e/fabric-item-api-v1-16c8840d-client-11.6.1+67f17bb43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-group-api-v1-16c8840d-client/4.2.37+4fc5413f3e/fabric-item-group-api-v1-16c8840d-client-4.2.37+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-recipe-api-v1-16c8840d-client/8.2.4+4ebb5c083e/fabric-recipe-api-v1-16c8840d-client-8.2.4+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-model-loading-api-v1-16c8840d-client/6.0.15+4fc5413f3e/fabric-model-loading-api-v1-16c8840d-client-6.0.15+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-renderer-indigo-16c8840d-client/5.0.3+f4ffd2e53e/fabric-renderer-indigo-16c8840d-client-5.0.3+f4ffd2e53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-renderer-api-v1-16c8840d-client/8.0.3+f4ffd2e53e/fabric-renderer-api-v1-16c8840d-client-8.0.3+f4ffd2e53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-v1-16c8840d-client/16.2.10+0290ad933e/fabric-rendering-v1-16c8840d-client-16.2.10+0290ad933e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-lifecycle-events-v1-16c8840d-client/2.6.15+4ebb5c083e/fabric-lifecycle-events-v1-16c8840d-client-2.6.15+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-message-api-v1-16c8840d-client/6.1.12+4ebb5c083e/fabric-message-api-v1-16c8840d-client-6.1.12+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-particles-v1-16c8840d-client/4.2.12+4fc5413f3e/fabric-particles-v1-16c8840d-client-4.2.12+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-object-builder-api-v1-16c8840d-client/21.1.41+4fc5413f3e/fabric-object-builder-api-v1-16c8840d-client-21.1.41+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-handler-api-v1-16c8840d-client/1.3.162+4fc5413f3e/fabric-screen-handler-api-v1-16c8840d-client-1.3.162+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-registry-sync-v0-16c8840d-client/6.2.6+1718722b3e/fabric-registry-sync-v0-16c8840d-client-6.2.6+1718722b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-networking-api-v1-16c8840d-client/5.1.6+6b6d71a53e/fabric-networking-api-v1-16c8840d-client-5.1.6+6b6d71a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-fluids-v1-16c8840d-client/3.1.43+4ebb5c083e/fabric-rendering-fluids-v1-16c8840d-client-3.1.43+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-tag-api-v1-16c8840d-client/1.3.1+88d7da613e/fabric-tag-api-v1-16c8840d-client-1.3.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v1-16c8840d-client/1.0.11+41ac47f03e/fabric-resource-loader-v1-16c8840d-client-1.0.11+41ac47f03e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-api-v1-16c8840d-client/3.1.7+4ebb5c083e/fabric-screen-api-v1-16c8840d-client-3.1.7+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-view-api-v2-16c8840d-client/1.0.39+4ebb5c083e/fabric-block-view-api-v2-16c8840d-client-1.0.39+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-client-gametest-api-v1-16c8840d-client/4.3.5+bfe9fcf43e/fabric-client-gametest-api-v1-16c8840d-client-4.3.5+bfe9fcf43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-key-binding-api-v1-16c8840d-client/1.1.7+4fc5413f3e/fabric-key-binding-api-v1-16c8840d-client-1.1.7+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-sound-api-v1-16c8840d-client/1.0.51+4fc5413f3e/fabric-sound-api-v1-16c8840d-client-1.0.51+4fc5413f3e.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.18.4/dc4682125d5db647d6ce80a98b98945835adcd4b/fabric-loader-0.18.4.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-16c8840d-common/0.141.7+1.21.11/fabric-api-16c8840d-common-0.141.7+1.21.11.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transfer-api-v1-16c8840d-common/6.0.25+4fc5413f3e/fabric-transfer-api-v1-16c8840d-common-6.0.25+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-lookup-api-v1-16c8840d-common/1.6.114+20dc27073e/fabric-api-lookup-api-v1-16c8840d-common-1.6.114+20dc27073e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-command-api-v2-16c8840d-common/2.4.7+6b42a6003e/fabric-command-api-v2-16c8840d-common-2.4.7+6b42a6003e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-content-registries-v0-16c8840d-common/10.2.15+4fc5413f3e/fabric-content-registries-v0-16c8840d-common-10.2.15+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-generation-api-v1-16c8840d-common/23.5.1+88d7da613e/fabric-data-generation-api-v1-16c8840d-common-23.5.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-convention-tags-v1-16c8840d-common/2.1.55+7f945d5b3e/fabric-convention-tags-v1-16c8840d-common-2.1.55+7f945d5b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-convention-tags-v2-16c8840d-common/2.17.3+8ef948ba3e/fabric-convention-tags-v2-16c8840d-common-2.17.3+8ef948ba3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-data-attachment-api-v1-16c8840d-common/1.8.49+eed0806f3e/fabric-data-attachment-api-v1-16c8840d-common-1.8.49+eed0806f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-entity-events-v1-16c8840d-common/3.1.1+1d0ab4303e/fabric-entity-events-v1-16c8840d-common-3.1.1+1d0ab4303e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-events-interaction-v0-16c8840d-common/4.1.1+3b89ecf63e/fabric-events-interaction-v0-16c8840d-common-4.1.1+3b89ecf63e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-game-rule-api-v1-16c8840d-common/2.0.3+4fc5413f3e/fabric-game-rule-api-v1-16c8840d-common-2.0.3+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-gametest-api-v1-16c8840d-common/3.1.28+4fc5413f3e/fabric-gametest-api-v1-16c8840d-common-3.1.28+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-api-v1-16c8840d-common/11.6.1+67f17bb43e/fabric-item-api-v1-16c8840d-common-11.6.1+67f17bb43e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-item-group-api-v1-16c8840d-common/4.2.37+4fc5413f3e/fabric-item-group-api-v1-16c8840d-common-4.2.37+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-recipe-api-v1-16c8840d-common/8.2.4+4ebb5c083e/fabric-recipe-api-v1-16c8840d-common-8.2.4+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-lifecycle-events-v1-16c8840d-common/2.6.15+4ebb5c083e/fabric-lifecycle-events-v1-16c8840d-common-2.6.15+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-loot-api-v2-16c8840d-common/3.0.74+3f89f5a53e/fabric-loot-api-v2-16c8840d-common-3.0.74+3f89f5a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-loot-api-v3-16c8840d-common/2.0.21+78c8b4663e/fabric-loot-api-v3-16c8840d-common-2.0.21+78c8b4663e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-message-api-v1-16c8840d-common/6.1.12+4ebb5c083e/fabric-message-api-v1-16c8840d-common-6.1.12+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-particles-v1-16c8840d-common/4.2.12+4fc5413f3e/fabric-particles-v1-16c8840d-common-4.2.12+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-object-builder-api-v1-16c8840d-common/21.1.41+4fc5413f3e/fabric-object-builder-api-v1-16c8840d-common-21.1.41+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-screen-handler-api-v1-16c8840d-common/1.3.162+4fc5413f3e/fabric-screen-handler-api-v1-16c8840d-common-1.3.162+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-registry-sync-v0-16c8840d-common/6.2.6+1718722b3e/fabric-registry-sync-v0-16c8840d-common-6.2.6+1718722b3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-networking-api-v1-16c8840d-common/5.1.6+6b6d71a53e/fabric-networking-api-v1-16c8840d-common-5.1.6+6b6d71a53e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-rendering-fluids-v1-16c8840d-common/3.1.43+4ebb5c083e/fabric-rendering-fluids-v1-16c8840d-common-3.1.43+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-tag-api-v1-16c8840d-common/1.3.1+88d7da613e/fabric-tag-api-v1-16c8840d-common-1.3.1+88d7da613e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v0-16c8840d-common/3.3.5+4fc5413f3e/fabric-resource-loader-v0-16c8840d-common-3.3.5+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-loader-v1-16c8840d-common/1.0.11+41ac47f03e/fabric-resource-loader-v1-16c8840d-common-1.0.11+41ac47f03e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-api-base-16c8840d-common/1.0.5+4ebb5c083e/fabric-api-base-16c8840d-common-1.0.5+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-biome-api-v1-16c8840d-common/17.1.1+4fc5413f3e/fabric-biome-api-v1-16c8840d-common-17.1.1+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-api-v1-16c8840d-common/1.1.10+4ebb5c083e/fabric-block-api-v1-16c8840d-common-1.1.10+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-block-view-api-v2-16c8840d-common/1.0.39+4ebb5c083e/fabric-block-view-api-v2-16c8840d-common-1.0.39+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-crash-report-info-v1-16c8840d-common/0.3.23+4ebb5c083e/fabric-crash-report-info-v1-16c8840d-common-0.3.23+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-dimensions-v1-16c8840d-common/4.0.28+4fc5413f3e/fabric-dimensions-v1-16c8840d-common-4.0.28+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-resource-conditions-api-v1-16c8840d-common/5.0.35+4fc5413f3e/fabric-resource-conditions-api-v1-16c8840d-common-5.0.35+4fc5413f3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-serialization-api-v1-16c8840d-common/1.0.5+4ebb5c083e/fabric-serialization-api-v1-16c8840d-common-1.0.5+4ebb5c083e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/.gradle/loom-cache/remapped_mods/remapped/net/fabricmc/fabric-api/fabric-transitive-access-wideners-v1-16c8840d-common/7.1.0+014c8cec3e/fabric-transitive-access-wideners-v1-16c8840d-common-7.1.0+014c8cec3e.jar:/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/main:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/main:/home/runner/work/the-watcher-mod/the-watcher-mod/build/classes/java/client:/home/runner/work/the-watcher-mod/the-watcher-mod/build/resources/client)
+		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 12 more
+[23:18:20] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, doctor_nowhere, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, doctor_nowhere:bleak
+[23:18:21] [Worker-Main-2/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[23:18:21] [Worker-Main-3/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[23:18:21] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[23:18:23] [Render thread/INFO] (Minecraft) OpenAL initialized on device No Output
+[23:18:23] [Render thread/INFO] (Minecraft) Sound engine started
+[23:18:23] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[23:18:24] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[23:18:25] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[23:18:29] [Render thread/INFO] (Minecraft) Loaded 1536 recipes
+[23:18:30] [Render thread/INFO] (Minecraft) Loaded 1626 advancements
+[23:18:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.MessageScreen@5954d14e
+[23:18:30] [Render thread/INFO] (BiomeModificationImpl) Applied 270 biome modifications to 54 of 66 new biomes in 13.46 ms
+[23:18:30] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[23:18:30] [Server thread/INFO] (Minecraft) Generating keypair
+[23:18:30] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[23:18:36] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[23:18:36] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:36] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[23:18:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:38] [Server thread/INFO] (Minecraft) Loading 47 chunks for player spawn...
+[23:18:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:39] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2049ms or 40 ticks behind
+[23:18:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[23:18:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 24%
+[23:18:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[23:18:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
+[23:18:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
+[23:18:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:42] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:42] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:42] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:42] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
+[23:18:42] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:42] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:42] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:42] [Server thread/INFO] (Minecraft) Time elapsed: 11900 ms
+[23:18:42] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:42] [Server thread/INFO] (Minecraft) Player0[local:E:a9306157] logged in with entity id 11 at (-0.5, 64.0, -0.5)
+[23:18:43] [Server thread/INFO] (Minecraft) Player0 joined the game
+[23:18:43] [Server thread/INFO] (Minecraft) Changing view distance to 8, from 10
+[23:18:43] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[23:18:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:43] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[23:18:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:44] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[23:18:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:46] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[23:18:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:46] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[23:18:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:47] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[23:18:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:47] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[23:18:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@3ff7a39e
+[23:18:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[23:18:48] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[23:18:52] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[23:18:57] [Server thread/INFO] (Minecraft) Gamerule send_command_feedback is now set to: false
+[23:18:57] [Server thread/INFO] (Minecraft) Gamerule spawn_mobs is now set to: false
+[23:18:57] [Server thread/INFO] (Minecraft) Gamerule advance_time is now set to: false
+[23:18:57] [Server thread/INFO] (Minecraft) Gamerule advance_weather is now set to: false
+[23:18:57] [Server thread/INFO] (Minecraft) Gamerule natural_health_regeneration is now set to: false
+[23:18:57] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:18:57] [Server thread/INFO] (Minecraft) Set the weather to clear
+[23:18:57] [Server thread/INFO] (Minecraft) Set own game mode to Creative Mode
+[23:19:25] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[23:19:34] [Server thread/INFO] (Minecraft) [STDOUT]: [mission-test] the field is at -420 150 0, top 150 and 150, minecraft:frozen_ocean
+[23:19:34] [Server thread/INFO] (Minecraft) Set own game mode to Survival Mode
+[23:19:34] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:19:34] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:19:34] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:19:34] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:19:37] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:19:37] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:19:45] [Render thread/INFO] (Minecraft) Loaded 25 advancements
+[23:20:06] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 72039ms or 1440 ticks behind
+[23:20:09] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] Mile Tally offers [HILL 355 blocks away, against glass_eye, RECON 316 blocks away, against glass_eye, COMMANDER 364 blocks away, against glass_eye, COURIER 969 blocks away, against glass_eye]
+[23:20:12] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[23:20:14] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[23:20:14] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[23:20:14] [Render thread/INFO] (Minecraft) [System] [CHAT] "Whoever stands on it sees everything. Take it, and stay on it until the flag is up."
+[23:20:24] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] HILL ON, staged false 0 s, "Go there" 0/0, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[23:20:24] [Render thread/INFO] (Minecraft) [System] [CHAT] One thing at a time.
+[23:20:26] [Render thread/INFO] (Minecraft) [System] [CHAT] You let it go. They will remember that for a day or two.
+[23:20:30] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] the board: ok, 55 s
+[23:20:30] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:20:30] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:20:30] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:20:30] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:20:31] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] shooting 0.0 -> 80.0, level 1; medicine 4, a splint takes 50 ticks instead of 60
+[23:20:31] [Render thread/INFO] (Minecraft) [System] [CHAT] Shooting 1: steadier aim, quicker reload.
+[23:20:31] [Render thread/INFO] (Minecraft) [System] [CHAT] Medicine 4: treat wounds faster, bandages do more.
+[23:20:35] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] skills: ok, 5 s
+[23:20:35] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:20:35] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:20:35] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:20:35] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:20:36] [Render thread/INFO] (Minecraft) [System] [CHAT] Medic. Treats wounds in half the time, gets people up twice as fast, and sees how everybody in the squad is doing.
+[23:20:37] [Render thread/INFO] (Minecraft) [System] [CHAT] Engineer. Sets charges, opens locks and repairs in half the time. Sees mines and traps before stepping on them.
+[23:20:37] [Render thread/INFO] (Minecraft) [System] [CHAT] Scout. Is noticed from two thirds of the distance. Whoever he looks at down a scope is marked for the squad.
+[23:20:37] [Render thread/INFO] (Minecraft) [System] [CHAT] Gunner. Machine guns and submachine guns kick half as much, and reload faster.
+[23:20:37] [Render thread/INFO] (Minecraft) [System] [CHAT] Breacher. Goes in first: a quarter less damage from bullets and claws within ten steps of an enemy.
+[23:20:37] [Render thread/INFO] (Minecraft) [System] [CHAT] Leader. Two soldiers come along on every mission and do what he says. People near him keep their nerve.
+[23:20:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Medic. Treats wounds in half the time, gets people up twice as fast, and sees how everybody in the squad is doing.
+[23:20:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Scout. Is noticed from two thirds of the distance. Whoever he looks at down a scope is marked for the squad.
+[23:20:38] [Server thread/INFO] (Minecraft) Replaced a slot on Player0 with [Sniper Rifle]
+[23:20:43] [Render thread/INFO] (Minecraft) Loaded 25 advancements
+[23:20:46] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 25180ms or 503 ticks behind
+[23:20:49] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] a medic needs 25 ticks, a scout shows 0.66, marked true
+[23:20:52] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] roles: ok, 17 s
+[23:20:52] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:20:52] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:20:52] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:20:52] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player0
+[23:20:52] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:20:52] [Render thread/INFO] (Minecraft) [System] [CHAT] You do a bit of everything.
+[23:20:53] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:20:53] [Server thread/INFO] (Minecraft) Gave 640 [Emerald] to Player0
+[23:20:53] [Render thread/INFO] (Minecraft) Loaded 27 advancements
+[23:21:02] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] Mile Tally sells [Offer[x=-419, z=632, half=6, price=128, inside=true, where=inside the walls, in the north-west, i=0, j=0], Offer[x=-355, z=680, half=6, price=128, inside=true, where=inside the walls, in the south-east, i=0, j=0], Offer[x=-387, z=568, half=7, price=75, inside=false, where=outside, in the north, i=0, j=-5], Offer[x=-371, z=568, half=7, price=75, inside=false, where=outside, in the north, i=1, j=-5], Offer[x=-403, z=568, half=7, price=75, inside=false, where=outside, in the north, i=-1, j=-5]]
+[23:21:06] [Server thread/INFO] (Minecraft) Set own game mode to Creative Mode
+[23:21:06] [Render thread/INFO] (Minecraft) [System] [CHAT] The corners are lit, and the needle at the top of the screen points there. Come back to the official, or type /land, to buy it.
+[23:21:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10530ms or 210 ticks behind
+[23:21:15] [Server thread/INFO] (Minecraft) Set own game mode to Survival Mode
+[23:21:16] [Render thread/INFO] (Minecraft) [System] [CHAT] "Sign here." It is yours: -403, 568. The corners are marked. /land trust and a name lets somebody else build there, /land sell gives half of the money back.
+[23:21:16] [Render thread/INFO] (Minecraft) Loaded 27 advancements
+[23:21:18] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] bought for 75, after a shell 3 of 3 planks are left; the owner may break: true, others: false
+[23:21:18] [Server thread/INFO] (Minecraft) Set own game mode to Creative Mode
+[23:21:19] [Server thread/INFO] (Minecraft) Set own game mode to Survival Mode
+[23:21:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Sold, for 37 emeralds. What stands on it stays there.
+[23:21:20] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] land: ok, 28 s
+[23:21:20] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:21:20] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:21:20] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:21:20] [Server thread/INFO] (Minecraft) Removed 602 item(s) from player Player0
+[23:21:20] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:21:21] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:21:34] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7131ms or 142 ticks behind
+[23:21:51] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2150ms or 43 ticks behind
+[23:22:01] [Render thread/INFO] (Minecraft) [System] [CHAT] This is running slowly. Press J, open Graphics and pick Low.
+[23:22:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2413ms or 48 ticks behind
+[23:22:09] [Server thread/INFO] (Minecraft) Named entity SurvivorEntity['Survivor'/1561, l='ServerLevel[New World]', x=-53.63, y=76.00, z=162.33] died: Survivor was slain by Collector
+[23:22:26] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2011ms or 40 ticks behind
+[23:22:43] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2066ms or 41 ticks behind
+[23:23:01] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2864ms or 57 ticks behind
+[23:23:02] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] the crate came down at 83 83, and 9 soldiers of [pale_road, lantern_guard] came for it
+[23:23:02] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] a drop: ok, 101 s
+[23:23:02] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:23:02] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:23:02] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:23:02] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:23:04] [Server thread/INFO] (Minecraft) Crossing Forty, The Pale Road, at -318 1850.
+[23:23:17] [Doctor Nowhere: a chart of the sea/INFO] (doctor_nowhere) 55 harbors on 164 seas, found in 274169 ms, 129113 of them for the water
+[23:23:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 18873ms or 377 ticks behind
+[23:23:56] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[23:23:56] [Render thread/INFO] (Minecraft) [System] [CHAT] "For our own people, and for people we owe something. You are neither." (Do more for The Pale Road.)
+[23:23:56] [Render thread/INFO] (Minecraft) [System] [CHAT] It turns, and breaks off. The door stays open for a minute and a half.
+[23:23:58] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] Crossing Forty: 3 full boxes behind an iron door; asking as a stranger false, with a key true
+[23:23:58] [Render thread/INFO] (Minecraft) [System] [CHAT] Crouch in front of it and do not move. If anybody hears it, they will not ask what you are doing.
+[23:24:10] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 20012ms or 400 ticks behind
+[23:24:41] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15928ms or 318 ticks behind
+[23:24:59] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody has heard you at the lock.
+[23:24:59] [Render thread/INFO] (Minecraft) [System] [CHAT] The Pale Road will shoot you on sight.
+[23:25:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15612ms or 312 ticks behind
+[23:25:20] [Render thread/INFO] (Minecraft) [System] [CHAT] It gives. The door stays open for a minute and a half.
+[23:25:21] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] picked after 40 s: true, and somebody heard it: true
+[23:25:21] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] a lock: ok, 138 s
+[23:25:21] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:25:21] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:25:21] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:25:21] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:25:23] [Server thread/INFO] (Minecraft) Replaced a slot on Player0 with [Scrap metal]
+[23:25:24] [Render thread/INFO] (Minecraft) [System] [CHAT] Mechanics 1: repair, set, open and defuse faster.
+[23:25:32] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5484ms or 109 ticks behind
+[23:25:46] [Server thread/INFO] (Minecraft) Replaced a slot on Player0 with [Gun parts]
+[23:26:08] [Server thread/INFO] (Minecraft) Replaced a slot on Player0 with [Ceramic plate]
+[23:26:31] [Server thread/INFO] (Minecraft) Replaced a slot on Player0 with [Fuel]
+[23:26:32] [Render thread/INFO] (Minecraft) [System] [CHAT] Mechanics 2: repair, set, open and defuse faster.
+[23:26:32] [Render thread/INFO] (Minecraft) [System] [CHAT] It starts. It is yours. Do not ask who was in it before.
+[23:26:34] [Server thread/INFO] (Minecraft) Replaced a slot on Player0 with [Air]
+[23:26:34] [Server thread/INFO] (Minecraft) Gave 8 [Rockets] to Player0
+[23:26:34] [Server thread/INFO] (Minecraft) Gave 64 [Rounds] to Player0
+[23:26:39] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] drove 10.6 blocks in 70 ticks, rockets 8 -> 7
+[23:26:39] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] a wreck: ok, 77 s
+[23:26:39] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:26:39] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:26:39] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:26:39] [Server thread/INFO] (Minecraft) Removed 71 item(s) from player Player0
+[23:26:39] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:26:39] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:26:39] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:26:39] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:26:39] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:26:40] [Render thread/INFO] (Minecraft) [System] [CHAT] You are not welcome here.
+[23:26:44] [Render thread/INFO] (Minecraft) [System] [CHAT] "They keep their shells in one place and nobody covers them at night. Put a charge under it and be gone."
+[23:26:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2040ms or 40 ticks behind
+[23:26:50] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   DUMP ON, staged true 1 s, "Get to the shells and set the charge" 0/0, step 0, alarm false 0, foes 5 of 5, friends 0 of 0, hands 0, beasts 0
+[23:26:50] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Get to the shells and set the charge
+[23:26:55] [Render thread/INFO] (Minecraft) [System] [CHAT] They know you are here.
+[23:26:55] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know what you did. We're curious whether you do."
+[23:27:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Twenty seconds. Run.
+[23:27:03] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:27:06] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     12: Get away from it
+[23:27:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10906ms or 218 ticks behind
+[23:27:20] [Render thread/INFO] (Minecraft) Loaded 37 advancements
+[23:27:38] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9633ms or 192 ticks behind
+[23:27:39] [Server thread/INFO] (doctor_nowhere) Mission DUMP done after 34 s: The dump is gone. It could be seen from both towns.
+[23:27:39] [Render thread/INFO] (Minecraft) [System] [CHAT] The dump is gone. It could be seen from both towns.
+[23:27:39] [Render thread/INFO] (Minecraft) [System] [CHAT] 105 emeralds, with something extra: nobody went down.
+[23:27:39] [Render thread/INFO] (Minecraft) Loaded 43 advancements
+[23:27:39] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     51: Get out of there
+[23:27:39] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] DUMP: DUMP WON, staged true 30 s, "Get out of there" 0/0, step 0, alarm true 100, foes 5 of 5, friends 0 of 0, hands 0, beasts 0
+[23:27:41] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 105
+[23:27:41] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] dump: ok, 61 s
+[23:27:41] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:27:41] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:27:41] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:27:41] [Server thread/INFO] (Minecraft) Removed 138 item(s) from player Player0
+[23:27:41] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:27:41] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:27:41] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:27:41] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:27:41] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:27:42] [Render thread/INFO] (Minecraft) [System] [CHAT] You are not welcome here.
+[23:27:47] [Render thread/INFO] (Minecraft) [System] [CHAT] "We shared our fire with you! Our fire!"
+[23:27:48] [Render thread/INFO] (Minecraft) [System] [CHAT] "They took three of our people. They are still in that camp. Bring back as many as can walk."
+[23:27:50] [Render thread/INFO] (Minecraft) [System] [CHAT] [The Pale Road] Not there, somebody has it wrong. It is at -68, 399.
+[23:27:58] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5450ms or 109 ticks behind
+[23:28:01] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   PRISONERS ON, staged false 0 s, "Go there" 0/0, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[23:28:02] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Go there
+[23:28:15] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     16: Open the cage
+[23:28:18] [Render thread/INFO] (Minecraft) [System] [CHAT] The Glass Eye Bureau will shoot you on sight.
+[23:28:18] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:28:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10364ms or 207 ticks behind
+[23:28:25] [Render thread/INFO] (Minecraft) [System] [CHAT] They know you are here.
+[23:28:25] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know what you did. We're curious whether you do."
+[23:28:27] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:28:32] [Render thread/INFO] (Minecraft) [System] [CHAT] They can walk. Slowly. Bring them home, or at least two hundred steps from here.
+[23:28:34] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:28:36] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     30: Bring them back towards Mile Tally
+[23:28:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16915ms or 338 ticks behind
+[23:29:18] [Render thread/INFO] (Minecraft) [System] [CHAT] One of them knows the way from here.
+[23:29:20] [Render thread/INFO] (Minecraft) [System] [CHAT] One of them knows the way from here.
+[23:29:21] [Server thread/INFO] (doctor_nowhere) Mission PRISONERS done after 51 s: 3 of 3 came home.
+[23:29:21] [Render thread/INFO] (Minecraft) [System] [CHAT] "We are the ones who stayed outside."
+[23:29:21] [Render thread/INFO] (Minecraft) [System] [CHAT] One of them knows the way from here.
+[23:29:21] [Render thread/INFO] (Minecraft) [System] [CHAT] 3 of 3 came home.
+[23:29:21] [Render thread/INFO] (Minecraft) [System] [CHAT] 143 emeralds, with something extra: all of them, nobody went down.
+[23:29:23] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] PRISONERS: PRISONERS WON, staged true 35 s, "Bring them back towards Mile Tally" 2/3, step 1, alarm true 100, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[23:29:24] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 143
+[23:29:24] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] prisoners: ok, 103 s
+[23:29:24] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:29:24] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:29:24] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:29:24] [Server thread/INFO] (Minecraft) Removed 173 item(s) from player Player0
+[23:29:24] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:29:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13490ms or 269 ticks behind
+[23:29:25] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:29:25] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:29:25] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:29:25] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:29:25] [Render thread/INFO] (Minecraft) [System] [CHAT] You are not welcome here.
+[23:29:31] [Render thread/INFO] (Minecraft) [System] [CHAT] "One of their officers knows where they will be next week. We would like to ask him. Dead he is worth half."
+[23:29:37] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   OFFICER ON, staged true 3 s, "Find the officer. Do not kill him" 0/0, step 0, alarm false 0, foes 7 of 7, friends 0 of 0, hands 0, beasts 0
+[23:29:38] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Find the officer. Do not kill him
+[23:29:41] [Render thread/INFO] (Minecraft) [System] [CHAT] They know you are here.
+[23:29:41] [Render thread/INFO] (Minecraft) [System] [CHAT] "That's noted."
+[23:29:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2800ms or 56 ticks behind
+[23:29:51] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:29:55] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:30:01] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:30:01] [Render thread/INFO] (Minecraft) [System] [CHAT] "I can make your file disappear! Let me do that for you!"
+[23:30:04] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     19: Tie his hands
+[23:30:06] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:30:09] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12000ms or 240 ticks behind
+[23:30:10] [Render thread/INFO] (Minecraft) [System] [CHAT] He walks in front of nobody. Take him to Mile Tally.
+[23:30:12] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:30:14] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     24: Bring him to Mile Tally
+[23:30:16] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:30:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11160ms or 223 ticks behind
+[23:31:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9839ms or 196 ticks behind
+[23:31:05] [Render thread/INFO] (Minecraft) [System] [CHAT] You are not welcome here.
+[23:31:09] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:31:09] [Server thread/INFO] (doctor_nowhere) Mission OFFICER done after 61 s: He is sitting in a room without a window now.
+[23:31:09] [Render thread/INFO] (Minecraft) [System] [CHAT] Bargaining 1: better pay for missions and work.
+[23:31:09] [Render thread/INFO] (Minecraft) [System] [CHAT] He is sitting in a room without a window now.
+[23:31:09] [Render thread/INFO] (Minecraft) [System] [CHAT] 132 emeralds, with something extra: nobody went down.
+[23:31:09] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] OFFICER: OFFICER WON, staged true 59 s, "Bring him to Mile Tally" 0/0, step 2, alarm true 100, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[23:31:10] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 132
+[23:31:10] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] officer: ok, 106 s
+[23:31:10] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:31:10] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:31:10] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:31:10] [Server thread/INFO] (Minecraft) Removed 164 item(s) from player Player0
+[23:31:10] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:31:11] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:31:11] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:31:11] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:31:11] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:31:12] [Render thread/INFO] (Minecraft) [System] [CHAT] You are not welcome here.
+[23:31:18] [Render thread/INFO] (Minecraft) [System] [CHAT] "May the road never end for you!"
+[23:31:19] [Render thread/INFO] (Minecraft) [System] [CHAT] "Take their commander away and the rest will stand around for a month. He is never alone."
+[23:31:19] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3971ms or 79 ticks behind
+[23:31:26] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   COMMANDER ON, staged true 4 s, "Find the commander" 0/0, step 0, alarm false 0, foes 9 of 9, friends 0 of 0, hands 0, beasts 0
+[23:31:27] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Find the commander
+[23:31:35] [Render thread/INFO] (Minecraft) [System] [CHAT] They know you are here.
+[23:31:35] [Render thread/INFO] (Minecraft) [System] [CHAT] "That's noted."
+[23:31:38] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:31:40] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6118ms or 122 ticks behind
+[23:31:43] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:31:48] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:31:58] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:32:03] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:32:06] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10975ms or 219 ticks behind
+[23:32:08] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:32:13] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:32:13] [Render thread/INFO] (Minecraft) [System] [CHAT] "This wasn't in the report!"
+[23:32:19] [Render thread/INFO] (Minecraft) [System] [CHAT] That was him. Now leave.
+[23:32:21] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     37: Get away
+[23:32:26] [Server thread/INFO] (doctor_nowhere) Mission COMMANDER done after 42 s: Their commander is dead. They are already arguing about who is next.
+[23:32:26] [Render thread/INFO] (Minecraft) [System] [CHAT] Their commander is dead. They are already arguing about who is next.
+[23:32:26] [Render thread/INFO] (Minecraft) [System] [CHAT] 132 emeralds, with something extra: nobody went down.
+[23:32:27] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] COMMANDER: COMMANDER WON, staged true 40 s, "Get away" 0/0, step 1, alarm true 100, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[23:32:28] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 132
+[23:32:28] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] commander: ok, 78 s
+[23:32:28] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:32:28] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:32:28] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:32:28] [Server thread/INFO] (Minecraft) Removed 177 item(s) from player Player0
+[23:32:28] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:32:29] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:32:29] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:32:29] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:32:29] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:32:29] [Render thread/INFO] (Minecraft) [System] [CHAT] You are not welcome here.
+[23:32:29] [Render thread/INFO] (Minecraft) Loaded 45 advancements
+[23:32:31] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9627ms or 192 ticks behind
+[23:32:38] [Render thread/INFO] (Minecraft) [System] [CHAT] "Three places. Look at them for as long as it takes to count, and come back without anybody knowing."
+[23:32:49] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   RECON ON, staged true 5 s, "Look at the tents from a distance, until you have counted" 0/3, step 0, alarm false 0, foes 8 of 8, friends 0 of 0, hands 0, beasts 0
+[23:32:50] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Look at the tents from a distance, until you have counted
+[23:32:50] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4611ms or 92 ticks behind
+[23:33:03] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     15: Look at the tank from a distance, until you have counted
+[23:33:16] [Render thread/INFO] (Minecraft) [System] [CHAT] Stealth 1: seen and heard less.
+[23:33:18] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     31: Get away without being seen
+[23:33:18] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13042ms or 260 ticks behind
+[23:33:21] [Server thread/INFO] (doctor_nowhere) Mission RECON done after 26 s: Eleven tents, one tank, and nobody knows that anybody knows.
+[23:33:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Eleven tents, one tank, and nobody knows that anybody knows.
+[23:33:21] [Render thread/INFO] (Minecraft) [System] [CHAT] 116 emeralds, with something extra: nobody noticed, nobody went down.
+[23:33:22] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] RECON: RECON WON, staged true 23 s, "Get away without being seen" 3/3, step 0, alarm false 0, foes 8 of 8, friends 0 of 0, hands 0, beasts 0
+[23:33:23] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 116
+[23:33:23] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] recon: ok, 54 s
+[23:33:23] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:33:23] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:33:23] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:33:23] [Server thread/INFO] (Minecraft) Removed 151 item(s) from player Player0
+[23:33:23] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:33:24] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:33:24] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:33:24] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:33:24] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:33:24] [Render thread/INFO] (Minecraft) [System] [CHAT] You are not welcome here.
+[23:33:28] [Render thread/INFO] (Minecraft) [System] [CHAT] "He was a hundred years old, you monster!"
+[23:33:33] [Render thread/INFO] (Minecraft) [System] [CHAT] "Somebody drops shells on us every night from behind that hill. Make it stop."
+[23:33:33] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[23:33:38] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4515ms or 90 ticks behind
+[23:33:45] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   MORTARS ON, staged true 8 s, "Destroy both mortars: crouch next to one, or blow it up" 0/2, step 0, alarm false 0, foes 7 of 7, friends 0 of 0, hands 2, beasts 0
+[23:33:46] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Destroy both mortars: crouch next to one, or blow it up
+[23:33:49] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:33:52] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:33:56] [Render thread/INFO] (Minecraft) [System] [CHAT] Two seconds!
+[23:33:58] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:34:01] [Render thread/INFO] (Minecraft) [System] [CHAT] "Burn my file, burn it!"
+[23:34:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9347ms or 186 ticks behind
+[23:34:05] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:34:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Two seconds!
+[23:34:09] [Render thread/INFO] (Minecraft) [System] [CHAT] "I can still drive. Put my hands on the wheel."
+[23:34:11] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     17: Get out of there
+[23:34:11] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:34:15] [Server thread/INFO] (doctor_nowhere) Mission MORTARS done after 26 s: It is quiet over the town tonight.
+[23:34:15] [Render thread/INFO] (Minecraft) [System] [CHAT] It is quiet over the town tonight.
+[23:34:15] [Render thread/INFO] (Minecraft) [System] [CHAT] 120 emeralds, with something extra: nobody went down.
+[23:34:16] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] MORTARS: MORTARS WON, staged true 25 s, "Get out of there" 2/2, step 0, alarm false 0, foes 1 of 1, friends 0 of 0, hands 1, beasts 0
+[23:34:17] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 120
+[23:34:17] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] mortars: ok, 53 s
+[23:34:17] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:34:17] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:34:17] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:34:17] [Server thread/INFO] (Minecraft) Removed 153 item(s) from player Player0
+[23:34:17] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:34:17] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:34:17] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:34:17] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:34:17] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:34:18] [Render thread/INFO] (Minecraft) [System] [CHAT] You are not welcome here.
+[23:34:23] [Render thread/INFO] (Minecraft) [System] [CHAT] "They have a truck with fuel in it. We have neither. Drive it home."
+[23:34:25] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7636ms or 152 ticks behind
+[23:34:28] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   STEAL ON, staged true 3 s, "Get into the truck" 0/0, step 0, alarm false 0, foes 6 of 6, friends 0 of 0, hands 0, beasts 0
+[23:34:29] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Get into the truck
+[23:34:34] [Render thread/INFO] (Minecraft) [System] [CHAT] It starts at the second try. Everybody heard it.
+[23:34:34] [Render thread/INFO] (Minecraft) [System] [CHAT] They know you are here.
+[23:34:34] [Render thread/INFO] (Minecraft) [System] [CHAT] "We'd prefer not to update your file."
+[23:34:36] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     11: Drive it to Mile Tally
+[23:34:38] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:34:44] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4606ms or 92 ticks behind
+[23:35:00] [Server thread/INFO] (doctor_nowhere) Mission STEAL done after 26 s: One truck, half a tank, a few holes.
+[23:35:00] [Render thread/INFO] (Minecraft) [System] [CHAT] You are not welcome here.
+[23:35:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Bargaining 2: better pay for missions and work.
+[23:35:00] [Render thread/INFO] (Minecraft) [System] [CHAT] One truck, half a tank, a few holes.
+[23:35:00] [Render thread/INFO] (Minecraft) [System] [CHAT] 114 emeralds, with something extra: nobody went down.
+[23:35:01] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] STEAL: STEAL WON, staged true 24 s, "Drive it to Mile Tally" 0/0, step 1, alarm true 100, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[23:35:02] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 114
+[23:35:02] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] steal: ok, 45 s
+[23:35:02] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:35:02] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:35:02] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:35:02] [Server thread/INFO] (Minecraft) Removed 159 item(s) from player Player0
+[23:35:02] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:35:03] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:35:03] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:35:03] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:35:03] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:35:06] [Render thread/INFO] (Minecraft) [System] [CHAT] "One tank, on its own, in the open. That does not happen twice."
+[23:35:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8279ms or 165 ticks behind
+[23:35:08] [Render thread/INFO] (Minecraft) [System] [CHAT] They have given you something for it. Hit it from the side or from behind, and do not stand still.
+[23:35:13] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   TANK ON, staged true 3 s, "Destroy the tank" 0/100, step 0, alarm false 0, foes 4 of 4, friends 0 of 0, hands 0, beasts 0
+[23:35:14] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Destroy the tank
+[23:35:18] [Render thread/INFO] (Minecraft) [System] [CHAT] "Quiet weapons, please!"
+[23:35:21] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:35:30] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:35:32] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10023ms or 200 ticks behind
+[23:35:35] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:35:41] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:35:47] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:36:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 14691ms or 293 ticks behind
+[23:36:11] [Server thread/INFO] (doctor_nowhere) Mission TANK done after 36 s: It burned for an hour.
+[23:36:11] [Render thread/INFO] (Minecraft) [System] [CHAT] It burned for an hour.
+[23:36:11] [Render thread/INFO] (Minecraft) [System] [CHAT] 154 emeralds, with something extra: nobody went down.
+[23:36:13] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] TANK: TANK WON, staged true 34 s, "Destroy the tank" 90/100, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[23:36:15] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 154
+[23:36:15] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] tank: ok, 72 s
+[23:36:15] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:36:15] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:36:15] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:36:15] [Server thread/INFO] (Minecraft) Removed 191 item(s) from player Player0
+[23:36:15] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:36:15] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:36:15] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:36:15] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:36:15] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:36:22] [Render thread/INFO] (Minecraft) [System] [CHAT] "A hundred and nine miles since the last honest man."
+[23:36:25] [Render thread/INFO] (Minecraft) [System] [CHAT] "Four of ours are holding a post out there. Relief is six minutes away. They do not have six minutes."
+[23:36:25] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7867ms or 157 ticks behind
+[23:36:27] [Render thread/INFO] (Minecraft) [System] [CHAT] "You are late. Get down."
+[23:36:39] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   OUTPOST ON, staged true 6 s, "Hold the post until relief comes" 0/0, step 0, alarm false 0, foes 0 of 0, friends 4 of 4, hands 0, beasts 0, 354 s left
+[23:36:40] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Hold the post until relief comes
+[23:36:50] [Render thread/INFO] (Minecraft) [System] [CHAT] "There they are again."
+[23:36:52] [Render thread/INFO] (Minecraft) [System] [CHAT] "Climb up. There's always room for you."
+[23:36:53] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13290ms or 265 ticks behind
+[23:37:05] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:37:23] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15081ms or 301 ticks behind
+[23:37:30] [Render thread/INFO] (Minecraft) [System] [CHAT] "Sit by the wheel. It's warm."
+[23:37:53] [Render thread/INFO] (Minecraft) [System] [CHAT] "I told a story about you two towns back. You were taller."
+[23:37:53] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15314ms or 306 ticks behind
+[23:38:03] [Render thread/INFO] (Minecraft) [System] [CHAT] "Movement!"
+[23:38:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15488ms or 309 ticks behind
+[23:38:27] [Render thread/INFO] (Minecraft) [System] [CHAT] "There they are again."
+[23:38:51] [Render thread/INFO] (Minecraft) [System] [CHAT] "There they are again."
+[23:38:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15067ms or 301 ticks behind
+[23:38:55] [Render thread/INFO] (Minecraft) [System] [CHAT] "Movement!"
+[23:39:07] [Render thread/INFO] (Minecraft) [System] [CHAT] "They want the fuel, burn it before they get it!"
+[23:39:12] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:39:25] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15703ms or 314 ticks behind
+[23:39:30] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:39:40] [Render thread/INFO] (Minecraft) [System] [CHAT] "There they are again."
+[23:39:48] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:39:55] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15038ms or 300 ticks behind
+[23:40:04] [Render thread/INFO] (Minecraft) [System] [CHAT] "Movement!"
+[23:40:24] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:40:25] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15197ms or 303 ticks behind
+[23:40:53] [Render thread/INFO] (Minecraft) [System] [CHAT] "Movement!"
+[23:40:55] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15596ms or 311 ticks behind
+[23:41:01] [Render thread/INFO] (Minecraft) [System] [CHAT] "There they are again."
+[23:41:07] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:41:25] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:41:25] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15074ms or 301 ticks behind
+[23:41:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15666ms or 313 ticks behind
+[23:42:05] [Render thread/INFO] (Minecraft) [System] [CHAT] "Movement!"
+[23:42:26] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15045ms or 300 ticks behind
+[23:42:53] [Render thread/INFO] (Minecraft) [System] [CHAT] "There they are again."
+[23:42:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15140ms or 302 ticks behind
+[23:43:06] [Render thread/INFO] (Minecraft) [System] [CHAT] "Movement!"
+[23:43:08] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:43:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15665ms or 313 ticks behind
+[23:43:44] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:43:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15043ms or 300 ticks behind
+[23:44:06] [Render thread/INFO] (Minecraft) [System] [CHAT] "There they are again."
+[23:44:18] [Render thread/INFO] (Minecraft) Loaded 49 advancements
+[23:44:21] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:44:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16050ms or 321 ticks behind
+[23:44:53] [Render thread/INFO] (Minecraft) [System] [CHAT] "Traveler! What have you seen?"
+[23:44:55] [Render thread/INFO] (Minecraft) [System] [CHAT] "Movement!"
+[23:44:58] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15049ms or 300 ticks behind
+[23:45:11] [Render thread/INFO] (Minecraft) [System] [CHAT] "Movement!"
+[23:45:16] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:45:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15260ms or 305 ticks behind
+[23:45:34] [Render thread/INFO] (Minecraft) [System] [CHAT] "Leave me, keep the wheels turning!"
+[23:45:34] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:45:40] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:45:46] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:45:59] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15806ms or 316 ticks behind
+[23:46:08] [Render thread/INFO] (Minecraft) [System] [CHAT] "Movement!"
+[23:46:29] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15045ms or 300 ticks behind
+[23:46:32] [Render thread/INFO] (Minecraft) [System] [CHAT] "We can see your smoke. One minute."
+[23:47:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15639ms or 312 ticks behind
+[23:47:07] [Render thread/INFO] (Minecraft) [System] [CHAT] "Mile Zero isn't at the start. I won't say where it is."
+[23:47:30] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15080ms or 301 ticks behind
+[23:48:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15067ms or 301 ticks behind
+[23:48:30] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15525ms or 310 ticks behind
+[23:48:33] [Server thread/INFO] (doctor_nowhere) Mission OUTPOST done after 362 s: Relief is here. They look at you as if you were made of gold.
+[23:48:33] [Render thread/INFO] (Minecraft) [System] [CHAT] Relief is here. They look at you as if you were made of gold.
+[23:48:33] [Render thread/INFO] (Minecraft) [System] [CHAT] 170 emeralds, with something extra: nobody went down.
+[23:48:34] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] OUTPOST: OUTPOST WON, staged true 360 s, "Hold the post until relief comes" 0/0, step 0, alarm false 0, foes 0 of 0, friends 7 of 9, hands 0, beasts 0, 0 s left
+[23:48:35] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 170
+[23:48:35] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] outpost: ok, 740 s
+[23:48:35] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:48:35] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:48:35] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:48:35] [Server thread/INFO] (Minecraft) Removed 215 item(s) from player Player0
+[23:48:35] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:48:36] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:48:36] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:48:36] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:48:36] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:48:38] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[23:48:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[23:48:44] [Render thread/INFO] (Minecraft) [System] [CHAT] [Pale Road] Ines Lamb: "Don't walk together! Keep your distance!"
+[23:48:49] [Render thread/INFO] (Minecraft) [System] [CHAT] "Whoever stands on it sees everything. Take it, and stay on it until the flag is up."
+[23:48:54] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[23:49:00] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   HILL ON, staged true 2 s, "Get them off the hill" 0/90, step 0, alarm false 0, foes 6 of 6, friends 4 of 4, hands 2, beasts 0
+[23:49:01] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15673ms or 313 ticks behind
+[23:49:01] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Get them off the hill
+[23:49:04] [Render thread/INFO] (Minecraft) [System] [CHAT] "Close the archive!"
+[23:49:17] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody in the trees says to put your bag down.
+[23:49:19] [Render thread/INFO] (Minecraft) [System] [CHAT] "I read this page. I read this page yesterday."
+[23:49:26] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:49:28] [Render thread/INFO] (Minecraft) [System] [CHAT] "Tell them I made it to the next mile!"
+[23:49:32] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16475ms or 329 ticks behind
+[23:49:38] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:49:52] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     27: Stay on it
+[23:50:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15201ms or 304 ticks behind
+[23:50:03] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:50:33] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15223ms or 304 ticks behind
+[23:50:57] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:51:03] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15346ms or 306 ticks behind
+[23:51:09] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:51:33] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15071ms or 301 ticks behind
+[23:52:03] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15452ms or 309 ticks behind
+[23:52:10] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[23:52:33] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15026ms or 300 ticks behind
+[23:52:45] [Server thread/INFO] (doctor_nowhere) Mission HILL done after 117 s: The flag is up. Until somebody wants the hill back.
+[23:52:45] [Server thread/INFO] (Minecraft) Player0 has reached the goal [They ask for you by name]
+[23:52:45] [Render thread/INFO] (Minecraft) [System] [CHAT] The flag is up. Until somebody wants the hill back.
+[23:52:45] [Render thread/INFO] (Minecraft) [System] [CHAT] 137 emeralds, with something extra: nobody went down.
+[23:52:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has reached the goal [They ask for you by name]
+[23:52:45] [Render thread/INFO] (Minecraft) Loaded 49 advancements
+[23:52:46] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] HILL: HILL WON, staged true 114 s, "Stay on it" 90/90, step 0, alarm false 0, foes 0 of 0, friends 4 of 4, hands 0, beasts 0
+[23:52:47] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 137
+[23:52:47] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] hill: ok, 252 s
+[23:52:47] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:52:47] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:52:47] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:52:47] [Server thread/INFO] (Minecraft) Removed 186 item(s) from player Player0
+[23:52:47] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:52:48] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:52:48] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:52:48] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:52:48] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:52:49] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[23:52:49] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[23:52:59] [Render thread/INFO] (Minecraft) [System] [CHAT] "Two of their trucks come down that road. We know when. Be there first."
+[23:53:01] [Render thread/INFO] (Minecraft) [System] [CHAT] A minute and a bit. Put something under the road and get into the trees.
+[23:53:01] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[23:53:04] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15221ms or 304 ticks behind
+[23:53:14] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   AMBUSH ON, staged true 6 s, "Put a charge under the road (crouch), or just wait" 0/0, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 2, beasts 0, 69 s left
+[23:53:15] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Put a charge under the road (crouch), or just wait
+[23:53:30] [Render thread/INFO] (Minecraft) [System] [CHAT] It goes off when the first truck is on it.
+[23:53:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Pale Road] They have come as far as they will come. Now it goes the other way.
+[23:53:32] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     11: Hide, and wait for them
+[23:53:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16121ms or 322 ticks behind
+[23:54:05] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15210ms or 304 ticks behind
+[23:54:10] [Render thread/INFO] (Minecraft) [System] [CHAT] "We were just leaving. We're always just leaving."
+[23:54:36] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15742ms or 314 ticks behind
+[23:55:06] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15079ms or 301 ticks behind
+[23:55:23] [Render thread/INFO] (Minecraft) [System] [CHAT] "I told a story about you two towns back. You were taller."
+[23:55:33] [Render thread/INFO] (Minecraft) [System] [CHAT] Engines.
+[23:55:34] [Render thread/INFO] (Minecraft) [System] [CHAT] The Glass Eye Bureau will shoot you on sight.
+[23:55:36] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15171ms or 303 ticks behind
+[23:55:36] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     133: Stop the trucks
+[23:55:50] [Server thread/INFO] (doctor_nowhere) Mission AMBUSH done after 84 s: Both of them. What they carried is lying in the road.
+[23:55:50] [Render thread/INFO] (Minecraft) [System] [CHAT] Both of them. What they carried is lying in the road.
+[23:55:50] [Render thread/INFO] (Minecraft) [System] [CHAT] 131 emeralds, with something extra: nobody went down.
+[23:55:51] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] AMBUSH: AMBUSH WON, staged true 83 s, "Stop the trucks" 2/2, step 1, alarm false 0, foes 0 of 1, friends 0 of 0, hands 2, beasts 0
+[23:55:52] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 131
+[23:55:52] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] ambush: ok, 184 s
+[23:55:52] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:55:52] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:55:52] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:55:52] [Server thread/INFO] (Minecraft) Removed 177 item(s) from player Player0
+[23:55:52] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:55:53] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:55:53] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:55:53] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:55:53] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:55:54] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[23:55:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[23:56:01] [Render thread/INFO] (Minecraft) [System] [CHAT] "I can still drive. Put my hands on the wheel."
+[23:56:03] [Render thread/INFO] (Minecraft) [System] [CHAT] "There are eight mines in that road and we did not put them there. Get them out before the bread comes through."
+[23:56:04] [Render thread/INFO] (Minecraft) [System] [CHAT] Look at the ground. Crouch next to one to take it apart. An engineer sees them.
+[23:56:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15978ms or 319 ticks behind
+[23:56:18] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   MINES ON, staged true 7 s, "Find the mines and take them apart" 0/8, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[23:56:21] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Find the mines and take them apart
+[23:56:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15205ms or 304 ticks behind
+[23:56:42] [Render thread/INFO] (Minecraft) [System] [CHAT] Mechanics 3: repair, set, open and defuse faster.
+[23:57:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15930ms or 318 ticks behind
+[23:57:23] [Server thread/INFO] (doctor_nowhere) Mission MINES done after 40 s: The road is clear. The bread is on its way.
+[23:57:23] [Render thread/INFO] (Minecraft) [System] [CHAT] The road is clear. The bread is on its way.
+[23:57:23] [Render thread/INFO] (Minecraft) [System] [CHAT] 101 emeralds, with something extra: not one went off, nobody went down.
+[23:57:24] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] MINES: MINES WON, staged true 39 s, "Find the mines and take them apart" 7/8, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[23:57:25] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 101
+[23:57:25] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] mines: ok, 93 s
+[23:57:25] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:57:25] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:57:25] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:57:25] [Server thread/INFO] (Minecraft) Removed 154 item(s) from player Player0
+[23:57:25] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:57:26] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:57:26] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:57:26] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:57:26] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:57:27] [Render thread/INFO] (Minecraft) Loaded 66 advancements
+[23:57:27] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[23:57:27] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[23:57:37] [Render thread/INFO] (Minecraft) [System] [CHAT] "Four telephone poles, and their whole line goes quiet. Somebody walks along it. Do not meet him."
+[23:57:38] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15327ms or 306 ticks behind
+[23:57:53] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   WIRE ON, staged true 6 s, "Cut the line at every pole" 0/4, step 0, alarm false 0, foes 3 of 3, friends 0 of 0, hands 0, beasts 0
+[23:57:55] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Cut the line at every pole
+[23:58:06] [Render thread/INFO] (Minecraft) [System] [CHAT] They know you are here.
+[23:58:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15196ms or 303 ticks behind
+[23:58:17] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[23:58:40] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16989ms or 339 ticks behind
+[23:58:42] [Render thread/INFO] (Minecraft) [System] [CHAT] "I'm going to put you in a room with no door!"
+[23:59:04] [Server thread/INFO] (doctor_nowhere) Mission WIRE done after 43 s: Their line is dead.
+[23:59:04] [Render thread/INFO] (Minecraft) [System] [CHAT] Bargaining 3: better pay for missions and work.
+[23:59:04] [Render thread/INFO] (Minecraft) [System] [CHAT] Their line is dead.
+[23:59:04] [Render thread/INFO] (Minecraft) [System] [CHAT] 101 emeralds, with something extra: nobody went down.
+[23:59:05] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] WIRE: WIRE WON, staged true 41 s, "Cut the line at every pole" 3/4, step 0, alarm true 100, foes 3 of 3, friends 0 of 0, hands 0, beasts 0
+[23:59:06] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 101
+[23:59:06] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] wire: ok, 100 s
+[23:59:06] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[23:59:06] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[23:59:06] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[23:59:06] [Server thread/INFO] (Minecraft) Removed 136 item(s) from player Player0
+[23:59:06] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:59:07] [Server thread/INFO] (Minecraft) Set the time to 6000
+[23:59:07] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[23:59:07] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[23:59:07] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[23:59:08] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[23:59:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[23:59:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15897ms or 317 ticks behind
+[23:59:16] [Render thread/INFO] (Minecraft) [System] [CHAT] "Four of ours are lying out there and calling. There is a gun looking at the place."
+[23:59:18] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[23:59:33] [Render thread/INFO] (Minecraft) [System] [CHAT] "Do you smell bread? There's no town here."
+[23:59:34] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   STRETCHER ON, staged true 7 s, "Treat them where they lie, and get them on their feet" 0/4, step 0, alarm false 0, foes 4 of 4, friends 0 of 4, hands 2, beasts 0
+[23:59:35] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Treat them where they lie, and get them on their feet
+[23:59:37] [Render thread/INFO] (Minecraft) [System] [CHAT] [Radio] The Free Camps are going into the nest near Shelter Tomorrow. They pay anybody who can hold a gun. They are at -486, 373.
+[23:59:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16024ms or 320 ticks behind
+[23:59:43] [Render thread/INFO] (Minecraft) [System] [CHAT] "Tell them I made it to the next mile!"
+[23:59:45] [Render thread/INFO] (Minecraft) [System] [CHAT] "Climb up. There's always room for you."
+[23:59:55] [Render thread/INFO] (Minecraft) [System] [CHAT] "My stop. I suppose this is my stop."
+[23:59:57] [Render thread/INFO] (Minecraft) [System] [CHAT] "Another walker. Which mile did you start from?"
+[23:59:59] [Render thread/INFO] (Minecraft) [System] [CHAT] "Climb up. There's always room for you."
+[00:00:08] [Render thread/INFO] (Minecraft) [System] [CHAT] "I can still drive. Put my hands on the wheel."
+[00:00:09] [Render thread/INFO] (Minecraft) [System] [CHAT] "We know where you sleep! We have always known!"
+[00:00:11] [Render thread/INFO] (Minecraft) [System] [CHAT] "I told a story about you two towns back. You were taller."
+[00:00:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15082ms or 301 ticks behind
+[00:00:25] [Render thread/INFO] (Minecraft) [System] [CHAT] "I told a story about you two towns back. You were taller."
+[00:00:28] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     30: Bring them out of range
+[00:00:43] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15405ms or 308 ticks behind
+[00:00:55] [Server thread/INFO] (doctor_nowhere) Mission STRETCHER done after 49 s: 4 of 4 will walk again.
+[00:00:55] [Render thread/INFO] (Minecraft) [System] [CHAT] 4 of 4 will walk again.
+[00:00:55] [Render thread/INFO] (Minecraft) [System] [CHAT] 172 emeralds, with something extra: all of them, nobody went down.
+[00:00:57] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] STRETCHER: STRETCHER WON, staged true 47 s, "Bring them out of range" 4/4, step 0, alarm false 0, foes 0 of 0, friends 4 of 4, hands 2, beasts 0
+[00:00:59] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 172
+[00:00:59] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] stretcher: ok, 112 s
+[00:00:59] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:00:59] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:00:59] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:00:59] [Server thread/INFO] (Minecraft) Removed 208 item(s) from player Player0
+[00:00:59] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:01:00] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:01:00] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:01:00] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:01:00] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:01:01] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[00:01:01] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[00:01:14] [Render thread/INFO] (Minecraft) [System] [CHAT] "He has had seven of us since Tuesday. He is somewhere up there and he moves after every third shot."
+[00:01:14] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16667ms or 333 ticks behind
+[00:01:17] [Render thread/INFO] (Minecraft) [System] [CHAT] Stay low. He only shoots at what he can see.
+[00:01:26] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   SNIPER ON, staged true 4 s, "Find the sniper: watch for the flash" 0/0, step 0, alarm false 0, foes 1 of 1, friends 0 of 0, hands 0, beasts 0
+[00:01:27] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Find the sniper: watch for the flash
+[00:01:44] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15181ms or 303 ticks behind
+[00:01:54] [Server thread/INFO] (doctor_nowhere) Mission SNIPER done after 20 s: Seven notches on the rifle, and no eighth.
+[00:01:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Seven notches on the rifle, and no eighth.
+[00:01:54] [Render thread/INFO] (Minecraft) [System] [CHAT] 129 emeralds, with something extra: nobody went down.
+[00:01:54] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] SNIPER: SNIPER WON, staged true 18 s, "Find the sniper: watch for the flash" 0/0, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[00:01:56] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 129
+[00:01:56] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] sniper: ok, 56 s
+[00:01:56] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:01:56] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:01:56] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:01:56] [Server thread/INFO] (Minecraft) Removed 171 item(s) from player Player0
+[00:01:56] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:01:57] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:01:57] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:01:57] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:01:57] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:02:02] [Render thread/INFO] (Minecraft) [System] [CHAT] "He waved at us. We buried him on Monday."
+[00:02:06] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[00:02:06] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[00:02:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Free Camps] Thea Ellery: "You lot, keep them busy! Everybody else, round the side!"
+[00:02:09] [Render thread/INFO] (Minecraft) [System] [CHAT] "This goes to the other town, on foot, by the short way. Do not open it. Do not lose it. They will be looking for you."
+[00:02:15] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15592ms or 311 ticks behind
+[00:02:16] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   COURIER ON, staged false 0 s, "Carry the letter to Crossing Forty" 0/0, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[00:02:17] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Carry the letter to Crossing Forty
+[00:02:38] [Render thread/INFO] (Minecraft) [System] [CHAT] There is somebody on the path in front of you.
+[00:02:38] [Render thread/WARN] (Minecraft) Received passengers for unknown entity
+[00:02:38] [Render thread/WARN] (Minecraft) Received passengers for unknown entity
+[00:02:47] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 17440ms or 348 ticks behind
+[00:03:08] [Render thread/INFO] (Minecraft) [System] [CHAT] They have dogs, or they have been told.
+[00:03:19] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16896ms or 337 ticks behind
+[00:03:36] [Render thread/INFO] (Minecraft) [System] [CHAT] They have dogs, or they have been told.
+[00:03:51] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16821ms or 336 ticks behind
+[00:04:02] [Render thread/INFO] (Minecraft) [System] [CHAT] They have dogs, or they have been told.
+[00:04:21] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15134ms or 302 ticks behind
+[00:04:26] [Server thread/INFO] (doctor_nowhere) Mission COURIER done after 66 s: They read it standing up. Nobody tells you what it said.
+[00:04:26] [Render thread/INFO] (Minecraft) [System] [CHAT] They read it standing up. Nobody tells you what it said.
+[00:04:26] [Render thread/INFO] (Minecraft) [System] [CHAT] 123 emeralds, with something extra: nobody went down.
+[00:04:26] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[00:04:27] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] COURIER: COURIER WON, staged true 0 s, "Carry the letter to Crossing Forty" 0/0, step 0, alarm false 0, foes 0 of 9, friends 0 of 0, hands 2, beasts 0
+[00:04:28] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 123
+[00:04:28] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] courier: ok, 152 s
+[00:04:28] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:04:28] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:04:28] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:04:28] [Server thread/INFO] (Minecraft) Removed 169 item(s) from player Player0
+[00:04:28] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:04:29] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:04:29] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:04:29] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:04:29] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:04:31] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[00:04:31] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[00:04:37] [Render thread/INFO] (Minecraft) [System] [CHAT] "A plane is going to drop three crates for the post out there. Get to them before the other side does."
+[00:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] Listen for the engine.
+[00:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[00:04:48] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   DROP ON, staged true 4 s, "Wait for the plane" 0/0, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 2, beasts 0, 36 s left
+[00:04:49] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Wait for the plane
+[00:04:52] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16071ms or 321 ticks behind
+[00:05:22] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15045ms or 300 ticks behind
+[00:05:52] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15226ms or 304 ticks behind
+[00:06:03] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     39: Get what is in the crates
+[00:06:14] [Render thread/INFO] (Minecraft) [System] [CHAT] "That was my partner! Eleven years, my partner!"
+[00:06:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16453ms or 329 ticks behind
+[00:06:53] [Server thread/INFO] (doctor_nowhere) Mission DROP done after 68 s: Bread, rounds and one letter from home. It is already open.
+[00:06:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Bread, rounds and one letter from home. It is already open.
+[00:06:53] [Render thread/INFO] (Minecraft) [System] [CHAT] 117 emeralds, with something extra: nobody went down.
+[00:06:53] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] DROP: DROP WON, staged true 66 s, "Get what is in the crates" 2/3, step 4, alarm false 0, foes 0 of 0, friends 0 of 0, hands 1, beasts 0
+[00:06:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15230ms or 304 ticks behind
+[00:06:55] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 117
+[00:06:55] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] drop: ok, 146 s
+[00:06:55] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:06:55] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:06:55] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:06:55] [Server thread/INFO] (Minecraft) Removed 202 item(s) from player Player0
+[00:06:55] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:06:56] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:06:56] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:06:56] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:06:56] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:06:57] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[00:06:57] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[00:07:05] [Render thread/INFO] (Minecraft) [System] [CHAT] "One of our planes is down. There was a case in it. Bring the case. Do not answer the radio."
+[00:07:08] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[00:07:23] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   WRECK ON, staged true 7 s, "Find the case in the wreck" 0/0, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 2, beasts 0
+[00:07:24] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Find the case in the wreck
+[00:07:25] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16526ms or 330 ticks behind
+[00:07:43] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody else has seen the smoke.
+[00:07:45] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     15: Bring the case to Mile Tally
+[00:07:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15259ms or 305 ticks behind
+[00:07:57] [Render thread/INFO] (Minecraft) [System] [CHAT] The radio in the wreck says your name, and then it says thank you.
+[00:08:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16942ms or 338 ticks behind
+[00:08:45] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[00:08:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[00:08:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Free Camps] Thea Ellery: "We've got more than they do! Get all round them!"
+[00:08:59] [Server thread/INFO] (doctor_nowhere) Mission WRECK done after 55 s: They sign for the case without opening it.
+[00:08:59] [Render thread/INFO] (Minecraft) [System] [CHAT] They sign for the case without opening it.
+[00:08:59] [Render thread/INFO] (Minecraft) [System] [CHAT] 123 emeralds, with something extra: nobody went down.
+[00:09:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 17042ms or 340 ticks behind
+[00:09:00] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] WRECK: WRECK WON, staged true 53 s, "Bring the case to Mile Tally" 0/0, step 1, alarm false 0, foes 0 of 0, friends 0 of 0, hands 2, beasts 0
+[00:09:01] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 123
+[00:09:01] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] wreck: ok, 126 s
+[00:09:01] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:09:01] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:09:01] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:09:01] [Server thread/INFO] (Minecraft) Removed 160 item(s) from player Player0
+[00:09:01] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:09:02] [Server thread/INFO] (Minecraft) Set the time to 14500
+[00:09:02] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:09:02] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:09:02] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:09:05] [Render thread/INFO] (Minecraft) [System] [CHAT] "If you see a fire on the road ahead, it isn't ours."
+[00:09:12] [Render thread/INFO] (Minecraft) [System] [CHAT] "The mast is dead and it has to be tonight. Three boxes at the bottom of it. They come when it hums."
+[00:09:13] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[00:09:28] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   MAST ON, staged true 7 s, "Repair the boxes at the foot of the mast" 0/3, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 2, beasts 0
+[00:09:30] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Repair the boxes at the foot of the mast
+[00:09:30] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15419ms or 308 ticks behind
+[00:09:52] [Render thread/INFO] (Minecraft) [System] [CHAT] "Never camp where there is already a fire lit for you."
+[00:10:03] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 17796ms or 355 ticks behind
+[00:10:20] [Render thread/INFO] (Minecraft) Loaded 106 advancements
+[00:10:23] [Render thread/INFO] (Minecraft) [System] [CHAT] "Seven of us in the wall. Six now. You kept one."
+[00:10:33] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15516ms or 310 ticks behind
+[00:10:35] [Render thread/INFO] (Minecraft) [System] [CHAT] It hums. A minute until it has warmed up. Do not let them touch it.
+[00:10:37] [Render thread/INFO] (Minecraft) [System] [CHAT] "I told a story about you two towns back. You were taller."
+[00:10:38] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     36: Keep them away from the mast
+[00:11:04] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15513ms or 310 ticks behind
+[00:11:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16631ms or 332 ticks behind
+[00:12:05] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15090ms or 301 ticks behind
+[00:12:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16573ms or 331 ticks behind
+[00:12:38] [Server thread/INFO] (doctor_nowhere) Mission MAST done after 100 s: Somebody on the other end says good evening.
+[00:12:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Somebody on the other end says good evening.
+[00:12:38] [Render thread/INFO] (Minecraft) [System] [CHAT] 148 emeralds, with something extra: nobody went down.
+[00:12:39] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] MAST: MAST WON, staged true 99 s, "Keep them away from the mast" 3/3, step 1, alarm false 0, foes 0 of 0, friends 0 of 0, hands 2, beasts 0, 0 s left
+[00:12:41] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 148
+[00:12:41] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] mast: ok, 219 s
+[00:12:41] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:12:41] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:12:41] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:12:41] [Server thread/INFO] (Minecraft) Removed 183 item(s) from player Player0
+[00:12:41] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:12:42] [Server thread/INFO] (Minecraft) Set the time to 14500
+[00:12:42] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:12:42] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:12:42] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:12:42] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[00:12:42] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[00:12:51] [Render thread/INFO] (Minecraft) [System] [CHAT] "Eight of ours never came back from there. We want the tags. Go by night, the snipers sleep then. Some say not everybody lies still."
+[00:13:02] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   TAGS ON, staged true 3 s, "Collect the tags" 0/6, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[00:13:03] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Collect the tags
+[00:13:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15903ms or 318 ticks behind
+[00:13:09] [Render thread/INFO] (Minecraft) [System] [CHAT] There are two tags on this one. Different names.
+[00:13:19] [Render thread/INFO] (Minecraft) [System] [CHAT] There are two tags on this one. Different names.
+[00:13:27] [Render thread/INFO] (Minecraft) [System] [CHAT] It is warm.
+[00:13:37] [Render thread/INFO] (Minecraft) [System] [CHAT] His eyes are shut. They were not, a moment ago.
+[00:13:38] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15329ms or 306 ticks behind
+[00:13:48] [Render thread/INFO] (Minecraft) [System] [CHAT] The tag has your name on it.
+[00:13:58] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     31: Get out of there
+[00:14:03] [Server thread/INFO] (doctor_nowhere) Mission TAGS done after 35 s: 6 tags. 7 when they count them again.
+[00:14:03] [Render thread/INFO] (Minecraft) [System] [CHAT] 6 tags. 7 when they count them again.
+[00:14:03] [Render thread/INFO] (Minecraft) [System] [CHAT] 111 emeralds, with something extra: nobody went down.
+[00:14:04] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] TAGS: TAGS WON, staged true 33 s, "Get out of there" 6/6, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 0, beasts 0
+[00:14:05] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 111
+[00:14:05] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] tags: ok, 84 s
+[00:14:05] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:14:05] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:14:05] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:14:05] [Server thread/INFO] (Minecraft) Removed 148 item(s) from player Player0
+[00:14:05] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:14:06] [Server thread/INFO] (Minecraft) Set the time to 14500
+[00:14:06] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:14:06] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:14:06] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:14:07] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[00:14:07] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[00:14:10] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16893ms or 337 ticks behind
+[00:14:17] [Render thread/INFO] (Minecraft) [System] [CHAT] "Three men in a hole in the ground, and they will not do another night alone. Sit with them. Count them now and then."
+[00:14:17] [Render thread/INFO] (Minecraft) Loaded 106 advancements
+[00:14:21] [Render thread/INFO] (Minecraft) [System] [CHAT] "Three of us. Remember that. Three."
+[00:14:31] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   WATCH ON, staged true 4 s, "Sit with them until it gets light" 0/0, step 0, alarm false 0, foes 0 of 0, friends 3 of 3, hands 0, beasts 0, 326 s left
+[00:14:32] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Sit with them until it gets light
+[00:14:40] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15344ms or 306 ticks behind
+[00:15:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15618ms or 312 ticks behind
+[00:15:12] [Render thread/INFO] (Minecraft) [System] [CHAT] Something knocks. From under the boards.
+[00:15:14] [Render thread/INFO] (Minecraft) [System] [CHAT] "Climb up. There's always room for you."
+[00:15:30] [Render thread/INFO] (Minecraft) [System] [CHAT] "It's on the road ahead! It was behind us, and now it's ahead!"
+[00:15:41] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15045ms or 300 ticks behind
+[00:15:52] [Render thread/INFO] (Minecraft) [System] [CHAT] "I told a story about you two towns back. You were taller."
+[00:16:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15216ms or 304 ticks behind
+[00:16:22] [Render thread/INFO] (Minecraft) [System] [CHAT] "Help me. I am just out here. Please."
+[00:16:31] [Render thread/INFO] (Minecraft) [System] [CHAT] "Nobody goes. That is Pavel. We buried Pavel."
+[00:16:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15776ms or 315 ticks behind
+[00:16:53] [Render thread/INFO] (Minecraft) [System] [CHAT] "Climb up. There's always room for you."
+[00:17:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15052ms or 301 ticks behind
+[00:17:41] [Render thread/INFO] (Minecraft) [System] [CHAT] "I told a story about you two towns back. You were taller."
+[00:17:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15032ms or 300 ticks behind
+[00:18:04] [Render thread/INFO] (Minecraft) [System] [CHAT] It has stopped calling. You can hear somebody walking up and down behind you.
+[00:18:12] [Render thread/INFO] (Minecraft) [System] [CHAT] "Someone is walking beside us, just off the road. Keep talking."
+[00:18:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15920ms or 318 ticks behind
+[00:18:43] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15047ms or 300 ticks behind
+[00:18:47] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     129: There were three of them. Count
+[00:18:58] [Render thread/INFO] (Minecraft) [System] [CHAT] "If you see a fire on the road ahead, it isn't ours."
+[00:19:14] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16012ms or 320 ticks behind
+[00:19:25] [Render thread/INFO] (Minecraft) [System] [CHAT] "Count us again, would you?"
+[00:19:44] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15039ms or 300 ticks behind
+[00:20:03] [Render thread/INFO] (Minecraft) [System] [CHAT] "Is it far to where you sleep?"
+[00:20:14] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15065ms or 301 ticks behind
+[00:20:40] [Render thread/INFO] (Minecraft) [System] [CHAT] "Climb up. There's always room for you."
+[00:20:45] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15890ms or 317 ticks behind
+[00:20:58] [Render thread/INFO] (Minecraft) [System] [CHAT] "Knock knock."
+[00:20:58] [Render thread/INFO] (Minecraft) [System] [CHAT] "Wire! Look at the wire!"
+[00:21:01] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     195: Hold the trench
+[00:21:02] [Render thread/INFO] (Minecraft) [System] [CHAT] "It knows the song! How does it know our song?"
+[00:21:15] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15065ms or 301 ticks behind
+[00:21:46] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15905ms or 318 ticks behind
+[00:21:55] [Render thread/INFO] (Minecraft) [System] [CHAT] "Never camp where there is already a fire lit for you."
+[00:22:11] [Render thread/INFO] (Minecraft) [System] [CHAT] "There's a doctor two days on. You have one."
+[00:22:16] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15043ms or 300 ticks behind
+[00:22:17] [Render thread/INFO] (Minecraft) [System] [CHAT] "Wire! Look at the wire!"
+[00:22:33] [Render thread/INFO] (Minecraft) [System] [CHAT] "Climb up. There's always room for you."
+[00:22:46] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15070ms or 301 ticks behind
+[00:23:17] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15938ms or 318 ticks behind
+[00:23:24] [Render thread/INFO] (Minecraft) [System] [CHAT] "I told a story about you two towns back. You were taller."
+[00:23:38] [Render thread/INFO] (Minecraft) [System] [CHAT] "Wire! Look at the wire!"
+[00:23:47] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15065ms or 301 ticks behind
+[00:24:06] [Render thread/INFO] (Minecraft) [System] [CHAT] "Climb up. There's always room for you."
+[00:24:17] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15047ms or 300 ticks behind
+[00:24:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15934ms or 318 ticks behind
+[00:25:18] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15059ms or 301 ticks behind
+[00:25:27] [Render thread/INFO] (Minecraft) [System] [CHAT] "Don't bleed on the road. It remembers."
+[00:25:29] [Server thread/INFO] (doctor_nowhere) Mission WATCH done after 333 s: It is light. 3 of them walk home.
+[00:25:29] [Render thread/INFO] (Minecraft) [System] [CHAT] It is light. 3 of them walk home.
+[00:25:29] [Render thread/INFO] (Minecraft) [System] [CHAT] 195 emeralds, with something extra: all three of them, nobody went down.
+[00:25:30] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] WATCH: WATCH WON, staged true 330 s, "Hold the trench" 0/0, step 3, alarm false 0, foes 0 of 0, friends 3 of 3, hands 0, beasts 0, 0 s left
+[00:25:32] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 195
+[00:25:32] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] watch: ok, 686 s
+[00:25:32] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:25:32] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:25:32] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:25:32] [Server thread/INFO] (Minecraft) Removed 248 item(s) from player Player0
+[00:25:32] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:25:33] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:25:33] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:25:33] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:25:33] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:25:33] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[00:25:33] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[00:25:43] [Render thread/INFO] (Minecraft) [System] [CHAT] "They have two people with them and they have started singing. When the candles are down it is over."
+[00:25:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15886ms or 317 ticks behind
+[00:25:55] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   CANDLES ON, staged true 4 s, "Get to the two of them before the candles are down" 0/0, step 0, alarm false 0, foes 6 of 6, friends 2 of 2, hands 0, beasts 0, 236 s left
+[00:25:57] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Get to the two of them before the candles are down
+[00:26:02] [Render thread/INFO] (Minecraft) [System] [CHAT] They know you are here.
+[00:26:02] [Render thread/INFO] (Minecraft) [System] [CHAT] "Quietly now. You'll wake it."
+[00:26:04] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     6: Get to the two of them
+[00:26:04] [Render thread/INFO] (Minecraft) [System] [CHAT] "Is somebody there? Are you real?"
+[00:26:08] [Render thread/INFO] (Minecraft) [System] [CHAT] "Don't break the face!"
+[00:26:09] [Render thread/INFO] (Minecraft) [System] [CHAT] Endurance 1: monsters hurt you less, you run longer.
+[00:26:19] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15421ms or 308 ticks behind
+[00:26:20] [Render thread/INFO] (Minecraft) [System] [CHAT] "You ungrateful thing! We made a bed for you!"
+[00:26:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Get them out of there.
+[00:26:24] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     16: Bring them away from here
+[00:26:25] [Render thread/INFO] (Minecraft) [System] [CHAT] "Look what you did to her face! Look at it!"
+[00:26:31] [Render thread/INFO] (Minecraft) [System] [CHAT] "You'll say sorry! You'll say it over and over!"
+[00:26:46] [Server thread/INFO] (doctor_nowhere) Mission CANDLES done after 32 s: They do not say what they were for. They keep looking at their hands.
+[00:26:46] [Render thread/INFO] (Minecraft) [System] [CHAT] Bargaining 4: better pay for missions and work.
+[00:26:46] [Render thread/INFO] (Minecraft) [System] [CHAT] They do not say what they were for. They keep looking at their hands.
+[00:26:46] [Render thread/INFO] (Minecraft) [System] [CHAT] 182 emeralds, with something extra: both of them, nobody went down.
+[00:26:47] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] CANDLES: CANDLES WON, staged true 30 s, "Bring them away from here" 0/0, step 1, alarm true 100, foes 0 of 0, friends 2 of 2, hands 0, beasts 0
+[00:26:49] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 182
+[00:26:49] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] candles: ok, 77 s
+[00:26:49] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:26:49] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:26:49] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:26:49] [Server thread/INFO] (Minecraft) Removed 221 item(s) from player Player0
+[00:26:49] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:26:49] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15372ms or 307 ticks behind
+[00:26:50] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:26:50] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:26:50] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:26:50] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:26:50] [Render thread/INFO] (Minecraft) [System] [CHAT] The Free Camps are attacking Mile Tally.
+[00:26:50] [Render thread/INFO] (Minecraft) [System] [CHAT] Fight, leave, or get into a cellar.
+[00:26:57] [Render thread/INFO] (Minecraft) [System] [CHAT] "Nobody goes for flour any more. Whatever is in there, there is more than one. Take a light."
+[00:26:59] [Render thread/INFO] (Minecraft) [System] [CHAT] The door is open. There is flour on the ground in front of it, and something has walked through it. On its hands.
+[00:26:59] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[00:27:09] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   MILL ON, staged true 4 s, "Clear the mill" 0/2, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 2, beasts 2
+[00:27:09] [Render thread/INFO] (Minecraft) Loaded 106 advancements
+[00:27:10] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Clear the mill
+[00:27:13] [Server thread/INFO] (doctor_nowhere) Mission MILL done after 8 s: Nobody will want that flour. But it is empty now.
+[00:27:13] [Render thread/INFO] (Minecraft) [System] [CHAT] Nobody will want that flour. But it is empty now.
+[00:27:13] [Render thread/INFO] (Minecraft) [System] [CHAT] 147 emeralds, with something extra: nobody went down.
+[00:27:14] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] MILL: MILL WON, staged true 7 s, "Clear the mill" 2/2, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 2, beasts 0
+[00:27:15] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 147
+[00:27:15] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] mill: ok, 26 s
+[00:27:15] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:27:15] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:27:15] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:27:15] [Server thread/INFO] (Minecraft) Removed 191 item(s) from player Player0
+[00:27:15] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:27:16] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:27:16] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[00:27:16] [Server thread/INFO] (Minecraft) Applied effect Regeneration to Player0
+[00:27:16] [Server thread/INFO] (Minecraft) Mile Tally, The Pale Road, at -387 648.
+[00:27:20] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15962ms or 319 ticks behind
+[00:27:23] [Render thread/INFO] (Minecraft) [System] [CHAT] "Three farms, eight people, and something is coming down that valley. Get them to the truck."
+[00:27:25] [Render thread/INFO] (Minecraft) [System] [CHAT] "It is coming down the valley. Five minutes. Knock, and do not argue with them."
+[00:27:25] [Render thread/INFO] (Minecraft) [System] [CHAT] 2 of theirs are waiting for you here. They go where you go.
+[00:27:35] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   EVACUATION ON, staged true 4 s, "Fetch them from the farms" 0/5, step 0, alarm false 0, foes 0 of 0, friends 5 of 5, hands 2, beasts 0, 296 s left
+[00:27:37] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     1: Fetch them from the farms
+[00:27:42] [Render thread/INFO] (Minecraft) [System] [CHAT] "It knows the song! How does it know our song?"
+[00:27:42] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]     6: Bring them to the truck
+[00:27:42] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:27:51] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15418ms or 308 ticks behind
+[00:28:06] [Render thread/INFO] (Minecraft) [System] [CHAT] "There's a bridge that's longer going back."
+[00:28:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 18269ms or 365 ticks behind
+[00:28:42] [Server thread/INFO] (doctor_nowhere) Mission EVACUATION done after 38 s: 5 of 5 are on the truck.
+[00:28:42] [Render thread/INFO] (Minecraft) [System] [CHAT] 5 of 5 are on the truck.
+[00:28:42] [Render thread/INFO] (Minecraft) [System] [CHAT] 153 emeralds, with something extra: all of them, nobody went down.
+[00:28:43] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] EVACUATION: EVACUATION WON, staged true 36 s, "Bring them to the truck" 4/5, step 0, alarm false 0, foes 0 of 0, friends 0 of 0, hands 2, beasts 0, 264 s left
+[00:28:45] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test]   paid 153
+[00:28:45] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] evacuation: ok, 89 s
+[00:28:45] [Server thread/INFO] (Minecraft) The base value for attribute Max Health for entity Player0 set to 400.0
+[00:28:45] [Server thread/INFO] (Minecraft) Applied effect Instant Health to Player0
+[00:28:45] [Server thread/INFO] (Minecraft) Removed every effect from Player0
+[00:28:45] [Server thread/INFO] (Minecraft) Removed 195 item(s) from player Player0
+[00:28:45] [Server thread/INFO] (Minecraft) Set the time to 6000
+[00:28:46] [Server thread/INFO] (Minecraft) Set own game mode to Spectator Mode
+[00:28:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 17091ms or 341 ticks behind
+[00:29:19] [Render thread/INFO] (Minecraft) Loaded 106 advancements
+[00:29:26] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15110ms or 302 ticks behind
+[00:29:48] [Render thread/INFO] (Minecraft) Loaded 106 advancements
+[00:29:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15379ms or 307 ticks behind
+[00:29:57] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] blocks still standing in for others: 2580 -> 0, missions 0
+[00:29:57] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] tidy: ok, 72 s
+[00:29:57] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] things that failed and were skipped: []
+[00:29:57] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[00:29:57] [Server thread/INFO] (Minecraft) Player0 left the game
+[00:29:57] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[00:29:57] [Server thread/INFO] (Minecraft) Stopping server
+[00:29:57] [Server thread/INFO] (Minecraft) Saving players
+[00:29:57] [Server thread/INFO] (Minecraft) Saving worlds
+[00:29:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[00:29:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[00:29:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:elsewhere
+[00:29:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:intake
+[00:29:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[00:29:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:cult
+[00:29:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/doctor_nowhere:dream
+[00:29:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
+[00:29:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:29:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (elsewhere): All chunks are saved
+[00:29:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (intake): All chunks are saved
+[00:29:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:29:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (cult): All chunks are saved
+[00:29:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (dream): All chunks are saved
+[00:29:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[00:29:59] [Test thread/INFO] (Minecraft) [STDOUT]: [mission-test] finished in 4291 s, 0 failed: []
+[00:30:00] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[00:30:00] [Render thread/ERROR] (Minecraft) @ Render
+[00:30:00] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[00:30:00] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798240683312.json
+
+BUILD SUCCESSFUL in 1h 11m 57s
+13 actionable tasks: 4 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.1.0/userguide/configuration_cache_enabling.html
