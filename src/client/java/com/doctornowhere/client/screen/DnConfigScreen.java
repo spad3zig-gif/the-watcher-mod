@@ -148,6 +148,7 @@ public class DnConfigScreen extends Screen {
 				toggle("Soldiers take prisoners", () -> c.prison.enabled, v -> c.prison.enabled = v),
 				number("How often", new double[]{0.25, 0.5, 0.65, 0.8, 1}, "", () -> c.prison.chance, v -> c.prison.chance = v),
 				number("Days until an exchange", new double[]{1, 2, 3, 5, 8}, "", () -> c.prison.exchangeDays, v -> c.prison.exchangeDays = (int) v),
+				number("Seconds in the cell, at most", new double[]{30, 60, 150, 300, 600}, "", () -> c.prison.cellSeconds, v -> c.prison.cellSeconds = (int) v),
 				number("Guards", new double[]{0.5, 1, 1.5, 2}, "x", () -> c.prison.guards, v -> c.prison.guards = v),
 				toggle("Dogs", () -> c.prison.dogs, v -> c.prison.dogs = v),
 				number("How long the tunnel takes", new double[]{0.5, 0.75, 1, 1.5, 2}, "x", () -> c.prison.tunnel, v -> c.prison.tunnel = v))));

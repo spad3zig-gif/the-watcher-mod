@@ -133,7 +133,7 @@ final class WarCommand {
 	}
 
 	private static int at(ServerPlayerEntity p, War war, double x, double z) {
-		war.world.getChunk((int) x >> 4, (int) z >> 4);
+		war.world.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
 		p.teleportTo(new TeleportTarget(war.world, new Vec3d(x, war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)) + 1, z), Vec3d.ZERO, p.getYaw(), 0F, TeleportTarget.NO_OP));
 		return 1;
 	}

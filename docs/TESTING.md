@@ -66,7 +66,7 @@ Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphi
 | Taken alive | Shot down by soldiers beside a town | You wake up in the camp, your things are in the box in the office |
 | A day in there | Roll call, work, soup, lights out | Whoever stands in the row is counted, whoever does not is looked for |
 | The low wire | Walked over it by day | They shout, then they shoot |
-| At night | Out on the square after lights out | Caught in the light, and into a cell |
+| At night | Out on the square after lights out, twice | Thrown back into the hut, then into a cell |
 | The tunnel | Dug from the hut to outside the fence, then followed through | Every yard of it is open; nobody misses you before the morning roll call, then men and dogs come, water costs them the trail, and beyond 900 blocks you are free |
 | A work party | Slipped away from the quarry | They notice, and come after you |
 | The list | Waited three days | Exchanged, and the things come back |
