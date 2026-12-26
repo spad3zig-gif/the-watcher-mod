@@ -115,6 +115,7 @@ public class DnConfigScreen extends Screen {
 				number("Soldiers' bullets hurt you", new double[]{0.05, 0.15, 0.3, 0.5, 1}, "x", () -> c.war.soldierDamage, v -> c.war.soldierDamage = v),
 				number("And in a battle", new double[]{0.03, 0.06, 0.1, 0.15, 0.3, 1}, "x", () -> c.war.battleDamage, v -> c.war.battleDamage = v),
 				number("Their bullets injure you", new double[]{0, 0.03, 0.08, 0.15, 0.3, 1}, "x", () -> c.war.soldierInjuries, v -> c.war.soldierInjuries = v),
+				toggle("Your side forgives you in a battle", () -> c.war.forgiveInBattle, v -> c.war.forgiveInBattle = v),
 				toggle("Looting makes towns angry", () -> c.war.lootingAngers, v -> c.war.lootingAngers = v))));
 		pages.add(new Page("Monsters", List.of(
 				toggle("Monsters act like animals", () -> c.monsters.realistic, v -> c.monsters.realistic = v),

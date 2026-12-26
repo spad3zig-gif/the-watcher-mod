@@ -197,6 +197,7 @@ public class WarTests implements FabricClientGameTest {
 			part("convoys", this::convoys);
 			part("echo", this::echo);
 			part("battle", () -> battle(owner));
+			part("friendly fire", this::friendly);
 			part("city battle", this::siege);
 			part("the cult", this::cult);
 			part("screens", this::screens);
@@ -1408,6 +1409,64 @@ public class WarTests implements FabricClientGameTest {
 		owner[0] = s.id();
 		owner[1] = 1;
 		System.out.println("[war-test] " + s.name() + " belongs to " + ask(p -> War.title(War.get().owner(s))));
+	}
+
+	/** Hitting one's own side: in a battle nobody minds, outside of one they do. */
+	private void friendly() {
+		WarMap.Site s = go("village", "free_camps");
+		check(s != null, "no village");
+		context.waitTicks(20);
+		String said = ask(p -> {
+			War war = War.get();
+			var w = war.world;
+			var me = war.person(p);
+			StringBuilder b = new StringBuilder();
+			p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+			Faction us = war.owner(s);
+			me.standing.clear();
+			me.wanted.clear();
+			String was = me.faction;
+			me.faction = null;
+			for (int round = 0; round < 4; round++) { // before, in the battle, as it ends, and long after it
+				com.doctornowhere.war.Battle fight = round == 1 ? war.startBattle(s, null) : null;
+				if (round == 2) war.battles.get(s.id()).end(true);
+				if (round == 3) com.doctornowhere.config.DnConfig.get().war.forgiveInBattle = false;
+				me.standing.clear();
+				me.wanted.clear();
+				SoldierEntity one = SoldierEntity.spawn(w, Mc.around(p, 0, 4), us, SoldierEntity.Role.REGULAR, s.id()), two = SoldierEntity.spawn(w, Mc.around(p, 1, 4), us, SoldierEntity.Role.REGULAR, s.id());
+				var car = com.doctornowhere.entity.VehicleEntity.spawn(w, Mc.around(p, 0, 9), com.doctornowhere.entity.VehicleEntity.Kind.TANK, us, 0);
+				boolean before = one.hates(p);
+				one.damage(w, p.getDamageSources().playerAttack(p), 2);
+				boolean mad = one.hates(p) || two.hates(p);
+				int hit = me.standing.getOrDefault(us.id, 0);
+				one.damage(w, p.getDamageSources().playerAttack(p), 9000);
+				int dead = me.standing.getOrDefault(us.id, 0);
+				car.hurt(5, p);
+				int shot = me.standing.getOrDefault(us.id, 0);
+				b.append(round).append(": hated before ").append(before).append(", mad ").append(mad).append(", ").append(hit).append(' ').append(dead).append(' ').append(shot).append(", wanted ").append(me.wanted.containsKey(us.id));
+				boolean fine = !mad && shot == 0 && me.wanted.isEmpty();
+				if (fine != (round == 1 || round == 2)) b.append(" WRONG");
+				if (round == 1) { // those who have come to take the town still mind
+					SoldierEntity foe = SoldierEntity.spawn(w, Mc.around(p, 2, 5), fight.attacker, SoldierEntity.Role.REGULAR, s.id());
+					foe.attacker = true;
+					foe.damage(w, p.getDamageSources().playerAttack(p), 2);
+					b.append(", an attacker minds ").append(foe.hates(p));
+					if (!foe.hates(p)) b.append(" WRONG");
+					foe.discard();
+				}
+				two.discard();
+				car.discard();
+				b.append("; ");
+			}
+			com.doctornowhere.config.DnConfig.get().war.forgiveInBattle = true;
+			me.standing.clear();
+			me.wanted.clear();
+			me.faction = was;
+			p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+			return b.toString();
+		});
+		System.out.println("[war-test] friendly fire: " + said);
+		check(!said.contains("WRONG"), said);
 	}
 
 	private void cult() {

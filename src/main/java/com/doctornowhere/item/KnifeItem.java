@@ -45,8 +45,9 @@ public class KnifeItem extends Item {
 			if (p.isRemoved() || !p.isAlive() || p.squaredDistanceTo(e) > 9 || !(p.getMainHandStack().getItem() instanceof KnifeItem)) { // got loose
 				e.removeCommandTag("taken");
 				e.stance(SoldierEntity.NORMAL);
-				e.grudge(p, 90);
 				e.say("hurt", 1.6F);
+				if (War.stray(e, p)) return;
+				e.grudge(p, 90);
 				War.crime(e, p, false);
 				return;
 			}

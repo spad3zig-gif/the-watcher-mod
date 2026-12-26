@@ -127,9 +127,10 @@ public class DollTests implements FabricClientGameTest {
 			part("drag", this::drag);
 			part("water", this::water);
 			part("monsters", this::monsters);
-			part("skins", this::skins);
 			part("crowd", this::crowd);
 			part("off", this::off);
+			part("away", this::away);
+			part("skins", this::skins);
 			say("things that failed and were skipped: " + com.doctornowhere.util.Guard.failed());
 			if (!com.doctornowhere.util.Guard.failed().isEmpty()) failed.add("skipped: " + com.doctornowhere.util.Guard.failed());
 		}
@@ -489,6 +490,10 @@ public class DollTests implements FabricClientGameTest {
 	/** Eighty at once: no more than the setting allows, and what it costs. */
 	private void crowd() {
 		setup("ultra");
+		context.runOnClient(c -> {
+			DnConfig.get().graphics.keepAbove = "off"; // this machine is far too slow for it
+			com.doctornowhere.client.render.Pace.reset();
+		});
 		double[] at = field(48, "minecraft:grass_block");
 		double x = at[0], z = at[2];
 		for (int i = 0; i < 80; i++) man(x - 13.5 + i % 10 * 3, 160, z + 5 + i / 10 * 3, i * 40, i, SoldierEntity.Role.values()[i % 4]);
@@ -517,6 +522,32 @@ public class DollTests implements FabricClientGameTest {
 		check(s.count >= 30 && s.count <= 44, s.count + " bodies");
 		check(e.moving <= 2, e.moving + " still move");
 		check(rest < ms / 4 + 0.2, "those that lie still cost " + rest);
+	}
+
+	/** Go away and come back: it lies the way it lay. */
+	private void away() {
+		setup("high");
+		double[] at = field(32, "minecraft:grass_block");
+		SoldierEntity m = man(at[0], 160, at[2] + 4, 180, 0, SoldierEntity.Role.values()[0]);
+		look(at[0], 160, at[2], at[0], 160.6, at[2] + 4);
+		context.waitTicks(15);
+		kill(m, com.doctornowhere.item.GunItem.Kind.RIFLE, 1.2);
+		context.waitTicks(40);
+		State before = state();
+		check(before.count == 1, "nobody fell");
+		for (int d : new int[]{50, 90, 112, 90, 50}) {
+			look(at[0] + d, 170, at[2], at[0], 160, at[2] + 4);
+			context.waitTicks(15);
+		}
+		look(at[0], 160, at[2], at[0], 160.6, at[2] + 4);
+		settle(30);
+		State after = state();
+		shot("away");
+		boolean there = context.computeOnClient(c -> c.world.getEntitiesByClass(CorpseEntity.class, c.player.getBoundingBox().expand(12), e -> true).size() == 1);
+		say("away: " + before + " then " + after + ", still there " + there);
+		check(there, "the body is gone");
+		check(after.count == 1, "it lies the old way");
+		check(Math.abs(after.low - before.low) < 0.05, "it lies at " + after.low + " and not at " + before.low);
 	}
 
 	private void off() {
