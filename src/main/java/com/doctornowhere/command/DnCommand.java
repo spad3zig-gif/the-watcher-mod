@@ -135,6 +135,9 @@ public final class DnCommand {
 					boolean known = com.doctornowhere.world.Homes.at(HorrorDirector.get().data(p), p.getEntityWorld(), p.getBlockPos(), 18) != null;
 					return known ? ok(c.getSource(), "It knows you live here.") : ok(c.getSource(), "This does not look like a home. Add a bed or chest, a door, windows and some light.");
 				})))
+				// Out of a prison camp, or away from the cult, at once and with everything they had.
+				.then(literal("free").requires(op).executes(c -> free(c.getSource(), java.util.List.of(c.getSource().getPlayerOrThrow())))
+						.then(argument("players", EntityArgumentType.players()).executes(c -> free(c.getSource(), EntityArgumentType.getPlayers(c, "players")))))
 				.then(literal("safe").executes(c -> {
 					ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
 					HorrorSave.PlayerData d = HorrorDirector.get().data(p);
@@ -247,5 +250,15 @@ public final class DnCommand {
 			return 0;
 		}
 		return ok(s, "Built a " + what + " at " + at.getX() + " " + at.getY() + " " + at.getZ() + ".");
+	}
+
+	private static int free(net.minecraft.server.command.ServerCommandSource s, java.util.Collection<ServerPlayerEntity> all) {
+		int n = 0;
+		for (ServerPlayerEntity p : all) {
+			boolean out = com.doctornowhere.prison.Captivity.letGo(p) | com.doctornowhere.survival.Cult.release(p);
+			if (out) n++;
+			s.sendFeedback(() -> Text.literal(p.getGameProfile().name() + (out ? " is free." : " is not locked up anywhere.")), false);
+		}
+		return n;
 	}
 }

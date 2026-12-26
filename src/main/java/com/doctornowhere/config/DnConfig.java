@@ -76,6 +76,8 @@ public final class DnConfig {
 		public double chance = 0.65;
 		/** Days until your name is on a list. */
 		public int exchangeDays = 3;
+		/** The longest anybody sits in the cell, in seconds. The morning lets him out as well. */
+		public int cellSeconds = 150;
 		/** How many of them there are, and how close they are behind you. */
 		public double guards = 1.0;
 		public boolean dogs = true;
