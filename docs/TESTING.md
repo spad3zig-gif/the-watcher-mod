@@ -215,6 +215,20 @@ Everything below is from 0.18.0 and was not run again for this.
 Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, 4 GB for the game, **no graphics card**: the picture is drawn by the processor). Tests: `src/gametest`, results on the `ci-results` branch. The numbers are from those runs and not from a gaming PC.
 
 
+## 0.29.2, prisons
+| What | Result |
+|---|---|
+| Brought in after dark, and left alone for thirty seconds | In the hut, nobody minds |
+| Out in the light twice in a night | Thrown back into the hut, then the cell |
+| Bleeding to death in the cell | Bandaged, the time goes on |
+| The time in the cell is up, at night and by day | In the hut; on the square, and not locked up again |
+| Going back into the open cell | It stays open |
+| Missing one roll call | Fetched to the square |
+| `/dn free` in five different towns, and away from the cult twice | On firm ground with everything he had |
+| Hit by a soldier or the cult straight afterwards | Not taken; a day later, yes |
+
+The rest of the prison tests (tunnel, work party, exchange, deep bunker, helicopter) and the whole war suite passed as well. **Not tested:** two real players in one camp, Big Battles and Relations with this version.
+
 ## 0.29.1, friendly fire
 - In a village before, during, just after and long after a battle: during it and just after it, hitting and killing a soldier of the town and hitting its tank costs nothing and makes nobody angry; before it, and with the setting off, it does. The attackers still mind.
 - The same in a city battle with Big Battles 1.2.1 and Relations 1.2.0 installed, and everything else those two are tested for.

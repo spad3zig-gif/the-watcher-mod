@@ -1478,6 +1478,9 @@ public class WarTests implements FabricClientGameTest {
 	/** From the table and from the cell, with one word of whoever runs the server. */
 	private void freed() {
 		StringBuilder out = new StringBuilder();
+		game.getServer().runOnServer(srv -> { // whoever is left over from the parts before this
+			for (ServerPlayerEntity o : List.copyOf(srv.getPlayerManager().getPlayerList())) if (o.getGameProfile().name().equals("Friend") || o.getGameProfile().name().equals("Second")) srv.getPlayerManager().remove(o);
+		});
 		for (int round = 0; round < 2; round++) {
 			go("village", "free_camps");
 			server(p -> {
@@ -1485,6 +1488,7 @@ public class WarTests implements FabricClientGameTest {
 				p.getInventory().clear();
 				p.getInventory().insertStack(new ItemStack(ModItems.PISTOL));
 				War.get().person(p).letGo = -1;
+				War.get().person(p).kept.clear();
 			});
 			run("dn war do capture");
 			for (int i = 0; i < 60 && !ask(p -> Cult.isIn(p)); i++) context.waitTicks(10);
