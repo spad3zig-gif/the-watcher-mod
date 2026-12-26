@@ -200,6 +200,7 @@ public class WarTests implements FabricClientGameTest {
 			part("friendly fire", this::friendly);
 			part("city battle", this::siege);
 			part("the cult", this::cult);
+			part("away from the cult", this::freed);
 			part("screens", this::screens);
 			if (pack) {
 				System.out.println("[war-test] with the whole pack: finished in " + (System.currentTimeMillis() - started) / 1000 + " s, " + failed.size() + " failed: " + failed);
@@ -1472,6 +1473,46 @@ public class WarTests implements FabricClientGameTest {
 		});
 		System.out.println("[war-test] friendly fire: " + said);
 		check(!said.contains("WRONG"), said);
+	}
+
+	/** From the table and from the cell, with one word of whoever runs the server. */
+	private void freed() {
+		StringBuilder out = new StringBuilder();
+		game.getServer().runOnServer(srv -> { // whoever is left over from the parts before this
+			for (ServerPlayerEntity o : List.copyOf(srv.getPlayerManager().getPlayerList())) if (o.getGameProfile().name().equals("Friend") || o.getGameProfile().name().equals("Second")) srv.getPlayerManager().remove(o);
+		});
+		for (int round = 0; round < 2; round++) {
+			go("village", "free_camps");
+			server(p -> {
+				p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+				p.getInventory().clear();
+				p.getInventory().insertStack(new ItemStack(ModItems.PISTOL));
+				War.get().person(p).letGo = -1;
+				War.get().person(p).kept.clear();
+			});
+			run("dn war do capture");
+			for (int i = 0; i < 60 && !ask(p -> Cult.isIn(p)); i++) context.waitTicks(10);
+			context.waitTicks(60);
+			boolean there = ask(p -> Cult.isIn(p) && War.get().person(p).captive);
+			run("dn free @s");
+			context.waitTicks(100);
+			context.runOnClient(c -> c.setScreen(null));
+			String now = ask(p -> (Cult.isIn(p) || War.get().person(p).captive ? "still theirs" : "out") + ", " + p.getInventory().count(ModItems.PISTOL) + " pistol, y " + (int) p.getY() + (p.isAlive() ? "" : ", dead"));
+			boolean tied = context.computeOnClient(c -> com.doctornowhere.client.ScreenEffects.held());
+			boolean again = ask(p -> {
+				SoldierEntity e = SoldierEntity.spawn(War.get().world, Mc.around(p, 0, 4), Faction.FORSAKEN, SoldierEntity.Role.REGULAR, -1);
+				boolean t = Cult.captures(p, p.getDamageSources().mobAttack(e));
+				e.discard();
+				return t;
+			});
+			out.append("there ").append(there).append(", then ").append(now).append(", tied ").append(tied).append(", taken again ").append(again);
+			if (!there || !now.startsWith("out, 1 pistol") || now.contains("dead") || tied || again) out.append(" WRONG");
+			out.append("; ");
+		}
+		shot("away_from_the_cult");
+		run("gamemode creative");
+		System.out.println("[war-test] away from the cult: " + out);
+		check(!out.toString().contains("WRONG"), out.toString());
 	}
 
 	private void cult() {

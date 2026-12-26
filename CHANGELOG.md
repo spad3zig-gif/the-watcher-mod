@@ -10,6 +10,7 @@
 - **The exchange puts you on firm ground.** In a town that nobody had been to yet it could drop you under the world, with everything you had.
 
 **Everywhere**
+- Turning the clock back with `/time set` no longer puts off the day you are let go.
 - For one day after a camp or the cult has let go of you, neither takes you again.
 - `/dn free` and `/dn free <player>`: out of a camp or away from the cult at once, with everything you had. For whoever runs the server.
 - "Seconds in the cell, at most" under J.

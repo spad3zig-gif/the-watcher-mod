@@ -458,6 +458,7 @@ public final class Cult {
 			}
 		}
 		if (inCell(p)) forgive(p, w);
+		if (me.captiveSince > war.day()) me.captiveSince = war.day() - me.captiveNights; // somebody has turned the clock back
 		int nights = (int) (war.day() - me.captiveSince);
 		if (nights > me.captiveNights) {
 			me.captiveNights = nights;

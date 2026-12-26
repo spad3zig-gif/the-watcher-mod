@@ -599,6 +599,7 @@ public final class Captivity {
 	private static void morning(War war, Camp c, ServerPlayerEntity p) {
 		WarSave.Person me = war.person(p);
 		if (me.solitary > 0) letOut(c, p, me);
+		if (me.jailDay > war.day()) me.jailDay = war.day(); // somebody has turned the clock back
 		long days = war.day() - me.jailDay;
 		Faction mine = Faction.byId(me.faction == null ? "" : me.faction);
 		boolean friends = mine != null && Campaign.friends(mine, Faction.at(me.jailSide));

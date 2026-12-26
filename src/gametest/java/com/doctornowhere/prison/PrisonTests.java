@@ -569,17 +569,22 @@ public class PrisonTests implements FabricClientGameTest {
 		check(!out.toString().contains("WRONG"), out.toString());
 		double chance = DnConfig.get().prison.chance;
 		DnConfig.get().prison.chance = 1;
-		boolean again = ask(p -> {
-			SoldierEntity e = SoldierEntity.spawn(War.get().world, com.doctornowhere.util.Mc.around(p, 0, 4), com.doctornowhere.war.Faction.byId("iron_union") == null ? com.doctornowhere.war.Faction.EVERY[1] : com.doctornowhere.war.Faction.byId("iron_union"), SoldierEntity.Role.REGULAR, -1);
-			boolean t = Captivity.takes(p, p.getDamageSources().mobAttack(e));
-			War.get().person(p).letGo = -1;
-			t |= !Captivity.takes(p, p.getDamageSources().mobAttack(e)); // and a day later they would
+		String again = ask(p -> {
+			War war = War.get();
+			var side = com.doctornowhere.war.Faction.at(war.person(p).jailSide); // those who had him last have a camp for certain
+			SoldierEntity e = SoldierEntity.spawn(war.world, com.doctornowhere.util.Mc.around(p, 0, 4), side, SoldierEntity.Role.REGULAR, -1);
+			long ago = war.world.getTime() - war.person(p).letGo;
+			boolean first = Captivity.takes(p, p.getDamageSources().mobAttack(e));
+			war.person(p).letGo = war.world.getTime() - 24001;
+			boolean later = Captivity.takes(p, p.getDamageSources().mobAttack(e)); // and a day later they would
+			String t = "let go " + ago + " ticks ago by " + side.id + ", taken at once " + first + ", a day later " + later;
 			e.discard();
 			return t;
 		});
 		DnConfig.get().prison.chance = chance;
-		say("taken again at once: " + again);
-		check(!again, "taken again as soon as he is out");
+		say(again);
+		check(again.contains("at once false"), "taken again as soon as he is out");
+		check(again.contains("later true"), "never taken again");
 		run("dn free @s");
 		context.waitTicks(100);
 		DnConfig.get().prison.cellSeconds = 150;
