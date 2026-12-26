@@ -255,7 +255,7 @@ public final class DnCommand {
 	private static int free(net.minecraft.server.command.ServerCommandSource s, java.util.Collection<ServerPlayerEntity> all) {
 		int n = 0;
 		for (ServerPlayerEntity p : all) {
-			boolean out = com.doctornowhere.prison.Captivity.release(p) | com.doctornowhere.survival.Cult.release(p);
+			boolean out = com.doctornowhere.prison.Captivity.letGo(p) | com.doctornowhere.survival.Cult.release(p);
 			if (out) n++;
 			s.sendFeedback(() -> Text.literal(p.getGameProfile().name() + (out ? " is free." : " is not locked up anywhere.")), false);
 		}

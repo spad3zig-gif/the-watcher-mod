@@ -4,6 +4,7 @@ import com.doctornowhere.config.DnConfig;
 import com.doctornowhere.entity.SoldierEntity;
 import com.doctornowhere.entity.WatcherEntity;
 import com.doctornowhere.event.HorrorDirector;
+import com.doctornowhere.survival.Survival;
 import com.doctornowhere.util.Mc;
 import com.doctornowhere.war.Faction;
 import com.doctornowhere.war.War;

@@ -1084,7 +1084,7 @@ public final class Captivity {
 	}
 
 	/** At once, with everything he had, and to a town that has nothing against him. @return whether there was anything to let him out of */
-	public static boolean release(ServerPlayerEntity p) {
+	public static boolean letGo(ServerPlayerEntity p) {
 		War war = War.get();
 		if (war == null || war.person(p).jail < 0) return false;
 		CARRIED.remove(p.getUuid());
