@@ -1411,7 +1411,7 @@ public class WarTests implements FabricClientGameTest {
 		System.out.println("[war-test] " + s.name() + " belongs to " + ask(p -> War.title(War.get().owner(s))));
 	}
 
-	/** Hitting one's own side: in a battle nobody minds, and outside of it they do. */
+	/** Hitting one's own side: in a battle nobody minds, outside of one they do. */
 	private void friendly() {
 		WarMap.Site s = go("village", "free_camps");
 		check(s != null, "no village");
