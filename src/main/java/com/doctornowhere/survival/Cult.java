@@ -119,6 +119,8 @@ public final class Cult {
 			});
 			return true;
 		}
+		War war = War.get();
+		if (theirs && war != null && war.person(p).letGo >= 0 && war.world.getTime() - war.person(p).letGo < 24000) return false; // they have only just had you
 		return theirs && take(p);
 	}
 
@@ -592,7 +594,34 @@ public final class Cult {
 		WAITING.remove(p.getUuid());
 		me.captiveNights = 0;
 		me.opened = false;
+		if (War.get().world != null) me.letGo = War.get().world.getTime();
 		PICKING.remove(p.getUuid());
+	}
+
+	/** At once, with everything you had. @return whether they had you */
+	public static boolean release(ServerPlayerEntity p) {
+		War war = War.get();
+		if (war == null || !war.person(p).captive && !isIn(p) && !HELD.containsKey(p.getUuid())) return false;
+		HELD.remove(p.getUuid());
+		clearRooms(p);
+		HorrorDirector.get().stop(p);
+		if (!war.person(p).kept.isEmpty()) giveBack(p);
+		free(p);
+		for (String s : new String[]{"lying", "held"}) Net.effect(p, s, 0);
+		Net.data(p, "close", "{}");
+		p.setHealth(Math.max(p.getHealth(), p.getMaxHealth() * 0.6F));
+		Survival.safeFor(p, 200);
+		if (isIn(p)) p.teleportTo(new TeleportTarget(war.world, outside(war, home(war, p)), Vec3d.ZERO, p.getYaw(), 0F, TeleportTarget.NO_OP));
+		Net.effect(p, "wake", 40);
+		return true;
+	}
+
+	/** Whoever stood around the table has nothing to stand around any more. */
+	private static void clearRooms(ServerPlayerEntity p) {
+		ServerWorld w = base(p);
+		if (w == null || !HELD.isEmpty()) return;
+		clearRoom(w, "table");
+		clearRoom(w, "ritual");
 	}
 
 	/** Down. It is a long way, and there is somewhere at the bottom. */

@@ -95,6 +95,12 @@ public final class Captivity {
 	private static final Map<UUID, Hunt> HUNTS = new HashMap<>();
 	/** Players on the way there: seconds until the light comes back. */
 	private static final Map<UUID, Integer> CARRIED = new HashMap<>();
+	/** How many seconds somebody still sits in the cell. */
+	private static final Map<UUID, Integer> LOCKED = new HashMap<>();
+	/** Until when nobody has a look at him: he has only just been put where he is. */
+	private static final Map<UUID, Long> QUIET = new HashMap<>();
+	/** The night somebody was last thrown back into the hut. The next time it is the cell. */
+	private static final Map<UUID, Long> THROWN = new HashMap<>();
 	private static final Map<UUID, Integer> WARNED = new HashMap<>(), SEEN = new HashMap<>(), CUTTING = new HashMap<>(), HANDS = new HashMap<>(), AWAY = new HashMap<>();
 	private static final Random R = new Random();
 	private static final String[] TALK = {"Four seconds between the lamps on the north side. I have counted every night since March.", "Never run. They have orders for people who run.", "If you want to dig, ask in the first hut. Quietly. Under the stove.", "The boards of the beds are the best wood in this place.",
@@ -123,6 +129,9 @@ public final class Captivity {
 		CAMPS.clear();
 		HUNTS.clear();
 		CARRIED.clear();
+		LOCKED.clear();
+		QUIET.clear();
+		THROWN.clear();
 		WARNED.clear();
 		SEEN.clear();
 		CUTTING.clear();
@@ -161,17 +170,53 @@ public final class Captivity {
 		WarSave.Person me = war.person(p);
 		if (me.jail >= 0) { // nobody dies in there: it would have to be written down
 			Hunt h = HUNTS.get(p.getUuid());
-			p.setHealth(6F);
+			Compound.Data home = war.save.jails.stream().filter(x -> x.site == me.jail).findFirst().orElse(null);
+			boolean loose = h != null || home != null && far(p, new Compound(war, home)) > 60;
+			mend(p);
 			Survival.safeFor(p, 160);
-			back(p, h == null ? "They carried you back. Nobody says anything." : "The dogs stop when somebody whistles. You had " + (int) far(p, h.c) + " blocks.", true);
+			if (loose || home == null) back(p, h == null ? "They carried you back. Nobody says anything." : "The dogs stop when somebody whistles. You had " + (int) far(p, h.c) + " blocks.", true, true);
+			else if (me.solitary > 0) { // his time goes on
+				say(p, "Somebody comes in, puts a bandage on you and goes out again. They want you alive.", Formatting.GRAY);
+				put(p, new Compound(war, home).spot(-14, 1, 4), 0);
+			} else { // and it is no crime to be shot or to be ill
+				Net.effect(p, "blackout", 50);
+				quiet(p, 20 * 45);
+				put(p, new Compound(war, home).spot(-10, 1, -9), 0);
+				say(p, "You wake up on a bunk. Somebody has put a bandage on you.", Formatting.GRAY);
+			}
 			return true;
 		}
+		if (me.letGo >= 0 && war.world.getTime() - me.letGo < 24000) return false; // not twice in a day
 		if (!(source.getAttacker() instanceof SoldierEntity s) || !s.role().fights || s.faction() == Faction.FORSAKEN || s.faction().players()) return false;
 		if (R.nextDouble() > DnConfig.get().prison.chance) return false;
 		// in the middle of a battle his own side is there to pick him up, and nobody drags him away from under their guns
 		if (war.inBattle(p.getX(), p.getZ()) && !war.world.getEntitiesByClass(SoldierEntity.class, p.getBoundingBox().expand(45), o -> o.isAlive() && o.role().fights && !War.angry(o, p) && War.enemies(o, s)).isEmpty()) return false;
 		boolean friend = Mc.world(p).getPlayers().stream().anyMatch(o -> o != p && o.isAlive() && !o.isSpectator() && !Survival.isDown(o) && o.squaredDistanceTo(p) < 50 * 50);
 		return !friend && take(p, s.faction());
+	}
+
+	/** Whatever he was dying of is over, or he would be back in a minute. */
+	private static void mend(ServerPlayerEntity p) {
+		Injuries.stitch(p);
+		p.clearStatusEffects();
+		p.extinguish();
+		p.fallDistance = 0;
+		p.setHealth(Math.max(p.getHealth(), Math.max(8F, p.getMaxHealth() * 0.6F)));
+		if (p.getHungerManager().getFoodLevel() < 8) p.getHungerManager().setFoodLevel(8);
+	}
+
+	/** Nobody counts him, sees him or shouts at him for a while. */
+	public static void quiet(ServerPlayerEntity p, int ticks) {
+		QUIET.put(p.getUuid(), p.getEntityWorld().getTime() + ticks);
+	}
+
+	/** Seconds he has left in the cell. */
+	public static int left(ServerPlayerEntity p) {
+		return LOCKED.getOrDefault(p.getUuid(), 0);
+	}
+
+	private static boolean quiet(ServerPlayerEntity p) {
+		return QUIET.getOrDefault(p.getUuid(), 0L) > p.getEntityWorld().getTime();
 	}
 
 	/** The nearest city of theirs that has a place for one. */
@@ -334,7 +379,13 @@ public final class Captivity {
 		}
 		boolean first = me.jailTries == 0 && me.solitary == 0;
 		if (me.solitary > 0) put(p, c.c.spot(me.solitary % 2 == 0 ? -18 : -14, 1, 4), 0);
-		else put(p, c.c.spot(17, 1, 5), 90);
+		else { // where he ought to be at this time of the day, and not out in the light
+			Hour h = hour(war.world);
+			if (h == Hour.NIGHT || h == Hour.LATE) put(p, c.c.spot(-10, 1, -9), 0);
+			else if (h == Hour.MORNING || h == Hour.EVENING) put(p, c.c.spot(0, 0, 3), 180);
+			else put(p, c.c.spot(17, 1, 5), 90);
+			quiet(p, 20 * 45);
+		}
 		p.setHealth(Math.max(p.getHealth(), 8F));
 		Survival.safeFor(p, 60);
 		if (!first) return;
@@ -389,6 +440,9 @@ public final class Captivity {
 			k.gate(now == Hour.WORK);
 		}
 		if (now != c.hour) change(war, c, now);
+		boolean locked = mine(war, c).stream().anyMatch(p -> war.person(p).solitary > 0); // a cell that nobody has to be in is open
+		k.cell(0, !locked);
+		k.cell(1, !locked);
 		boolean fight = false;
 		for (SoldierEntity s : c.guards) fight |= s.getTarget() != null || s.hurtTime > 0;
 		if (fight && c.alarm < 20) alarm(war, c, "Everybody down! They are at the fence!");
@@ -499,7 +553,7 @@ public final class Captivity {
 		boolean wrong = false;
 		for (ServerPlayerEntity p : all) {
 			WarSave.Person me = war.person(p);
-			if (me.solitary > 0 || HUNTS.containsKey(p.getUuid())) continue;
+			if (me.solitary > 0 || HUNTS.containsKey(p.getUuid()) || quiet(p)) continue;
 			if (c.c.beyond(p.getX(), p.getZ(), Compound.OUT_U, Compound.OUT_V)) {
 				escaped(war, c, p, "They count three times. One is missing.");
 				wrong = true;
@@ -507,8 +561,11 @@ public final class Captivity {
 				wrong = true;
 				if (++me.jailMissed >= 2) {
 					me.jailMissed = 0;
-					back(p, "Twice they have had to look for you. Now they know where you are.", true);
-				} else say(p, "They had to look for you. That was the first time. There will not be a third.", Formatting.RED);
+					back(p, "Twice they have had to look for you. Now they know where you are.", true, false);
+				} else {
+					say(p, "They had to look for you. That was the first time. There will not be a third.", Formatting.RED);
+					if (p.getY() > c.c.d.y - 1.5) put(p, c.c.spot(0, 0, 3), 180);
+				}
 			} else if (c.c.d.earth > 3 && R.nextInt(100) < 18 + c.c.d.earth * 4) { // somebody has earth on his boots
 				say(p, "One of them looks at your boots for a long time.", Formatting.RED);
 				Roads.later(20 * 25, () -> search(war, c));
@@ -517,22 +574,35 @@ public final class Captivity {
 		if (!wrong) for (ServerPlayerEntity p : all) if (war.person(p).solitary == 0) quote(p, "All here. Dismissed.");
 	}
 
+	/** The cell is over: in the morning, or when the time is up. He never has to find the door himself. */
+	private static void letOut(Camp c, ServerPlayerEntity p, WarSave.Person me) {
+		me.solitary = me.jailMissed = 0;
+		UUID id = p.getUuid();
+		LOCKED.remove(id);
+		AWAY.remove(id);
+		WARNED.remove(id);
+		SEEN.remove(id);
+		quiet(p, 20 * 60);
+		c.c.cell(0, true);
+		c.c.cell(1, true);
+		Hour h = hour(Mc.world(p));
+		if (h == Hour.NIGHT || h == Hour.LATE) {
+			put(p, c.c.spot(-10, 1, -9), 0);
+			say(p, "They take you across to the hut and shut the door behind you.", Formatting.GRAY);
+		} else {
+			put(p, c.c.spot(-9, 0, 1), -90);
+			say(p, "The door of the cell opens. Nobody looks at you. Go and stand with the others.", Formatting.GRAY);
+		}
+	}
+
 	/** Every morning. */
 	private static void morning(War war, Camp c, ServerPlayerEntity p) {
 		WarSave.Person me = war.person(p);
-		if (me.solitary > 0 && --me.solitary == 0) {
-			c.c.cell(0, true);
-			c.c.cell(1, true);
-			Roads.later(20 * 30, () -> {
-				c.c.cell(0, false);
-				c.c.cell(1, false);
-			});
-			say(p, "The door of the cell opens. Nobody looks at you. Go and stand with the others.", Formatting.GRAY);
-		}
+		if (me.solitary > 0) letOut(c, p, me);
 		long days = war.day() - me.jailDay;
 		Faction mine = Faction.byId(me.faction == null ? "" : me.faction);
 		boolean friends = mine != null && Campaign.friends(mine, Faction.at(me.jailSide));
-		if (days >= DnConfig.get().prison.exchangeDays + me.jailTries || friends || war.truce()) {
+		if (days >= DnConfig.get().prison.exchangeDays + Math.min(me.jailTries, 3) || friends || war.truce()) {
 			Roads.later(20 * 12, () -> {
 				if (held(p) && !HUNTS.containsKey(p.getUuid()) && p.isAlive()) exchanged(war, p, me);
 			});
@@ -551,7 +621,7 @@ public final class Captivity {
 		for (ServerPlayerEntity p : mine(war, c)) say(p, found ? "They are in the first hut with iron bars, and they have found the hole under the stove. Two of them are laughing." : "They search the first hut. They knock on the floor, and on the wall, and go.", found ? Formatting.RED : Formatting.GRAY);
 		if (!found) return;
 		c.c.fillIn();
-		for (ServerPlayerEntity p : mine(war, c)) if (war.person(p).solitary == 0 && R.nextBoolean()) back(p, "Somebody has to have done it. Today it is you.", true);
+		for (ServerPlayerEntity p : mine(war, c)) if (war.person(p).solitary == 0 && R.nextBoolean()) back(p, "Somebody has to have done it. Today it is you.", true, false);
 	}
 
 	// ---------------------------------------------------------------- one prisoner
@@ -574,7 +644,11 @@ public final class Captivity {
 		// in the tunnel, and not just in a valley beside the camp
 		boolean under = p.getY() < k.d.y - 1.5 && Math.abs(p.getX() - k.d.x - 0.5 - Compound.DIG_U) < 3 && p.getZ() - k.d.z > Compound.END_V - 3 && p.getZ() - k.d.z < Compound.DIG_V + 4;
 		if (me.solitary > 0) {
-			if (Math.abs(p.getX() - k.d.x + 16) > 5 || Math.abs(p.getZ() - k.d.z - 5) > 4) back(p, null, false);
+			if (LOCKED.merge(id, Math.max(10, DnConfig.get().prison.cellSeconds), (a, b) -> a - 1) <= 0) {
+				letOut(c, p, me);
+				return;
+			}
+			if (Math.abs(p.getX() - k.d.x + 16) > 5 || Math.abs(p.getZ() - k.d.z - 5) > 4) back(p, null, false, false);
 			if (p.age % 400 < 20) quote(p, TALK[R.nextInt(TALK.length)]);
 			return;
 		}
@@ -599,10 +673,18 @@ public final class Captivity {
 			else WARNED.remove(id);
 			return;
 		}
-		if (beyond && seen) warn(war, c, p, "Back from the wire!");
-		else if (dark && !hut(k, p) && !under && seen) {
+		if (beyond && seen && !quiet(p)) warn(war, c, p, "Back from the wire!");
+		else if (dark && !hut(k, p) && !under && seen && !quiet(p)) {
+			Long before = THROWN.put(id, war.day());
+			if (before == null || before != war.day()) { // once
+				Net.effect(p, "blackout", 40);
+				quiet(p, 20 * 10);
+				put(p, k.spot(-10, 1, -9), 0);
+				say(p, "The light stays on you. Somebody takes you by the collar and throws you back into the hut. \"Next time it is the cell.\"", Formatting.RED);
+				return;
+			}
 			alarm(war, c, null);
-			back(p, "The light stays on you. Somebody takes you by the collar.", true);
+			back(p, "The light stays on you. Somebody takes you by the collar.", true, true);
 			return;
 		} else if (!beyond) WARNED.remove(id);
 		cutting(war, c, p, dark);
@@ -692,7 +774,7 @@ public final class Captivity {
 		}
 		if (k.d.dug >= Compound.LENGTH) return;
 		if (!dark) {
-			if (R.nextInt(12) == 0 && seen(war, c, p, false)) back(p, "In the middle of the day. With the door open.", true);
+			if (R.nextInt(12) == 0 && seen(war, c, p, false)) back(p, "In the middle of the day. With the door open.", true, true);
 			return;
 		}
 		// boards first: they come out of the beds
@@ -754,7 +836,8 @@ public final class Captivity {
 			o.addProperty("a", 3);
 		} else if (me.solitary > 0) {
 			o.addProperty("t", "The cell");
-			o.addProperty("g", "Wait for the morning. " + me.solitary + (me.solitary == 1 ? " night" : " nights"));
+			o.addProperty("g", "They let you out when the time is up, or in the morning");
+			o.addProperty("s", LOCKED.getOrDefault(p.getUuid(), DnConfig.get().prison.cellSeconds));
 			o.addProperty("a", 0);
 		} else {
 			Hour x = hour(war.world);
@@ -782,8 +865,8 @@ public final class Captivity {
 		Net.data(p, "mission", o.toString());
 	}
 
-	/** Into the stone hut. @param why what they say, or null @param cell whether he stays there */
-	private static void back(ServerPlayerEntity p, String why, boolean cell) {
+	/** Into the stone hut. @param why what they say, or null @param cell whether he stays there @param tried whether he was trying to get away: then his name is a day further down the list */
+	private static void back(ServerPlayerEntity p, String why, boolean cell, boolean tried) {
 		War war = War.get();
 		WarSave.Person me = war.person(p);
 		Hunt h = HUNTS.remove(p.getUuid());
@@ -792,7 +875,8 @@ public final class Captivity {
 		if (d == null) return;
 		if (cell) {
 			me.solitary = 1;
-			me.jailTries++;
+			LOCKED.remove(p.getUuid());
+			if (tried) me.jailTries++;
 			AWAY.remove(p.getUuid());
 			WARNED.remove(p.getUuid());
 			Net.effect(p, "blackout", 70);
@@ -971,12 +1055,41 @@ public final class Captivity {
 		for (WarMap.Site s : war.map.sites) if (war.owner(s).ordinal() != me.jailSide && !war.town(s).overrun && (mine == null ? !war.angryTo(war.owner(s), p) : war.owner(s) == mine) && (best == null || s.distance(p.getX(), p.getZ()) < best.distance(p.getX(), p.getZ()))) best = s;
 		WarMap.Site to = best == null ? war.map.nearest(p.getX(), p.getZ()) : best;
 		Roads.later(30, () -> {
-			war.world.getChunk(to.x() >> 4, to.z() >> 4);
-			put(p, new Vec3d(to.x() + 3.5, war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, to.x() + 3, to.z() + 9), to.z() + 9.5), 180);
+			if (me.jail < 0 || p.isDisconnected()) return;
+			Vec3d at = ground(war, to);
+			p.fallDistance = 0;
+			Survival.safeFor(p, 200);
+			if (p.getEntityWorld() == war.world) put(p, at, 180);
+			else p.teleportTo(new net.minecraft.world.TeleportTarget(war.world, at, Vec3d.ZERO, 180F, 0F, net.minecraft.world.TeleportTarget.NO_OP));
+			for (int t : new int[]{10, 30, 60, 120}) Roads.later(t, () -> { // and if the ground was not there after all
+				if (p.isAlive() && p.getEntityWorld() == war.world && p.getY() < at.y - 9 && Math.hypot(p.getX() - at.x, p.getZ() - at.z) < 60) {
+					p.fallDistance = 0;
+					put(p, ground(war, to), 180);
+				}
+			});
 			giveBack(p, me);
 			free(war, p, me, "One name for another. They have even folded your clothes.", false);
 			Scenes.text(p, "Exchanged", to.name(), 110, 0xD8C890);
 		});
+	}
+
+	/** Firm ground in the middle of a town, which nobody may have seen yet. */
+	private static Vec3d ground(War war, WarMap.Site to) {
+		int x = to.x() + 3, z = to.z() + 9;
+		war.world.getChunk(x >> 4, z >> 4); // the height of ground that is not there is the bottom of the world
+		int y = war.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+		if (y <= war.world.getBottomY() + 2) y = war.map.height(war.world, to);
+		Vec3d at = new Vec3d(x + 0.5, y, z + 0.5);
+		return Mc.standNear(war.world, at, 2F).orElse(at);
+	}
+
+	/** At once, with everything he had, and to a town that has nothing against him. @return whether there was anything to let him out of */
+	public static boolean letGo(ServerPlayerEntity p) {
+		War war = War.get();
+		if (war == null || war.person(p).jail < 0) return false;
+		CARRIED.remove(p.getUuid());
+		exchanged(war, p, war.person(p));
+		return true;
 	}
 
 	/** @param raid whether the box in the office is close by */
@@ -985,6 +1098,10 @@ public final class Captivity {
 		long days = war.day() - me.jailDay;
 		me.jail = -1;
 		me.solitary = me.jailTries = me.jailMissed = 0;
+		me.letGo = war.world.getTime();
+		LOCKED.remove(p.getUuid());
+		QUIET.remove(p.getUuid());
+		THROWN.remove(p.getUuid());
 		AWAY.remove(p.getUuid());
 		WARNED.remove(p.getUuid());
 		SEEN.remove(p.getUuid());
