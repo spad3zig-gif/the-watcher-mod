@@ -3,7 +3,7 @@
 ## 0.29.0 - bodies have weight
 **Whoever dies falls the way a body falls**
 - **Soldiers, townspeople, survivors, guards, Collectors, the Forsaken and players** go limp in the pose they were in. Knees give way, arms trail behind, and they stay the way they land: over a fence, down a flight of stairs, slumped against a wall, half off a roof.
-- **What killed them shows.** A bullet pushes the part that it hits, a sniper rifle more than a pistol. An explosion throws people away from it.
+- **What killed them shows.** A bullet pushes the part that it hits, a sniper rifle harder than a pistol. An explosion throws people away from it.
 - **Monsters fall on their own bones**: long arms fold up, the ones with many legs go down leg by leg, the tall ones come down from high up. Only the Widow Machine and the giants still die the way they did.
 - Bodies feel later shots and explosions, move when somebody walks through them, float in water, and fall when the ground under them is dug away.
 
