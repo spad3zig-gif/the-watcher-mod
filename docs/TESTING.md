@@ -215,6 +215,25 @@ Everything below is from 0.18.0 and was not run again for this.
 Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, 4 GB for the game, **no graphics card**: the picture is drawn by the processor). Tests: `src/gametest`, results on the `ci-results` branch. The numbers are from those runs and not from a gaming PC.
 
 
+## 0.29.0, bodies
+Real Minecraft 1.21.11 with Fabric on GitHub's machines (no graphics card). The new tests are in `DollTests`.
+
+| What | How | Result |
+|---|---|---|
+| Shot | Six soldiers, four kinds of gun, from in front | All six fall, lie still within three seconds, within 1.1 blocks of where the server has them, and feel another shot |
+| Places | A wall, stairs, a fence, a roof | They slump, slide down, hang and fall, nobody in the ground |
+| Explosion | One shell among eight | All eight are thrown, up to four blocks high, and come to rest |
+| Dragging | Taken hold of, ten blocks backwards and sideways, let go | Hangs from the hand 1.2 blocks away, comes to rest, and can be pointed at where it lies |
+| Water | Three fall into a pool | They float |
+| Monsters | All fifteen that can be spawned that way | Fourteen fall on their own bones; the Widow Machine dies the way it did |
+| Ordinary skins | Survivor, guard, Collector, Forsaken, the player himself | All five fall |
+| Eighty at once | Ultra | 44 fall, the others lie down the old way; 1.7 to 1.9 ms a tick while they fall, 0.02 ms once they lie |
+| Away and back | 112 blocks away until the server forgets to show it, and back | It lies the way it lay |
+| Switched off | One shot | The old way |
+| The rest | War, monsters, guns, look and the look of 0.28 again; bodies with 152 other mods | Passed |
+
+- **Not tested:** two real players looking at the same body, frames a second on a real graphics card.
+
 ## 0.28.0, the look
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, no graphics card). The new tests are in `RealTests` and `BenchTests`.
 

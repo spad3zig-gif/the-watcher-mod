@@ -88,6 +88,8 @@ public final class Dolls {
 	private static final Map<Integer, Seen> GONE = new HashMap<>();
 	private static final List<Shot> SHOTS = new ArrayList<>();
 	private static final List<Blow> BLOWS = new ArrayList<>();
+	/** How those lay that are too far away to be shown at all, by who they were. */
+	private static final Map<Integer, Doll> KEPT = new java.util.LinkedHashMap<>();
 	private static final Map<Integer, Long> HIDDEN = new HashMap<>();
 
 	private Dolls() {}
@@ -98,6 +100,7 @@ public final class Dolls {
 		SHOTS.clear();
 		BLOWS.clear();
 		HIDDEN.clear();
+		KEPT.clear();
 	}
 
 	public static int count() {
@@ -277,6 +280,15 @@ public final class Dolls {
 		ClientWorld w = mc.world;
 		long now = w.getTime();
 		if (DnConfig.get().graphics.ragdolls) {
+			if (!KEPT.isEmpty()) for (Entity e : w.getEntities()) if (e instanceof CorpseEntity c && c.motion == null && c.age < 12) {
+				Doll k = KEPT.remove(c.from());
+				if (k == null || Math.hypot(k.body.middleX() - c.getX(), k.body.middleZ() - c.getZ()) > 3.5 || Math.abs(k.body.middleY() - c.getY()) > 3) continue;
+				Doll d = new Doll(k.body, c, now);
+				d.landed = true;
+				c.motion = d;
+				c.lies(new Vec3d(k.body.middleX(), k.body.middleY() - 0.2, k.body.middleZ()));
+				ALL.add(d);
+			}
 			if (!GONE.isEmpty()) {
 				for (Entity e : w.getEntities()) if (e instanceof CorpseEntity c && c.motion == null && c.age < 12 && GONE.containsKey(c.from())) corpse(c, now);
 				GONE.values().removeIf(s -> now - s.when > 12 || now < s.when);
@@ -291,6 +303,11 @@ public final class Dolls {
 			Doll d = it.next();
 			if (d.over || d.of != null ? d.over || d.of.isRemoved() || d.of.getEntityWorld() != w : now - d.born > d.life || now < d.born) {
 				it.remove();
+				if (d.of instanceof CorpseEntity c && !d.over && c.getEntityWorld() == w) {
+					d.body.drop();
+					KEPT.put(c.from(), d);
+					if (KEPT.size() > 60) KEPT.remove(KEPT.keySet().iterator().next());
+				}
 				continue;
 			}
 			one(d, mc, w, ground, now);
@@ -300,6 +317,7 @@ public final class Dolls {
 	private static void one(Doll d, MinecraftClient mc, ClientWorld w, Ragdoll.Ground ground, long now) {
 		Ragdoll r = d.body;
 		double x = r.middleX(), y = r.middleY(), z = r.middleZ();
+		if (!w.getChunkManager().isChunkLoaded(MathHelper.floor(x) >> 4, MathHelper.floor(z) >> 4)) return; // too far away: there is no ground to lie on just now
 		Entity by = d.of instanceof CorpseEntity c && c.dragger() != 0 ? w.getEntityById(c.dragger()) : null;
 		if (by != null) {
 			double dx = x - by.getX(), dz = z - by.getZ(), l = Math.max(0.05, Math.hypot(dx, dz));
