@@ -576,10 +576,12 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 				War.reveal(this, p);
 				return false;
 			}
-			War.crime(this, p, false);
-			grudge(p, 120);
-			boolean told = false;
-			for (SoldierEntity o : world.getEntitiesByClass(SoldierEntity.class, getBoundingBox().expand(24), o -> o != this && !War.enemies(this, o))) if (o.canSee(this)) {
+			boolean stray = War.stray(this, p), told = false;
+			if (!stray) {
+				War.crime(this, p, false);
+				grudge(p, 120);
+			}
+			if (!stray) for (SoldierEntity o : world.getEntitiesByClass(SoldierEntity.class, getBoundingBox().expand(24), o -> o != this && !War.enemies(this, o))) if (o.canSee(this)) {
 				o.grudge(p, 90);
 				o.feel(ANGRY, 400);
 				if (!told && o.spoke <= 60 && !o.ownWords() && War.voiceFree(world, o)) {
@@ -661,7 +663,7 @@ public class SoldierEntity extends PathAwareEntity implements Merchant {
 			super.onDeath(source);
 			return;
 		}
-		if (source.getAttacker() instanceof ServerPlayerEntity p) War.crime(this, p, true);
+		if (source.getAttacker() instanceof ServerPlayerEntity p && !War.stray(this, p)) War.crime(this, p, true);
 		War.died(this, source.getAttacker());
 		playSound(SoundEvents.ENTITY_PLAYER_DEATH, 1F, 0.8F + random.nextFloat() * 0.25F);
 		if (DnConfig.get().environment.bloodLikeEffects) Gore.burst(w, this, 50);
