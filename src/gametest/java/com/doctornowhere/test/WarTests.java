@@ -1427,10 +1427,15 @@ public class WarTests implements FabricClientGameTest {
 			me.wanted.clear();
 			String was = me.faction;
 			me.faction = null;
+			b.append("untouchable ").append(com.doctornowhere.survival.Survival.untouchable(p)).append(", ");
 			for (int round = 0; round < 4; round++) { // before, in the battle, as it ends, and long after it
 				com.doctornowhere.war.Battle fight = round == 1 ? war.startBattle(s, null) : null;
 				if (round == 2) war.battles.get(s.id()).end(true);
 				if (round == 3) com.doctornowhere.config.DnConfig.get().war.forgiveInBattle = false;
+				if (round == 0) com.doctornowhere.survival.Survival.safeFor(p, 400); // as after a scene: nobody may shoot at him, and so nobody seems to mind
+				if (round == 0 && !com.doctornowhere.survival.Survival.untouchable(p)) b.append("he can be shot at, WRONG ");
+				if (round == 0) b.append("protected: ").append(SoldierEntity.spawn(w, Mc.around(p, 3, 5), Faction.FORSAKEN, SoldierEntity.Role.REGULAR, s.id()).hates(p)).append(", ");
+				com.doctornowhere.survival.Survival.safeFor(p, 0);
 				me.standing.clear();
 				me.wanted.clear();
 				SoldierEntity one = SoldierEntity.spawn(w, Mc.around(p, 0, 4), us, SoldierEntity.Role.REGULAR, s.id()), two = SoldierEntity.spawn(w, Mc.around(p, 1, 4), us, SoldierEntity.Role.REGULAR, s.id());
