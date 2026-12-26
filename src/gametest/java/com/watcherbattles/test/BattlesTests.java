@@ -486,6 +486,51 @@ public class BattlesTests implements FabricClientGameTest {
 		BattlesMod.settings().introAndSides = true;
 	}
 
+	/** Hitting the wrong one, or the wrong tank, in the middle of it. */
+	private void mine() {
+		WarMap.Site s = go(WarMap.Size.CITY);
+		run("dn war do battle");
+		context.waitTicks(80);
+		run("gamemode survival");
+		String said = ask(q -> {
+			ServerPlayerEntity p = me(q);
+			War war = War.get();
+			var w = war.world;
+			WarSave.Person me = war.person(p);
+			Faction us = war.owner(s), them = war.battles.get(s.id()).attacker;
+			me.standing.clear();
+			me.wanted.clear();
+			Survival.safeFor(p, 0);
+			StringBuilder b = new StringBuilder();
+			for (int site : new int[]{s.id(), -1}) { // one of the garrison, and somebody of theirs who is only passing
+				SoldierEntity one = SoldierEntity.spawn(w, com.doctornowhere.util.Mc.around(p, 0, 5), us, SoldierEntity.Role.REGULAR, site);
+				one.damage(w, p.getDamageSources().playerAttack(p), 2);
+				one.damage(w, p.getDamageSources().playerAttack(p), 9000);
+				b.append(site == -1 ? "passing" : "garrison").append(one.isAlive() ? " spared, " : " dead, ").append(me.standing).append(' ').append(me.wanted.keySet()).append("; ");
+				one.discard();
+			}
+			for (int site : new int[]{s.id(), -1}) {
+				var car = com.doctornowhere.entity.VehicleEntity.spawn(w, com.doctornowhere.util.Mc.around(p, 0, 9), com.doctornowhere.entity.VehicleEntity.Kind.TANK, us, 0);
+				car.site = site;
+				car.hurt(5, p);
+				b.append("tank ").append(me.standing).append(' ').append(me.wanted.keySet()).append("; ");
+				car.discard();
+			}
+			if (!me.wanted.isEmpty() || me.standing.values().stream().anyMatch(n -> n != 0)) b.append("WRONG");
+			SoldierEntity foe = SoldierEntity.spawn(w, com.doctornowhere.util.Mc.around(p, 2, 6), them, SoldierEntity.Role.REGULAR, s.id());
+			foe.attacker = true;
+			b.append("an attacker hates ").append(foe.hates(p));
+			if (!foe.hates(p)) b.append(" WRONG");
+			foe.discard();
+			return b.toString();
+		});
+		run("gamemode creative");
+		say("friendly fire: " + said);
+		run("dn war do win");
+		context.waitTicks(40);
+		check(!said.contains("WRONG"), "nobody of the town minds a stray bullet");
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext c0) {
 		context = c0;
@@ -529,6 +574,7 @@ public class BattlesTests implements FabricClientGameTest {
 					check(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("watcher_relations"), "both add-ons are installed");
 					run("relations points @p ninth_division set 77");
 					check(ask(q -> War.get().person(me(q)).standing.getOrDefault("ninth_division", 0)) == 77, "/relations does what it says beside this");
+					mine();
 					battle(WarMap.Size.CITY, 50, false, false);
 					walkAway();
 					run("gamemode creative");
