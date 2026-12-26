@@ -122,6 +122,7 @@ public class PrisonTests implements FabricClientGameTest {
 			part("the tunnel", this::tunnel);
 			part("a work party", this::work);
 			part("the list", this::list);
+			part("the cell", this::cell);
 			part("friends", this::friends);
 			part("a deep one", this::deep);
 			part("a helicopter", this::helicopter);
@@ -169,6 +170,7 @@ public class PrisonTests implements FabricClientGameTest {
 		server(p -> {
 			War.get().person(p).solitary = 0;
 			War.get().person(p).jailMissed = 0;
+			Captivity.quiet(p, 0);
 		});
 		check(held(), "not a prisoner: " + now());
 	}
@@ -457,6 +459,129 @@ public class PrisonTests implements FabricClientGameTest {
 		say("exchanged: " + out + ", with " + things + " of his diamonds; " + now());
 		check(out, "nobody reads his name");
 		check(things == 3, "his things are gone");
+	}
+
+	private double u() {
+		Compound k = camp();
+		return ask(p -> p.getX()) - k.d.x;
+	}
+
+	private int cell0() {
+		return ask(p -> War.get().person(p).solitary);
+	}
+
+	/** Nobody stays in there for good, and nobody goes round in circles. */
+	private void cell() {
+		DnConfig.get().prison.cellSeconds = 12;
+		run("gamemode survival", "dn free @s");
+		context.waitTicks(120);
+		hour(14000);
+		run("dn war do jail"); // brought in after dark
+		for (int i = 0; i < 90 && (!held() || !now().contains("guards")); i++) context.waitTicks(20);
+		context.waitTicks(20 * 30);
+		shot("arrived_at_night");
+		say("arrived at night: " + now() + ", " + (int) u() + " across");
+		check(held() && cell0() == 0, "in the cell for arriving after dark");
+		check(u() < -5, "not in the hut");
+		// once is a warning
+		server(p -> Captivity.quiet(p, 0));
+		boolean thrown = false, caught = false;
+		for (int i = 0; i < 70 && !caught; i++) {
+			if (i % 4 == 0 && cell0() == 0) {
+				server(p -> Captivity.quiet(p, 0));
+				to(0, 0, 4, 0, 0);
+			}
+			context.waitTicks(20);
+			caught = cell0() > 0;
+			thrown |= !caught && u() < -5;
+		}
+		say("out at night: thrown back first " + thrown + ", then the cell " + caught);
+		check(thrown && caught, "the first time is not a warning");
+		// bleeding to death in there does not start it again
+		context.waitTicks(110);
+		int left = ask(Captivity::left);
+		server(p -> {
+			War.get().person(p).bleeding = true;
+			Survival.safeFor(p, 0);
+			p.setHealth(1);
+			p.damage(War.get().world, p.getDamageSources().generic(), 9000);
+		});
+		context.waitTicks(25);
+		int then = ask(Captivity::left);
+		boolean bleeds = ask(p -> War.get().person(p).bleeding);
+		say("died in the cell with " + left + " s to go, and now " + then + "; bleeding " + bleeds);
+		check(then <= left && !bleeds, "it starts again");
+		int s = 0;
+		for (; s < 25 && cell0() > 0; s++) context.waitTicks(20);
+		context.waitTicks(20);
+		say("let out at night after " + s + " s: " + now() + ", " + (int) u() + " across");
+		check(cell0() == 0 && u() > -13, "still in the cell");
+		context.waitTicks(20 * 20);
+		check(cell0() == 0, "straight back into the cell");
+		// by day, and at roll call
+		hour(8000);
+		server(p -> War.get().person(p).solitary = 1);
+		for (s = 0; s < 25 && cell0() > 0; s++) context.waitTicks(20);
+		context.waitTicks(10);
+		shot("let_out_by_day");
+		double at = u();
+		Compound k = camp();
+		boolean open = ask(p -> War.get().world.getBlockState(k.at(-14, 1, 3)).get(net.minecraft.state.property.Properties.OPEN));
+		say("let out by day after " + s + " s, " + (int) at + " across, the door open " + open);
+		check(cell0() == 0 && at > -11 && open, "the door does not open");
+		to(-14, 1, 5, 0, 0); // he goes back in, of all things
+		context.waitTicks(20 * 40);
+		check(ask(p -> War.get().world.getBlockState(k.at(-14, 1, 3)).get(net.minecraft.state.property.Properties.OPEN)), "locked in by accident");
+		hour(10800);
+		context.waitTicks(20 * 30);
+		server(p -> Captivity.quiet(p, 0));
+		hour(12000);
+		context.waitTicks(40);
+		say("missed one count: " + now() + ", " + (int) u() + " across");
+		check(cell0() == 0 && Math.abs(u()) < 5, "nobody fetched him");
+		// and out of it, five times, wherever that may be
+		StringBuilder out = new StringBuilder();
+		hour(8000);
+		run("give @s minecraft:emerald 7");
+		for (int i = 0; i < 5; i++) {
+			if (!held()) {
+				int far = i;
+				server(p -> {
+					var sites = War.get().map.sites;
+					var to = sites.get((far * 7 + 3) % sites.size());
+					p.networkHandler.requestTeleport(to.x() + 0.5, 200, to.z() + 0.5, 0, 0);
+					Survival.safeFor(p, 400);
+				});
+				run("dn war do jail");
+				context.waitTicks(20 * 14);
+			}
+			boolean was = held();
+			run("dn free @s");
+			context.waitTicks(140);
+			double y = ask(p -> p.getY());
+			boolean alive = ask(p -> p.isAlive());
+			int things = ask(p -> com.doctornowhere.survival.Life.count(p, net.minecraft.item.Items.EMERALD));
+			out.append(was).append(' ').append((int) y).append(' ').append(things).append(held() || !alive || y < 40 || things != 7 || !was ? " WRONG; " : "; ");
+		}
+		shot("freed");
+		say("freed by command: " + out);
+		check(!out.toString().contains("WRONG"), out.toString());
+		double chance = DnConfig.get().prison.chance;
+		DnConfig.get().prison.chance = 1;
+		boolean again = ask(p -> {
+			SoldierEntity e = SoldierEntity.spawn(War.get().world, com.doctornowhere.util.Mc.around(p, 0, 4), com.doctornowhere.war.Faction.byId("iron_union") == null ? com.doctornowhere.war.Faction.EVERY[1] : com.doctornowhere.war.Faction.byId("iron_union"), SoldierEntity.Role.REGULAR, -1);
+			boolean t = Captivity.takes(p, p.getDamageSources().mobAttack(e));
+			War.get().person(p).letGo = -1;
+			t |= !Captivity.takes(p, p.getDamageSources().mobAttack(e)); // and a day later they would
+			e.discard();
+			return t;
+		});
+		DnConfig.get().prison.chance = chance;
+		say("taken again at once: " + again);
+		check(!again, "taken again as soon as he is out");
+		run("dn free @s");
+		context.waitTicks(100);
+		DnConfig.get().prison.cellSeconds = 150;
 	}
 
 	private void friends() {

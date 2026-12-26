@@ -215,6 +215,12 @@ Everything below is from 0.18.0 and was not run again for this.
 Everything here ran in real Minecraft 1.21.11 with Fabric on GitHub's machines (4 processors, 4 GB for the game, **no graphics card**: the picture is drawn by the processor). Tests: `src/gametest`, results on the `ci-results` branch. The numbers are from those runs and not from a gaming PC.
 
 
+## 0.29.1, friendly fire
+- In a village before, during, just after and long after a battle: during it and just after it, hitting and killing a soldier of the town and hitting its tank costs nothing and makes nobody angry; before it, and with the setting off, it does. The attackers still mind.
+- The same in a city battle with Big Battles 1.2.1 and Relations 1.2.0 installed, and everything else those two are tested for.
+- The whole war suite again: everything else passed.
+- **Not tested:** the rule for strangers in battles in the open, a real game with two players.
+
 ## 0.29.0, bodies
 Real Minecraft 1.21.11 with Fabric on GitHub's machines (no graphics card). The new tests are in `DollTests`.
 

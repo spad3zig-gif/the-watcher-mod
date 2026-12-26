@@ -114,6 +114,8 @@ public final class WarSave {
 		public boolean captive;
 		public int captiveNights, doorMarks, bars, barsNight, caught;
 		public long captiveSince;
+		/** When somebody last let him go, the camp or the cult. */
+		public long letGo = -1;
 		public List<String> kept = new ArrayList<>();
 		public boolean opened;
 		public String look = "";
